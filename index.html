@@ -50,7 +50,7 @@
 <script src="aniversarios-igreja.js"></script>
 <script>try{document.documentElement.setAttribute('data-theme',JSON.parse(localStorage.getItem('painel_tema2'))||'light')}catch(e){}</script>
 <script>/* VERSÃO DA CENTRAL: a cada atualização do arquivo, aumente SÓ este número (ex.: 10 → 11). Ele aparece grande na tela inicial e também dispara a limpeza de cache nos aparelhos. */
-window.VERSAO_CENTRAL={n:31,d:'03/12/2026'};</script>
+window.VERSAO_CENTRAL={n:35,d:'06/12/2026'};</script>
 <style>
 :root{--bg:#1f2a3d;--card:#283550;--card2:#2e3c5b;--line:rgba(255,255,255,.13);--tx:#eef2fa;--texto-muted:#b3bfd6;--tx2:#d3dcef;--in:#1d283b;--inb:rgba(255,255,255,.2);--okbg:rgba(111,216,174,.12);--brand:#8ab4ff;--onbrand:#10203f;--cy:#6fd6e8;--em:#6fd8ae;--am:#f4cd7a;--vi:#bba8f5;--ro:#f5949f;--sk:#86b8f7;--or:#f6aa6c;--ac:var(--brand);--dock:92px;--hh:64px}
 [data-theme=light]{--bg:#f2f5fa;--card:#fff;--card2:#fff;--line:rgba(30,41,59,.1);--tx:#1e293b;--texto-muted:#64748b;--tx2:#334155;--in:#f3f6fb;--inb:rgba(30,41,59,.16);--okbg:#ecf8f2;--brand:#4c7ef3;--onbrand:#fff;--cy:#2aa6bd;--em:#2fa37a;--am:#d99a1c;--vi:#8b6fe0;--ro:#e0607a;--sk:#4c8df0;--or:#e8863a}
@@ -754,7 +754,8 @@ var t0=Date.now(),fim=function(){setTimeout(function(){a.style.opacity="0";setTi
           <a href="orcamento-documentos.html"><i class="ti ti-calculator"></i>Orçamento de Documentos</a>
           <a href="https://web.whatsapp.com" target="_blank" rel="noopener"><i class="ti ti-brand-whatsapp"></i>WhatsApp Web</a>
           <a href="https://www.google.com/maps" target="_blank" rel="noopener"><i class="ti ti-map-pin"></i>Google Maps</a>
-          <a href="https://buscacepinter.correios.com.br/app/endereco/index.php" target="_blank" rel="noopener"><i class="ti ti-mailbox"></i>Consulta de CEP</a>
+          <a href="raio-x-endereco.html"><i class="ti ti-map-pin-search"></i>Raio-X do Endereço (CEP)</a>
+          <a href="chaves-google.html"><i class="ti ti-key"></i>Chaves Google</a>
           <a href="https://www.crecisp.gov.br" target="_blank" rel="noopener"><i class="ti ti-certificate"></i>CRECI-SP</a>
         </div>
       </div>
@@ -911,6 +912,8 @@ var GRUPOS = {
     { id: "locacao",    n: "Locação: Recibos e Aluguéis",      i: "ti-key",              c: "--em", s: "Inquilinos, recibos, vencimentos e controle de aluguéis" },
     { id: "financas",   n: "Finanças e Metas",                 i: "ti-report-money",     c: "--or", s: "Controle financeiro, comissões e metas do mês" },
     { id: "utilidades", n: "Utilidades e Sites",               i: "ti-tool",             c: "--sk", s: "Senhas e sites" },
+    { id: "hospedagem", n: "Hospedagem e Bancos de Dados", i: "ti-database", c: "--cy", s: "GitHub, Netlify, Cloudflare, Cloudinary, Firebase e Google Cloud" },
+    { id: "site-fcosta", n: "Endereços do Site FCosta", i: "ti-world-www", c: "--sk", s: "Todas as páginas públicas de fcostacorretor.com, app e catálogo" },
     { id: "anuncios",   n: "Publicar e Anunciar",              i: "ti-send",             c: "--am", d: "divulgacao", s: "Central do Publicador, vitrine, captação, portais e tráfego pago" },
     { id: "redes",      n: "Redes Sociais",                    i: "ti-share",            c: "--sk", d: "divulgacao", s: "WhatsApp, Facebook e automação das redes" },
     { id: "textos",     n: "Textos, QR Code e Assinatura",     i: "ti-writing",          c: "--or", d: "divulgacao", s: "Texto do anúncio, contador, QR Code e assinatura" },
@@ -1027,6 +1030,50 @@ var FERRAMENTAS = [
   {m:"corretor", g:"ia-ferramentas", t:"Modelo I.A", s:"Crie a modelo: imagem, voz, vídeo e avatar falando", i:"ti-sparkles", h:"modelo-i-a.html", k:"modelo ia i.a inteligência artificial personagem imagem voz vídeo avatar book prompt fcosta chatgpt gemini flow", d:1, b:"Novo"},
   {m:"corretor", g:"ia-cursos", t:"Academy", s:"Dicas para corretores", i:"ti-school", h:"academy-corretor.html", k:"academy dicas corretores"},
   {m:"corretor", g:"redes", t:"Tijolo.IA", s:"Automação no Facebook: grupos, posts e vitrine de imóveis (site externo)", i:"ti-bricks", h:"https://tijoloia.com.br/corretor/sergio-fernandes-da-costa", k:"tijolo ia tijoloia automação facebook grupos posts prospecção leads corretor", b:"Novo"},
+  {m:"corretor", g:"hospedagem", t:"GitHub — Site FCosta", s:"Repositório fcostacorrigido (site público fcostacorretor.com e painel ADM)", i:"ti-brand-github", h:"https://github.com/sergiofcostacorretor-jpg/fcostacorrigido", k:"github repositorio site fcosta corretor codigo"},
+  {m:"corretor", g:"hospedagem", t:"GitHub — Central (Pessoal)", s:"Repositório desta Central FCosta", i:"ti-brand-github", h:"https://github.com/serfico21-arch/Pessoal", k:"github repositorio central pessoal painel"},
+  {m:"corretor", g:"hospedagem", t:"GitHub — Site OBPC", s:"Repositório do site da igreja", i:"ti-brand-github", h:"https://github.com/obpcsaofernando199-sudo/Obpc", k:"github repositorio obpc igreja"},
+  {m:"corretor", g:"hospedagem", t:"Central no ar (GitHub Pages)", s:"Endereço publicado desta Central", i:"ti-world", h:"https://serfico21-arch.github.io/Pessoal/index.html", k:"github pages endereco publicado central"},
+  {m:"corretor", g:"hospedagem", t:"Netlify", s:"Funções, chaves de ambiente e deploys", i:"ti-cloud-up", h:"https://app.netlify.com/", k:"netlify deploy funcoes variaveis chave chatbot whatsapp"},
+  {m:"corretor", g:"hospedagem", t:"Cloudflare", s:"Domínio, DNS e proteção do site", i:"ti-cloud", h:"https://dash.cloudflare.com/", k:"cloudflare dns dominio protecao"},
+  {m:"corretor", g:"hospedagem", t:"Cloudinary", s:"Banco de fotos e vídeos dos imóveis", i:"ti-photo-cloud", h:"https://console.cloudinary.com/", k:"cloudinary fotos imagens banco midia imoveis"},
+  {m:"corretor", g:"hospedagem", t:"Firebase — Banco da Central", s:"Banco de dados fcosta2026-847c3 (imóveis do painel)", i:"ti-database", h:"https://console.firebase.google.com/project/fcosta2026-847c3/database/fcosta2026-847c3-default-rtdb/data", k:"firebase banco de dados realtime imoveis painel"},
+  {m:"corretor", g:"hospedagem", t:"Firebase — Banco do Site", s:"Banco de dados fcosta-31125", i:"ti-database", h:"https://console.firebase.google.com/project/fcosta-31125/database/fcosta-31125-default-rtdb/data", k:"firebase banco de dados realtime site"},
+  {m:"corretor", g:"hospedagem", t:"Google Cloud Console", s:"Chaves de API, APIs ativas e faturamento", i:"ti-brand-google", h:"https://console.cloud.google.com/apis/credentials", k:"google cloud console chaves api faturamento"},
+  {m:"corretor", g:"hospedagem", t:"Hostinger", s:"Hospedagem e e-mails do domínio", i:"ti-server", h:"https://hpanel.hostinger.com/", k:"hostinger hospedagem email dominio"},
+  {m:"corretor", g:"site-fcosta", t:"Site — Comprar", s:"Imóveis à venda (FCV)", i:"ti-building-store", h:"https://fcostacorretor.com/comprar", k:"site fcostacorretor comprar venda imoveis fcv"},
+  {m:"corretor", g:"site-fcosta", t:"Site — Alugar", s:"Imóveis para locação (FCA)", i:"ti-key", h:"https://fcostacorretor.com/alugar", k:"site fcostacorretor alugar locacao imoveis fca"},
+  {m:"corretor", g:"site-fcosta", t:"Site — Lançamentos", s:"Empreendimentos e lançamentos (FCL)", i:"ti-building-skyscraper", h:"https://fcostacorretor.com/lancamentos", k:"site fcostacorretor lancamentos empreendimentos fcl"},
+  {m:"corretor", g:"site-fcosta", t:"Site — Panfletos", s:"Panfletos dos imóveis (FCP)", i:"ti-file-text", h:"https://fcostacorretor.com/panfletos", k:"site fcostacorretor panfletos folhetos fcp"},
+  {m:"corretor", g:"site-fcosta", t:"Site — Financiamento", s:"Simulação e orientação de financiamento", i:"ti-home-dollar", h:"https://fcostacorretor.com/financiamento", k:"site fcostacorretor financiamento simulador"},
+  {m:"corretor", g:"site-fcosta", t:"Site — Avaliação", s:"Avaliação de imóvel FCosta", i:"ti-home-search", h:"https://fcostacorretor.com/avaliacao-fcosta", k:"site fcostacorretor avaliacao imovel"},
+  {m:"corretor", g:"site-fcosta", t:"Site — PTAM", s:"Parecer técnico de avaliação", i:"ti-file-certificate", h:"https://fcostacorretor.com/ptam", k:"site fcostacorretor ptam parecer avaliacao"},
+  {m:"corretor", g:"site-fcosta", t:"Site — Portal do Investidor", s:"Área para investidores", i:"ti-chart-line", h:"https://fcostacorretor.com/portal-do-investidor", k:"site fcostacorretor investidor portal"},
+  {m:"corretor", g:"site-fcosta", t:"Site — Judicial", s:"Avaliação e perícia judicial", i:"ti-gavel", h:"https://fcostacorretor.com/judicial", k:"site fcostacorretor judicial pericia"},
+  {m:"corretor", g:"site-fcosta", t:"Site — Anuncie seu Imóvel", s:"Página onde o dono manda o imóvel", i:"ti-home-plus", h:"https://fcostacorretor.com/anuncie", k:"site fcostacorretor anuncie captacao proprietario"},
+  {m:"corretor", g:"site-fcosta", t:"Site — Blog", s:"Artigos do blog", i:"ti-news", h:"https://fcostacorretor.com/blog", k:"site fcostacorretor blog artigos"},
+  {m:"corretor", g:"site-fcosta", t:"Site — Galeria", s:"Galeria de fotos", i:"ti-photo", h:"https://fcostacorretor.com/galeria", k:"site fcostacorretor galeria fotos"},
+  {m:"corretor", g:"site-fcosta", t:"Site — Cartório", s:"Informações de cartório", i:"ti-writing-sign", h:"https://fcostacorretor.com/cartorio", k:"site fcostacorretor cartorio certidoes"},
+  {m:"corretor", g:"site-fcosta", t:"Site — Legislação Imobiliária", s:"Leis e normas do mercado", i:"ti-scale", h:"https://fcostacorretor.com/legislacaoimobiliaria", k:"site fcostacorretor legislacao leis"},
+  {m:"corretor", g:"site-fcosta", t:"Site — Documentação Imobiliária", s:"Documentos para comprar, vender e alugar", i:"ti-folders", h:"https://fcostacorretor.com/documentacao-imoveis.html", k:"site fcostacorretor documentacao documentos"},
+  {m:"corretor", g:"site-fcosta", t:"Site — Inquilinato", s:"Orientação para locação", i:"ti-users", h:"https://fcostacorretor.com/inquilinato", k:"site fcostacorretor inquilinato locacao inquilino"},
+  {m:"corretor", g:"site-fcosta", t:"Site — Vídeos Imobiliários", s:"Vídeos do canal", i:"ti-movie", h:"https://fcostacorretor.com/videos-imobiliarios", k:"site fcostacorretor videos canal youtube"},
+  {m:"corretor", g:"site-fcosta", t:"Site — TV Costa", s:"Player da playlist do YouTube", i:"ti-device-tv", h:"https://fcostacorretor.com/tv_costa.html", k:"site fcostacorretor tv costa playlist"},
+  {m:"corretor", g:"site-fcosta", t:"Site — Laudo com IA", s:"Assistente de laudo e autorizações", i:"ti-robot", h:"https://fcostacorretor.com/laudo-ia.html", k:"site fcostacorretor laudo ia autorizacao"},
+  {m:"corretor", g:"site-fcosta", t:"Site — Contratos", s:"Central de contratos do site", i:"ti-file-certificate", h:"https://fcostacorretor.com/contratos_principal.html", k:"site fcostacorretor contratos principal"},
+  {m:"corretor", g:"site-fcosta", t:"Site — Contratos Particulares", s:"Modelos de contratos particulares", i:"ti-file-text", h:"https://fcostacorretor.com/contratos_particulares.html", k:"site fcostacorretor contratos particulares"},
+  {m:"corretor", g:"site-fcosta", t:"Site — Calculadora de Reajuste", s:"Reajuste de aluguel", i:"ti-calculator", h:"https://fcostacorretor.com/calculadora-reajuste.html", k:"site fcostacorretor reajuste aluguel calculadora"},
+  {m:"corretor", g:"site-fcosta", t:"Site — Certificado", s:"Certificado FCosta", i:"ti-certificate", h:"https://fcostacorretor.com/certificado.html", k:"site fcostacorretor certificado"},
+  {m:"corretor", g:"site-fcosta", t:"Site — Painel ADM", s:"Cadastro dos imóveis do site", i:"ti-settings", h:"https://fcostacorretor.com/painel_adm.html", k:"site fcostacorretor painel adm cadastro imoveis"},
+  {m:"corretor", g:"site-fcosta", t:"Site — Política de Privacidade", s:"Texto legal do site", i:"ti-lock", h:"https://fcostacorretor.com/politica-de-privacidade", k:"site fcostacorretor privacidade lgpd"},
+  {m:"corretor", g:"site-fcosta", t:"Site — Condições de Uso", s:"Texto legal do site", i:"ti-checklist", h:"https://fcostacorretor.com/condicoes-de-uso", k:"site fcostacorretor condicoes uso termos"},
+  {m:"corretor", g:"site-fcosta", t:"App FCosta (Google Play)", s:"Aplicativo do FCosta Corretor", i:"ti-brand-google-play", h:"https://play.google.com/store/apps/details?id=meu.fcosta.app2026", k:"app play store android"},
+  {m:"corretor", g:"site-fcosta", t:"WhatsApp — Catálogo", s:"Catálogo de imóveis no WhatsApp", i:"ti-brand-whatsapp", h:"https://wa.me/c/5511993509109", k:"whatsapp catalogo"},
+  {m:"corretor", g:"site-fcosta", t:"YouTube — Ao vivo", s:"Transmissões do canal", i:"ti-brand-youtube", h:"https://www.youtube.com/@fcostacorretor/streams", k:"youtube ao vivo lives"},
+  {m:"corretor", g:"textos", t:"Anúncio com IA", s:"Escreve o anúncio do imóvel (Instagram, WhatsApp, portais) em PT, inglês ou espanhol", i:"ti-sparkles", h:"anuncio-ia.html", k:"anuncio ia gemini texto instagram whatsapp portais legenda reels", b:"Novo"},
+  {m:"corretor", g:"videos", t:"Narrador Google", s:"Texto vira voz natural em MP3 para o tour e os vídeos", i:"ti-microphone", h:"narrador-google.html", k:"narrador voz google tts narracao mp3 tour video", b:"Novo"},
+  {m:"corretor", g:"ia-ferramentas", t:"Cofre de Chaves Google", s:"Colar e validar as chaves do Google Cloud (IA, mapas, voz, visão)", i:"ti-key", h:"chaves-google.html", k:"chaves api google cloud gemini maps voz vision tradução youtube cofre", b:"Novo", d:1},
+  {m:"corretor", g:"ia-ferramentas", t:"Raio-X do Endereço", s:"Mapa, fachada, escolas, mercados e transporte por endereço ou CEP", i:"ti-map-pin-search", h:"raio-x-endereco.html", k:"raio x endereço cep mapa street view google places vizinhança anúncio", b:"Novo"},
   {m:"corretor", g:"ia-ferramentas", t:"Abrir CORRETOR.IA", s:"Painel completo (site externo, plano premium)", i:"ti-robot", h:"https://corretoriaferramentas.lovable.app/dashboard", k:"corretor ia painel completo premium"},
   {m:"corretor", g:"ia-ferramentas", t:"Guia de IAs Gratuitas", s:"Qwen, Kimi, MiniMax, DeepSeek e mais", i:"ti-brain", h:"guia-ias-gratuitas.html", k:"guia de ias gratuitas qwen kimi minimax deepseek"},
   {m:"corretor", g:"utilidades", t:"Gerador de Senhas", s:"Criar e guardar senhas", i:"ti-key", h:"gerador-senhas.html", k:"gerador de senhas cofre criar guardar"},

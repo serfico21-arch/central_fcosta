@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Anúncio com IA — FCosta</title><style>:root{--az:#1E3A5F;--ce:#3B9BD6}*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,sans-serif;background:#f4f7fb;color:#1b2635;padding:14px;max-width:760px;margin:auto}h1{font-size:22px;color:var(--az);margin:6px 0}.c{background:#fff;border-radius:14px;padding:14px;margin:12px 0;box-shadow:0 1px 6px #0001}textarea,input,select{width:100%;padding:11px;border:2px solid #cbd5e1;border-radius:10px;font:16px system-ui;margin:4px 0}textarea{height:150px}button{border:0;border-radius:10px;padding:12px 16px;font:600 15px system-ui;background:var(--ce);color:#fff;cursor:pointer;margin:6px 6px 0 0}.e{color:#dc2626;font-weight:600}.o{white-space:pre-wrap}</style></head><body>
+<h1>✍️ Anúncio com IA do Google</h1>
+<div class="c"><textarea id="t" placeholder="Descreva o imóvel: tipo, bairro, metragem, quartos, vagas, valor, diferenciais..."></textarea>
+<select id="f"><option>Instagram (curto, com emojis e hashtags)</option><option>WhatsApp (mensagem direta)</option><option>Portais OLX/Zap (completo)</option><option>Legenda de vídeo/Reels</option></select>
+<select id="l"><option value="">Português</option><option value="inglês">Também em inglês</option><option value="espanhol">Também em espanhol</option></select>
+<button id="g">Escrever anúncio</button><div id="m" class="e"></div></div>
+<div class="c" id="b" hidden><div id="o" class="o"></div><button id="cp">Copiar</button><a id="wa" target="_blank" rel="noopener"><button>WhatsApp</button></a></div>
+<script>
+var $=function(i){return document.getElementById(i)},D={};try{D=JSON.parse(localStorage.getItem('fcosta_chaves_google'))||{}}catch(e){}
+var K=D.gemini&&D.gemini.k;if(!K)$('m').innerHTML='Falta a chave Gemini. <a href="chaves-google.html">Abra o Cofre de Chaves</a>.';
+function J(u,o){return fetch(u,o).then(function(r){return r.json()})}
+var MOD;function modelo(){if(MOD)return Promise.resolve(MOD);return J('https://generativelanguage.googleapis.com/v1beta/models?key='+K).then(function(j){var l=(j.models||[]).filter(function(m){return /flash/.test(m.name)&&!/lite|image|tts|live|thinking/.test(m.name)&&(m.supportedGenerationMethods||[]).indexOf('generateContent')>-1}).map(function(m){return m.name}).sort().reverse();if(!l.length)throw new Error((j.error&&j.error.message)||'nenhum modelo liberado');return MOD=l[0]})}
+$('g').onclick=function(){var t=$('t').value.trim();if(!K||!t)return;$('m').textContent='Escrevendo…';
+var p='Você é redator de um corretor de imóveis brasileiro (Sérgio Costa, CRECI-SP 294791-F, WhatsApp (11) 99350-9109, Zona Leste de SP e Alto Tietê). Escreva um anúncio no formato: '+$('f').value+'. Use SÓ os dados abaixo, sem inventar nada, linguagem simples e persuasiva, termine com o contato.'+($('l').value?' Depois repita o anúncio em '+$('l').value+'.':'')+'\n\nDados do imóvel:\n'+t;
+modelo().then(function(m){return J('https://generativelanguage.googleapis.com/v1beta/'+m+':generateContent?key='+K,{method:'POST',body:JSON.stringify({contents:[{parts:[{text:p}]}]})})}).then(function(j){var x=j.candidates&&j.candidates[0]&&j.candidates[0].content.parts.map(function(a){return a.text}).join('');if(!x)throw new Error((j.error&&j.error.message)||'sem resposta');
+$('m').textContent='';$('b').hidden=false;$('o').textContent=x;$('wa').href='https://wa.me/?text='+encodeURIComponent(x)}).catch(function(e){$('m').textContent='Não gerou: '+e.message})};
+$('cp').onclick=function(){navigator.clipboard.writeText($('o').textContent);this.textContent='Copiado ✔'};
+</script></body></html>

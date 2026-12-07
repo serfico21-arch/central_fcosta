@@ -354,6 +354,12 @@ header{box-shadow:0 2px 14px -8px rgba(23,51,43,.25)}
       <div class="campo">
         <label>Texto a ser falado</label>
         <textarea id="voz-texto" placeholder="Digite ou cole aqui o texto..." style="min-height:120px;"></textarea>
+<div id="gv-box" style="margin:12px 0;padding:14px;border:2px solid #3B9BD6;border-radius:12px">
+<b>🎙️ Voz natural do Google</b>
+<select id="gv-voz" style="width:100%;padding:10px;margin:8px 0;border-radius:8px"><option value="pt-BR-Neural2-B">Masculina (natural)</option><option value="pt-BR-Neural2-A">Feminina (natural)</option><option value="pt-BR-Wavenet-B">Masculina (clássica)</option></select>
+<button type="button" id="gv-go" style="padding:11px 14px;border:0;border-radius:10px;background:#3B9BD6;color:#fff;font-weight:700">Falar com voz do Google</button>
+<a id="gv-dl" download="voz-fcosta.mp3" hidden><button type="button" style="padding:11px 14px;border:0;border-radius:10px;background:#16a34a;color:#fff;font-weight:700;margin-left:6px">Baixar MP3</button></a>
+<audio id="gv-au" controls hidden style="width:100%;margin-top:10px"></audio><div id="gv-m" style="color:#dc2626;font-weight:600;margin-top:6px"></div></div>
       </div>
       <button class="btn secundario" onclick="importarDescricaoParaVoz()" style="margin-bottom:14px;"><i class="ti ti-file-text"></i>Usar texto da Descrição de Imóvel</button>
       <div class="campo">
@@ -646,5 +652,17 @@ document.addEventListener("DOMContentLoaded",function(){});
 <a id="fc-voltar-painel" href="index.html" aria-label="Voltar para o painel">&#8592; Voltar ao painel</a>
 <script>try{if(window.self!==window.top)document.getElementById('fc-voltar-painel').style.display='none'}catch(e){}</script>
 <!-- /fc-voltar-painel -->
+<script>
+(function(){var $=function(i){return document.getElementById(i)};
+function key(){try{var d=JSON.parse(localStorage.getItem('fcosta_chaves_google'))||{};return d.tts&&d.tts.k||''}catch(e){return''}}
+function parts(t){var o=[],c='';t.split(/(?<=[.!?\n])/).forEach(function(x){if((c+x).length>3500){o.push(c);c=''}c+=x});if(c.trim())o.push(c);return o}
+function b64(x){var b=atob(x),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+$('gv-go').onclick=function(){var k=key(),t=$('voz-texto').value.trim(),m=$('gv-m');
+if(!k){m.innerHTML='Falta a chave de Voz. <a href="chaves-google.html">Abra o Cofre de Chaves</a>.';return}
+if(!t){m.textContent='Escreva ou cole o texto primeiro.';return}
+m.style.color='#1b2635';m.textContent='Gerando voz…';
+Promise.all(parts(t).map(function(p){return fetch('https://texttospeech.googleapis.com/v1/text:synthesize?key='+k,{method:'POST',body:JSON.stringify({input:{text:p},voice:{languageCode:'pt-BR',name:$('gv-voz').value},audioConfig:{audioEncoding:'MP3',speakingRate:+($('voz-velocidade')&&$('voz-velocidade').value||1)}})}).then(function(r){return r.json()}).then(function(j){if(!j.audioContent)throw new Error(j.error&&j.error.message||'erro');return b64(j.audioContent)})})).then(function(a){
+var u=URL.createObjectURL(new Blob(a,{type:'audio/mpeg'}));$('gv-au').src=u;$('gv-au').hidden=false;$('gv-dl').href=u;$('gv-dl').hidden=false;m.textContent='';$('gv-au').play()}).catch(function(e){m.style.color='#dc2626';m.textContent='Não gerou: '+e.message+' (valide a chave de Voz no Cofre)'})};})();
+</script>
 </body>
 </html>
