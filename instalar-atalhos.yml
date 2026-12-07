@@ -1,0 +1,34 @@
+name: Instalar atalhos
+on: workflow_dispatch
+permissions:
+  contents: write
+  pages: write
+jobs:
+  instalar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ligar atalhos e mudar versao
+        run: |
+          python3 - <<'PY'
+          import re
+          p = 'index.html'
+          s = open(p, 'rb').read()
+          s, n = re.subn(rb'(VERSAO_CENTRAL\s*=\s*\{\s*n\s*:\s*)37\b', rb'\g<1>38', s)
+          tag = b'<script src="meus-atalhos.js"></script>'
+          if tag not in s:
+              i = s.rfind(b'</body>')
+              assert i >= 0, 'Nao achei </body>'
+              s = s[:i] + tag + b'\n' + s[i:]
+          open(p, 'wb').write(s)
+          print('Versao trocada:', n)
+          PY
+      - name: Salvar e publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git diff --quiet || git commit -am "Instala atalhos, versao 38"
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || echo "Publique com uma edicao manual"
