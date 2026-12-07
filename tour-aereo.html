@@ -2,7 +2,8 @@
 <!--
   AJUDA — tour-aereo.html (FCosta Corretor)
   O que faz: monta o vídeo do imóvel no formato do tour aéreo do FCV006.
-  Ordem do vídeo: vista de satélite descendo até o telhado (com círculo) → vídeo da fachada → fotos com zoom suave → final com logo, tipo, metragem e WhatsApp piscando.
+  Ordem do vídeo: vista de satélite descendo bem perto do telhado (com círculo) → caminhada da câmera pela rua até o endereço (Street View/Mapillary) → vídeo da fachada → fotos com zoom suave → final com logo, tipo, metragem e WhatsApp piscando.
+  Para chegar mais perto ou menos perto do telhado: Ctrl+F e procure Z1 (maior = mais perto).
   O endereço serve SÓ para achar o lugar no mapa. Endereço e valor nunca aparecem no vídeo.
   Fotos: melhora só luz, cor e nitidez (não apaga nem inventa nada).
   Logo FCosta no canto com 50% de opacidade e grande no final.
@@ -106,7 +107,7 @@ a.btn{display:block;text-align:center;text-decoration:none;background:#25D366;co
       <!-- 3 -->
       <div class="card">
         <h2>3 · Fachada</h2>
-        <p class="h">O editor pega a rua e a frente do imóvel. Entra logo depois da descida do satélite. Escolha um dos dois: Mapillary (grátis, token começa com MLY) ou Google Street View (chave começa com AIza). A chave do AI Studio (começa com AQ) não serve aqui, ela só vale para a voz e a música.</p>
+        <p class="h">O editor pega a rua e a frente do imóvel e faz a câmera caminhar pela rua até o endereço. Entra logo depois da descida do satélite. Escolha um dos dois: Mapillary (grátis, token começa com MLY) ou Google Street View (chave começa com AIza). A chave do AI Studio (começa com AQ) não serve aqui, ela só vale para a voz e a música.</p>
         <label>Mapillary <span class="h">(grátis)</span></label>
         <input type="password" id="mkey" placeholder="MLY|..." autocomplete="off">
         <button class="big" id="bMLY" style="margin-top:8px">Buscar fachada no Mapillary</button>
@@ -124,8 +125,8 @@ a.btn{display:block;text-align:center;text-decoration:none;background:#25D366;co
         <p class="h">Um vídeo curto da rua ou da frente do imóvel, gravado em pé. O som dele não entra.</p>
         <div class="line"><button id="bVid">Escolher vídeo</button><button id="xVid" style="display:none">Remover</button><span class="h" id="vName"></span></div>
         <input type="file" id="fVid" accept="video/*">
-        <label>Tempo da fachada: <b id="fachDurV"></b> s</label>
-        <input type="range" id="fachDur" min="3" max="10" step="0.5" value="5">
+        <label>Tempo da fachada / caminhada: <b id="fachDurV"></b> s</label>
+        <input type="range" id="fachDur" min="4" max="20" step="0.5" value="10">
       </div>
       <!-- 4 -->
       <div class="card">
@@ -182,7 +183,7 @@ a.btn{display:block;text-align:center;text-decoration:none;background:#25D366;co
 const $=s=>document.querySelector(s);
 const LS=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){}};
 const rmLS=k=>{try{localStorage.removeItem(k)}catch(e){}};
-const W=720,H=1280,X=.6,A_DUR=12,FIM_DUR=5.5;
+const W=720,H=1280,X=.6,A_DUR=14,FIM_DUR=5.5;
 const ZAP='(11) 99350-9109',ASSIN='Sérgio Costa · CRECI-SP 294791-F';
 const CREDITO='Imagens de satélite: Esri, Maxar, Earthstar Geographics';
 const SERIF='"Playfair Display",Georgia,serif',SANS='Inter,system-ui,Arial,sans-serif';
@@ -197,6 +198,8 @@ const smsg=t=>{$('#msg').textContent=t};
 /* ---------- campos salvos neste aparelho ---------- */
 const K='ta1_',CAMPOS=['end','regiao','bairro','tipo','area','q','b','v','cod','fachDur','fotoDur'];
 CAMPOS.forEach(id=>{const e=$('#'+id),v=LS(K+id);if(v!==null)e.value=v;e.addEventListener('input',()=>{LS(K+id,e.value);rotulos();refreshT();upd()})});
+/* v2: a fachada ficou mais longa (10 s). Troca o valor antigo de 5 s que ficou salvo */
+if(!LS(K+'v2')){$('#fachDur').value=10;LS(K+'fachDur','10');LS(K+'v2','1')}
 try{const p=JSON.parse(LS(K+'pt')||'null');if(p&&isFinite(p.lat)){P.lat=p.lat;P.lng=p.lng}}catch(e){}
 function rotulos(){$('#fachDurV').textContent=$('#fachDur').value;$('#fotoDurV').textContent=$('#fotoDur').value}
 function detalhes(){const a=[],q=+val('q'),b=+val('b'),v=+val('v');
@@ -215,8 +218,8 @@ function tile(z,x,y){const k=z+'/'+x+'/'+y;let t=TC.get(k);if(t)return t;
 function wpx(lat,lng,z){const n=256*2**z,s=Math.sin(lat*Math.PI/180);return[(lng+180)/360*n,(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n]}
 function wll(x,y,z){const n=256*2**z;return[Math.atan(Math.sinh(Math.PI*(1-2*y/n)))*180/Math.PI,x/n*360-180]}
 /* descida automática até o zoom máximo do satélite (19) e depois zoom digital sobre o telhado e a rua */
-const Z0=11.6,Z1=20,ease=x=>-(Math.cos(Math.PI*x)-1)/2;
-function camA(p){const e=p<.8?ease(p/.8):1;return{z:Z0+(Z1-Z0)*e+(p>.8?(p-.8)/.2*.3:0),ang:(1-e)*-14*Math.PI/180}}
+const Z0=11.6,Z1=21.6,ease=x=>-(Math.cos(Math.PI*x)-1)/2;
+function camA(p){const e=p<.86?ease(p/.86):1;return{z:Z0+(Z1-Z0)*e+(p>.86?ease((p-.86)/.14)*.4:0),ang:(1-e)*-14*Math.PI/180}}
 function cobre(z,ang,L,fn){const s=2**(z-L),[cx,cy]=wpx(P.lat,P.lng,L),c=Math.abs(Math.cos(ang)),si=Math.abs(Math.sin(ang)),hw=(W/2*c+H/2*si)/s,hh=(W/2*si+H/2*c)/s;
   for(let x=Math.floor((cx-hw)/256);x<=Math.floor((cx+hw)/256);x++)for(let y=Math.floor((cy-hh)/256);y<=Math.floor((cy+hh)/256);y++)fn(x,y);return{s,cx,cy}}
 const nivel=z=>Math.max(2,Math.min(19,Math.round(z)));
@@ -234,7 +237,7 @@ function cenaAerea(lt,a,t){const p=lt/A_DUR,{z,ang}=camA(p),L=nivel(z);
   g.globalAlpha=a;g.fillStyle='#1b1f1b';g.fillRect(0,0,W,H);
   g.save();g.translate(W/2,H/2);g.rotate(ang);if(L>2)nivelMapa(z,ang,L-1);nivelMapa(z,ang,L);g.restore();
   // círculo no telhado
-  if(p>.74){const k=Math.min(1,(p-.74)/.06),mpp=156543.03*Math.cos(P.lat*Math.PI/180)/2**z,r=Math.max(70,12/mpp)*(1+.06*Math.sin(t*5));
+  if(p>.6){const k=Math.min(1,(p-.6)/.06),mpp=156543.03*Math.cos(P.lat*Math.PI/180)/2**z,r=Math.min(W*.4,Math.max(70,7/mpp))*(1+.05*Math.sin(t*5));
     g.globalAlpha=a*k;g.shadowColor='#000a';g.shadowBlur=14;g.lineWidth=7;g.strokeStyle=OURO;g.beginPath();g.arc(W/2,H/2,r,0,Math.PI*2);g.stroke();
     g.shadowBlur=0;g.lineWidth=2.5;g.strokeStyle='#fff';g.beginPath();g.arc(W/2,H/2,r+7,0,Math.PI*2);g.stroke()}
   // textos
@@ -258,7 +261,7 @@ function miniMapa(){const c=$('#mini'),x=c.getContext('2d'),N=c.width;if(P.lat==
   for(let tx=Math.floor((cx-N/2)/256);tx<=Math.floor((cx+N/2)/256);tx++)for(let ty=Math.floor((cy-N/2)/256);ty<=Math.floor((cy+N/2)/256);ty++){
     const t=tile(MZ,tx,ty);if(t.ok)x.drawImage(t.im,Math.round(tx*256-cx+N/2),Math.round(ty*256-cy+N/2));else if(!t.err&&!t.w){t.w=1;t.p.then(miniMapa)}}
   x.lineWidth=5;x.strokeStyle=OURO;x.beginPath();x.arc(N/2,N/2,26,0,Math.PI*2);x.stroke();x.fillStyle='#ff3b30';x.beginPath();x.arc(N/2,N/2,6,0,Math.PI*2);x.fill()}
-function marcar(lat,lng){P.lat=+lat;P.lng=+lng;if(SV.im){SV.im=SV.rua=null;$('#svBox').style.display='none';$('#svMsg').textContent='O ponto mudou: busque a fachada de novo.'}LS(K+'pt',JSON.stringify(P));mapPromise=null;miniMapa();upd();carregarMapa()}
+function marcar(lat,lng){P.lat=+lat;P.lng=+lng;if(SV.im){SV.im=SV.rua=SV.walk=null;SV.tok++;$('#svBox').style.display='none';$('#svMsg').textContent='O ponto mudou: busque a fachada de novo.'}LS(K+'pt',JSON.stringify(P));mapPromise=null;miniMapa();upd();carregarMapa()}
 $('#mini').onclick=e=>{const c=e.currentTarget,r=c.getBoundingClientRect(),k=c.width/r.width,[cx,cy]=wpx(P.lat,P.lng,MZ);
   const [la,ln]=wll(cx+((e.clientX-r.left)*k-c.width/2),cy+((e.clientY-r.top)*k-c.height/2),MZ);marcar(la,ln);$('#mapMsg').textContent='Ponto marcado.'};
 $('#mMais').onclick=()=>{MZ=Math.min(19,MZ+1);miniMapa()};$('#mMenos').onclick=()=>{MZ=Math.max(14,MZ-1);miniMapa()};
@@ -347,7 +350,7 @@ function cenaFinal(lt,a,t){g.globalAlpha=a;g.fillStyle='#0C0C0C';g.fillRect(0,0,
 /* ---------- linha do tempo ---------- */
 function plano(){const s=[];let t=0;const add=(k,d,o)=>{const st=s.length?t-X:0;s.push(Object.assign({k,st,d},o||{}));t=st+d};
   if(P.lat!=null&&!mapFail)add('aer',A_DUR);
-  if(SV.im)add('sv',SV.rua?6:+$('#fachDur').value);
+  if(SV.im)add('sv',+$('#fachDur').value);
   if(VID&&VIDok)add('fac',Math.min(+$('#fachDur').value,VID.duration||99));
   const fd=+$('#fotoDur').value;FOTOS.forEach((f,i)=>add('foto',fd,{f,i}));
   add('fim',FIM_DUR);return s}
@@ -362,11 +365,17 @@ function draw(t){g.globalAlpha=1;g.fillStyle='#000';g.fillRect(0,0,W,H);
 const MLY={c:[],i:0,r:null};
 function mlyCarrega(u){return new Promise((ok,no)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>ok(im);im.onerror=no;im.src=u})}
 function mlyQuad(im){const c=document.createElement('canvas');c.width=c.height=640;const x=c.getContext('2d'),k=Math.max(640/im.width,640/im.height),w=im.width*k,h=im.height*k;x.drawImage(im,(640-w)/2,(640-h)/2,w,h);return c}
-async function mlyFoto(){const m=$('#svMsg'),c=MLY.c[MLY.i];m.textContent='Carregando a foto…';
+async function mlyFoto(){const m=$('#svMsg'),c=MLY.c[MLY.i];m.textContent='Carregando a foto…';SV.walk=null;SV.tok++;
   try{const im=await mlyCarrega(c.u);SV.im=mlyQuad(im);SV.rua=null;SV.fonte='mly';$('#svImg').src=SV.im.toDataURL('image/jpeg',.9);
     if(MLY.r){try{SV.rua=mlyQuad(await mlyCarrega(MLY.r.u))}catch(e){SV.rua=null}}
-    $('#svBox').style.display='';m.textContent='Rua e fachada do Mapillary prontas ('+(MLY.i+1)+' de '+MLY.c.length+'). Use as setas para trocar de foto.';upd()}
+    $('#svBox').style.display='';m.textContent='Rua e fachada do Mapillary prontas ('+(MLY.i+1)+' de '+MLY.c.length+'). Use as setas para trocar de foto.';upd();mlyCaminho(c)}
   catch(e){m.textContent='A foto não carregou. Tente de novo ou use outra foto com as setas.'}}
+async function mlyCaminho(c){const my=++SV.tok;SV.walk=null;
+  const far=[];let ult=c.d;MLY.c.slice().sort((a,b)=>a.d-b.d).forEach(x=>{if(x!==c&&x.d>ult+5&&far.length<4){far.push(x);ult=x.d}});
+  if(!far.length)return;far.reverse();
+  const q=await Promise.all(far.map(x=>mlyCarrega(x.u).then(mlyQuad).catch(()=>null)));
+  if(my!==SV.tok)return;const fr=q.filter(Boolean);if(!fr.length)return;
+  SV.walk=fr;$('#svMsg').textContent+=' Caminhada com '+(fr.length+1)+' fotos.';upd()}
 async function buscarMLY(){const m=$('#svMsg');if(P.lat==null)return m.textContent='Primeiro ache o imóvel no mapa (passo 1).';if(!val('mkey'))return m.textContent='Cole o token do Mapillary (MLY...) no campo do Mapillary.';m.textContent='Procurando fotos da rua no Mapillary…';
   try{const tk=encodeURIComponent(val('mkey').replace(/\s+/g,'')),fl='&fields=id,thumb_1024_url,computed_compass_angle,compass_angle,computed_geometry,geometry,is_pano&limit=100',base='https://graph.mapillary.com/images?access_token='+tk+fl;
     /* 1ª tentativa: lat/lng + raio de 50 m. Se o Mapillary recusar, 2ª tentativa: quadrado de ~55 m em volta do imóvel */
@@ -379,27 +388,59 @@ async function buscarMLY(){const m=$('#svMsg');if(P.lat==null)return m.textConte
     MLY.c=F.slice(0,12);MLY.i=0;MLY.r=L.filter(x=>x.df>=60&&x.df<=120&&x.d<45).sort((a,b)=>a.d-b.d)[0]||null;mlyFoto()}
   catch(e){m.textContent='Não consegui falar com o Mapillary ('+(e&&e.message?e.message:'erro')+'). Confira a internet e o token.'}}
 /* ---------- fachada pelo Google Street View ---------- */
-const SV={im:null,rua:null,pano:null,head:0,ll:null};
+const SV={im:null,rua:null,walk:null,tok:0,pano:null,head:0,ll:null};
+const svURL2=(pano,h)=>'https://maps.googleapis.com/maps/api/streetview?size=640x640&pano='+encodeURIComponent(pano)+'&heading='+Math.round((h+360)%360)+'&fov=80&pitch=6&key='+encodeURIComponent(val('gkey'));
 const svURL=h=>'https://maps.googleapis.com/maps/api/streetview?size=640x640&pano='+encodeURIComponent(SV.pano)+'&heading='+Math.round((h+360)%360)+'&fov=80&pitch=6&key='+encodeURIComponent(val('gkey'));
 {let k=LS(K+'gkey'),mk=LS(K+'mkey');if(k&&/^MLY/i.test(k.trim())){if(!mk){mk=k;LS(K+'mkey',mk)}k='';LS(K+'gkey','')}if(k)$('#gkey').value=k;else{try{const vv=JSON.parse(localStorage.getItem('fcosta_chaves_google'))||{};if(vv.maps&&vv.maps.ok&&vv.maps.k)$('#gkey').value=vv.maps.k}catch(e){}}if(mk)$('#mkey').value=mk;$('#gkey').oninput=()=>LS(K+'gkey',val('gkey'));$('#mkey').oninput=()=>LS(K+'mkey',val('mkey'))}
 function rumo(a,b){const r=Math.PI/180,y=Math.sin((b[1]-a[1])*r)*Math.cos(b[0]*r),x=Math.cos(a[0]*r)*Math.sin(b[0]*r)-Math.sin(a[0]*r)*Math.cos(b[0]*r)*Math.cos((b[1]-a[1])*r);return(Math.atan2(y,x)/r+360)%360}
 function svFoto(){const m=$('#svMsg');m.textContent='Carregando a foto…';const im=new Image();im.crossOrigin='anonymous';
-  im.onload=()=>{SV.fonte='google';SV.im=im;$('#svImg').src=im.src;$('#svBox').style.display='';m.textContent='Rua e fachada do Street View prontas. Entram logo depois da vista aérea.';upd()};
+  im.onload=()=>{SV.fonte='google';SV.im=im;$('#svImg').src=im.src;$('#svBox').style.display='';m.textContent='Fachada do Street View pronta. Montando a caminhada até o imóvel…';upd();svCaminho()};
   im.onerror=()=>{m.textContent='A foto não carregou. Confira se a chave tem a "Street View Static API" ativada.'};
   im.src=svURL(SV.head);
   /* a rua: olhando ao longo da rua, antes de virar para a fachada */
   const ru=new Image();ru.crossOrigin='anonymous';ru.onload=()=>{SV.rua=ru;upd()};ru.onerror=()=>{SV.rua=null};ru.src=svURL(SV.head-80)}
+/* caminhada: pega as fotos do Street View ao longo da rua, de longe até a frente do imóvel */
+const lerpA=(a,b,t)=>(a+(((b-a+540)%360)-180)*t+360)%360;
+const distM=(a,b)=>Math.hypot((b[1]-a[1])*Math.cos(a[0]*Math.PI/180)*111320,(b[0]-a[0])*111320);
+async function svCaminho(){const my=++SV.tok,m=$('#svMsg');SV.walk=null;
+  if(!SV.pano||!SV.ll||!val('gkey'))return;
+  try{
+    const b0=rumo(SV.ll,[P.lat,P.lng]),off=((SV.head-b0+540)%360)-180,key=encodeURIComponent(val('gkey')),cs=Math.cos(SV.ll[0]*Math.PI/180),pts=[];
+    [1,-1].forEach(sg=>[10,20,30,40,55].forEach(dm=>{const r=(b0+90*sg)*Math.PI/180;pts.push({sg,la:SV.ll[0]+Math.cos(r)*dm/111320,ln:SV.ll[1]+Math.sin(r)*dm/(111320*cs)})}));
+    const res=await Promise.all(pts.map(p=>fetch('https://maps.googleapis.com/maps/api/streetview/metadata?source=outdoor&radius=14&location='+p.la+','+p.ln+'&key='+key).then(r=>r.json()).then(j=>j.status==='OK'?{sg:p.sg,pano:j.pano_id,ll:[j.location.lat,j.location.lng]}:null).catch(()=>null)));
+    if(my!==SV.tok)return;
+    const lado={'1':new Map(),'-1':new Map()};
+    res.filter(Boolean).forEach(o=>{if(o.pano!==SV.pano&&distM(SV.ll,o.ll)>=6)lado[o.sg].set(o.pano,o)});
+    const L=[...(lado['1'].size>=lado['-1'].size?lado['1']:lado['-1']).values()].map(o=>Object.assign(o,{d:distM(SV.ll,o.ll)})).sort((a,b)=>a.d-b.d),sel=[];let ult=0;
+    L.forEach(o=>{if(o.d-ult>=7&&sel.length<4){sel.push(o);ult=o.d}});
+    if(!sel.length){m.textContent='Fachada pronta (o Street View só tem um ponto nesta rua, então a câmera só se aproxima).';return}
+    sel.reverse();
+    const n=sel.length+1,wd=rumo(sel[0].ll,SV.ll);
+    const imgs=await Promise.all(sel.map((o,k)=>new Promise(ok=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>ok(im);im.onerror=()=>ok(null);
+      const w=.3+.7*ease(k/(n-1));im.src=svURL2(o.pano,lerpA(wd,(rumo(o.ll,[P.lat,P.lng])+off+360)%360,w))})));
+    if(my!==SV.tok)return;
+    const fr=imgs.filter(Boolean);if(!fr.length)return;
+    SV.walk=fr;m.textContent='Caminhada pronta: a câmera anda pela rua até o imóvel ('+(fr.length+1)+' pontos).';upd()
+  }catch(e){}}
 async function buscarSV(){const m=$('#svMsg');if(P.lat==null)return m.textContent='Primeiro ache o imóvel no mapa (passo 1).';if(!val('gkey'))return m.textContent='Cole a chave do Google Maps (AIza...) no campo do Google.';if(/^MLY/i.test(val('gkey').replace(/\s+/g,'')))return m.textContent='Isso é um token do Mapillary (MLY...). Cole no campo do Mapillary, acima.';if(/^AQ\./.test(val('gkey')))return m.textContent='Essa chave (AQ...) é do AI Studio e não funciona no Street View. Use a chave do Google Cloud, que começa com AIza.';
   m.textContent='Procurando a rua no Street View…';
   try{const j=await (await fetch('https://maps.googleapis.com/maps/api/streetview/metadata?source=outdoor&radius=60&location='+P.lat+','+P.lng+'&key='+encodeURIComponent(val('gkey')))).json();
     if(j.status!=='OK'){m.textContent=j.status==='ZERO_RESULTS'?'O Street View não tem foto desta rua. Use um vídeo da fachada.':'O Google recusou: '+(j.error_message||j.status)+'. Confira a chave.';return}
     SV.pano=j.pano_id;SV.ll=[j.location.lat,j.location.lng];SV.head=rumo(SV.ll,[P.lat,P.lng]);svFoto()}catch(e){m.textContent='Sem conexão com o Google. Tente de novo.'}}
 $('#bSV').onclick=buscarSV;$('#bMLY').onclick=buscarMLY;$('#svE').onclick=()=>{if(SV.fonte==='mly'&&MLY.c.length){MLY.i=(MLY.i+MLY.c.length-1)%MLY.c.length;mlyFoto();return}SV.head=(SV.head+340)%360;svFoto()};$('#svD').onclick=()=>{if(SV.fonte==='mly'&&MLY.c.length){MLY.i=(MLY.i+1)%MLY.c.length;mlyFoto();return}SV.head=(SV.head+20)%360;svFoto()};
-$('#svX').onclick=()=>{SV.im=SV.rua=null;$('#svBox').style.display='none';$('#svMsg').textContent='';upd()};
-function svQuadro(im,p,a,dir){const sw=360,sh=640,sx=140+(ease(p)-.5)*120*dir,z=1+.06*p,cw=sw/z,ch=sh/z;g.globalAlpha=a;g.drawImage(im,sx+(sw-cw)/2,(sh-ch)/2,cw,ch,0,0,W,H)}
-function cenaSV(lt,d,a){const m=SV.rua?d*.45:0;
+$('#svX').onclick=()=>{SV.im=SV.rua=SV.walk=null;SV.tok++;$('#svBox').style.display='none';$('#svMsg').textContent='';upd()};
+function svQuadro(im,p,a,dir){const sw=360,sh=640,sx=140+(ease(p)-.5)*120*dir,z=1+.2*p,cw=sw/z,ch=sh/z;g.globalAlpha=a;g.drawImage(im,sx+(sw-cw)/2,(sh-ch)/2,cw,ch,0,0,W,H)}
+function walkQuadro(im,z,a){const sw=360,sh=640,cw=sw/z,ch=sh/z;g.globalAlpha=a;g.drawImage(im,140+(sw-cw)/2,(sh-ch)/2,cw,ch,0,0,W,H)}
+function cenaSV(lt,d,a){const F=SV.walk&&SV.walk.length?SV.walk.concat([SV.im]):null;
+  if(F){/* câmera caminha: cada ponto avança um pouco e dissolve no próximo; o último (frente do imóvel) fica mais tempo e aproxima */
+    const n=F.length,wt=F.map((_,i)=>i===n-1?2.2:1),tot=wt.reduce((x,y)=>x+y,0);let acc=0,u=Math.min(.9999,lt/d)*tot,i=0;
+    while(i<n-1&&u>=acc+wt[i]){acc+=wt[i];i++}
+    const p=(u-acc)/wt[i],ult=i===n-1;
+    walkQuadro(F[i],ult?1+.32*ease(p):1+.14*p,a);
+    if(!ult&&p>.78)walkQuadro(F[i+1],1,a*(p-.78)/.22)}
+  else{const m=SV.rua?d*.45:0;
   if(SV.rua&&lt<m+X)svQuadro(SV.rua,Math.min(1,lt/(m+X)),a,-1);
-  if(!SV.rua||lt>m)svQuadro(SV.im,(lt-m)/(d-m),a*(SV.rua?Math.min(1,(lt-m)/X):1),1);
+  if(!SV.rua||lt>m)svQuadro(SV.im,(lt-m)/(d-m),a*(SV.rua?Math.min(1,(lt-m)/X):1),1)}
   sombraBaixo(a);rotuloCaps((val('tipo')||'Imóvel')+' à venda',lt,.3,d-.2,a,H*.79);if(val('bairro'))rotuloSerif(val('bairro'),lt,.3,d-.2,a,H*.79+58);
   g.globalAlpha=a*.85;g.font='400 16px '+SANS;g.fillStyle='#fff';g.textAlign='left';g.shadowColor='#000';g.shadowBlur=4;g.fillText(SV.fonte==='mly'?'Imagem: Mapillary (CC BY-SA)':'Imagem: Google Street View',18,H-20);g.shadowBlur=0}
 function segFac(){return SEG.find(s=>s.k==='fac')}
