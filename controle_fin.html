@@ -119,6 +119,9 @@ details.arq{order:-2;width:100%}
 .campo-pagar{order:3;display:flex;gap:4px}
 .pay-btn,.net-btn{border:1.5px solid var(--line);background:#fff;color:var(--muted);border-radius:10px;padding:9px 9px;font-family:inherit;font-weight:800;font-size:.72rem;cursor:pointer;white-space:nowrap}
 .pay-btn:active{background:var(--ok);color:#fff}
+.pin-btn{border:1.5px solid var(--line);background:#fff;color:var(--light);border-radius:10px;padding:9px 10px;font-family:inherit;font-size:.78rem;cursor:pointer;opacity:.55;filter:grayscale(1)}
+.campo-wrap.is-fixo .pin-btn{background:var(--gold-bg);border-color:var(--gold);opacity:1;filter:none}
+.campo-wrap.is-fixo .campo-inp{border-color:var(--gold)}
 .campo-hint{order:4;flex:1 1 100%;font-size:.72rem;font-weight:700;color:var(--sh);text-align:right;min-height:0}
 .campo-hint:empty{display:none}
 .campo-wrap>div:not([class]){order:5;flex:1 1 100%;font-size:.68rem!important;color:var(--light)!important;text-align:left!important;margin:0!important}
@@ -158,8 +161,43 @@ details.arq{order:-2;width:100%}
   .topo,details.arq,.legenda,.mes-selector,.mes-exports,.resumo{display:none!important}
   .mes-card{box-shadow:none;border:1px solid #ccc;margin-bottom:8px}
   .mes-card.recolhido{display:block!important}
-  .pay-btn,.net-btn,.btn-add-extra{display:none!important}
+  .pay-btn,.net-btn,.pin-btn,.btn-add-extra{display:none!important}
 }
+
+/* ===== VISUAL MELHORADO ===== */
+.mes-selector{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;overflow:visible;padding:10px 14px 10px;background:linear-gradient(var(--bg) 85%,rgba(243,245,248,0));}
+.mes-pill{padding:9px 0;text-align:center;font-size:.8rem;border-radius:12px;box-shadow:0 1px 2px rgba(20,33,61,.06);position:relative}
+.mes-pill.atual::after{content:"";position:absolute;top:4px;right:6px;width:6px;height:6px;border-radius:50%;background:#F6C453}
+.mes-pill.ativo{box-shadow:0 4px 12px rgba(20,33,61,.28);transform:translateY(-1px)}
+.mes-card{scroll-margin-top:112px;border:1px solid var(--line)}
+.mes-head{background:linear-gradient(135deg,#14213D,#26407A);color:#fff;border-bottom:none;padding:16px 18px}
+.mes-head-nome{font-size:1.2rem;letter-spacing:.6px;color:#fff}
+.mes-head-nome small{font-family:'Nunito',sans-serif;font-weight:700;font-size:.75rem;color:#F6C453;margin-left:8px;letter-spacing:0}
+.mes-body{padding:16px 14px}
+.mes-totais{gap:10px;margin-bottom:6px}
+.tot-card{padding:12px 6px;border:1px solid rgba(20,33,61,.06)}
+.tot-card-val{font-size:1rem}
+.sec-titulo{border:none;border-radius:10px;padding:9px 12px;margin:18px 0 4px;font-size:.78rem;letter-spacing:.6px}
+.sec-titulo.sh{background:var(--sh-bg)}.sec-titulo.ro{background:var(--ro-bg)}.sec-titulo.se{background:var(--se-bg)}
+.campo-wrap{padding:11px 4px}
+.campo-wrap:last-of-type{border-bottom:none}
+.campo-inp{border-radius:12px;background:#FAFBFD;width:92px;padding:10px 8px}
+.campo-lbl,.campo-lbl-edit{flex:1 1 0;min-width:0}
+.campo-pagar{flex:0 0 auto}
+.pay-btn,.net-btn,.pin-btn{padding:9px 8px}
+.campo-wrap{flex-wrap:wrap}
+.campo-wrap .campo-lbl,.campo-wrap .campo-lbl-edit{flex:1 1 60px}
+.campo-inp:focus{background:#fff}
+.btn-add-extra{width:100%;text-align:center;padding:10px;border-radius:12px;margin-top:10px}
+.mes-exports{background:var(--bg);border-radius:12px;padding:12px;border-top:none;margin-top:18px}
+.mes-nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+.nav-btn{flex:1;border:1.5px solid var(--line);background:#fff;color:var(--accent);border-radius:12px;padding:12px;font-family:inherit;font-weight:800;font-size:.85rem;cursor:pointer}
+.nav-btn:active{background:var(--accent);color:#fff}
+.nav-btn:disabled{opacity:.35;pointer-events:none}
+.resumo{margin-bottom:6px}
+.res-card{border-radius:14px}
+@media(max-width:380px){.mes-pill{font-size:.74rem}}
+@media print{.mes-nav{display:none!important}.mes-head{background:#fff!important;color:#000!important}.mes-head-nome{color:#000!important}}
 </style>
 <script src="fcosta-padrao.js" defer></script>
 </head>
@@ -185,7 +223,7 @@ details.arq{order:-2;width:100%}
   <button class="btn btn-ld btn-sm" onclick="document.getElementById('inp-load').click()">📂 Carregar</button>
   <input type="file" id="inp-load" accept=".json" style="display:none" onchange="carregarArquivo(event)"/>
   <button class="btn btn-yr btn-sm" onclick="exportarAnoCompleto()">📥 Exportar Ano</button>
-  <div class="file-info"><strong>Como usar:</strong> Salve como .json → leve para outro PC/celular → Carregar.</div>
+  <div class="file-info"><strong>Como usar:</strong> Salve como .json → leve para outro PC/celular → Carregar. Os valores fixados (📌) também vão no arquivo.</div>
   <div class="file-status" id="file-status"></div>
 </div></details>
 
@@ -290,6 +328,8 @@ const sergioCols=[
 // campos extras dinamicos por secao e mes
 const extraCols={sh:{},ro:{},se:{}};
 let extraCounter=0;
+let FIXOS={};      // campos fixados: chave -> {tipo}
+let _lote=false;   // true = não salvar/recalcular o ano a cada mês durante a repetição
 function getExtras(tipo,mIdx){if(!extraCols[tipo][mIdx])extraCols[tipo][mIdx]=[];return extraCols[tipo][mIdx];}
 function allColsDynamic(mIdx){
   const shE=getExtras('sh',mIdx).map(e=>({...e,cls:'sh',isShared:true,isExtra:true}));
@@ -375,8 +415,7 @@ function recalcTotals(mIdx){
   if(mro) mro.textContent=pendRo>0?`Rod: ${fmt(pendRo)}`:'';
   if(mse) mse.textContent=pendSe>0?`Sér: ${fmt(pendSe)}`:'';
 
-  recalcResumoAnual();
-  autoSaveLS();
+  if(!_lote){recalcResumoAnual();autoSaveLS();}
 }
 
 function recalcResumoAnual(){
@@ -396,6 +435,68 @@ function recalcResumoAnual(){
   document.getElementById('res-total').textContent=fmt(aRo+aSe);
 }
 
+/* ── FIXAR VALORES (repete nos meses seguintes) ── */
+function idNoMes(m,fk,tipo){
+  if(allCols.some(c=>c.id===fk)) return fk;
+  const e=getExtras(tipo,m).find(x=>(x.fk||x.id)===fk);
+  return e?e.id:null;
+}
+function criarExtraFixo(m,tipo,fk,lab){
+  extraCounter++;
+  const id=`ext_${tipo}_${m}_${Date.now().toString(36)}${extraCounter}`;
+  const label=lab||'Extra';
+  getExtras(tipo,m).push({id,label,fk});
+  const col={id,label,fk,cls:tipo,isExtra:true,isShared:tipo==='sh'};
+  const grid=document.getElementById(`card-${m}`).querySelectorAll('.campos-grid')[{sh:0,ro:1,se:2}[tipo]];
+  const campo=criarCampo(m,col,grid);
+  const btnAdd=grid.querySelector('.btn-add-extra');
+  if(btnAdd) grid.insertBefore(campo,btnAdd); else grid.appendChild(campo);
+  return id;
+}
+function propagarFixo(mIdx,fk,tipo,vazioOk){
+  if(!FIXOS[fk]) return;
+  const oid=idNoMes(mIdx,fk,tipo); if(!oid) return;
+  const v=document.getElementById(`in-${mIdx}-${oid}`)?.value||'';
+  const lblO=document.getElementById(`lbl-${mIdx}-${oid}`);
+  const lab=lblO?lblO.value:null;
+  const ehBase=allCols.some(c=>c.id===fk);
+  _lote=true;
+  try{
+    for(let m=mIdx+1;m<12;m++){
+      let did=idNoMes(m,fk,tipo);
+      if(!did&&!ehBase) did=criarExtraFixo(m,tipo,fk,lab);
+      if(!did) continue;
+      if(isPaid(m,did)) continue;            // mês já pago não é mexido
+      const inp=document.getElementById(`in-${m}-${did}`);
+      if(inp&&(v!==''||vazioOk)) inp.value=v;
+      const lblD=document.getElementById(`lbl-${m}-${did}`);
+      if(lblD&&lab!==null) lblD.value=lab;
+      recalcTotals(m);
+    }
+  }finally{_lote=false;}
+  recalcResumoAnual(); autoSaveLS();
+}
+function atualizarPins(){
+  MESES.forEach((_,m)=>{
+    allColsDynamic(m).forEach(c=>{
+      const td=document.getElementById(`td-${m}-${c.id}`);
+      if(td) td.classList.toggle('is-fixo',!!FIXOS[c.fk||c.id]);
+    });
+  });
+}
+function toggleFixo(mIdx,col){
+  const fk=col.fk||col.id, tipo=col.cls;
+  if(FIXOS[fk]){
+    delete FIXOS[fk]; atualizarPins(); autoSaveLS();
+    toast('📌 Desafixado — os meses ficam como estão');
+    return;
+  }
+  FIXOS[fk]={tipo};
+  atualizarPins();
+  propagarFixo(mIdx,fk,tipo,false);
+  toast('📌 Fixado! Valor repetido de '+MESES[mIdx]+' até DEZEMBRO');
+}
+
 /* ── TOGGLE PAGO ── */
 function togglePago(mIdx,colId){
   const td=document.getElementById(`td-${mIdx}-${colId}`);
@@ -411,6 +512,8 @@ function criarCampo(mIdx,col,gridEl){
   wrap.className=`campo-wrap ${col.cls}`;
   wrap.id=`td-${mIdx}-${col.id}`;
   wrap.style.position='relative';
+  const fk=col.fk||col.id;
+  if(FIXOS[fk]) wrap.classList.add('is-fixo');
 
   // Label editável para todos os campos (não-fixos mostram como input editável)
   const isFixed=['luz','agua','net','amil','smig','das','dasl','cser','ckat','cart','merc','diz'].includes(col.id);
@@ -427,6 +530,7 @@ function criarCampo(mIdx,col,gridEl){
     lbl.value=col.label;
     lbl.placeholder='Nome...';
     lbl.title='Clique para editar o título';
+    lbl.addEventListener('input',()=>{ if(FIXOS[fk]) propagarFixo(mIdx,fk,col.cls,false); else autoSaveLS(); });
     wrap.appendChild(lbl);
     // botão remover (só para extras, não para o "Outros" padrão)
     if(col.isExtra){
@@ -441,7 +545,7 @@ function criarCampo(mIdx,col,gridEl){
   const inp=document.createElement('input');
   inp.className='campo-inp'; inp.type='text';
   inp.id=`in-${mIdx}-${col.id}`; inp.placeholder='0,00'; inp.inputMode='decimal';
-  inp.oninput=function(){recalcTotals(mIdx);};
+  inp.oninput=function(){recalcTotals(mIdx); if(FIXOS[fk]) propagarFixo(mIdx,fk,col.cls,true);};
   wrap.appendChild(inp);
 
   // Lembrete CNPJ MEI
@@ -482,6 +586,11 @@ function criarCampo(mIdx,col,gridEl){
   const btn=document.createElement('button');
   btn.className='pay-btn'; btn.textContent='✓ Pagar';
   btn.onclick=()=>togglePago(mIdx,col.id);
+  const pin=document.createElement('button');
+  pin.className='pin-btn'; pin.textContent='📌';
+  pin.title='Fixar: repete este valor nos próximos meses';
+  pin.onclick=()=>toggleFixo(mIdx,col);
+  pagar.appendChild(pin);
   pagar.appendChild(btn); wrap.appendChild(pagar);
 
   return wrap;
@@ -499,6 +608,18 @@ function toggleNetFaltou(mIdx,colId){
 /* ── REMOVER CAMPO EXTRA ── */
 function removerExtraCampo(mIdx,col,gridEl,wrap){
   const tipo=col.cls==='sh'?'sh':col.cls==='ro'?'ro':'se';
+  const fk=col.fk||col.id;
+  if(FIXOS[fk]){
+    delete FIXOS[fk];
+    _lote=true;
+    for(let m=mIdx+1;m<12;m++){
+      const did=idNoMes(m,fk,tipo); if(!did) continue;
+      extraCols[tipo][m]=(extraCols[tipo][m]||[]).filter(e=>e.id!==did);
+      document.getElementById(`td-${m}-${did}`)?.remove();
+      recalcTotals(m);
+    }
+    _lote=false;
+  }
   extraCols[tipo][mIdx]=(extraCols[tipo][mIdx]||[]).filter(e=>e.id!==col.id);
   wrap.remove();
   recalcTotals(mIdx);
@@ -508,7 +629,7 @@ function removerExtraCampo(mIdx,col,gridEl,wrap){
 /* ── ADICIONAR CAMPO EXTRA ── */
 function adicionarExtraCampo(mIdx,tipo,gridEl){
   extraCounter++;
-  const id=`ext_${tipo}_${mIdx}_${extraCounter}`;
+  const id=`ext_${tipo}_${mIdx}_${Date.now().toString(36)}${extraCounter}`;
   const label=tipo==='sh'?'Extra (dividido)':tipo==='ro'?'Extra Rodrigo':'Extra Sérgio';
   const col={id,label,cls:tipo==='sh'?'sh':tipo==='ro'?'ro':'se',isExtra:true,isShared:tipo==='sh'};
   getExtras(tipo,mIdx).push({id,label,cls:col.cls,isShared:col.isShared});
@@ -533,7 +654,7 @@ function criarCardMes(mIdx){
   head.className='mes-head';
 
   head.innerHTML=`
-    <div class="mes-head-nome">${MESES[mIdx]}</div>
+    <div class="mes-head-nome">${MESES[mIdx]}<small>${new Date().getFullYear()}</small></div>
     <div class="mes-head-totais">
       <span class="mes-mini-tot mmt-sh" id="mmt-sh-${mIdx}"></span>
       <span class="mes-mini-tot mmt-ro" id="mmt-ro-${mIdx}"></span>
@@ -632,9 +753,17 @@ function criarCardMes(mIdx){
   `;
   body.appendChild(expWrap);
 
+  const nav=document.createElement('div');
+  nav.className='mes-nav';
+  nav.innerHTML=`<button class="nav-btn" ${mIdx===0?'disabled':''} onclick="irMes(${mIdx-1})">← ${mIdx>0?MESES[mIdx-1].slice(0,3):''}</button><button class="nav-btn" ${mIdx===11?'disabled':''} onclick="irMes(${mIdx+1})">${mIdx<11?MESES[mIdx+1].slice(0,3):''} →</button>`;
+  body.appendChild(nav);
+
   card.appendChild(body);
   return card;
 }
+
+/* ── IR PARA OUTRO MÊS ── */
+function irMes(i){ const p=document.querySelectorAll('.mes-pill')[i]; if(p) p.click(); }
 
 /* ── TOGGLE MÊS ── */
 function toggleMes(mIdx){
@@ -649,7 +778,7 @@ function buildUI(){
   MESES.forEach((m,i)=>{
     wrap.appendChild(criarCardMes(i));
     const pill=document.createElement('button');
-    pill.className='mes-pill'; pill.textContent=m.slice(0,3);
+    pill.className='mes-pill'+(i===new Date().getMonth()?' atual':''); pill.textContent=m.slice(0,3);
     pill.onclick=()=>{
       document.querySelectorAll('.mes-pill').forEach(p=>p.classList.remove('ativo'));
       pill.classList.add('ativo');
@@ -681,9 +810,10 @@ function coletarTodosDados(){
   ['sh','ro','se'].forEach(tipo=>{
     dados.extras[tipo]={};
     Object.entries(extraCols[tipo]).forEach(([mIdx,arr])=>{
-      dados.extras[tipo][mIdx]=arr.map(e=>({id:e.id,label:e.label}));
+      dados.extras[tipo][mIdx]=arr.map(e=>({id:e.id,label:e.label,fk:e.fk}));
     });
   });
+  dados.fixos=JSON.parse(JSON.stringify(FIXOS));
   MESES.forEach((_,mIdx)=>{
     dados.meses[mIdx]={nome:MESES[mIdx],cols:{}};
     // colunas base + labels editáveis
@@ -744,12 +874,13 @@ function carregarArquivo(event){
 }
 
 function aplicarDados(dados,nomeArq){
+  FIXOS=dados.fixos||{};
   // Restaurar extras primeiro
   if(dados.extras){
     ['sh','ro','se'].forEach(tipo=>{
       extraCols[tipo]={};
       Object.entries(dados.extras[tipo]||{}).forEach(([mIdx,arr])=>{
-        extraCols[tipo][mIdx]=arr.map(e=>({id:e.id,label:e.label}));
+        extraCols[tipo][mIdx]=arr.map(e=>e.fk?{id:e.id,label:e.label,fk:e.fk}:{id:e.id,label:e.label});
       });
     });
     // Rebuild UI para restaurar campos extras
@@ -773,6 +904,7 @@ function aplicarDados(dados,nomeArq){
     });
     recalcTotals(parseInt(mIdx));
   });
+  atualizarPins();
   const nomeSemExt=nomeArq.replace(/\.json$/i,'');
   document.getElementById('nome-arq').value=nomeSemExt;
   localStorage.setItem('fcosta_fin_v2',JSON.stringify(dados));
