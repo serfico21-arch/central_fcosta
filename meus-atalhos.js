@@ -1,0 +1,106 @@
+/* MEUS ATALHOS - botões mais usados, de qualquer categoria, no topo do painel.
+   Instalação: em index.html, antes de </body>:  <script src="meus-atalhos.js"></script>
+   Os atalhos ficam em localStorage ('painel_meus_atalhos'), fora dos arquivos do GitHub. */
+(function () {
+  var CHAVE = 'painel_meus_atalhos';
+  function ler() {
+    try { var l = JSON.parse(localStorage.getItem(CHAVE) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; }
+  }
+  function gravar(l) {
+    try { localStorage.setItem(CHAVE, JSON.stringify(l)); } catch (e) { alert('Não foi possível salvar o atalho neste aparelho.'); }
+    pintar();
+  }
+  /* usa a lista de ferramentas que o próprio painel já oferece */
+  function catalogo() {
+    for (var k in window) {
+      try {
+        var v = window[k];
+        if (v && typeof v.itens === 'function' && typeof v.novaArea === 'function') return v.itens();
+      } catch (e) { }
+    }
+    return null;
+  }
+  function limpo(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+  function el(tag, classe, texto) {
+    var e = document.createElement(tag);
+    if (classe) e.className = classe;
+    if (texto) e.textContent = texto;
+    return e;
+  }
+  function link(it) {
+    var a = el('a', 'ma-link', it.t);
+    a.href = /^\s*javascript:/i.test(it.h) ? '#' : it.h;
+    if (/^https?:/i.test(it.h)) { a.target = '_blank'; a.rel = 'noopener'; }
+    return a;
+  }
+  function botao(texto, rotulo, acao) {
+    var b = el('button', 'ma-b', texto);
+    b.type = 'button'; b.title = rotulo; b.setAttribute('aria-label', rotulo); b.onclick = acao;
+    return b;
+  }
+
+  var vista = document.getElementById('vista');
+  if (!vista) return;
+  var css = el('style');
+  css.textContent = '#ma{max-width:1100px;margin:12px auto;padding:0 12px}' +
+    '#ma input{width:100%;box-sizing:border-box;font:inherit;font-size:18px;padding:14px;border-radius:12px;border:2px solid var(--brand,#1d3a6e);background:transparent;color:inherit}' +
+    '.ma-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}' +
+    '.ma-c{display:flex;align-items:stretch;border:1px solid var(--brand,#1d3a6e);border-radius:12px;overflow:hidden}' +
+    '.ma-link{flex:1;padding:14px 10px;font-weight:700;color:inherit;text-decoration:none}' +
+    '.ma-b{border:0;background:transparent;color:inherit;min-width:40px;font-size:18px;cursor:pointer}';
+  document.head.appendChild(css);
+
+  var caixa = el('section'); caixa.id = 'ma';
+  var campo = el('input'); campo.type = 'search';
+  campo.placeholder = 'Procurar ferramenta (ex.: recibo, contrato)';
+  campo.setAttribute('aria-label', 'Procurar ferramenta');
+  var achados = el('div', 'ma-g'), fixos = el('div', 'ma-g');
+  caixa.appendChild(campo); caixa.appendChild(achados); caixa.appendChild(fixos);
+  vista.parentNode.insertBefore(caixa, vista);
+
+  function cartao(it) { var c = el('div', 'ma-c'); c.appendChild(link(it)); return c; }
+
+  function buscar() {
+    achados.textContent = '';
+    var q = limpo(campo.value).trim();
+    if (!q) return;
+    var todos = catalogo();
+    if (!todos) { achados.textContent = 'Não encontrei a lista de ferramentas do painel.'; return; }
+    var partes = q.split(/\s+/), vistos = {};
+    var res = todos.filter(function (it) {
+      var texto = limpo(it.t + ' ' + it.s + ' ' + it.g);
+      if (vistos[it.h] || !partes.every(function (p) { return texto.indexOf(p) > -1; })) return false;
+      return (vistos[it.h] = true);
+    }).slice(0, 12);
+    if (!res.length) achados.textContent = 'Nada encontrado. Tente outra palavra.';
+    res.forEach(function (it) {
+      var c = cartao(it), ja = ler().some(function (x) { return x.h === it.h; });
+      c.appendChild(botao(ja ? '✓' : '+', (ja ? 'Já está nos atalhos: ' : 'Fixar nos atalhos: ') + it.t, function () {
+        if (!ler().some(function (x) { return x.h === it.h; })) gravar(ler().concat({ t: it.t, h: it.h }));
+      }));
+      achados.appendChild(c);
+    });
+  }
+
+  function pintar() {
+    fixos.textContent = '';
+    var l = ler();
+    if (!l.length) fixos.textContent = 'Procure uma ferramenta e toque em + para fixar aqui.';
+    l.forEach(function (it, i) {
+      var c = cartao(it);
+      if (i) c.appendChild(botao('↑', 'Subir ' + it.t, function () {
+        var n = ler(); n.splice(i - 1, 0, n.splice(i, 1)[0]); gravar(n);
+      }));
+      c.appendChild(botao('×', 'Tirar ' + it.t, function () {
+        gravar(ler().filter(function (x) { return x.h !== it.h; }));
+      }));
+      fixos.appendChild(c);
+    });
+    buscar();
+  }
+
+  campo.addEventListener('input', buscar);
+  window.addEventListener('storage', pintar);
+  window.addEventListener('focus', pintar);
+  pintar();
+})();
