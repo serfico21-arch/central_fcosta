@@ -35,24 +35,39 @@ var S=[
 var D={};try{D=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
 function sv(){try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}}
 function J(u,o){return fetch(u,o).then(function(r){return r.json().then(function(j){return {s:r.status,j:j}})})}
-var T={
-gemini:function(k){return J('https://generativelanguage.googleapis.com/v1beta/models?key='+k).then(function(r){return r.s==200})},
-tts:function(k){return J('https://texttospeech.googleapis.com/v1/text:synthesize?key='+k,{method:'POST',body:JSON.stringify({input:{text:'ok'},voice:{languageCode:'pt-BR'},audioConfig:{audioEncoding:'MP3'}})}).then(function(r){return r.s==200})},
-vision:function(k){return J('https://vision.googleapis.com/v1/images:annotate?key='+k,{method:'POST',body:JSON.stringify({requests:[{image:{content:'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='},features:[{type:'LABEL_DETECTION'}]}]})}).then(function(r){return r.s==200})},
-translate:function(k){return J('https://translation.googleapis.com/language/translate/v2?q=casa&target=en&key='+k).then(function(r){return r.s==200})},
-youtube:function(k){return J('https://www.googleapis.com/youtube/v3/channels?part=id&forHandle=fcostacorretor&key='+k).then(function(r){return r.s==200})},
-maps:function(k){return new Promise(function(ok){var d=0,f=function(v){if(!d){d=1;ok(v)}};window.gm_authFailure=function(){f(false)};
+function E(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function why(r){var e=r&&r.j&&r.j.error,m=e?((e.message||'')+' '+(e.status||'')):'',t=m.toLowerCase();
+if(/api key not valid|api_key_invalid|invalid api key|key is invalid/.test(t))return 'chave inválida ou copiada incompleta.';
+if(/referer|referrer/.test(t))return 'o endereço deste site não está na lista de sites da chave.';
+if(/billing/.test(t))return 'o faturamento não está ativo no projeto.';
+if(/blocked|service_blocked|not authorized|disabled|has not been used|not been enabled|permission_denied|restrict/.test(t))return 'esta API não está ativada no projeto ou não está marcada na chave.';
+if(r&&r.s==429)return 'limite de uso atingido, tente mais tarde.';
+return 'o Google recusou'+(e&&e.message?': '+e.message.slice(0,110):' (erro '+(r?r.s:'?')+').')}
+function chk(r){return {ok:r.s==200,msg:r.s==200?'':why(r)}}
+function mapsJS(k){return new Promise(function(ok){var d=0,f=function(v){if(!d){d=1;ok(v)}};window.gm_authFailure=function(){f(false)};
+Array.prototype.slice.call(document.querySelectorAll('script[src*="maps.googleapis.com/maps/api/js"]')).forEach(function(x){x.remove()});try{delete window.google}catch(e){window.google=undefined}
 var s=document.createElement('script');s.src='https://maps.googleapis.com/maps/api/js?key='+k+'&loading=async&callback=__gm';s.onerror=function(){f(false)};
-window.__gm=function(){new google.maps.Geocoder().geocode({address:'Suzano SP'},function(r,st){f(st=='OK')})};document.head.appendChild(s);setTimeout(function(){f(false)},9000)})}};
+window.__gm=function(){new google.maps.Geocoder().geocode({address:'Suzano SP'},function(r,st){f(st=='OK')})};document.head.appendChild(s);setTimeout(function(){f(false)},9000)})}
+var T={
+gemini:function(k){return J('https://generativelanguage.googleapis.com/v1beta/models?key='+k).then(chk)},
+tts:function(k){return J('https://texttospeech.googleapis.com/v1/text:synthesize?key='+k,{method:'POST',body:JSON.stringify({input:{text:'ok'},voice:{languageCode:'pt-BR'},audioConfig:{audioEncoding:'MP3'}})}).then(chk)},
+vision:function(k){return J('https://vision.googleapis.com/v1/images:annotate?key='+k,{method:'POST',body:JSON.stringify({requests:[{image:{content:'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='},features:[{type:'LABEL_DETECTION'}]}]})}).then(chk)},
+translate:function(k){return J('https://translation.googleapis.com/language/translate/v2?q=casa&target=en&key='+k).then(chk)},
+youtube:function(k){return J('https://www.googleapis.com/youtube/v3/channels?part=id&forHandle=fcostacorretor&key='+k).then(chk)},
+maps:function(k){var N=[],off=function(n){return function(){N.push([n,false,'sem conexão, ou o navegador bloqueou o teste.'])}};
+var a=mapsJS(k).then(function(o){N.push(['Mapas e Geocoding',o,'a Maps JavaScript ou a Geocoding não está liberada na chave, ou o site não está na lista de sites.'])}).catch(off('Mapas e Geocoding'));
+var b=J('https://maps.googleapis.com/maps/api/streetview/metadata?source=outdoor&location=-23.5429,-46.3112&key='+k).then(function(r){var st=r.j&&r.j.status;N.push(['Street View',st=='OK'||st=='ZERO_RESULTS',why({s:r.s,j:{error:{message:(r.j&&r.j.error_message)||st||''}}})])}).catch(off('Street View'));
+var c=J('https://places.googleapis.com/v1/places:searchText',{method:'POST',headers:{'Content-Type':'application/json','X-Goog-Api-Key':k,'X-Goog-FieldMask':'places.id'},body:JSON.stringify({textQuery:'Suzano SP',maxResultCount:1})}).then(function(r){N.push(['Places',r.s==200,why(r)])}).catch(off('Places'));
+return Promise.all([a,b,c]).then(function(){var bad=N.filter(function(x){return !x[1]});return {ok:!bad.length,msg:bad.length?bad.map(function(x){return x[0]+': '+x[2]}).join(' · '):'Mapas, Geocoding, Street View e Places testados.'}})}};
 function R(){var h='';S.forEach(function(s){var v=D[s.id]||{};
 h+='<div class="c '+(v.ok===true?'ok':v.ok===false?'er':'')+'" id="c_'+s.id+'"><h2>'+s.n+'</h2><small>Serve para: '+s.u+'</small><div class="r">';
 s.ap.forEach(function(a,i){h+='<a class="b g" target="_blank" rel="noopener" href="'+a+'">'+s.al[i]+'</a><button class="g" data-cp="'+a+'">Copiar link</button>'});
-h+='<a class="b" target="_blank" rel="noopener" href="'+CR+'">Criar chave</a></div><div class="r"><input id="i_'+s.id+'" placeholder="Cole a chave aqui" value="'+(v.k||'')+'" autocomplete="off"><button class="v" data-v="'+s.id+'">Validar e salvar</button></div><div class="m '+(v.ok===true?'ok':v.ok===false?'er':'')+'" id="m_'+s.id+'">'+(v.ok===true?'✔ Chave funcionando':v.ok===false?'✖ Chave não funcionou — confira se a API está ativada e se a chave foi copiada inteira':'')+'</div></div>'});
+h+='<a class="b" target="_blank" rel="noopener" href="'+CR+'">Criar chave</a></div><div class="r"><input id="i_'+s.id+'" placeholder="Cole a chave aqui" value="'+(v.k||'')+'" autocomplete="off"><button class="v" data-v="'+s.id+'">Validar e salvar</button></div><div class="m '+(v.ok===true?'ok':v.ok===false?'er':'')+'" id="m_'+s.id+'">'+(v.ok===true?'✔ Chave funcionando'+(v.msg?' — '+E(v.msg):''):v.ok===false?'✖ '+(v.msg?E(v.msg):'Chave não funcionou — confira se a API está ativada e se a chave foi copiada inteira'):'')+'</div></div>'});
 L.innerHTML=h}
 var L=document.getElementById('L');R();
 L.onclick=function(e){var t=e.target,c=t.getAttribute('data-cp'),id=t.getAttribute('data-v');
 if(c){navigator.clipboard&&navigator.clipboard.writeText(c);t.textContent='Copiado ✔';return}
 if(id){var k=document.getElementById('i_'+id).value.trim(),m=document.getElementById('m_'+id);if(!k){m.className='m er';m.textContent='Cole a chave primeiro.';return}
 m.className='m';m.textContent='Testando no Google…';
-T[id](k).catch(function(){return false}).then(function(ok){D[id]={k:k,ok:ok};sv();R()})}};
+T[id](k).catch(function(){return {ok:false,msg:'Sem conexão, ou o navegador bloqueou o teste.'}}).then(function(r){D[id]={k:k,ok:!!(r&&r.ok),msg:(r&&r.msg)||''};sv();R()})}};
 </script></body></html>

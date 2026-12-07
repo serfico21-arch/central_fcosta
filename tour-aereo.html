@@ -381,7 +381,7 @@ async function buscarMLY(){const m=$('#svMsg');if(P.lat==null)return m.textConte
 /* ---------- fachada pelo Google Street View ---------- */
 const SV={im:null,rua:null,pano:null,head:0,ll:null};
 const svURL=h=>'https://maps.googleapis.com/maps/api/streetview?size=640x640&pano='+encodeURIComponent(SV.pano)+'&heading='+Math.round((h+360)%360)+'&fov=80&pitch=6&key='+encodeURIComponent(val('gkey'));
-{let k=LS(K+'gkey'),mk=LS(K+'mkey');if(k&&/^MLY/i.test(k.trim())){if(!mk){mk=k;LS(K+'mkey',mk)}k='';LS(K+'gkey','')}if(k)$('#gkey').value=k;if(mk)$('#mkey').value=mk;$('#gkey').oninput=()=>LS(K+'gkey',val('gkey'));$('#mkey').oninput=()=>LS(K+'mkey',val('mkey'))}
+{let k=LS(K+'gkey'),mk=LS(K+'mkey');if(k&&/^MLY/i.test(k.trim())){if(!mk){mk=k;LS(K+'mkey',mk)}k='';LS(K+'gkey','')}if(k)$('#gkey').value=k;else{try{const vv=JSON.parse(localStorage.getItem('fcosta_chaves_google'))||{};if(vv.maps&&vv.maps.ok&&vv.maps.k)$('#gkey').value=vv.maps.k}catch(e){}}if(mk)$('#mkey').value=mk;$('#gkey').oninput=()=>LS(K+'gkey',val('gkey'));$('#mkey').oninput=()=>LS(K+'mkey',val('mkey'))}
 function rumo(a,b){const r=Math.PI/180,y=Math.sin((b[1]-a[1])*r)*Math.cos(b[0]*r),x=Math.cos(a[0]*r)*Math.sin(b[0]*r)-Math.sin(a[0]*r)*Math.cos(b[0]*r)*Math.cos((b[1]-a[1])*r);return(Math.atan2(y,x)/r+360)%360}
 function svFoto(){const m=$('#svMsg');m.textContent='Carregando a foto…';const im=new Image();im.crossOrigin='anonymous';
   im.onload=()=>{SV.fonte='google';SV.im=im;$('#svImg').src=im.src;$('#svBox').style.display='';m.textContent='Rua e fachada do Street View prontas. Entram logo depois da vista aérea.';upd()};
@@ -563,7 +563,7 @@ opts('#aiEst',EST,(v,i)=>'<option value="'+i+'">'+v[0]+'</option>');
 opts('#aiRot',ROT,(v,i)=>'<option value="'+i+'">'+(i+1)+'. '+v[0]+'</option>');
 opts('#aiMus',MUS,(v,i)=>'<option value="'+i+'">'+(i+1)+'. '+v[0]+' ('+v[2]+' bpm)</option>');
 ['aiModel','aiVoz','aiEst','aiRot','aiMus'].forEach(id=>{const e=$('#'+id),v=Lg(id);if(v!==null&&[...e.options].some(o=>o.value===v))e.value=v;e.onchange=()=>Ls(id,e.value)});
-const kk=Lg('key');if(kk){$('#aiKey').value=kk;$('#aiSave').checked=true}
+const kk=Lg('key');if(kk){$('#aiKey').value=kk;$('#aiSave').checked=true}else{try{const vv=JSON.parse(localStorage.getItem('fcosta_chaves_google'))||{};if(vv.gemini&&vv.gemini.ok&&vv.gemini.k)$('#aiKey').value=vv.gemini.k}catch(e){}}
 $('#aiSave').onchange=$('#aiKey').oninput=()=>{if($('#aiSave').checked)Ls('key',key());else rmLS('tv2ai_key')};
 [['aiVv','vvV',100],['aiMv','mvV',30]].forEach(([id,lb,d])=>{const e=$('#'+id),v=Lg(id);e.value=v!==null?v:d;$('#'+lb).textContent=e.value;e.oninput=()=>{$('#'+lb).textContent=e.value;Ls(id,e.value)}});
 $('#aiDuck').checked=Lg('duck')!=='0';$('#aiDuck').onchange=e=>Ls('duck',e.target.checked?'1':'0');
