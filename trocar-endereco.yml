@@ -1,0 +1,26 @@
+name: Trocar endereco antigo
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  trocar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Trocar Pessoal por central_fcosta
+        run: |
+          git grep -Ilzi 'pessoal' -- . ':!.github' | xargs -0 -r perl -pi -e '
+            s{(serfico21-arch\.github\.io(?:/|%2F))pessoal(?![\w-])}{${1}central_fcosta}gi;
+            s{(serfico21-arch(?:/|%2F))pessoal(?![\w-])}{${1}central_fcosta}gi;
+            s{(?<![\w.])/Pessoal/}{/central_fcosta/}g;
+          '
+          echo "Arquivos alterados:"
+          git diff --stat
+          echo "Onde a palavra Pessoal ainda aparece entre aspas ou barras (conferir):"
+          git grep -nI -E "[\"'/]Pessoal[\"'/]" -- . ':!.github' | cut -c1-200 || true
+      - name: Salvar
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git diff --quiet || git commit -am "Troca endereco para central_fcosta"
+          git push
