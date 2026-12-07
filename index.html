@@ -681,6 +681,25 @@ FIM DAS MELHORIAS DE LEITURA
 .mais-tudo[open]>summary{margin-bottom:10px}
 
 .selo-versao{display:inline-flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:2px 0 4px;padding:10px 18px;border-radius:18px;border:2px solid var(--gold,#D6B266);background:color-mix(in srgb,var(--gold,#D6B266) 14%,transparent);color:var(--texto,inherit);cursor:pointer;font-family:inherit}.selo-versao small{font:700 13px/1 system-ui,Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;opacity:.8}.selo-versao b{font:800 clamp(44px,13vw,76px)/1 'Sora',system-ui,sans-serif;letter-spacing:-.03em;color:var(--gold,#D6B266)}.selo-versao span{font:600 12px/1 system-ui,Arial,sans-serif;opacity:.65}
+
+/* Cofre de acessos (Hospedagem): endereço + e-mail + senha de cada serviço, guardados só neste aparelho */
+.cf{display:flex;flex-direction:column;gap:10px;margin:0 0 16px}
+.cf-nota{margin:0;font:500 13px/1.5 'DM Sans',sans-serif;color:var(--texto-muted)}
+.cf-nota b{color:var(--tx2)}
+.cf-row{--c:var(--cy);display:flex;flex-direction:column;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.cf-top{display:flex;align-items:center;gap:12px}
+.cf-abrir{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:44px;padding:0 14px;border-radius:12px;background:var(--brand);color:var(--onbrand);font:700 14px 'DM Sans',sans-serif;text-decoration:none}
+.cf-b{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--tx2);font:600 13.5px 'DM Sans',sans-serif;cursor:pointer}
+.cf-b:hover{border-color:var(--c);color:var(--c)}
+.cf-b.ok{background:var(--brand);border-color:var(--brand);color:var(--onbrand)}
+.cf-b.ruim{color:#e5484d}
+.cf-dado{display:flex;align-items:center;gap:8px;min-width:0}
+.cf-k{flex:none;width:56px;font:500 10.5px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--texto-muted)}
+.cf-v{flex:1;min-width:0;font:500 15px 'DM Sans',sans-serif;color:var(--tx);overflow-wrap:anywhere}
+.cf-dado .cf-b{min-height:38px;padding:0 10px}
+.cf-form{display:flex;flex-direction:column;gap:10px}
+.cf-acoes{display:flex;flex-wrap:wrap;gap:8px}
+.cf-add{--c:var(--brand)}
 </style>
 </head>
 <body data-view="inicio">
@@ -912,7 +931,7 @@ var GRUPOS = {
     { id: "locacao",    n: "Locação: Recibos e Aluguéis",      i: "ti-key",              c: "--em", s: "Inquilinos, recibos, vencimentos e controle de aluguéis" },
     { id: "financas",   n: "Finanças e Metas",                 i: "ti-report-money",     c: "--or", s: "Controle financeiro, comissões e metas do mês" },
     { id: "utilidades", n: "Utilidades e Sites",               i: "ti-tool",             c: "--sk", s: "Senhas e sites" },
-    { id: "hospedagem", n: "Hospedagem e Bancos de Dados", i: "ti-database", c: "--cy", s: "GitHub, Netlify, Cloudflare, Cloudinary, Firebase e Google Cloud" },
+    { id: "hospedagem", n: "Hospedagem e Bancos de Dados", i: "ti-database", c: "--cy", s: "Cofre de acessos (e-mail e senha), GitHub, Netlify, Cloudflare, Cloudinary, Firebase, Google Cloud e Hostinger" },
     { id: "site-fcosta", n: "Endereços do Site FCosta", i: "ti-world-www", c: "--sk", s: "Todas as páginas públicas de fcostacorretor.com, app e catálogo" },
     { id: "anuncios",   n: "Publicar e Anunciar",              i: "ti-send",             c: "--am", d: "divulgacao", s: "Central do Publicador, vitrine, captação, portais e tráfego pago" },
     { id: "redes",      n: "Redes Sociais",                    i: "ti-share",            c: "--sk", d: "divulgacao", s: "WhatsApp, Facebook e automação das redes" },
@@ -1046,6 +1065,13 @@ var FERRAMENTAS = [
   {m:"corretor", g:"hospedagem", t:"Firebase — Banco do Site", s:"Banco de dados fcosta-31125", i:"ti-database", h:"https://console.firebase.google.com/project/fcosta-31125/database/fcosta-31125-default-rtdb/data", k:"firebase banco de dados realtime site"},
   {m:"corretor", g:"hospedagem", t:"Google Cloud Console", s:"Chaves de API, APIs ativas e faturamento", i:"ti-brand-google", h:"https://console.cloud.google.com/apis/credentials", k:"google cloud console chaves api faturamento"},
   {m:"corretor", g:"hospedagem", t:"Hostinger", s:"Hospedagem e e-mails do domínio", i:"ti-server", h:"https://hpanel.hostinger.com/", k:"hostinger hospedagem email dominio"},
+  {m:"corretor", g:"hospedagem", t:"Google AI Studio — chave", s:"Chave (AQ...) da voz e da música do Tour Aéreo", i:"ti-brand-google", h:"https://aistudio.google.com/apikey", k:"google ai studio chave api voz musica tour aereo gemini"},
+  {m:"corretor", g:"hospedagem", t:"Mapillary — token", s:"Token (MLY...) das fotos da rua no Tour Aéreo", i:"ti-map-pin", h:"https://www.mapillary.com/dashboard/developers", k:"mapillary token fachada rua tour aereo"},
+  {m:"corretor", g:"hospedagem", t:"Google Cloud — Street View API", s:"Ativar a Street View Static API (chave AIza...)", i:"ti-brand-google", h:"https://console.cloud.google.com/apis/library/street-view-image-backend.googleapis.com", k:"street view api google cloud chave aiza tour aereo"},
+  {m:"corretor", g:"hospedagem", t:"Site OBPC (no ar)", s:"obpcsaofernando199-sudo.github.io/Obpc", i:"ti-world", h:"https://obpcsaofernando199-sudo.github.io/Obpc/", k:"site obpc igreja no ar github pages publicado"},
+  {m:"corretor", g:"hospedagem", t:"PTAM FCosta (no ar)", s:"serfico21-arch.github.io/PTAM_FCOSTA", i:"ti-world", h:"https://serfico21-arch.github.io/PTAM_FCOSTA/", k:"ptam fcosta no ar github pages publicado"},
+  {m:"corretor", g:"hospedagem", t:"IBBC (no ar)", s:"serfico21-arch.github.io/ibbc", i:"ti-world", h:"https://serfico21-arch.github.io/ibbc/", k:"ibbc no ar github pages publicado"},
+  {m:"corretor", g:"hospedagem", t:"Apostilas CRECI (no ar)", s:"serfico21-arch.github.io/Apostilas-creci", i:"ti-world", h:"https://serfico21-arch.github.io/Apostilas-creci/", k:"apostilas creci no ar github pages publicado"},
   {m:"corretor", g:"site-fcosta", t:"Site — Comprar", s:"Imóveis à venda (FCV)", i:"ti-building-store", h:"https://fcostacorretor.com/comprar", k:"site fcostacorretor comprar venda imoveis fcv"},
   {m:"corretor", g:"site-fcosta", t:"Site — Alugar", s:"Imóveis para locação (FCA)", i:"ti-key", h:"https://fcostacorretor.com/alugar", k:"site fcostacorretor alugar locacao imoveis fca"},
   {m:"corretor", g:"site-fcosta", t:"Site — Lançamentos", s:"Empreendimentos e lançamentos (FCL)", i:"ti-building-skyscraper", h:"https://fcostacorretor.com/lancamentos", k:"site fcostacorretor lancamentos empreendimentos fcl"},
@@ -1738,6 +1764,128 @@ var FERRAMENTAS = [
       '<p class="d3-nota">Abre o WhatsApp para mandar para Status e grupos.</p>' +
       '<p class="d3-nota" style="margin-bottom:0">' + esc(nota) + '</p></div>';
   }
+  /* ═══ COFRE DE ACESSOS (Hospedagem e Bancos de Dados) ═══
+     Endereço do login + e-mail + senha de cada serviço. Fica gravado SÓ neste aparelho/navegador, no IndexedDB.
+     De propósito NÃO usa localStorage: assim nenhum script de sincronização/backup da Central copia as senhas para a nuvem.
+     Para incluir mais um serviço pronto: Ctrl+F e procure CF_SERV. */
+  var CF_SERV = [
+    { id: 'gh-site', n: 'GitHub — Site FCosta', i: 'ti-brand-github', u: 'https://github.com/login', ph: 'sergiofcostacorretor-jpg' },
+    { id: 'gh-central', n: 'GitHub — Central (Pessoal)', i: 'ti-brand-github', u: 'https://github.com/login', ph: 'serfico21-arch' },
+    { id: 'gh-obpc', n: 'GitHub — OBPC', i: 'ti-brand-github', u: 'https://github.com/login', ph: 'obpcsaofernando199-sudo' },
+    { id: 'netlify', n: 'Netlify', i: 'ti-cloud-up', u: 'https://app.netlify.com/' },
+    { id: 'cloudflare', n: 'Cloudflare', i: 'ti-cloud', u: 'https://dash.cloudflare.com/' },
+    { id: 'cloudinary', n: 'Cloudinary', i: 'ti-photo-cloud', u: 'https://console.cloudinary.com/' },
+    { id: 'fb-central', n: 'Firebase — Banco da Central', i: 'ti-database', u: 'https://console.firebase.google.com/project/fcosta2026-847c3/database/fcosta2026-847c3-default-rtdb/data' },
+    { id: 'fb-site', n: 'Firebase — Banco do Site', i: 'ti-database', u: 'https://console.firebase.google.com/project/fcosta-31125/database/fcosta-31125-default-rtdb/data' },
+    { id: 'gcloud', n: 'Google Cloud Console', i: 'ti-brand-google', u: 'https://console.cloud.google.com/apis/credentials' },
+    { id: 'aistudio', n: 'Google AI Studio', i: 'ti-brand-google', u: 'https://aistudio.google.com/apikey' },
+    { id: 'mapillary', n: 'Mapillary', i: 'ti-map-pin', u: 'https://www.mapillary.com/dashboard/developers' },
+    { id: 'hostinger', n: 'Hostinger', i: 'ti-server', u: 'https://hpanel.hostinger.com/' },
+    { id: 'site-adm', n: 'Site FCosta — Painel ADM', i: 'ti-settings', u: 'https://fcostacorretor.com/painel_adm.html' }
+  ];
+  var CF = { dados: {}, extras: [], erro: false }, cfAberto = null, cfVer = {}, cfPediuPersist = false;
+  function cfIDB(fn) {
+    return new Promise(function (res, rej) {
+      try {
+        var r = indexedDB.open('fcosta_cofre', 1);
+        r.onupgradeneeded = function () { r.result.createObjectStore('kv'); };
+        r.onerror = function () { rej(r.error); };
+        r.onsuccess = function () {
+          var db = r.result, tx = db.transaction('kv', 'readwrite'), q = fn(tx.objectStore('kv'));
+          tx.oncomplete = function () { res(q && q.result); db.close(); };
+          tx.onerror = tx.onabort = function () { rej(tx.error); db.close(); };
+        };
+      } catch (e) { rej(e); }
+    });
+  }
+  function cfCarregar() {
+    cfIDB(function (st) { return st.get('cofre'); }).then(function (v) {
+      if (v && typeof v === 'object') { CF.dados = v.dados || {}; CF.extras = Array.isArray(v.extras) ? v.extras : []; }
+      cofreRender();
+    }).catch(function () { CF.erro = true; cofreRender(); });
+  }
+  function cfSalvar() {
+    if (!cfPediuPersist && navigator.storage && navigator.storage.persist) { cfPediuPersist = true; try { navigator.storage.persist(); } catch (e) {} }
+    return cfIDB(function (st) { return st.put({ dados: CF.dados, extras: CF.extras }, 'cofre'); })
+      .then(function () { return true; })
+      .catch(function () { CF.erro = true; avisar('Este navegador não deixou gravar. Saia do modo anônimo e tente de novo.'); return false; });
+  }
+  function cfLista() { return CF_SERV.concat(CF.extras.map(function (x) { return { id: x.id, n: x.n, i: 'ti-key', u: x.u || '', custom: 1 }; })); }
+  function cfAcha(id) { var f = null; cfLista().forEach(function (x) { if (x.id === id) f = x; }); return f; }
+  function cfEnd(s) { var d = s.custom ? (CF.extras.filter(function (x) { return x.id === s.id; })[0] || {}) : (CF.dados[s.id] || {}); return d.u || s.u || ''; }
+  function cfDado(s) { return s.custom ? (CF.extras.filter(function (x) { return x.id === s.id; })[0] || {}) : (CF.dados[s.id] || {}); }
+  function cfCurto(u) { return String(u || 'sem endereço').replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, ''); }
+  function cfNorm(v) { v = String(v || '').trim(); if (!v) return ''; return /^https?:\/\//i.test(v) ? v : 'https://' + v.replace(/^\/+/, ''); }
+  function cfForm(s) {
+    var d = s ? cfDado(s) : {}, novo = !s, u = s ? cfEnd(s) : '';
+    return '<div class="cf-form">' +
+      (novo ? '<div class="campo"><label>Nome do serviço</label><input type="text" data-f="n" placeholder="Ex.: Supabase" autocomplete="off" /></div>' : '') +
+      '<div class="campo"><label>E-mail ou usuário</label><input type="text" data-f="e" value="' + esc(d.e || '') + '" placeholder="' + esc((s && s.ph) || 'seu e-mail') + '" autocomplete="off" autocapitalize="off" spellcheck="false" /></div>' +
+      '<div class="campo"><label>Senha</label><input type="password" data-f="s" value="' + esc(d.s || '') + '" autocomplete="new-password" /></div>' +
+      '<div class="campo"><label>Endereço do login</label><input type="url" data-f="u" value="' + esc(u) + '" placeholder="https://" autocapitalize="off" spellcheck="false" /></div>' +
+      '<div class="cf-acoes"><button type="button" class="cf-b ok" data-cf="salvar:' + (novo ? '_novo' : esc(s.id)) + '"><i class="ti ti-device-floppy"></i>Salvar</button>' +
+      '<button type="button" class="cf-b" data-cf="cancelar"><i class="ti ti-x"></i>Cancelar</button>' +
+      (s && (d.e || d.s || d.u || s.custom) ? '<button type="button" class="cf-b ruim" data-cf="apagar:' + esc(s.id) + '"><i class="ti ti-trash"></i>' + (s.custom ? 'Remover serviço' : 'Apagar e-mail e senha') + '</button>' : '') + '</div></div>';
+  }
+  function cfRow(s) {
+    var d = cfDado(s), u = cfEnd(s), tem = !!(d.e || d.s), h;
+    h = '<div class="cf-row" data-cfid="' + esc(s.id) + '"><div class="cf-top"><span class="ic"><i class="ti ' + esc(s.i) + '"></i></span>' +
+      '<span class="tx"><b class="t">' + esc(s.n) + '</b><small>' + esc(cfCurto(u)) + '</small></span>' +
+      (u ? '<a class="cf-abrir" href="' + esc(u) + '" target="_blank" rel="noopener"><i class="ti ti-external-link"></i>Abrir</a>' : '') + '</div>';
+    if (cfAberto === s.id) h += cfForm(s);
+    else if (tem) {
+      h += '<div class="cf-dado"><span class="cf-k">E-mail</span><span class="cf-v">' + esc(d.e || '—') + '</span>' + (d.e ? '<button type="button" class="cf-b" data-cf="copiar-e:' + esc(s.id) + '" aria-label="Copiar e-mail"><i class="ti ti-copy"></i></button>' : '') + '</div>' +
+        '<div class="cf-dado"><span class="cf-k">Senha</span><span class="cf-v">' + (d.s ? (cfVer[s.id] ? esc(d.s) : '••••••••') : '—') + '</span>' +
+        (d.s ? '<button type="button" class="cf-b" data-cf="ver:' + esc(s.id) + '" aria-label="Mostrar ou esconder a senha"><i class="ti ti-' + (cfVer[s.id] ? 'eye-off' : 'eye') + '"></i></button><button type="button" class="cf-b" data-cf="copiar-s:' + esc(s.id) + '" aria-label="Copiar senha"><i class="ti ti-copy"></i></button>' : '') + '</div>' +
+        '<div class="cf-acoes"><button type="button" class="cf-b" data-cf="editar:' + esc(s.id) + '"><i class="ti ti-pencil"></i>Editar</button></div>';
+    } else h += '<div class="cf-acoes"><button type="button" class="cf-b" data-cf="editar:' + esc(s.id) + '"><i class="ti ti-lock-plus"></i>Guardar e-mail e senha</button></div>';
+    return h + '</div>';
+  }
+  function cofreInner() {
+    var feitos = cfLista().filter(function (s) { var d = cfDado(s); return d.e || d.s; }).length;
+    return '<p class="cf-nota"><b>Cofre de acessos · ' + feitos + ' de ' + cfLista().length + ' guardados.</b> Toque em <b>Abrir</b> para ir direto ao login do serviço. Em <b>Guardar e-mail e senha</b> você preenche uma vez e fica gravado. ' +
+      'Fica só <b>neste aparelho</b> (não vai para a nuvem nem para o GitHub): em outro celular ou computador é preciso guardar de novo. Se limpar os dados do navegador, some. Quem usar o seu aparelho desbloqueado consegue ver.' +
+      (CF.erro ? ' <b style="color:#e5484d">Este navegador não está deixando gravar (modo anônimo?).</b>' : '') + '</p>' +
+      cfLista().map(function (s) { return cfRow(s); }).join('') +
+      (cfAberto === '_novo' ? '<div class="cf-row cf-add">' + cfForm(null) + '</div>' : '<button type="button" class="btn-sec" data-cf="novo"><i class="ti ti-plus"></i>Adicionar outro serviço</button>');
+  }
+  function cofreHtml() { return '<div id="cofre" class="cf">' + cofreInner() + '</div>'; }
+  function cofreRender() { var el = document.getElementById('cofre'); if (el) el.innerHTML = cofreInner(); }
+  function cfCopiar(t, ok) {
+    function velho() { var a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); avisar(ok); } catch (x) { avisar('Não consegui copiar.'); } a.remove(); }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(function () { avisar(ok); }, velho); else velho();
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-cf]'); if (!b) return;
+    var p = b.getAttribute('data-cf').split(':'), op = p[0], id = p.slice(1).join(':'), s = cfAcha(id), d = s ? cfDado(s) : {};
+    if (op === 'editar') { cfAberto = id; cofreRender(); }
+    else if (op === 'novo') { cfAberto = '_novo'; cofreRender(); }
+    else if (op === 'cancelar') { cfAberto = null; cofreRender(); }
+    else if (op === 'ver') { cfVer[id] = !cfVer[id]; cofreRender(); if (cfVer[id]) setTimeout(function () { if (cfVer[id]) { cfVer[id] = false; cofreRender(); } }, 8000); }
+    else if (op === 'copiar-e') cfCopiar(d.e || '', 'E-mail copiado.');
+    else if (op === 'copiar-s') cfCopiar(d.s || '', 'Senha copiada.');
+    else if (op === 'apagar') {
+      if (!window.confirm(s && s.custom ? 'Remover este serviço do cofre?' : 'Apagar o e-mail e a senha guardados?')) return;
+      if (s && s.custom) CF.extras = CF.extras.filter(function (x) { return x.id !== id; }); else delete CF.dados[id];
+      cfAberto = null; cfVer = {}; cfSalvar().then(function (ok) { if (ok) avisar('Apagado.'); cofreRender(); });
+    }
+    else if (op === 'salvar') {
+      var box = b.closest('.cf-row'), f = function (k) { var el = box.querySelector('[data-f="' + k + '"]'); return el ? el.value.trim() : ''; };
+      var e1 = f('e'), s1 = box.querySelector('[data-f="s"]').value, u1 = cfNorm(f('u'));
+      if (id === '_novo') {
+        var nome = f('n'); if (!nome) { avisar('Escreva o nome do serviço.'); return; }
+        CF.extras.push({ id: 'c' + Date.now(), n: nome, u: u1, e: e1, s: s1 });
+      } else if (s && s.custom) {
+        CF.extras.forEach(function (x) { if (x.id === id) { x.e = e1; x.s = s1; x.u = u1; } });
+      } else {
+        var o = { e: e1, s: s1 }; if (u1 && u1 !== s.u) o.u = u1;
+        if (!e1 && !s1 && !o.u) delete CF.dados[id]; else CF.dados[id] = o;
+      }
+      cfAberto = null; cfVer = {}; cfSalvar().then(function (ok) { if (ok) avisar('Guardado neste aparelho.'); cofreRender(); });
+    }
+  });
+  cfCarregar();
+
   function htmlMundo(m) {
     var M = MUNDOS[m], itens = ligar(todosItens()), gs = gruposDoModo(m, itens);
     var lista = itens.filter(function (i) { return i.m === m; });
@@ -1769,6 +1917,8 @@ var FERRAMENTAS = [
         html += gtitHtml(g, l.length) + '<a class="destaque" href="tour-aereo.html" style="margin-bottom:14px"><span class="dz-ic"><i class="ti ti-drone"></i></span><span class="dz-tx"><span class="dz-tag">Novo editor em destaque</span><h2>Tour Aéreo</h2>' +
           '<p>Desce do satélite até o telhado, mostra fachada e fotos, com narração, música, logo e WhatsApp</p></span><span class="dz-go"><span>Abrir</span><i class="ti ti-arrow-right"></i></span></a>' +
           (lv.length ? '<div class="lista">' + lv.map(item).join('') + '</div>' : '');
+      } else if (!g.oculta && l.length && g.id === 'hospedagem') {
+        html += gtitHtml(g, l.length) + cofreHtml() + '<div class="lista">' + l.map(item).join('') + '</div>';
       } else if (!g.oculta && l.length) html += gtitHtml(g, l.length) + '<div class="lista">' + l.map(item).join('') + '</div>';
     });
     if (!gs.length) html += '<p class="vazio">Esta aba ainda não tem categorias. Toque em <b>Editar › Nova categoria</b>.</p>';
