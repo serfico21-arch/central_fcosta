@@ -50,7 +50,7 @@
 <script src="aniversarios-igreja.js"></script>
 <script>try{document.documentElement.setAttribute('data-theme',JSON.parse(localStorage.getItem('painel_tema2'))||'light')}catch(e){}</script>
 <script>/* VERSÃO DA CENTRAL: a cada atualização do arquivo, aumente SÓ este número (ex.: 10 → 11). Ele aparece grande na tela inicial e também dispara a limpeza de cache nos aparelhos. */
-window.VERSAO_CENTRAL={n:46,d:'08/12/2026'};</script>
+window.VERSAO_CENTRAL={n:47,d:'08/12/2026'};</script>
 <style>
 :root{--bg:#1f2a3d;--card:#283550;--card2:#2e3c5b;--line:rgba(255,255,255,.13);--tx:#eef2fa;--texto-muted:#b3bfd6;--tx2:#d3dcef;--in:#1d283b;--inb:rgba(255,255,255,.2);--okbg:rgba(111,216,174,.12);--brand:#8ab4ff;--onbrand:#10203f;--cy:#6fd6e8;--em:#6fd8ae;--am:#f4cd7a;--vi:#bba8f5;--ro:#f5949f;--sk:#86b8f7;--or:#f6aa6c;--ac:var(--brand);--dock:92px;--hh:64px}
 [data-theme=light]{--bg:#f2f5fa;--card:#fff;--card2:#fff;--line:rgba(30,41,59,.1);--tx:#1e293b;--texto-muted:#64748b;--tx2:#334155;--in:#f3f6fb;--inb:rgba(30,41,59,.16);--okbg:#ecf8f2;--brand:#4c7ef3;--onbrand:#fff;--cy:#2aa6bd;--em:#2fa37a;--am:#d99a1c;--vi:#8b6fe0;--ro:#e0607a;--sk:#4c8df0;--or:#e8863a}
@@ -1045,6 +1045,7 @@ var FERRAMENTAS = [
   {m:"corretor", g:"cdhu", t:"Termo de Parcelamento e Carnê", s:"Confissão de dívida, cronograma e carnê com recibo e a sua logo", i:"ti-receipt", h:"carne-parcelamento.html", k:"carnê parcelamento termo confissão de dívida parcelas recibo quitação cdhu outros imóveis cessão compra e venda cronograma logo", b:"Novo"},
   {m:"corretor", g:"documentos", t:"Meus Documentos (Google Docs)", s:"Abrir meus arquivos no Google Docs", i:"ti-brand-google-drive", h:"https://docs.google.com/document/u/1/", k:"google docs meus documentos contratos drive"},
   {m:"corretor", g:"financas", t:"Controle Financeiro", s:"Receitas e despesas", i:"ti-report-money", h:"controle_fin.html", k:"controle financeiro receitas despesas", d:1, b:"Principal"},
+  {m:"corretor", g:"clientes", t:"WhatsApp — Respostas prontas", s:"Toque e o WhatsApp abre com o texto já escrito; textos do WhatsApp Business", i:"ti-brand-whatsapp", h:"whatsapp-respostas.html", k:"whatsapp respostas prontas rapidas mensagem pronta atendimento cliente saudacao ausencia catalogo business imovel atalho", d:1, b:"Novo"},
   {m:"corretor", g:"clientes", t:"Follow-up de Clientes", s:"Clientes, etapas, visitas, WhatsApp, e-mail e Google Agenda", i:"ti-users", h:"followup-leads.html", k:"follow-up followup clientes leads funil etapas retorno visitas agenda whatsapp email contatos", d:1, b:"Principal"},
   {m:"corretor", g:"financas", t:"Metas do Mês", s:"Leads, visitas e fechamentos", i:"ti-target-arrow", h:"metas.html", k:"metas do mês leads visitas fechamentos"},
   {m:"corretor", g:"locacao", t:"Controle de Aluguéis", s:"Locatários, recibos e vencimentos", i:"ti-key", h:"alugueis.html", k:"aluguéis locatários recibos contratos vencimento controle de aluguéis"},
@@ -1396,6 +1397,7 @@ var FERRAMENTAS = [
     "Valor por Extenso": ["Escreve o valor em letras, como se faz em contratos e recibos.", ["Digite o valor em números.", "Copie o texto por extenso.", "Cole no contrato ou recibo."], "Sempre confira se o número e o extenso batem."],
     "Simulador de Financiamento": ["Compara o financiamento pelo MCMV e pelo SBPE, com sistema Price ou SAC.", ["Informe o valor, a entrada e o prazo.", "Ajuste as taxas, se precisar.", "Veja lado a lado qual cabe melhor no bolso do cliente."], "É simulação. O banco dá o valor final."],
     "Tabela de Honorários": ["Mostra os valores de corretagem, estruturador e perícia.", ["Procure o serviço.", "Veja o valor ou a porcentagem.", "Use na conversa com o cliente."]],
+    "WhatsApp — Respostas prontas": ["Respostas prontas para os clientes. O WhatsApp abre com o texto já escrito.", ["Se quiser, digite o número e o nome do cliente.", "Toque em Mandar na resposta que quer.", "Confira no WhatsApp e aperte enviar."], "Para arrumar o WhatsApp Business (saudação, ausência, atalhos e catálogo), abra a parte de baixo da página."],
     "Link WhatsApp": ["Cria um link que abre o WhatsApp do cliente já com a mensagem pronta.", ["Digite o número com DDD.", "Escreva a mensagem.", "Copie o link ou toque para abrir."]],
     "Painel ADM do Site": ["Painel para cadastrar, editar e publicar os imóveis do seu site.", ["Toque para abrir e entre com seu e-mail e senha.", "Edite o imóvel e toque em Salvar.", "O site é atualizado sozinho em cerca de 1 minuto."]],
     "Central FCosta": ["Controle de clientes e imóveis num só lugar.", ["Cadastre o cliente ou o imóvel.", "Ligue um ao outro quando houver interesse.", "Consulte quando precisar retomar a conversa."]],
@@ -1547,6 +1549,7 @@ var FERRAMENTAS = [
     html = '';
     var mobWa = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
     html += '<a class="wa-btn" href="' + (mobWa ? 'whatsapp://send' : 'https://web.whatsapp.com') + '"' + (mobWa ? '' : ' target="_blank" rel="noopener"') + '><span class="wa-ic"><i class="ti ti-brand-whatsapp"></i></span><span class="wa-tx"><h2>WhatsApp Business</h2><p>Abrir conversas e clientes agora</p></span><span class="wa-go"><span>Abrir</span><i class="ti ti-arrow-right"></i></span></a>';
+    html += '<a class="wa-btn" href="whatsapp-respostas.html" style="margin-top:10px"><span class="wa-ic"><i class="ti ti-message-bolt"></i></span><span class="wa-tx"><h2>Respostas prontas</h2><p>Toque e o WhatsApp abre com o texto já escrito</p></span><span class="wa-go"><span>Abrir</span><i class="ti ti-arrow-right"></i></span></a>';
     html += '<button type="button" class="destaque" data-go="paineis" style="width:100%;text-align:left;font:inherit;cursor:pointer"><span class="dz-ic"><i class="ti ti-world"></i></span><span class="dz-tx"><span class="dz-tag">Meus sites</span><h2>Painéis ADM</h2>' +
       '<p>Igreja, imóveis do site (preço, descrição, vídeo) e Palavra do Pastor</p></span><span class="dz-go"><span>Abrir</span><i class="ti ti-arrow-right"></i></span></button>';
     /* Captação em destaque: manda o link "Anuncie seu imóvel" para o cliente (abre a janela de compartilhar já na captação) */
