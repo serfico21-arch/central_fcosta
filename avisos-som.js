@@ -180,9 +180,57 @@
     document.body.appendChild(w);
   }
 
-  function iniciar() { montar(); checar(); setInterval(checar, 5 * 60 * 1000); }
+  /* ═══ LIGAÇÕES DO CELULAR (dez/2026): a Central não atende ligação (site não pode).
+     Quem atende é o "Vincular ao Celular" (Phone Link) do Windows: o aviso de chamada aparece por cima da Central,
+     com som, e dá para atender ali. Aqui fica o botão 📞 que abre o app (ms-phone://) e o passo a passo. ═══ */
+  var LIG_K = 'fc_lig_auto', ehPC = !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  function abrirPhoneLink() { try { location.href = 'ms-phone://'; } catch (e) { } }
+  var cssLig = '#fc-lig{position:fixed;right:10px;bottom:calc(136px + env(safe-area-inset-bottom,0px));z-index:2147482999;width:58px;height:58px;border-radius:50%;border:0;cursor:pointer;background:#1d4ed8;color:#fff;font-size:28px;box-shadow:0 6px 18px rgba(0,0,0,.35)}';
+  function montarLig() {
+    if (!ehPC || document.getElementById('fc-lig')) return;
+    var st = document.createElement('style'); st.textContent = cssLig; document.head.appendChild(st);
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'fc-lig'; b.title = 'Ligações do celular'; b.setAttribute('aria-label', 'Ligações do celular');
+    b.textContent = '📞'; b.onclick = janelaLig; document.body.appendChild(b);
+    if (ler(LIG_K, false)) document.addEventListener('pointerdown', function um() { document.removeEventListener('pointerdown', um, true); abrirPhoneLink(); }, true);
+  }
+  function janelaLig() {
+    var auto = ler(LIG_K, false), w = document.createElement('div'); w.id = 'fc-av';
+    w.innerHTML = '<div class="cx"><h2>📞 Ligações do celular</h2>' +
+      '<p>Com o app <b>Vincular ao Celular</b> do Windows, quando o celular tocar, <b>o computador toca junto</b> e aparece um aviso por cima da Central com o nome de quem liga. É só clicar em <b>Atender</b> (fale pelo fone ou pelo microfone do computador).</p>' +
+      '<button type="button" class="bt ok" data-l="abrir">📞 Abrir o Vincular ao Celular</button>' +
+      '<button type="button" class="bt' + (auto ? ' ok' : '') + '" data-l="auto">' + (auto ? '✅ Abre junto com a Central' : '⬜ Abrir junto com a Central') + '</button>' +
+      '<p class="mu">Se o navegador perguntar "Abrir Vincular ao Celular?", marque <b>Sempre permitir</b> e clique em <b>Abrir</b>.</p>' +
+      '<details open><summary>1️⃣ Ligar uma vez só (celular Android)</summary><ol>' +
+      '<li>No computador: Iniciar › digite <b>Vincular ao Celular</b> › abra › escolha <b>Android</b>.</li>' +
+      '<li>Vai aparecer um <b>QR code</b>. No celular, abra a câmera (ou o app <b>Vincular ao Windows</b>) e aponte para ele. Aceite tudo o que pedir.</li>' +
+      '<li>No computador, clique em <b>Chamadas</b> › <b>Configurar</b> e aceite o <b>Bluetooth</b> nos dois aparelhos (aparece um número igual nos dois: confirme).</li></ol></details>' +
+      '<details><summary>2️⃣ Para NÃO desconectar</summary><ol>' +
+      '<li>No Vincular ao Celular: ⚙️ Configurações › <b>Geral</b> › ligue <b>Iniciar ao entrar no Windows</b>.</li>' +
+      '<li>No celular: Configurações › Apps › <b>Vincular ao Windows</b> › <b>Bateria</b> › <b>Sem restrições</b>.</li>' +
+      '<li>Deixe o <b>Bluetooth ligado</b> no computador e no celular, e os dois perto (até uns 10 metros).</li></ol></details>' +
+      '<details><summary>3️⃣ Para ouvir o toque</summary><ol>' +
+      '<li>No Vincular ao Celular: ⚙️ Configurações › <b>Recursos</b> › <b>Chamadas</b> › ligue <b>Mostrar notificações de chamadas</b>.</li>' +
+      '<li>No Windows: Iniciar › Configurações › Sistema › <b>Notificações</b> › <b>Vincular ao Celular</b> › ligue <b>Tocar um som</b>.</li>' +
+      '<li>Deixe o <b>volume do computador</b> ligado e o <b>Não perturbe</b> desligado.</li></ol></details>' +
+      '<details><summary>📲 Ligar para um cliente pelo computador</summary><ol>' +
+      '<li>No Vincular ao Celular, clique em <b>Chamadas</b>, procure o nome ou digite o número e clique no telefone.</li>' +
+      '<li>No Follow-up da Central, o botão <b>Ligar</b> também abre a ligação. Depois toque em <b>Já falei ✓</b> e marque a data de <b>Retornar</b>: no dia, o sino 🔔 avisa com som.</li></ol></details>' +
+      '<p class="mu">iPhone: o Vincular ao Celular também funciona, mas pede para parear de novo de vez em quando.</p>' +
+      '<p style="margin-top:16px"><button type="button" class="bt ok" data-l="fechar">Fechar</button></p></div>';
+    w.addEventListener('click', function (e) {
+      if (e.target === w) { w.remove(); return; }
+      var t = e.target.closest('[data-l]'); if (!t) return;
+      var a = t.getAttribute('data-l');
+      if (a === 'fechar') w.remove();
+      else if (a === 'abrir') abrirPhoneLink();
+      else if (a === 'auto') { gravar(LIG_K, !ler(LIG_K, false)); w.remove(); janelaLig(); }
+    });
+    document.body.appendChild(w);
+  }
+
+  function iniciar() { montar(); montarLig(); checar(); setInterval(checar, 5 * 60 * 1000); }
   window.addEventListener('storage', function (e) { if (e.key && /^(fc_aniv|fcosta_visitas|fcosta_followup_v1|mkt_fcosta|painel_tarefas)$/.test(e.key)) checar(); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) checar(); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
-  window.fcAvisos = { checar: checar, abrir: abrir };
+  window.fcAvisos = { checar: checar, abrir: abrir, ligacoes: janelaLig };
 })();
