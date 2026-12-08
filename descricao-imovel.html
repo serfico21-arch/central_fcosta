@@ -412,6 +412,7 @@ header{box-shadow:0 2px 14px -8px rgba(23,51,43,.25)}
       <div class="acoes">
         <button class="btn" onclick="gerarDescricao('curta')"><i class="ti ti-sparkles"></i>Gerar Curta</button>
         <button class="btn secundario" onclick="gerarDescricao('elaborada')"><i class="ti ti-sparkles"></i>Gerar Elaborada</button>
+        <button class="btn" id="desc-ia-btn" style="background:#1a73e8" onclick="gerarComGoogle(this)"><i class="ti ti-brand-google"></i>Escrever com IA do Google</button>
       </div>
       <div class="resultado" id="resultado-descricao" style="display:none; white-space:pre-line;"></div>
       <div class="acoes" id="acoes-descricao" style="display:none;">
@@ -553,6 +554,19 @@ function gerarDescricao(modo) {
 
 
 document.addEventListener("DOMContentLoaded",function(){});
+/* (08/12/2026) Texto feito pelo Gemini com a chave do Cofre de Chaves Google */
+function gerarComGoogle(btn) {
+  if (!window.FCG) { alert('Atualize a página e tente de novo.'); return; }
+  gerarDescricao('elaborada');
+  var base = document.getElementById('resultado-descricao').textContent, out = document.getElementById('resultado-descricao'), txt = btn.innerHTML;
+  btn.disabled = true; btn.innerHTML = '⏳ O Google está escrevendo…';
+  FCG.gemini('Você é redator de anúncios de imóveis do corretor Sérgio Costa (FCosta, CRECI-SP 294791-F), na Zona Leste de São Paulo e Suzano. ' +
+    'Escreva em português do Brasil um anúncio atraente e verdadeiro, com até 900 caracteres, com 3 a 5 emojis, frases curtas e um convite para agendar visita pelo WhatsApp (11) 99350-9109. ' +
+    'Use SÓ os dados abaixo, não invente nada (nem metragem, nem valor, nem endereço). Não use markdown nem asteriscos.\n\nDADOS:\n' + base)
+    .then(function (t) { out.textContent = t.replace(/\*\*/g, ''); out.style.display = 'block'; document.getElementById('acoes-descricao').style.display = 'flex'; })
+    .catch(function (e) { alert(e.message); })
+    .then(function () { btn.disabled = false; btn.innerHTML = txt; });
+}
 </script>
 
 <!-- fc-voltar-painel -->
@@ -560,6 +574,6 @@ document.addEventListener("DOMContentLoaded",function(){});
 <a id="fc-voltar-painel" href="index.html" aria-label="Voltar para o painel">&#8592; Voltar ao painel</a>
 <script>try{if(window.self!==window.top)document.getElementById('fc-voltar-painel').style.display='none'}catch(e){}</script>
 <!-- /fc-voltar-painel -->
-<script src="fcosta-ficha.js" defer></script>
+<script src="fcosta-google.js" defer></script><script src="fcosta-ficha.js" defer></script>
 </body>
 </html>

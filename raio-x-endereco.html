@@ -35,5 +35,5 @@ $('pt').innerHTML=a.map(function(x){return '<li><b>'+x[0]+':</b> '+(x[1].length?
 var t='📍 Localização: '+g.formatted_address+'\n\nPERTO DE TUDO:\n'+a.filter(function(x){return x[1].length}).map(function(x){return '• '+x[0]+': '+x[1].slice(0,3).join(', ')}).join('\n')+'\n\nSérgio Costa — Corretor de Imóveis\nCRECI-SP 294791-F\nWhatsApp: (11) 99350-9109';
 $('tx').value=t;$('wa').href='https://wa.me/?text='+encodeURIComponent(t)})})}
 $('cp').onclick=function(){navigator.clipboard.writeText($('tx').value);this.textContent='Copiado ✔'};
-</script><script src="fcosta-ficha.js" defer></script>
+</script><script src="fcosta-google.js" defer></script><script src="fcosta-ficha.js" defer></script>
 </body></html>
