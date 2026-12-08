@@ -1,0 +1,188 @@
+/* ═══ AVISOS COM SOM (dez/2026) ═══
+   Toca um som (e fala em voz alta) quando a Central tem algo novo, dizendo DE ONDE veio:
+   🎂 aniversário · 📅 visita hoje · 📞 cliente para retornar · 🔁 renovar Marketplace · 📝 pendência.
+   Lê os mesmos dados que as páginas já guardam neste navegador (nada vai para a internet).
+   Cada aviso toca UMA vez por dia. Sino 🔔 no canto: lista dos avisos, testar som, ligar/desligar,
+   e o passo a passo para ligar o som do WhatsApp, Messenger e Facebook (a Central não lê esses apps). */
+(function () {
+  if (window.__fcAvisos) return; window.__fcAvisos = 1;
+  var CFG_K = 'fc_avisos_cfg', TOC_K = 'fc_avisos_tocados', HIS_K = 'fc_avisos_hist';
+  function ler(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+  function gravar(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+  function lista(k) { var l = ler(k, []); return Array.isArray(l) ? l : []; }
+  function hoje() { return new Date().toLocaleDateString('sv'); }
+  function dm(s) { var p = String(s || '').slice(0, 10).split('-'); return p.length === 3 ? p[2] + '/' + p[1] : ''; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
+  function cfg() { var c = ler(CFG_K, {}); return { som: c.som !== false, voz: c.voz !== false }; }
+
+  /* Tipos de aviso: ícone, nome (de onde veio), página para abrir, som (notas em Hz) */
+  var TIPOS = {
+    aniv: { i: '🎂', n: 'Aniversário', p: 'aniversarios.html', s: [523, 659, 784, 1047] },
+    visita: { i: '📅', n: 'Visita marcada', p: 'agenda-visitas.html', s: [880, 0, 880, 0, 880] },
+    cliente: { i: '📞', n: 'Cliente para retornar', p: 'followup-leads.html', s: [660, 990] },
+    mkt: { i: '🔁', n: 'Renovar no Marketplace', p: 'marketplace.html', s: [440, 660, 440] },
+    tarefa: { i: '📝', n: 'Pendência aberta', p: '', s: [600] }
+  };
+
+  /* Junta tudo o que merece aviso hoje. id = chave única (toca uma vez por dia). */
+  function coletar() {
+    var a = [], h = hoje(), md = h.slice(5);
+    lista('fc_aniv').forEach(function (o) {
+      if (o && o.nasc && String(o.nasc).slice(5, 10) === md) a.push({ t: 'aniv', id: 'aniv|' + o.nome, txt: o.nome });
+    });
+    lista('fcosta_visitas').forEach(function (v) {
+      if (v && v.data === h) a.push({ t: 'visita', id: 'vis|' + v.cliente + '|' + (v.hora || ''), txt: v.cliente + (v.hora ? ' às ' + v.hora : '') + (v.imovel ? ' — ' + v.imovel : '') });
+    });
+    var fu = ler('fcosta_followup_v1', null), cs = fu && Array.isArray(fu.c) ? fu.c : [];
+    cs.forEach(function (c) {
+      if (!c || c.del || c.etapa === 'Fechado' || c.etapa === 'Desistiu') return;
+      if (c.visita && String(c.visita).slice(0, 10) === h) a.push({ t: 'visita', id: 'fuv|' + c.id, txt: c.nome + (String(c.visita).length > 10 ? ' às ' + String(c.visita).slice(11, 16) : '') });
+      if (c.ret && c.ret <= h) a.push({ t: 'cliente', id: 'fur|' + c.id, txt: c.nome + (c.ret < h ? ' (atrasado desde ' + dm(c.ret) + ')' : ' (hoje)') });
+    });
+    var f = ler('mkt_fcosta', {}), nm = ler('mkt_nomes', {});
+    var vel = Object.keys(f || {}).filter(function (k) { return typeof f[k] === 'number' && Date.now() - f[k] >= 7 * 864e5; });
+    if (vel.length) a.push({ t: 'mkt', id: 'mkt|' + vel.length, txt: vel.map(function (k) { return nm[k]; }).filter(Boolean).slice(0, 3).join(', ') || (vel.length + ' imóve' + (vel.length === 1 ? 'l' : 'is')) });
+    var tp = lista('painel_tarefas').filter(function (x) { return x && !x.ok; }).length;
+    if (tp) a.push({ t: 'tarefa', id: 'tar|' + tp, txt: tp + (tp === 1 ? ' coisa para fazer' : ' coisas para fazer') });
+    return a;
+  }
+
+  /* ── Som (gerado aqui, não baixa nada) ── */
+  var ctx = null, fila = [];
+  function audio() {
+    if (!ctx) { var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; ctx = new AC(); }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  function tocarNotas(notas) {
+    var c = audio(); if (!c || c.state !== 'running') return false;
+    var t = c.currentTime + 0.05;
+    notas.forEach(function (hz) {
+      if (hz) {
+        var o = c.createOscillator(), g = c.createGain();
+        o.type = 'sine'; o.frequency.value = hz;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+        o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.35);
+      }
+      t += 0.2;
+    });
+    return true;
+  }
+  function falar(txt) {
+    if (!('speechSynthesis' in window)) return;
+    try {
+      var u = new SpeechSynthesisUtterance(txt); u.lang = 'pt-BR'; u.rate = 0.95;
+      var v = speechSynthesis.getVoices().filter(function (x) { return /^pt(-|_)BR/i.test(x.lang); })[0]; if (v) u.voice = v;
+      speechSynthesis.speak(u);
+    } catch (e) { }
+  }
+  function anunciar(itens) {
+    var c = cfg(); if (!c.som || !itens.length) return true;
+    if (!tocarNotas(TIPOS[itens[0].t].s)) return false;
+    if (c.voz) {
+      var frase = itens.length === 1 ? 'Aviso da Central. ' + TIPOS[itens[0].t].n + ': ' + itens[0].txt
+        : 'Você tem ' + itens.length + ' avisos na Central. ' + itens.slice(0, 3).map(function (x) { return TIPOS[x.t].n; }).join(', ') + '.';
+      setTimeout(function () { falar(frase); }, 900);
+    }
+    return true;
+  }
+  /* Aviso do computador/celular (aparece mesmo com a Central minimizada) */
+  function avisoSistema(it) {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    var T = TIPOS[it.t], tit = T.i + ' ' + T.n + ' — Central FCosta', op = { body: it.txt, tag: it.id, icon: 'icon-192.png', renotify: true };
+    try {
+      if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.ready.then(function (r) { r.showNotification(tit, op); });
+      else new Notification(tit, op);
+    } catch (e) { }
+  }
+
+  /* ── Checar: acha o que é novo hoje, guarda no histórico e toca ── */
+  function checar() {
+    var h = hoje(), toc = ler(TOC_K, {}), novos = [];
+    if (toc.d !== h) toc = { d: h, ids: {} };
+    coletar().forEach(function (it) { if (!toc.ids[it.id]) { toc.ids[it.id] = 1; novos.push(it); } });
+    if (novos.length) {
+      var his = lista(HIS_K), agora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      novos.forEach(function (it) { his.unshift({ t: it.t, txt: it.txt, h: agora, d: h }); avisoSistema(it); });
+      gravar(HIS_K, his.slice(0, 40)); gravar(TOC_K, toc);
+      if (!anunciar(novos)) fila = fila.concat(novos); /* navegador ainda não deixou tocar: toca no 1º toque na tela */
+    }
+    atualizarSino();
+  }
+  document.addEventListener('pointerdown', function () {
+    audio();
+    if (fila.length) { var f = fila; fila = []; setTimeout(function () { anunciar(f); }, 150); }
+  }, true);
+
+  /* ── Sino 🔔 e janela ── */
+  var css = '#fc-sino{position:fixed;right:10px;bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:2147482999;width:58px;height:58px;border-radius:50%;border:0;cursor:pointer;background:#b45309;color:#fff;font-size:28px;box-shadow:0 6px 18px rgba(0,0,0,.35)}' +
+    '#fc-sino b{position:absolute;top:-4px;right:-4px;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:#dc2626;color:#fff;font:800 14px/24px system-ui,sans-serif}' +
+    '#fc-sino.off{background:#64748b}' +
+    '#fc-av{position:fixed;inset:0;z-index:2147483002;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:12px}' +
+    '#fc-av .cx{background:#fff;color:#111;max-width:560px;width:100%;max-height:92vh;overflow:auto;border-radius:20px;padding:20px;font:17px/1.45 system-ui,sans-serif}' +
+    '#fc-av h2{margin:0 0 10px;font-size:23px}#fc-av h3{margin:18px 0 8px;font-size:19px}' +
+    '#fc-av .it{display:flex;gap:12px;align-items:center;padding:12px;margin:8px 0;border-radius:14px;background:#fff7ed;border:1px solid #fed7aa;color:#111;text-decoration:none}' +
+    '#fc-av .it span:first-child{font-size:30px}#fc-av .it b{display:block;font-size:17px}#fc-av .it small{display:block;font-size:16px;color:#444}' +
+    '#fc-av button.bt{font:700 17px system-ui,sans-serif;padding:12px 16px;margin:4px 6px 4px 0;border-radius:12px;border:1px solid #cbd5e1;background:#f1f5f9;color:#111;cursor:pointer}' +
+    '#fc-av button.ok{background:#047857;color:#fff;border-color:#047857}' +
+    '#fc-av details{margin:8px 0;padding:10px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0}#fc-av summary{font-weight:800;cursor:pointer}' +
+    '#fc-av ol{padding-left:22px;margin:8px 0}#fc-av li{margin:6px 0}#fc-av .mu{color:#555;font-size:15px}';
+  function montar() {
+    if (document.getElementById('fc-sino')) return;
+    var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'fc-sino'; b.title = 'Avisos com som'; b.setAttribute('aria-label', 'Avisos com som');
+    b.innerHTML = '🔔<b hidden></b>'; b.onclick = abrir; document.body.appendChild(b);
+    atualizarSino();
+  }
+  function atualizarSino() {
+    var b = document.getElementById('fc-sino'); if (!b) return;
+    var n = coletar().length, e = b.querySelector('b');
+    e.hidden = !n; e.textContent = n; b.classList.toggle('off', !cfg().som);
+  }
+  function abrir() {
+    audio();
+    var c = cfg(), ag = coletar(), his = lista(HIS_K).slice(0, 15), perm = 'Notification' in window ? Notification.permission : 'x';
+    var w = document.createElement('div'); w.id = 'fc-av';
+    w.innerHTML = '<div class="cx"><h2>🔔 Avisos com som</h2>' +
+      '<p class="mu">A Central toca um som e fala de onde veio o aviso. Funciona com a Central aberta (pode ficar minimizada).</p>' +
+      '<h3>Agora</h3>' + (ag.length ? ag.map(function (x) { var T = TIPOS[x.t]; return '<a class="it" href="' + (T.p || '#') + '"' + (T.p ? '' : ' data-fechar="1"') + '><span>' + T.i + '</span><span><b>' + esc(T.n) + '</b><small>' + esc(x.txt) + '</small></span></a>'; }).join('') : '<p>Tudo em dia. 🙌</p>') +
+      '<h3>Ligar e desligar</h3>' +
+      '<button type="button" class="bt' + (c.som ? ' ok' : '') + '" data-a="som">' + (c.som ? '🔊 Som LIGADO' : '🔇 Som DESLIGADO') + '</button>' +
+      '<button type="button" class="bt' + (c.voz ? ' ok' : '') + '" data-a="voz">' + (c.voz ? '🗣️ Voz LIGADA' : '🤐 Voz DESLIGADA') + '</button>' +
+      '<button type="button" class="bt" data-a="teste">▶️ Testar o som</button>' +
+      (perm === 'granted' ? '<p>✅ Avisos na tela do aparelho: <b>ligados</b>.</p>' : perm === 'x' ? '' :
+        '<button type="button" class="bt ok" data-a="perm">🖥️ Ligar avisos na tela do aparelho</button><p class="mu">' + (perm === 'denied' ? 'Está bloqueado. Toque no cadeado ao lado do endereço do site › Notificações › Permitir.' : 'Depois toque em <b>Permitir</b>.') + '</p>') +
+      '<h3>Últimos avisos</h3>' + (his.length ? '<ol>' + his.map(function (x) { var T = TIPOS[x.t] || { i: '•', n: '' }; return '<li>' + T.i + ' <b>' + esc(T.n) + '</b>: ' + esc(x.txt) + ' <span class="mu">(' + dm(x.d) + ' ' + esc(x.h) + ')</span></li>'; }).join('') + '</ol>' : '<p class="mu">Nenhum ainda.</p>') +
+      '<h3>WhatsApp, Messenger e Facebook</h3>' +
+      '<p class="mu">A Central não consegue ler esses apps (a Meta não deixa). O aviso com som vem do próprio app, e ele já mostra o nome (WhatsApp, Messenger ou Facebook). Ligue assim:</p>' +
+      '<details><summary>📱 No celular</summary><ol>' +
+      '<li><b>WhatsApp</b>: ⋮ › Configurações › <b>Notificações</b> › ligue <b>Sons de conversa</b> e escolha um <b>Toque</b> para Mensagens e para Grupos.</li>' +
+      '<li><b>Messenger</b>: toque na sua foto › <b>Notificações e sons</b> › ligue tudo e o <b>Som</b>.</li>' +
+      '<li><b>Facebook</b> (curtidas e comentários): ☰ Menu › ⚙️ Configurações › <b>Notificações</b> › entre em <b>Reações</b> e <b>Comentários</b> › ligue <b>Push</b>.</li>' +
+      '<li>No aparelho: Configurações › <b>Apps</b> › WhatsApp / Messenger / Facebook › <b>Notificações</b> › ligue tudo com <b>som</b>; e em <b>Bateria</b> escolha <b>Sem restrições</b>.</li>' +
+      '<li>Dica: escolha um <b>toque diferente</b> para cada app. Assim você sabe de onde veio só pelo som.</li></ol></details>' +
+      '<details><summary>💻 No computador</summary><ol>' +
+      '<li><b>WhatsApp</b> (programa do Windows): ⚙️ Configurações › <b>Notificações</b> › ligue <b>Sons</b> e <b>Mostrar notificações</b>.</li>' +
+      '<li><b>Facebook e Messenger</b> no navegador: abra facebook.com › cadeado ao lado do endereço › <b>Notificações: Permitir</b>.</li>' +
+      '<li>No Windows: Iniciar › Configurações › Sistema › <b>Notificações</b> › ligue para o navegador e para o WhatsApp, com <b>som</b>.</li></ol></details>' +
+      '<p style="margin-top:16px"><button type="button" class="bt ok" data-a="fechar">Fechar</button></p></div>';
+    w.addEventListener('click', function (e) {
+      var t = e.target.closest('[data-a],[data-fechar]');
+      if (e.target === w) { w.remove(); return; }
+      if (!t) return;
+      var a = t.getAttribute('data-a'), k = ler(CFG_K, {});
+      if (t.hasAttribute('data-fechar')) { e.preventDefault(); w.remove(); return; }
+      if (a === 'fechar') { w.remove(); return; }
+      if (a === 'teste') { var s = cfg().som; if (!s) { k.som = true; gravar(CFG_K, k); } tocarNotas(TIPOS.visita.s); if (cfg().voz) setTimeout(function () { falar('Teste. Os avisos da Central estão funcionando.'); }, 900); if (!s) { k.som = false; gravar(CFG_K, k); } return; }
+      if (a === 'som' || a === 'voz') { k[a] = !cfg()[a]; gravar(CFG_K, k); w.remove(); atualizarSino(); abrir(); return; }
+      if (a === 'perm') { Notification.requestPermission().then(function () { w.remove(); abrir(); }); }
+    });
+    document.body.appendChild(w);
+  }
+
+  function iniciar() { montar(); checar(); setInterval(checar, 5 * 60 * 1000); }
+  window.addEventListener('storage', function (e) { if (e.key && /^(fc_aniv|fcosta_visitas|fcosta_followup_v1|mkt_fcosta|painel_tarefas)$/.test(e.key)) checar(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) checar(); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
+  window.fcAvisos = { checar: checar, abrir: abrir };
+})();
