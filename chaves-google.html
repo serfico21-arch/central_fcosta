@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><script src="nuvem-sync.js"></script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cofre de Chaves Google — FCosta</title>
 <style>
 :root{--az:#1E3A5F;--ce:#3B9BD6;--ok:#16a34a;--er:#dc2626;--bg:#f4f7fb}
@@ -16,17 +16,21 @@ input{flex:1;min-width:200px;padding:11px;border:2px solid #cbd5e1;border-radius
 </style></head><body>
 <h1>🔑 Cofre de Chaves Google Cloud</h1>
 <p class="s">Cole cada chave uma vez aqui. O botão <b>Validar</b> faz um teste de verdade no Google e diz se funciona.</p>
-<div class="p"><b>Passo 1 — assinar o Google Cloud (só uma vez):</b><br>
-1) Abra o botão abaixo e entre com seu Gmail. 2) Cadastre o cartão (o Google dá crédito de teste). 3) Crie um projeto (ex.: "fcosta"). 4) Em cada serviço abaixo: <b>Ativar</b> a API → <b>Criar chave</b> → copiar → colar aqui.
-<div class="r"><a class="b" target="_blank" rel="noopener" href="https://console.cloud.google.com/freetrial">Assinar Google Cloud</a>
-<a class="b g" target="_blank" rel="noopener" href="https://console.cloud.google.com/billing">Conferir faturamento</a></div>
-<b>Dica de segurança:</b> ao criar a chave, em "Restrições de aplicativo" escolha <i>Sites</i> e coloque seu endereço do GitHub Pages e fcostacorretor.com. Defina também um limite de gasto mensal.</div>
+<div class="p"><b>✔ Você já assinou o Google Cloud.</b> Agora é só ter a chave (começa com <b>AIza</b>).<br>
+<b>Jeito fácil:</b> use <b>uma chave só</b> para tudo. Ative as APIs abaixo (botões "Ativar") no mesmo projeto, copie a chave em <i>Credenciais</i> e cole no quadro verde.
+<div class="r"><a class="b" target="_blank" rel="noopener" href="https://console.cloud.google.com/apis/credentials">Credenciais (minhas chaves)</a>
+<a class="b g" target="_blank" rel="noopener" href="https://console.cloud.google.com/apis/dashboard">APIs ativadas</a>
+<a class="b g" target="_blank" rel="noopener" href="https://console.cloud.google.com/billing">Faturamento</a>
+<a class="b g" target="_blank" rel="noopener" href="https://console.cloud.google.com/billing/budgets">Alerta de gasto</a></div>
+<b>Segurança:</b> na chave, em "Restrições de aplicativo" escolha <i>Sites</i> e coloque <b>serfico21-arch.github.io/*</b> e <b>fcostacorretor.com/*</b>. Crie um <b>alerta de gasto</b> (ex.: R$ 50 por mês) para não ter surpresa.</div>
+<div class="c" id="c_todas" style="border-color:#16a34a"><h2>🔑 Uma chave para tudo</h2><small>Cole aqui a chave do Google Cloud. Ela é testada em todos os serviços abaixo e já fica salva em cada um.</small>
+<div class="r"><input id="i_todas" placeholder="Cole a chave AIza... aqui" autocomplete="off"><button class="v" id="b_todas">Validar em todos</button></div><div class="m" id="m_todas"></div></div>
 <div id="L"></div>
-<p class="s">As chaves ficam salvas só neste aparelho (nome: fcosta_chaves_google). As outras páginas leem daqui.</p>
+<p class="s">As chaves ficam salvas neste aparelho (nome: fcosta_chaves_google) e as outras ferramentas da Central leem daqui. Se você entrou na nuvem ☁️ da Central, elas vão <b>trancadas</b> para o seu celular também. Nunca ficam no GitHub.</p>
 <script>
 var K='fcosta_chaves_google',CR='https://console.cloud.google.com/apis/credentials',LIB='https://console.cloud.google.com/apis/library/';
 var S=[
-{id:'gemini',n:'Gemini — Inteligência Artificial',u:'Descrição de imóvel, esboço de sermão, valor do m², Bíblia Explicada, esvaziar ambiente.',ap:['https://aistudio.google.com/apikey'],al:['Abrir AI Studio (criar chave)']},
+{id:'gemini',n:'Gemini — Inteligência Artificial',u:'Descrição de imóvel, esboço de sermão, valor do m², Bíblia Explicada, esvaziar ambiente.',ap:[LIB+'generativelanguage.googleapis.com','https://aistudio.google.com/apikey'],al:['Ativar Gemini no Cloud','Ou: AI Studio']},
 {id:'maps',n:'Mapas — Maps + Geocoding + Places + Street View',u:'Raio-X do Endereço, Tour Aéreo (satélite e fachada), mapa nas páginas. Ative as 4 APIs com a mesma chave.',ap:[LIB+'maps-backend.googleapis.com',LIB+'geocoding-backend.googleapis.com',LIB+'places.googleapis.com',LIB+'street-view-image-backend.googleapis.com'],al:['1. Ativar Maps JavaScript','2. Ativar Geocoding','3. Ativar Places (New)','4. Ativar Street View Static']},
 {id:'tts',n:'Texto em Voz (Cloud Text-to-Speech)',u:'Narração dos vídeos de tour e Texto em Voz.',ap:[LIB+'texttospeech.googleapis.com'],al:['Ativar Text-to-Speech']},
 {id:'vision',n:'Vision — ler fotos e documentos',u:'Ler matrícula/IPTU fotografados e reconhecer ambientes nas fotos.',ap:[LIB+'vision.googleapis.com'],al:['Ativar Vision']},
@@ -65,6 +69,14 @@ s.ap.forEach(function(a,i){h+='<a class="b g" target="_blank" rel="noopener" hre
 h+='<a class="b" target="_blank" rel="noopener" href="'+CR+'">Criar chave</a></div><div class="r"><input id="i_'+s.id+'" placeholder="Cole a chave aqui" value="'+(v.k||'')+'" autocomplete="off"><button class="v" data-v="'+s.id+'">Validar e salvar</button></div><div class="m '+(v.ok===true?'ok':v.ok===false?'er':'')+'" id="m_'+s.id+'">'+(v.ok===true?'✔ Chave funcionando'+(v.msg?' — '+E(v.msg):''):v.ok===false?'✖ '+(v.msg?E(v.msg):'Chave não funcionou — confira se a API está ativada e se a chave foi copiada inteira'):'')+'</div></div>'});
 L.innerHTML=h}
 var L=document.getElementById('L');R();
+document.getElementById('b_todas').onclick=function(){var k=document.getElementById('i_todas').value.trim(),m=document.getElementById('m_todas'),b=this;
+if(!/^AIza/.test(k)){m.className='m er';m.textContent='Cole a chave que começa com AIza.';return}
+b.disabled=true;m.className='m';var ok=[],no=[],i=0;
+(function prox(){if(i>=S.length){b.disabled=false;R();m.className='m '+(no.length?'er':'ok');
+m.textContent=(ok.length?'✔ Funcionando: '+ok.join(', ')+'. ':'')+(no.length?'✖ Falta ativar: '+no.join(', ')+' (veja o aviso vermelho em cada um).':'Tudo pronto!');return}
+var s=S[i++];m.textContent='Testando '+s.n.split(' —')[0]+'… ('+i+' de '+S.length+')';
+T[s.id](k).catch(function(){return {ok:false,msg:'Sem conexão, ou o navegador bloqueou o teste.'}}).then(function(r){var v=!!(r&&r.ok);
+var a=D[s.id];if(v||!(a&&a.ok)){D[s.id]={k:k,ok:v,msg:(r&&r.msg)||''};sv()}(v?ok:no).push(s.n.split(' —')[0].split(' (')[0]);prox()})})()};
 L.onclick=function(e){var t=e.target,c=t.getAttribute('data-cp'),id=t.getAttribute('data-v');
 if(c){navigator.clipboard&&navigator.clipboard.writeText(c);t.textContent='Copiado ✔';return}
 if(id){var k=document.getElementById('i_'+id).value.trim(),m=document.getElementById('m_'+id);if(!k){m.className='m er';m.textContent='Cole a chave primeiro.';return}

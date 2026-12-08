@@ -50,7 +50,7 @@
 <script src="aniversarios-igreja.js"></script>
 <script>try{document.documentElement.setAttribute('data-theme',JSON.parse(localStorage.getItem('painel_tema2'))||'light')}catch(e){}</script>
 <script>/* VERSÃO DA CENTRAL: a cada atualização do arquivo, aumente SÓ este número (ex.: 10 → 11). Ele aparece grande na tela inicial e também dispara a limpeza de cache nos aparelhos. */
-window.VERSAO_CENTRAL={n:39,d:'08/12/2026'};</script>
+window.VERSAO_CENTRAL={n:40,d:'08/12/2026'};</script>
 <style>
 :root{--bg:#1f2a3d;--card:#283550;--card2:#2e3c5b;--line:rgba(255,255,255,.13);--tx:#eef2fa;--texto-muted:#b3bfd6;--tx2:#d3dcef;--in:#1d283b;--inb:rgba(255,255,255,.2);--okbg:rgba(111,216,174,.12);--brand:#8ab4ff;--onbrand:#10203f;--cy:#6fd6e8;--em:#6fd8ae;--am:#f4cd7a;--vi:#bba8f5;--ro:#f5949f;--sk:#86b8f7;--or:#f6aa6c;--ac:var(--brand);--dock:92px;--hh:64px}
 [data-theme=light]{--bg:#f2f5fa;--card:#fff;--card2:#fff;--line:rgba(30,41,59,.1);--tx:#1e293b;--texto-muted:#64748b;--tx2:#334155;--in:#f3f6fb;--inb:rgba(30,41,59,.16);--okbg:#ecf8f2;--brand:#4c7ef3;--onbrand:#fff;--cy:#2aa6bd;--em:#2fa37a;--am:#d99a1c;--vi:#8b6fe0;--ro:#e0607a;--sk:#4c8df0;--or:#e8863a}
@@ -1053,17 +1053,21 @@ var FERRAMENTAS = [
   {m:"corretor", g:"hospedagem", t:"Repositórios — Central", s:"Todos os repositórios da conta serfico21-arch", i:"ti-brand-github", h:"https://github.com/serfico21-arch?tab=repositories", k:"repositorios github central pessoal lista", d:1},
   {m:"corretor", g:"hospedagem", t:"Repositórios — OBPC", s:"Todos os repositórios da conta obpcsaofernando199-sudo", i:"ti-brand-github", h:"https://github.com/obpcsaofernando199-sudo?tab=repositories", k:"repositorios github obpc igreja lista"},
   {m:"corretor", g:"hospedagem", t:"Subir arquivos — Site FCosta", s:"Abre direto a tela de enviar arquivos no fcostacorrigido", i:"ti-brand-github", h:"https://github.com/sergiofcostacorretor-jpg/fcostacorrigido/upload/main", k:"subir upload arquivos github site fcosta corrigido"},
-  {m:"corretor", g:"hospedagem", t:"Subir arquivos — Central", s:"Abre direto a tela de enviar arquivos no Pessoal", i:"ti-brand-github", h:"https://github.com/serfico21-arch/central_fcosta/upload/main", k:"subir upload arquivos github central pessoal"},
+  {m:"corretor", g:"hospedagem", t:"Subir arquivos — Central", s:"Abre direto a tela de enviar arquivos no central_fcosta", i:"ti-brand-github", h:"https://github.com/serfico21-arch/central_fcosta/upload/main", k:"subir upload arquivos github central pessoal"},
   {m:"corretor", g:"hospedagem", t:"GitHub — Site FCosta", s:"Repositório fcostacorrigido (site público fcostacorretor.com e painel ADM)", i:"ti-brand-github", h:"https://github.com/sergiofcostacorretor-jpg/fcostacorrigido", k:"github repositorio site fcosta corretor codigo"},
-  {m:"corretor", g:"hospedagem", t:"GitHub — Central (Pessoal)", s:"Repositório desta Central FCosta", i:"ti-brand-github", h:"https://github.com/serfico21-arch/central_fcosta", k:"github repositorio central pessoal painel"},
+  {m:"corretor", g:"hospedagem", t:"GitHub — Central (Pessoal)", s:"Repositório desta Central FCosta (central_fcosta)", i:"ti-brand-github", h:"https://github.com/serfico21-arch/central_fcosta", k:"github repositorio central pessoal painel"},
   {m:"corretor", g:"hospedagem", t:"GitHub — Site OBPC", s:"Repositório do site da igreja", i:"ti-brand-github", h:"https://github.com/obpcsaofernando199-sudo/Obpc", k:"github repositorio obpc igreja"},
   {m:"corretor", g:"hospedagem", t:"Central no ar (GitHub Pages)", s:"Endereço publicado desta Central", i:"ti-world", h:"https://serfico21-arch.github.io/central_fcosta/index.html", k:"github pages endereco publicado central"},
-  {m:"corretor", g:"hospedagem", t:"Netlify", s:"Funções, chaves de ambiente e deploys", i:"ti-cloud-up", h:"https://app.netlify.com/", k:"netlify deploy funcoes variaveis chave chatbot whatsapp"},
+  {m:"corretor", g:"hospedagem", t:"Netlify", s:"Funções, chaves de ambiente e deploys", i:"ti-cloud-up", h:"https://app.netlify.com/sites/spontaneous-arithmetic-6c7a53/overview", k:"netlify deploy funcoes variaveis chave chatbot whatsapp"},
   {m:"corretor", g:"hospedagem", t:"Cloudflare", s:"Domínio, DNS e proteção do site", i:"ti-cloud", h:"https://dash.cloudflare.com/", k:"cloudflare dns dominio protecao"},
   {m:"corretor", g:"hospedagem", t:"Cloudinary", s:"Banco de fotos e vídeos dos imóveis", i:"ti-photo-cloud", h:"https://console.cloudinary.com/", k:"cloudinary fotos imagens banco midia imoveis"},
   {m:"corretor", g:"hospedagem", t:"Firebase — Banco da Central", s:"Banco de dados fcosta2026-847c3 (imóveis do painel)", i:"ti-database", h:"https://console.firebase.google.com/project/fcosta2026-847c3/database/fcosta2026-847c3-default-rtdb/data", k:"firebase banco de dados realtime imoveis painel"},
   {m:"corretor", g:"hospedagem", t:"Firebase — Banco do Site", s:"Banco de dados fcosta-31125", i:"ti-database", h:"https://console.firebase.google.com/project/fcosta-31125/database/fcosta-31125-default-rtdb/data", k:"firebase banco de dados realtime site"},
   {m:"corretor", g:"hospedagem", t:"Google Cloud Console", s:"Chaves de API, APIs ativas e faturamento", i:"ti-brand-google", h:"https://console.cloud.google.com/apis/credentials", k:"google cloud console chaves api faturamento"},
+  {m:"corretor", g:"hospedagem", t:"Supabase — Fotos antigas", s:"Projeto rqqdeurrxwvkeiaefuws (fotos antigas do site)", i:"ti-database", h:"https://supabase.com/dashboard/project/rqqdeurrxwvkeiaefuws", k:"supabase banco fotos antigas site"},
+  {m:"corretor", g:"hospedagem", t:"Firebase — Logins do Painel ADM", s:"Quem pode entrar no Painel ADM e na nuvem da Central", i:"ti-users", h:"https://console.firebase.google.com/project/fcosta2026-847c3/authentication/users", k:"firebase login usuarios senha painel adm"},
+  {m:"corretor", g:"hospedagem", t:"Google Play Console", s:"App FCosta na loja do Google", i:"ti-brand-google-play", h:"https://play.google.com/console", k:"google play console app loja android"},
+  {m:"corretor", g:"hospedagem", t:"Chaves Google (Cloud)", s:"Chave do Google Cloud (Gemini, Mapas, Voz, Vision...) testada e salva", i:"ti-key", h:"chaves-google.html", k:"chave google cloud api cofre gemini maps voz"},
   {m:"corretor", g:"hospedagem", t:"Hostinger", s:"Hospedagem e e-mails do domínio", i:"ti-server", h:"https://hpanel.hostinger.com/", k:"hostinger hospedagem email dominio"},
   {m:"corretor", g:"hospedagem", t:"Google AI Studio — chave", s:"Chave (AQ...) da voz e da música do Tour Aéreo", i:"ti-brand-google", h:"https://aistudio.google.com/apikey", k:"google ai studio chave api voz musica tour aereo gemini"},
   {m:"corretor", g:"hospedagem", t:"Mapillary — token", s:"Token (MLY...) das fotos da rua no Tour Aéreo", i:"ti-map-pin", h:"https://www.mapillary.com/dashboard/developers", k:"mapillary token fachada rua tour aereo"},
@@ -1770,18 +1774,22 @@ var FERRAMENTAS = [
      Para incluir mais um serviço pronto: Ctrl+F e procure CF_SERV. */
   var CF_SERV = [
     { id: 'gh-site', n: 'GitHub — Site FCosta', i: 'ti-brand-github', u: 'https://github.com/login', ph: 'sergiofcostacorretor-jpg' },
-    { id: 'gh-central', n: 'GitHub — Central (Pessoal)', i: 'ti-brand-github', u: 'https://github.com/login', ph: 'serfico21-arch' },
+    { id: 'gh-central', n: 'GitHub — Central FCosta', i: 'ti-brand-github', u: 'https://github.com/login', ph: 'serfico21-arch' },
     { id: 'gh-obpc', n: 'GitHub — OBPC', i: 'ti-brand-github', u: 'https://github.com/login', ph: 'obpcsaofernando199-sudo' },
-    { id: 'netlify', n: 'Netlify', i: 'ti-cloud-up', u: 'https://app.netlify.com/' },
+    { id: 'netlify', n: 'Netlify', i: 'ti-cloud-up', u: 'https://app.netlify.com/sites/spontaneous-arithmetic-6c7a53/overview' },
     { id: 'cloudflare', n: 'Cloudflare', i: 'ti-cloud', u: 'https://dash.cloudflare.com/' },
     { id: 'cloudinary', n: 'Cloudinary', i: 'ti-photo-cloud', u: 'https://console.cloudinary.com/' },
     { id: 'fb-central', n: 'Firebase — Banco da Central', i: 'ti-database', u: 'https://console.firebase.google.com/project/fcosta2026-847c3/database/fcosta2026-847c3-default-rtdb/data' },
+    { id: 'fb-login', n: 'Firebase — Logins do Painel ADM', i: 'ti-users', u: 'https://console.firebase.google.com/project/fcosta2026-847c3/authentication/users' },
+    { id: 'supabase', n: 'Supabase — Fotos antigas do site', i: 'ti-database', u: 'https://supabase.com/dashboard/project/rqqdeurrxwvkeiaefuws' },
     { id: 'fb-site', n: 'Firebase — Banco do Site', i: 'ti-database', u: 'https://console.firebase.google.com/project/fcosta-31125/database/fcosta-31125-default-rtdb/data' },
     { id: 'gcloud', n: 'Google Cloud Console', i: 'ti-brand-google', u: 'https://console.cloud.google.com/apis/credentials' },
     { id: 'aistudio', n: 'Google AI Studio', i: 'ti-brand-google', u: 'https://aistudio.google.com/apikey' },
     { id: 'mapillary', n: 'Mapillary', i: 'ti-map-pin', u: 'https://www.mapillary.com/dashboard/developers' },
+    { id: 'gplay', n: 'Google Play Console (app FCosta)', i: 'ti-brand-google-play', u: 'https://play.google.com/console' },
+    { id: 'meta', n: 'Meta Business Suite', i: 'ti-brand-meta', u: 'https://business.facebook.com/' },
     { id: 'hostinger', n: 'Hostinger', i: 'ti-server', u: 'https://hpanel.hostinger.com/' },
-    { id: 'site-adm', n: 'Site FCosta — Painel ADM', i: 'ti-settings', u: 'https://fcostacorretor.com/painel_adm.html' }
+    { id: 'site-adm', n: 'Site FCosta — Painel ADM', i: 'ti-settings', u: 'https://fcostacorretor.com/painel_adm' }
   ];
   var CF = { dados: {}, extras: [], erro: false }, cfAberto = null, cfVer = {}, cfPediuPersist = false;
   function cfIDB(fn) {
@@ -1831,7 +1839,7 @@ var FERRAMENTAS = [
     var d = cfDado(s), u = cfEnd(s), tem = !!(d.e || d.s), h;
     h = '<div class="cf-row" data-cfid="' + esc(s.id) + '"><div class="cf-top"><span class="ic"><i class="ti ' + esc(s.i) + '"></i></span>' +
       '<span class="tx"><b class="t">' + esc(s.n) + '</b><small>' + esc(cfCurto(u)) + '</small></span>' +
-      (u ? '<a class="cf-abrir" href="' + esc(u) + '" target="_blank" rel="noopener"><i class="ti ti-external-link"></i>Abrir</a>' : '') + '</div>';
+      (u ? '<a class="cf-abrir" data-cfabrir="' + esc(s.id) + '" href="' + esc(u) + '" target="_blank" rel="noopener"><i class="ti ti-external-link"></i>Abrir</a>' : '') + '</div>';
     if (cfAberto === s.id) h += cfForm(s);
     else if (tem) {
       h += '<div class="cf-dado"><span class="cf-k">E-mail</span><span class="cf-v">' + esc(d.e || '—') + '</span>' + (d.e ? '<button type="button" class="cf-b" data-cf="copiar-e:' + esc(s.id) + '" aria-label="Copiar e-mail"><i class="ti ti-copy"></i></button>' : '') + '</div>' +
@@ -1844,7 +1852,8 @@ var FERRAMENTAS = [
   function cofreInner() {
     var feitos = cfLista().filter(function (s) { var d = cfDado(s); return d.e || d.s; }).length;
     return '<p class="cf-nota"><b>Cofre de acessos · ' + feitos + ' de ' + cfLista().length + ' guardados.</b> Toque em <b>Abrir</b> para ir direto ao login do serviço. Em <b>Guardar e-mail e senha</b> você preenche uma vez e fica gravado. ' +
-      'Fica só <b>neste aparelho</b> (não vai para a nuvem nem para o GitHub): em outro celular ou computador é preciso guardar de novo. Se limpar os dados do navegador, some. Quem usar o seu aparelho desbloqueado consegue ver.' +
+      'Fica só <b>neste aparelho</b> (não vai para a nuvem nem para o GitHub): em outro celular ou computador é preciso guardar de novo. Se limpar os dados do navegador, some. Quem usar o seu aparelho desbloqueado consegue ver. ' +
+      '<b>Para não digitar mais nada:</b> no site do serviço, entre uma vez e, quando o Chrome perguntar <b>"Salvar senha?"</b>, toque em <b>Salvar</b>. Nas próximas vezes o Chrome preenche sozinho, no PC e no celular (mesma conta Google). Se ele não perguntar: Chrome › ⋮ › Senhas e preenchimento automático › Gerenciador de senhas do Google › Configurações › ligar <b>Oferecer para salvar senhas</b> e <b>Login automático</b>.' +
       (CF.erro ? ' <b style="color:#e5484d">Este navegador não está deixando gravar (modo anônimo?).</b>' : '') + '</p>' +
       cfLista().map(function (s) { return cfRow(s); }).join('') +
       (cfAberto === '_novo' ? '<div class="cf-row cf-add">' + cfForm(null) + '</div>' : '<button type="button" class="btn-sec" data-cf="novo"><i class="ti ti-plus"></i>Adicionar outro serviço</button>');
@@ -1856,6 +1865,8 @@ var FERRAMENTAS = [
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(function () { avisar(ok); }, velho); else velho();
   }
   document.addEventListener('click', function (e) {
+    var ab = e.target.closest('[data-cfabrir]');
+    if (ab) { var sa = cfAcha(ab.getAttribute('data-cfabrir')), da = sa ? cfDado(sa) : {}; if (da.e) cfCopiar(da.e, 'E-mail copiado. No login, toque no campo e escolha Colar.'); return; }
     var b = e.target.closest('[data-cf]'); if (!b) return;
     var p = b.getAttribute('data-cf').split(':'), op = p[0], id = p.slice(1).join(':'), s = cfAcha(id), d = s ? cfDado(s) : {};
     if (op === 'editar') { cfAberto = id; cofreRender(); }
