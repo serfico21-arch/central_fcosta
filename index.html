@@ -50,7 +50,7 @@
 <script src="aniversarios-igreja.js"></script>
 <script>try{document.documentElement.setAttribute('data-theme',JSON.parse(localStorage.getItem('painel_tema2'))||'light')}catch(e){}</script>
 <script>/* VERSÃO DA CENTRAL: a cada atualização do arquivo, aumente SÓ este número (ex.: 10 → 11). Ele aparece grande na tela inicial e também dispara a limpeza de cache nos aparelhos. */
-window.VERSAO_CENTRAL={n:44,d:'08/12/2026'};</script>
+window.VERSAO_CENTRAL={n:45,d:'08/12/2026'};</script>
 <style>
 :root{--bg:#1f2a3d;--card:#283550;--card2:#2e3c5b;--line:rgba(255,255,255,.13);--tx:#eef2fa;--texto-muted:#b3bfd6;--tx2:#d3dcef;--in:#1d283b;--inb:rgba(255,255,255,.2);--okbg:rgba(111,216,174,.12);--brand:#8ab4ff;--onbrand:#10203f;--cy:#6fd6e8;--em:#6fd8ae;--am:#f4cd7a;--vi:#bba8f5;--ro:#f5949f;--sk:#86b8f7;--or:#f6aa6c;--ac:var(--brand);--dock:92px;--hh:64px}
 [data-theme=light]{--bg:#f2f5fa;--card:#fff;--card2:#fff;--line:rgba(30,41,59,.1);--tx:#1e293b;--texto-muted:#64748b;--tx2:#334155;--in:#f3f6fb;--inb:rgba(30,41,59,.16);--okbg:#ecf8f2;--brand:#4c7ef3;--onbrand:#fff;--cy:#2aa6bd;--em:#2fa37a;--am:#d99a1c;--vi:#8b6fe0;--ro:#e0607a;--sk:#4c8df0;--or:#e8863a}
@@ -1909,6 +1909,16 @@ var FERRAMENTAS = [
 
   function htmlMundo(m) {
     var M = MUNDOS[m], itens = ligar(todosItens()), gs = gruposDoModo(m, itens);
+    /* (08/12/2026) Botão de categoria da Início: mostra SÓ aquela categoria, como uma página própria */
+    if (soCat && !edicao) {
+      var gx = gs.filter(function (g) { return g.mo + '|' + g.id === soCat; })[0];
+      if (gx) {
+        var lx = itens.filter(function (i) { return i._g === gx; }).sort(porNome);
+        return '<button type="button" class="btn-sec" data-go="inicio" style="margin:4px 0 6px"><i class="ti ti-arrow-left"></i>Voltar para a Início</button>' +
+          gtitHtml(gx, lx.length) + (gx.id === 'hospedagem' ? cofreHtml() : '') + '<div class="lista">' + lx.map(item).join('') + '</div>' +
+          '<button type="button" class="btn-sec" data-go="' + esc(m) + '" style="margin-top:14px"><i class="ti ti-layout-grid"></i>Ver a aba ' + esc(M.n) + ' inteira</button>';
+      }
+    }
     var lista = itens.filter(function (i) { return i.m === m; });
     var cab = '<section class="mhead" style="--c:var(' + M.c + ')"><span class="mh-ic' + (m === 'corretor' ? ' logo' : '') + '">' + (m === 'corretor' ? '<img src="' + logoSrc() + '" alt="FCosta" />' : '<i class="ti ' + esc(M.i) + '"></i>') + '</span><div><small class="nivel">Aba</small><h1>' + esc(M.n) + '<button type="button" class="lapis" data-ed="nome-m:' + esc(m) + '" title="Mudar o nome desta aba" aria-label="Renomear a aba ' + esc(M.n) + '"><i class="ti ti-pencil"></i></button></h1><p>' + esc(M.d) + '</p></div>' +
       '<button type="button" class="btn-mini" data-ed="toggle"><i class="ti ti-' + (edicao ? 'check' : 'edit') + '"></i>' + (edicao ? 'Pronto' : 'Editar') + '</button></section>';
@@ -2110,6 +2120,7 @@ var FERRAMENTAS = [
     vistaEl.innerHTML = (modo === 'inicio' || modo === 'pastor' ? '' : anivHojeHtml() + mktRenovarHtml()) + (modo === 'inicio' ? htmlInicio() : modo === 'controle' ? htmlControle() : modo === 'favoritos' ? htmlFavoritos() : modo === 'mapa' ? htmlMapa() : modo === 'sumario' ? htmlSumario() : modo === 'redes' ? htmlRedes() : modo === 'paineis' ? htmlPaineis() : htmlMundo(modo));
     if (modo === 'controle' && ctAba === 'sites') setTimeout(function () { ctTestarSites(); }, 60);
   }
+  var soCat = null;
   function homeCats() { var l = lerStorage('painel_home_cats', []); return Array.isArray(l) ? l : []; }
   document.addEventListener('click', function (e) {
     var pn = e.target.closest('[data-pin]'), gc = e.target.closest('[data-gocat]');
@@ -2122,12 +2133,11 @@ var FERRAMENTAS = [
       var k2 = gc.getAttribute('data-gocat'), g = GRP.filter(function (x) { return x.mo + '|' + x.id === k2; })[0];
       if (!g) return;
       [].forEach.call(document.querySelectorAll('dialog[open]'), fecharDlg);
-      aplicarModo(g.m);
-      setTimeout(function () { var el = document.getElementById('cat-' + slug(g.mo + '-' + g.id)); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120);
+      aplicarModo(g.m); soCat = k2; render(); window.scrollTo(0, 0);
     }
   });
   function aplicarModo(m) {
-    modo = m; gravarStorage('painel_vista', m);
+    soCat = null; modo = m; gravarStorage('painel_vista', m);
     aba = null;
     render(); window.scrollTo(0, 0);
   }
