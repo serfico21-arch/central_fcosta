@@ -47,14 +47,25 @@
     '.ma-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}' +
     '.ma-c{display:flex;align-items:stretch;border:1px solid var(--brand,#1d3a6e);border-radius:12px;overflow:hidden}' +
     '.ma-link{flex:1;padding:14px 10px;font-weight:700;color:inherit;text-decoration:none}' +
-    '.ma-b{border:0;background:transparent;color:inherit;min-width:40px;font-size:18px;cursor:pointer}';
+    '.ma-b{border:0;background:transparent;color:inherit;min-width:40px;font-size:18px;cursor:pointer}' +
+    /* (08/12/2026) atalhos FIXADOS com a mesma cara dos botões grandes da Início */
+    '.ma-fix{grid-template-columns:repeat(4,1fr);gap:12px}' +
+    '@media(max-width:899px){.ma-fix{grid-template-columns:repeat(2,1fr);gap:10px}}' +
+    '.ma-fix .ma-c{position:relative;min-height:128px;border-radius:20px;border:2px solid color-mix(in srgb,var(--c) 45%,var(--line,#ccc));background:linear-gradient(150deg,color-mix(in srgb,var(--c) 18%,var(--card,#fff)),var(--card,#fff) 80%);box-shadow:var(--sombra,none)}' +
+    '.ma-fix .ma-link{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:16px 40px 16px 16px;border:0;background:transparent;text-align:left;font:inherit;cursor:pointer;color:var(--tx,inherit)}' +
+    '.ma-fix .ma-link i{font-size:36px;color:var(--c)}' +
+    ".ma-fix .ma-link b{font:800 19px/1.2 'Sora',system-ui,sans-serif}" +
+    '.ma-fix .ma-link small{font-size:15px;line-height:1.3;color:var(--texto-muted,#666);font-weight:400}' +
+    '.ma-fix .ma-ctl{position:absolute;top:6px;right:4px;display:flex;flex-direction:column}' +
+    '.ma-fix .ma-b{min-width:34px;height:34px;font-size:17px;opacity:.55}.ma-fix .ma-b:hover{opacity:1}' +
+    '.ma-fix .ma-vazio{grid-column:1/-1}';
   document.head.appendChild(css);
 
   var caixa = el('section'); caixa.id = 'ma';
   var campo = el('input'); campo.type = 'search';
   campo.placeholder = 'Procurar ferramenta (ex.: recibo, contrato)';
   campo.setAttribute('aria-label', 'Procurar ferramenta');
-  var achados = el('div', 'ma-g'), fixos = el('div', 'ma-g');
+  var achados = el('div', 'ma-g'), fixos = el('div', 'ma-g ma-fix');
   caixa.appendChild(campo); caixa.appendChild(achados); caixa.appendChild(fixos);
   vista.parentNode.insertBefore(caixa, vista);
 
@@ -66,6 +77,25 @@
       c.appendChild(b); c.style.borderWidth = '2px'; return c;
     }
     c.appendChild(link(it)); return c;
+  }
+  /* cartão grande (igual aos da Início): ícone, título e frase, na cor da categoria */
+  function info(it) {
+    var P = window.__painel || {};
+    if (it.cat) {
+      var g = (P.cats ? P.cats() : []).filter(function (x) { return x.k === it.cat; })[0] || {};
+      return { t: g.n || String(it.t).replace(/^📂\s*/, '').replace(/\s*\(\d+\)$/, ''), s: g.s || (g.q ? g.q + ' ferramentas' : 'Abrir a categoria'), i: g.i || 'ti-folder', c: g.c || '--em' };
+    }
+    var f = (catalogo() || []).filter(function (x) { return x.h === it.h; })[0] || {};
+    return { t: it.t, s: f.s || '', i: f.i || 'ti-link', c: f.c || '--em' };
+  }
+  function grande(it) {
+    var d = info(it), c = el('div', 'ma-c'), a;
+    c.style.setProperty('--c', 'var(' + d.c + ')');
+    if (it.cat) { a = el('button', 'ma-link'); a.type = 'button'; a.onclick = function () { if (window.__painel && window.__painel.abrirCat) window.__painel.abrirCat(it.cat); }; }
+    else { a = link(it); a.textContent = ''; }
+    var ic = el('i', 'ti ' + d.i); a.appendChild(ic); a.appendChild(el('b', '', d.t));
+    if (d.s) a.appendChild(el('small', '', d.s.length > 48 ? d.s.slice(0, 46).replace(/[\s,(—-]+\S*$/, '') + '…' : d.s));
+    c.appendChild(a); return c;
   }
   function mesmo(a, b) { return a.cat ? a.cat === b.cat : (!b.cat && a.h === b.h); }
 
@@ -106,13 +136,13 @@
   function pintar() {
     fixos.textContent = '';
     var l = ler();
-    if (!l.length) fixos.textContent = 'Procure uma ferramenta e toque em + para fixar aqui.';
+    if (!l.length) fixos.appendChild(el('div', 'ma-vazio', 'Procure uma ferramenta e toque em + para fixar aqui.'));
     l.forEach(function (it, i) {
-      var c = cartao(it);
-      if (i) c.appendChild(botao('↑', 'Subir ' + it.t, function () {
+      var c = grande(it), ctl = el('span', 'ma-ctl'); c.appendChild(ctl);
+      if (i) ctl.appendChild(botao('↑', 'Subir ' + it.t, function () {
         var n = ler(); n.splice(i - 1, 0, n.splice(i, 1)[0]); gravar(n);
       }));
-      c.appendChild(botao('×', 'Tirar ' + it.t, function () {
+      ctl.appendChild(botao('×', 'Tirar ' + it.t, function () {
         gravar(ler().filter(function (x) { return !mesmo(x, it); }));
         if (it.cat && window.__painel && window.__painel.fixarCat) window.__painel.fixarCat(it.cat, false);
       }));
