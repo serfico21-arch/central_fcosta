@@ -50,7 +50,7 @@
 <script src="aniversarios-igreja.js"></script>
 <script>try{document.documentElement.setAttribute('data-theme',JSON.parse(localStorage.getItem('painel_tema2'))||'light')}catch(e){}</script>
 <script>/* VERSÃO DA CENTRAL: a cada atualização do arquivo, aumente SÓ este número (ex.: 10 → 11). Ele aparece grande na tela inicial e também dispara a limpeza de cache nos aparelhos. */
-window.VERSAO_CENTRAL={n:45,d:'08/12/2026'};</script>
+window.VERSAO_CENTRAL={n:46,d:'08/12/2026'};</script>
 <style>
 :root{--bg:#1f2a3d;--card:#283550;--card2:#2e3c5b;--line:rgba(255,255,255,.13);--tx:#eef2fa;--texto-muted:#b3bfd6;--tx2:#d3dcef;--in:#1d283b;--inb:rgba(255,255,255,.2);--okbg:rgba(111,216,174,.12);--brand:#8ab4ff;--onbrand:#10203f;--cy:#6fd6e8;--em:#6fd8ae;--am:#f4cd7a;--vi:#bba8f5;--ro:#f5949f;--sk:#86b8f7;--or:#f6aa6c;--ac:var(--brand);--dock:92px;--hh:64px}
 [data-theme=light]{--bg:#f2f5fa;--card:#fff;--card2:#fff;--line:rgba(30,41,59,.1);--tx:#1e293b;--texto-muted:#64748b;--tx2:#334155;--in:#f3f6fb;--inb:rgba(30,41,59,.16);--okbg:#ecf8f2;--brand:#4c7ef3;--onbrand:#fff;--cy:#2aa6bd;--em:#2fa37a;--am:#d99a1c;--vi:#8b6fe0;--ro:#e0607a;--sk:#4c8df0;--or:#e8863a}
@@ -1320,6 +1320,10 @@ var FERRAMENTAS = [
     mundos: function () { return ORDEM.map(function (m) { return { id: m, n: MUNDOS[m].n, i: MUNDOS[m].i, c: MUNDOS[m].c }; }); },
     itens: function () { return ligar(todosItens()).map(function (x) { return { m: x.m, t: x.t, s: x.s || '', i: x.i || 'ti-link', h: x.h, g: x._g ? x._g.n : '' }; }); },
     ir: function (m) { aplicarModo(m); },
+    /* (08/12/2026) categorias para os "Meus atalhos": a categoria inteira vira 1 botão */
+    cats: function () { var it = ligar(todosItens()); return GRP.filter(function (g) { return !g.oculta && MUNDOS[g.m] && it.some(function (x) { return x._g === g; }); }).map(function (g) { return { k: g.mo + '|' + g.id, n: g.n, aba: MUNDOS[g.m].n, q: it.filter(function (x) { return x._g === g; }).length }; }); },
+    abrirCat: function (k) { var g = GRP.filter(function (x) { return x.mo + '|' + x.id === k; })[0]; if (!g) return; [].forEach.call(document.querySelectorAll('dialog[open]'), fecharDlg); aplicarModo(g.m); soCat = k; render(); window.scrollTo(0, 0); },
+    fixarCat: function (k, on) { var l = homeCats().filter(function (x) { return x !== k; }); if (on) l.push(k); gravarStorage('painel_home_cats', l); if (modo === 'inicio') render(); },
     novaArea: function () { abrirDialogo('abas'); }
   };
   var vistaEl = document.getElementById('vista');
@@ -3537,6 +3541,6 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 @media print{#fc-sair{display:none!important}}
 </style>
 <button type="button" id="fc-sair" data-sair="1" aria-label="Sair do painel" title="Sair do painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9"/><path d="M6.6 6.6a8 8 0 1 0 10.8 0"/></svg><span>Sair</span></button>
-<script src="meus-atalhos.js"></script>
+<script src="meus-atalhos.js?v=2"></script>
 </body>
 </html>
