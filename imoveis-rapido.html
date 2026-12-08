@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mudar imóvel do site — Central FCosta</title>
+<!-- (08/12/2026) Mudar PREÇO, DESCRIÇÃO e VÍDEO dos imóveis do site fcostacorretor.com sem abrir o Painel ADM.
+     Usa o mesmo banco do Painel ADM (Firebase fcosta2026, fcosta_imoveis) e o mesmo login (e-mail e senha).
+     Só muda os campos preco, descricao, tourMp4 e atualizado. Nada é apagado. Nenhuma senha fica no código. -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f2f5fa;color:#1e293b;font-size:18px;line-height:1.45}
+header{background:#1f2a3d;color:#fff;padding:14px 16px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:1.25rem}
+header p{margin:2px 0 0;font-size:.9rem;opacity:.85}
+main{max-width:760px;margin:0 auto;padding:14px}
+.caixa{background:#fff;border-radius:16px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.08);margin-bottom:14px}
+label{display:block;font-weight:700;margin:12px 0 4px}
+input,textarea{width:100%;font:inherit;padding:12px;border:2px solid #cbd5e1;border-radius:12px;background:#fff}
+textarea{min-height:220px}
+input:focus,textarea:focus{outline:none;border-color:#4c7ef3}
+button,.bt{font:inherit;font-weight:700;border:0;border-radius:12px;padding:13px 16px;cursor:pointer;background:#e2e8f0;color:#1e293b;text-decoration:none;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.verde{background:#2fa37a;color:#fff}.azul{background:#4c7ef3;color:#fff}.verm{background:#fde2e6;color:#9f1239}
+.lin{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.lin>*{flex:1 1 150px}
+.im{display:flex;gap:12px;align-items:center;background:#fff;border-radius:16px;padding:10px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,.08);cursor:pointer;width:100%;text-align:left}
+.im img,.im .sem{width:84px;height:84px;border-radius:12px;object-fit:cover;background:#e2e8f0;flex:none}
+.im b{display:block;font-size:1rem}
+.im small{display:block;color:#64748b;font-size:.85rem}
+.im .pr{color:#2fa37a;font-weight:800;font-size:1.05rem}
+.tag{display:inline-block;font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:20px;background:#fff3cd;color:#8a5a00;margin-left:4px}
+.aviso{padding:12px;border-radius:12px;background:#ecf8f2;color:#14532d;margin-top:10px;display:none}
+.aviso.erro{background:#fde2e6;color:#9f1239}
+video{width:100%;max-height:320px;border-radius:12px;background:#000;margin-top:8px}
+.oculto{display:none!important}
+</style>
+</head>
+<body>
+<header><h1>🏠 Mudar imóvel do site</h1><p>Preço, descrição e vídeo. O que salvar aqui aparece no site.</p></header>
+<main>
+  <!-- ENTRAR -->
+  <div id="tela-entrar" class="caixa oculto">
+    <p><b>Entre uma vez</b> com o mesmo e-mail e senha do Painel ADM. Depois fica lembrado neste aparelho.</p>
+    <label for="em">E-mail</label><input id="em" type="email" autocomplete="username">
+    <label for="se">Senha</label><input id="se" type="password" autocomplete="current-password">
+    <div class="lin"><button class="verde" id="bt-entrar">Entrar</button></div>
+    <div id="av-entrar" class="aviso"></div>
+  </div>
+
+  <!-- LISTA -->
+  <div id="tela-lista" class="oculto">
+    <input id="busca" type="search" placeholder="🔎 Procurar (código, bairro ou nome)">
+    <p id="qtd" style="color:#64748b;font-size:.9rem;margin:8px 2px"></p>
+    <div id="lista"></div>
+  </div>
+
+  <!-- EDITAR -->
+  <div id="tela-editar" class="oculto">
+    <button id="bt-voltar">← Voltar para a lista</button>
+    <div class="caixa" style="margin-top:12px">
+      <h2 id="ed-tit" style="margin:0 0 4px;font-size:1.15rem"></h2>
+      <small id="ed-cod" style="color:#64748b"></small>
+      <label for="ed-preco">Preço (R$)</label>
+      <input id="ed-preco" inputmode="numeric" placeholder="Ex: 280.000">
+      <label for="ed-desc">Descrição</label>
+      <textarea id="ed-desc"></textarea>
+      <label>Vídeo do imóvel</label>
+      <div id="ed-video-caixa"></div>
+      <div class="lin">
+        <button class="azul" id="bt-video">🎥 Escolher ou gravar vídeo</button>
+        <button class="verm oculto" id="bt-tirar">Tirar o vídeo</button>
+      </div>
+      <input id="arq-video" type="file" accept="video/*" class="oculto">
+      <div id="av-video" class="aviso"></div>
+      <div class="lin">
+        <button class="verde" id="bt-salvar" style="font-size:1.1rem">✅ Salvar no site</button>
+        <a class="bt" id="bt-ver" target="_blank" rel="noopener">👁 Ver no site</a>
+      </div>
+      <div id="av-salvar" class="aviso"></div>
+    </div>
+  </div>
+</main>
+<script>
+(function () {
+  'use strict';
+  var CFG = {
+    apiKey: 'AIzaSyBo3zQ-yUNJ2Zk9d6jkEpslF-bsrFcRu8I',
+    authDomain: 'fcosta2026-847c3.firebaseapp.com',
+    databaseURL: 'https://fcosta2026-847c3-default-rtdb.firebaseio.com',
+    projectId: 'fcosta2026-847c3',
+    storageBucket: 'fcosta2026-847c3.firebasestorage.app',
+    messagingSenderId: '131225040087',
+    appId: '1:131225040087:web:d468aad3d80bd26aaa2c92'
+  };
+  var CLD_NAME = 'dm0egn0ks', CLD_PRESET = 'fcosta_imoveis'; /* mesmo do Painel ADM */
+  var SITE = 'https://fcostacorretor.com/imovel.html?id=';
+  if (!firebase.apps.length) firebase.initializeApp(CFG);
+  var auth = firebase.auth(), db = firebase.database();
+  try { auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL); } catch (e) {}
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function tela(n) { ['entrar', 'lista', 'editar'].forEach(function (t) { $('tela-' + t).classList.toggle('oculto', t !== n); }); window.scrollTo(0, 0); }
+  function aviso(id, txt, erro) { var a = $(id); a.textContent = txt; a.classList.toggle('erro', !!erro); a.style.display = txt ? 'block' : 'none'; }
+  function semAcento(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+
+  var todos = [], atual = null, videoNovo = null, ouvindo = false;
+
+  /* ENTRAR */
+  $('bt-entrar').onclick = function () {
+    var em = $('em').value.trim(), se = $('se').value;
+    if (!em || !se) { aviso('av-entrar', 'Escreva o e-mail e a senha.', true); return; }
+    aviso('av-entrar', 'Entrando…');
+    auth.signInWithEmailAndPassword(em, se).catch(function () { aviso('av-entrar', 'E-mail ou senha não conferem. Tente de novo.', true); });
+  };
+  auth.onAuthStateChanged(function (u) {
+    if (!u) { tela('entrar'); return; }
+    tela('lista');
+    if (!ouvindo) { ouvindo = true; carregar(); }
+  });
+
+  /* LISTA */
+  function carregar() {
+    $('qtd').textContent = 'Carregando os imóveis…';
+    db.ref('fcosta_imoveis').on('value', function (snap) {
+      var d = snap.val() || {};
+      todos = Object.keys(d).map(function (k) { var o = d[k] || {}; o.id = k; return o; })
+        .filter(function (i) { return i._del !== true && i._excluido !== true; })
+        .sort(function (a, b) { return String(b.atualizado || '').localeCompare(String(a.atualizado || '')); });
+      desenhar();
+    }, function () { $('qtd').textContent = 'Não consegui ler os imóveis. Confira a internet.'; });
+  }
+  function desenhar() {
+    var q = semAcento($('busca').value.trim());
+    var l = todos.filter(function (i) { return !q || semAcento([i.codigo, i.titulo, i.bairro, i.cidade, i.tipo].join(' ')).indexOf(q) >= 0; });
+    $('qtd').textContent = l.length + (l.length === 1 ? ' imóvel' : ' imóveis') + ' · toque para mudar';
+    $('lista').innerHTML = l.map(function (i) {
+      var f = i.fotoDestaque || (i.fotos && i.fotos[0]) || '';
+      return '<button class="im" data-id="' + esc(i.id) + '">' + (f ? '<img src="' + esc(f) + '" alt="" loading="lazy">' : '<span class="sem"></span>') +
+        '<span><b>' + esc(i.titulo || 'Sem título') + '</b><small>' + esc([i.codigo, i.bairro].filter(Boolean).join(' · ')) +
+        (i.publicado === false ? '<span class="tag">fora do site</span>' : '') + (i.tourMp4 ? ' 🎥' : '') + '</small>' +
+        '<span class="pr">' + (i.preco ? 'R$ ' + esc(i.preco) : 'sem preço') + '</span></span></button>';
+    }).join('');
+  }
+  $('busca').oninput = desenhar;
+  $('lista').onclick = function (e) { var b = e.target.closest('[data-id]'); if (b) abrir(b.getAttribute('data-id')); };
+
+  /* EDITAR */
+  function mostrarVideo(url) {
+    $('ed-video-caixa').innerHTML = url ? '<video src="' + esc(url) + '" controls playsinline preload="metadata"></video>' : '<p style="color:#64748b;margin:4px 0">Este imóvel ainda não tem vídeo.</p>';
+    $('bt-tirar').classList.toggle('oculto', !url);
+  }
+  function abrir(id) {
+    atual = todos.filter(function (i) { return i.id === id; })[0]; if (!atual) return;
+    videoNovo = null;
+    $('ed-tit').textContent = atual.titulo || 'Sem título';
+    $('ed-cod').textContent = [atual.codigo, atual.bairro, atual.cidade].filter(Boolean).join(' · ');
+    $('ed-preco').value = atual.preco || '';
+    $('ed-desc').value = atual.descricao || '';
+    $('bt-ver').href = SITE + encodeURIComponent(atual.id);
+    mostrarVideo(atual.tourMp4 || '');
+    aviso('av-salvar', ''); aviso('av-video', '');
+    tela('editar');
+  }
+  $('bt-voltar').onclick = function () { tela('lista'); };
+
+  /* preço: deixa só números e põe os pontos (280000 → 280.000) */
+  $('ed-preco').addEventListener('blur', function () {
+    var v = this.value.trim(); if (!v) return;
+    var so = v.replace(/[^\d,]/g, ''); var p = so.split(','); var n = p[0].replace(/^0+(?=\d)/, '');
+    if (!n) return; this.value = n.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (p[1] ? ',' + p[1].slice(0, 2) : '');
+  });
+
+  /* VÍDEO: manda para a Cloudinary (mesma nuvem das fotos) */
+  $('bt-video').onclick = function () { $('arq-video').click(); };
+  $('arq-video').onchange = function () {
+    var f = this.files && this.files[0]; this.value = ''; if (!f) return;
+    if (f.size > 100 * 1024 * 1024) { aviso('av-video', 'Esse vídeo é grande demais (mais de 100 MB). Grave um vídeo mais curto.', true); return; }
+    aviso('av-video', 'Enviando o vídeo… 0%. Não feche esta tela.');
+    var fd = new FormData(); fd.append('file', f); fd.append('upload_preset', CLD_PRESET);
+    var x = new XMLHttpRequest();
+    x.open('POST', 'https://api.cloudinary.com/v1_1/' + CLD_NAME + '/video/upload');
+    x.upload.onprogress = function (ev) { if (ev.lengthComputable) aviso('av-video', 'Enviando o vídeo… ' + Math.round(ev.loaded * 100 / ev.total) + '%. Não feche esta tela.'); };
+    x.onload = function () {
+      var j = {}; try { j = JSON.parse(x.responseText); } catch (e) {}
+      if (!j.secure_url) { aviso('av-video', 'Não consegui enviar o vídeo. ' + ((j.error && j.error.message) || 'Tente de novo.'), true); return; }
+      videoNovo = j.secure_url; mostrarVideo(videoNovo);
+      aviso('av-video', 'Vídeo pronto. Agora toque em "Salvar no site".');
+    };
+    x.onerror = function () { aviso('av-video', 'A internet falhou no envio. Tente de novo.', true); };
+    x.send(fd);
+  };
+  $('bt-tirar').onclick = function () {
+    if (!confirm('Tirar o vídeo deste imóvel do site?')) return;
+    videoNovo = ''; mostrarVideo(''); aviso('av-video', 'O vídeo sai do site quando você tocar em "Salvar no site".');
+  };
+
+  /* SALVAR: só os campos mudados */
+  $('bt-salvar').onclick = function () {
+    if (!atual) return;
+    var upd = {}, preco = $('ed-preco').value.trim(), desc = $('ed-desc').value.trim();
+    if (preco !== (atual.preco || '')) upd.preco = preco;
+    if (desc !== (atual.descricao || '')) upd.descricao = desc;
+    if (videoNovo !== null && videoNovo !== (atual.tourMp4 || '')) upd.tourMp4 = videoNovo;
+    if (!Object.keys(upd).length) { aviso('av-salvar', 'Nada mudou.'); return; }
+    upd.atualizado = new Date().toISOString();
+    var b = this; b.disabled = true; aviso('av-salvar', 'Salvando…');
+    db.ref('fcosta_imoveis/' + atual.id).update(upd).then(function () {
+      b.disabled = false; videoNovo = null;
+      aviso('av-salvar', '✅ Salvo! Já está no site.');
+    }).catch(function (e) {
+      b.disabled = false;
+      aviso('av-salvar', 'Não salvou. ' + (/permission/i.test(String(e && e.message)) ? 'Sua conta não tem permissão. Entre com o e-mail do Painel ADM.' : 'Confira a internet e tente de novo.'), true);
+    });
+  };
+})();
+</script>
+</body>
+</html>
