@@ -7,7 +7,7 @@ SetCompressor /SOLID lzma
 !include "MUI2.nsh"
 
 !define APP_NOME "Central Pinheiro & Costa"
-!define APP_VERSAO "1.1.0"
+!define APP_VERSAO "1.1.1"
 !define URL_CENTRAL "https://serfico21-arch.github.io/central_fcosta/mercado/painel/"
 
 Name "${APP_NOME}"
