@@ -3,7 +3,7 @@
 Este repositório é o **site pessoal de ferramentas** do Sérgio Costa, corretor de imóveis
 (CRECI-SP · CNAI 52708) e pastor da OBPC Jardim São Fernando.
 
-**Endereço do site:** https://serfico21-arch.github.io/Pessoal/
+**Endereço do site:** https://serfico21-arch.github.io/central_fcosta/
 
 Abra esse endereço no celular ou no computador. A primeira página (o **Painel**) tem botões
 para todas as ferramentas. No celular, dá para "Adicionar à tela inicial" e usar como aplicativo.
@@ -12,7 +12,7 @@ para todas as ferramentas. No celular, dá para "Adicionar à tela inicial" e us
 
 ## Como editar uma página (passo a passo, sem programar)
 
-1. Entre em https://github.com/serfico21-arch/Pessoal
+1. Entre em https://github.com/serfico21-arch/central_fcosta
 2. Clique no nome do arquivo (por exemplo `calculadora-itbi.html`).
 3. Clique no **lápis** ✏️ (canto de cima, à direita) para editar.
 4. Aperte **Ctrl+F** e procure o texto que quer mudar (ex.: um telefone).
@@ -53,145 +53,145 @@ Por isso os arquivos continuam na raiz, e a organização é feita por este guia
 
 | Arquivo | O que faz |
 |---|---|
-| [`index.html`](https://serfico21-arch.github.io/Pessoal/index.html) | Painel do Corretor: a página inicial com botões para todas as ferramentas. |
-| [`central-fcosta.html`](https://serfico21-arch.github.io/Pessoal/central-fcosta.html) | Central do dia: rotina de hoje, meta de comissão do mês e atalhos. |
-| [`meus-arquivos.html`](https://serfico21-arch.github.io/Pessoal/meus-arquivos.html) | Lista de arquivos e links úteis guardados no painel. |
-| [`repositorios-github.html`](https://serfico21-arch.github.io/Pessoal/repositorios-github.html) | Atalho para os repositórios do GitHub. |
-| [`notas.html`](https://serfico21-arch.github.io/Pessoal/notas.html) | Bloco de notas simples. |
-| [`metas.html`](https://serfico21-arch.github.io/Pessoal/metas.html) | Metas do mês (vendas, captações, visitas). |
-| [`agenda_p.html`](https://serfico21-arch.github.io/Pessoal/agenda_p.html) | Agenda pessoal FCosta. |
-| [`aniversarios.html`](https://serfico21-arch.github.io/Pessoal/aniversarios.html) | Lista de aniversariantes (clientes e irmãos da igreja). |
+| [`index.html`](https://serfico21-arch.github.io/central_fcosta/index.html) | Painel do Corretor: a página inicial com botões para todas as ferramentas. |
+| [`central-fcosta.html`](https://serfico21-arch.github.io/central_fcosta/central-fcosta.html) | Central do dia: rotina de hoje, meta de comissão do mês e atalhos. |
+| [`meus-arquivos.html`](https://serfico21-arch.github.io/central_fcosta/meus-arquivos.html) | Lista de arquivos e links úteis guardados no painel. |
+| [`repositorios-github.html`](https://serfico21-arch.github.io/central_fcosta/repositorios-github.html) | Atalho para os repositórios do GitHub. |
+| [`notas.html`](https://serfico21-arch.github.io/central_fcosta/notas.html) | Bloco de notas simples. |
+| [`metas.html`](https://serfico21-arch.github.io/central_fcosta/metas.html) | Metas do mês (vendas, captações, visitas). |
+| [`agenda_p.html`](https://serfico21-arch.github.io/central_fcosta/agenda_p.html) | Agenda pessoal FCosta. |
+| [`aniversarios.html`](https://serfico21-arch.github.io/central_fcosta/aniversarios.html) | Lista de aniversariantes (clientes e irmãos da igreja). |
 
 ### Utilidades
 
 | Arquivo | O que faz |
 |---|---|
-| [`gerador-senhas.html`](https://serfico21-arch.github.io/Pessoal/gerador-senhas.html) | Cria senhas fortes. |
-| [`gerador-qrcode.html`](https://serfico21-arch.github.io/Pessoal/gerador-qrcode.html) | Cria QR Code (link, WhatsApp, Pix, texto). |
-| [`contador-caracteres.html`](https://serfico21-arch.github.io/Pessoal/contador-caracteres.html) | Conta letras e palavras de um texto (bom para anúncios). |
-| [`valor-por-extenso.html`](https://serfico21-arch.github.io/Pessoal/valor-por-extenso.html) | Escreve valores em reais por extenso (para contratos e recibos). |
-| [`link-whatsapp.html`](https://serfico21-arch.github.io/Pessoal/link-whatsapp.html) | Cria link de WhatsApp com mensagem pronta. |
-| [`texto-em-voz.html`](https://serfico21-arch.github.io/Pessoal/texto-em-voz.html) | Narração: transforma texto em voz. |
-| [`conversor-area.html`](https://serfico21-arch.github.io/Pessoal/conversor-area.html) | Converte medidas de área (m², alqueire, hectare etc.). |
-| [`guia-ias-gratuitas.html`](https://serfico21-arch.github.io/Pessoal/guia-ias-gratuitas.html) | Guia de inteligências artificiais gratuitas. |
-| [`Apostila_Claude_na_Pratica.html`](https://serfico21-arch.github.io/Pessoal/Apostila_Claude_na_Pratica.html) | Apostila: como usar o Claude na prática. |
-| [`assinatura-profissional.html`](https://serfico21-arch.github.io/Pessoal/assinatura-profissional.html) | Cria assinatura profissional de e-mail/WhatsApp. |
+| [`gerador-senhas.html`](https://serfico21-arch.github.io/central_fcosta/gerador-senhas.html) | Cria senhas fortes. |
+| [`gerador-qrcode.html`](https://serfico21-arch.github.io/central_fcosta/gerador-qrcode.html) | Cria QR Code (link, WhatsApp, Pix, texto). |
+| [`contador-caracteres.html`](https://serfico21-arch.github.io/central_fcosta/contador-caracteres.html) | Conta letras e palavras de um texto (bom para anúncios). |
+| [`valor-por-extenso.html`](https://serfico21-arch.github.io/central_fcosta/valor-por-extenso.html) | Escreve valores em reais por extenso (para contratos e recibos). |
+| [`link-whatsapp.html`](https://serfico21-arch.github.io/central_fcosta/link-whatsapp.html) | Cria link de WhatsApp com mensagem pronta. |
+| [`texto-em-voz.html`](https://serfico21-arch.github.io/central_fcosta/texto-em-voz.html) | Narração: transforma texto em voz. |
+| [`conversor-area.html`](https://serfico21-arch.github.io/central_fcosta/conversor-area.html) | Converte medidas de área (m², alqueire, hectare etc.). |
+| [`guia-ias-gratuitas.html`](https://serfico21-arch.github.io/central_fcosta/guia-ias-gratuitas.html) | Guia de inteligências artificiais gratuitas. |
+| [`Apostila_Claude_na_Pratica.html`](https://serfico21-arch.github.io/central_fcosta/Apostila_Claude_na_Pratica.html) | Apostila: como usar o Claude na prática. |
+| [`assinatura-profissional.html`](https://serfico21-arch.github.io/central_fcosta/assinatura-profissional.html) | Cria assinatura profissional de e-mail/WhatsApp. |
 
 ### Pessoal
 
 | Arquivo | O que faz |
 |---|---|
-| [`manual-fiat-idea-2012.html`](https://serfico21-arch.github.io/Pessoal/manual-fiat-idea-2012.html) | Manual do carro Fiat Idea Adventure 2012 (arquivo muito grande: 21 MB). |
-| [`manutencao-idea-adventure.html`](https://serfico21-arch.github.io/Pessoal/manutencao-idea-adventure.html) | Controle de manutenção do Fiat Idea Adventure. |
-| [`fcosta-gestor.html`](https://serfico21-arch.github.io/Pessoal/fcosta-gestor.html) | Frente de caixa e gestão de vendas (sistema separado, não está no painel). |
+| [`manual-fiat-idea-2012.html`](https://serfico21-arch.github.io/central_fcosta/manual-fiat-idea-2012.html) | Manual do carro Fiat Idea Adventure 2012 (arquivo muito grande: 21 MB). |
+| [`manutencao-idea-adventure.html`](https://serfico21-arch.github.io/central_fcosta/manutencao-idea-adventure.html) | Controle de manutenção do Fiat Idea Adventure. |
+| [`fcosta-gestor.html`](https://serfico21-arch.github.io/central_fcosta/fcosta-gestor.html) | Frente de caixa e gestão de vendas (sistema separado, não está no painel). |
 
 ### Clientes e atendimento
 
 | Arquivo | O que faz |
 |---|---|
-| [`atendimento-fcosta.html`](https://serfico21-arch.github.io/Pessoal/atendimento-fcosta.html) | Atendimento FCosta: sistema com 17 agentes para contatos, visitas e vendas (versão mais nova). |
-| [`gestor-leads.html`](https://serfico21-arch.github.io/Pessoal/gestor-leads.html) | Gestor de leads (contatos interessados). |
-| [`followup-leads.html`](https://serfico21-arch.github.io/Pessoal/followup-leads.html) | Follow-up: lembra de voltar a falar com cada cliente. |
-| [`agenda-visitas.html`](https://serfico21-arch.github.io/Pessoal/agenda-visitas.html) | Agenda de visitas a imóveis. |
-| [`analise-cadastro.html`](https://serfico21-arch.github.io/Pessoal/analise-cadastro.html) | Análise de cadastro de cliente (renda, documentos). |
-| [`consulta_locatario.html`](https://serfico21-arch.github.io/Pessoal/consulta_locatario.html) | Consulta de locatário (inquilino). |
-| [`consulta-imovel.html`](https://serfico21-arch.github.io/Pessoal/consulta-imovel.html) | Atalhos para consultar dados de um imóvel (não está no painel). |
-| [`captacao-imoveis.html`](https://serfico21-arch.github.io/Pessoal/captacao-imoveis.html) | Registro de captação de imóveis. |
-| [`academy-corretor.html`](https://serfico21-arch.github.io/Pessoal/academy-corretor.html) | Academy: estudos e treinamentos do corretor. |
-| [`kit-corretor.html`](https://serfico21-arch.github.io/Pessoal/kit-corretor.html) | Kit do Corretor: financiamento e custas de compra (resumo). |
+| [`atendimento-fcosta.html`](https://serfico21-arch.github.io/central_fcosta/atendimento-fcosta.html) | Atendimento FCosta: sistema com 17 agentes para contatos, visitas e vendas (versão mais nova). |
+| [`gestor-leads.html`](https://serfico21-arch.github.io/central_fcosta/gestor-leads.html) | Gestor de leads (contatos interessados). |
+| [`followup-leads.html`](https://serfico21-arch.github.io/central_fcosta/followup-leads.html) | Follow-up: lembra de voltar a falar com cada cliente. |
+| [`agenda-visitas.html`](https://serfico21-arch.github.io/central_fcosta/agenda-visitas.html) | Agenda de visitas a imóveis. |
+| [`analise-cadastro.html`](https://serfico21-arch.github.io/central_fcosta/analise-cadastro.html) | Análise de cadastro de cliente (renda, documentos). |
+| [`consulta_locatario.html`](https://serfico21-arch.github.io/central_fcosta/consulta_locatario.html) | Consulta de locatário (inquilino). |
+| [`consulta-imovel.html`](https://serfico21-arch.github.io/central_fcosta/consulta-imovel.html) | Atalhos para consultar dados de um imóvel (não está no painel). |
+| [`captacao-imoveis.html`](https://serfico21-arch.github.io/central_fcosta/captacao-imoveis.html) | Registro de captação de imóveis. |
+| [`academy-corretor.html`](https://serfico21-arch.github.io/central_fcosta/academy-corretor.html) | Academy: estudos e treinamentos do corretor. |
+| [`kit-corretor.html`](https://serfico21-arch.github.io/central_fcosta/kit-corretor.html) | Kit do Corretor: financiamento e custas de compra (resumo). |
 
 ### Redirecionamento
 
 | Arquivo | O que faz |
 |---|---|
-| [`ferramentas.html`](https://serfico21-arch.github.io/Pessoal/ferramentas.html) | Painel antigo. Agora leva para o Painel principal (index.html). |
-| [`FCosta_Corretor.html`](https://serfico21-arch.github.io/Pessoal/FCosta_Corretor.html) | Versão antiga do Atendimento (16 agentes). Agora leva para atendimento-fcosta.html. |
-| [`fcosta-corretor.html`](https://serfico21-arch.github.io/Pessoal/fcosta-corretor.html) | Versão antiga do Atendimento (13 agentes). Agora leva para atendimento-fcosta.html. |
-| [`contratos-creci.html`](https://serfico21-arch.github.io/Pessoal/contratos-creci.html) | Editor antigo. Agora leva para contratos-editor.html. |
+| [`ferramentas.html`](https://serfico21-arch.github.io/central_fcosta/ferramentas.html) | Painel antigo. Agora leva para o Painel principal (index.html). |
+| [`FCosta_Corretor.html`](https://serfico21-arch.github.io/central_fcosta/FCosta_Corretor.html) | Versão antiga do Atendimento (16 agentes). Agora leva para atendimento-fcosta.html. |
+| [`fcosta-corretor.html`](https://serfico21-arch.github.io/central_fcosta/fcosta-corretor.html) | Versão antiga do Atendimento (13 agentes). Agora leva para atendimento-fcosta.html. |
+| [`contratos-creci.html`](https://serfico21-arch.github.io/central_fcosta/contratos-creci.html) | Editor antigo. Agora leva para contratos-editor.html. |
 
 ### Cálculos e finanças
 
 | Arquivo | O que faz |
 |---|---|
-| [`calculadora-comissao.html`](https://serfico21-arch.github.io/Pessoal/calculadora-comissao.html) | Calcula a comissão de venda. |
-| [`calculadora-itbi.html`](https://serfico21-arch.github.io/Pessoal/calculadora-itbi.html) | Calcula o ITBI. |
-| [`honorarios.html`](https://serfico21-arch.github.io/Pessoal/honorarios.html) | Tabela de honorários do corretor. |
-| [`financiamento-sac.html`](https://serfico21-arch.github.io/Pessoal/financiamento-sac.html) | Simula financiamento pela tabela SAC. |
-| [`simulador-financiamento-fcosta.html`](https://serfico21-arch.github.io/Pessoal/simulador-financiamento-fcosta.html) | Simulador de financiamento FCosta. |
-| [`alugar-ou-financiar.html`](https://serfico21-arch.github.io/Pessoal/alugar-ou-financiar.html) | Compara: vale mais alugar ou financiar? |
-| [`custo-total-aquisicao.html`](https://serfico21-arch.github.io/Pessoal/custo-total-aquisicao.html) | Custo total para comprar um imóvel (ITBI, cartório, etc.). |
-| [`precificacao-imovel.html`](https://serfico21-arch.github.io/Pessoal/precificacao-imovel.html) | Ajuda a definir o preço de um imóvel. |
-| [`orcamento-documentos.html`](https://serfico21-arch.github.io/Pessoal/orcamento-documentos.html) | Orçamento de documentos e custas para o cliente. |
-| [`comissoes-receber.html`](https://serfico21-arch.github.io/Pessoal/comissoes-receber.html) | Comissões a receber. |
-| [`contas-a-pagar.html`](https://serfico21-arch.github.io/Pessoal/contas-a-pagar.html) | Contas a pagar. |
-| [`controle_fin.html`](https://serfico21-arch.github.io/Pessoal/controle_fin.html) | Gestão financeira pessoal/profissional. |
-| [`carne-parcelamento.html`](https://serfico21-arch.github.io/Pessoal/carne-parcelamento.html) | Termo de parcelamento e carnê. |
-| [`construtoras.html`](https://serfico21-arch.github.io/Pessoal/construtoras.html) | Construtoras e simulador de lançamentos. |
-| [`fluxo-metrocasa.html`](https://serfico21-arch.github.io/Pessoal/fluxo-metrocasa.html) | Fluxo de pagamento Metrocasa (aberto pela página Construtoras). |
+| [`calculadora-comissao.html`](https://serfico21-arch.github.io/central_fcosta/calculadora-comissao.html) | Calcula a comissão de venda. |
+| [`calculadora-itbi.html`](https://serfico21-arch.github.io/central_fcosta/calculadora-itbi.html) | Calcula o ITBI. |
+| [`honorarios.html`](https://serfico21-arch.github.io/central_fcosta/honorarios.html) | Tabela de honorários do corretor. |
+| [`financiamento-sac.html`](https://serfico21-arch.github.io/central_fcosta/financiamento-sac.html) | Simula financiamento pela tabela SAC. |
+| [`simulador-financiamento-fcosta.html`](https://serfico21-arch.github.io/central_fcosta/simulador-financiamento-fcosta.html) | Simulador de financiamento FCosta. |
+| [`alugar-ou-financiar.html`](https://serfico21-arch.github.io/central_fcosta/alugar-ou-financiar.html) | Compara: vale mais alugar ou financiar? |
+| [`custo-total-aquisicao.html`](https://serfico21-arch.github.io/central_fcosta/custo-total-aquisicao.html) | Custo total para comprar um imóvel (ITBI, cartório, etc.). |
+| [`precificacao-imovel.html`](https://serfico21-arch.github.io/central_fcosta/precificacao-imovel.html) | Ajuda a definir o preço de um imóvel. |
+| [`orcamento-documentos.html`](https://serfico21-arch.github.io/central_fcosta/orcamento-documentos.html) | Orçamento de documentos e custas para o cliente. |
+| [`comissoes-receber.html`](https://serfico21-arch.github.io/central_fcosta/comissoes-receber.html) | Comissões a receber. |
+| [`contas-a-pagar.html`](https://serfico21-arch.github.io/central_fcosta/contas-a-pagar.html) | Contas a pagar. |
+| [`controle_fin.html`](https://serfico21-arch.github.io/central_fcosta/controle_fin.html) | Gestão financeira pessoal/profissional. |
+| [`carne-parcelamento.html`](https://serfico21-arch.github.io/central_fcosta/carne-parcelamento.html) | Termo de parcelamento e carnê. |
+| [`construtoras.html`](https://serfico21-arch.github.io/central_fcosta/construtoras.html) | Construtoras e simulador de lançamentos. |
+| [`fluxo-metrocasa.html`](https://serfico21-arch.github.io/central_fcosta/fluxo-metrocasa.html) | Fluxo de pagamento Metrocasa (aberto pela página Construtoras). |
 
 ### Contratos e documentos
 
 | Arquivo | O que faz |
 |---|---|
-| [`contratos-editor.html`](https://serfico21-arch.github.io/Pessoal/contratos-editor.html) | Editor de contratos (o principal). |
-| [`autorizacao-exclusiva.html`](https://serfico21-arch.github.io/Pessoal/autorizacao-exclusiva.html) | Autorização de venda COM exclusividade. |
-| [`autorizacao-sem-exclusividade.html`](https://serfico21-arch.github.io/Pessoal/autorizacao-sem-exclusividade.html) | Autorização de venda SEM exclusividade. |
-| [`contrato-locacao-residencial.html`](https://serfico21-arch.github.io/Pessoal/contrato-locacao-residencial.html) | Contrato de locação residencial. |
-| [`contrato-locacao-comercial.html`](https://serfico21-arch.github.io/Pessoal/contrato-locacao-comercial.html) | Contrato de locação comercial. |
-| [`contrato-locacao-temporada.html`](https://serfico21-arch.github.io/Pessoal/contrato-locacao-temporada.html) | Contrato de locação por temporada. |
-| [`contrato-locacao-garagem.html`](https://serfico21-arch.github.io/Pessoal/contrato-locacao-garagem.html) | Contrato de locação de vaga de garagem. |
-| [`modelo-cessao-direitos-editavel.html`](https://serfico21-arch.github.io/Pessoal/modelo-cessao-direitos-editavel.html) | Modelo editável de cessão de direitos CDHU. |
-| [`contrato-francisco-veloso-19-editavel.html`](https://serfico21-arch.github.io/Pessoal/contrato-francisco-veloso-19-editavel.html) | Contrato do imóvel Francisco Veloso, 19 (editável). |
-| [`contrato-cessao-preenchido.html`](https://serfico21-arch.github.io/Pessoal/contrato-cessao-preenchido.html) | Outra versão, já preenchida, do contrato Francisco Veloso, 19 (não está no painel). |
-| [`recibos-cessao-francisco-veloso-19.html`](https://serfico21-arch.github.io/Pessoal/recibos-cessao-francisco-veloso-19.html) | Recibos e termos da cessão Francisco Veloso, 19. |
-| [`recibos.html`](https://serfico21-arch.github.io/Pessoal/recibos.html) | Recibos e cadastro de inquilinos. |
-| [`alugueis.html`](https://serfico21-arch.github.io/Pessoal/alugueis.html) | Meus Aluguéis: controle de aluguéis e cobrança. |
-| [`documentacao-imoveis.html`](https://serfico21-arch.github.io/Pessoal/documentacao-imoveis.html) | Guia de documentação imobiliária. |
-| [`documentos-compra-imovel.html`](https://serfico21-arch.github.io/Pessoal/documentos-compra-imovel.html) | Lista de documentos para comprar imóvel. |
-| [`checklist-vistoria.html`](https://serfico21-arch.github.io/Pessoal/checklist-vistoria.html) | Checklist de vistoria. |
-| [`vistoria_pro.html`](https://serfico21-arch.github.io/Pessoal/vistoria_pro.html) | Vistoria completa com fotos e laudo. |
-| [`areas-imoveis.html`](https://serfico21-arch.github.io/Pessoal/areas-imoveis.html) | Guia das áreas do imóvel (útil, privativa, total). |
+| [`contratos-editor.html`](https://serfico21-arch.github.io/central_fcosta/contratos-editor.html) | Editor de contratos (o principal). |
+| [`autorizacao-exclusiva.html`](https://serfico21-arch.github.io/central_fcosta/autorizacao-exclusiva.html) | Autorização de venda COM exclusividade. |
+| [`autorizacao-sem-exclusividade.html`](https://serfico21-arch.github.io/central_fcosta/autorizacao-sem-exclusividade.html) | Autorização de venda SEM exclusividade. |
+| [`contrato-locacao-residencial.html`](https://serfico21-arch.github.io/central_fcosta/contrato-locacao-residencial.html) | Contrato de locação residencial. |
+| [`contrato-locacao-comercial.html`](https://serfico21-arch.github.io/central_fcosta/contrato-locacao-comercial.html) | Contrato de locação comercial. |
+| [`contrato-locacao-temporada.html`](https://serfico21-arch.github.io/central_fcosta/contrato-locacao-temporada.html) | Contrato de locação por temporada. |
+| [`contrato-locacao-garagem.html`](https://serfico21-arch.github.io/central_fcosta/contrato-locacao-garagem.html) | Contrato de locação de vaga de garagem. |
+| [`modelo-cessao-direitos-editavel.html`](https://serfico21-arch.github.io/central_fcosta/modelo-cessao-direitos-editavel.html) | Modelo editável de cessão de direitos CDHU. |
+| [`contrato-francisco-veloso-19-editavel.html`](https://serfico21-arch.github.io/central_fcosta/contrato-francisco-veloso-19-editavel.html) | Contrato do imóvel Francisco Veloso, 19 (editável). |
+| [`contrato-cessao-preenchido.html`](https://serfico21-arch.github.io/central_fcosta/contrato-cessao-preenchido.html) | Outra versão, já preenchida, do contrato Francisco Veloso, 19 (não está no painel). |
+| [`recibos-cessao-francisco-veloso-19.html`](https://serfico21-arch.github.io/central_fcosta/recibos-cessao-francisco-veloso-19.html) | Recibos e termos da cessão Francisco Veloso, 19. |
+| [`recibos.html`](https://serfico21-arch.github.io/central_fcosta/recibos.html) | Recibos e cadastro de inquilinos. |
+| [`alugueis.html`](https://serfico21-arch.github.io/central_fcosta/alugueis.html) | Meus Aluguéis: controle de aluguéis e cobrança. |
+| [`documentacao-imoveis.html`](https://serfico21-arch.github.io/central_fcosta/documentacao-imoveis.html) | Guia de documentação imobiliária. |
+| [`documentos-compra-imovel.html`](https://serfico21-arch.github.io/central_fcosta/documentos-compra-imovel.html) | Lista de documentos para comprar imóvel. |
+| [`checklist-vistoria.html`](https://serfico21-arch.github.io/central_fcosta/checklist-vistoria.html) | Checklist de vistoria. |
+| [`vistoria_pro.html`](https://serfico21-arch.github.io/central_fcosta/vistoria_pro.html) | Vistoria completa com fotos e laudo. |
+| [`areas-imoveis.html`](https://serfico21-arch.github.io/central_fcosta/areas-imoveis.html) | Guia das áreas do imóvel (útil, privativa, total). |
 
 ### CDHU
 
 | Arquivo | O que faz |
 |---|---|
-| [`cdhu-corretor.html`](https://serfico21-arch.github.io/Pessoal/cdhu-corretor.html) | Painel do corretor CDHU. |
-| [`regras-cdhu-sp.html`](https://serfico21-arch.github.io/Pessoal/regras-cdhu-sp.html) | Regras da CDHU-SP. |
-| [`guia-venda-imovel-cdhu.html`](https://serfico21-arch.github.io/Pessoal/guia-venda-imovel-cdhu.html) | Guia: como vender imóvel CDHU. |
+| [`cdhu-corretor.html`](https://serfico21-arch.github.io/central_fcosta/cdhu-corretor.html) | Painel do corretor CDHU. |
+| [`regras-cdhu-sp.html`](https://serfico21-arch.github.io/central_fcosta/regras-cdhu-sp.html) | Regras da CDHU-SP. |
+| [`guia-venda-imovel-cdhu.html`](https://serfico21-arch.github.io/central_fcosta/guia-venda-imovel-cdhu.html) | Guia: como vender imóvel CDHU. |
 
 ### Divulgação e marketing
 
 | Arquivo | O que faz |
 |---|---|
-| [`anunciar.html`](https://serfico21-arch.github.io/Pessoal/anunciar.html) | Atalhos para sites, portais e redes onde anunciar. |
-| [`divulgacao.html`](https://serfico21-arch.github.io/Pessoal/divulgacao.html) | Central de publicação (controle geral). |
-| [`painel-divulgacao.html`](https://serfico21-arch.github.io/Pessoal/painel-divulgacao.html) | Painel de divulgação: o que divulgar hoje. |
-| [`publicacao.html`](https://serfico21-arch.github.io/Pessoal/publicacao.html) | Painel de publicação: escolhe os imóveis do dia. |
-| [`publicador-fcosta.html`](https://serfico21-arch.github.io/Pessoal/publicador-fcosta.html) | Publicador FCosta. |
-| [`trafego.html`](https://serfico21-arch.github.io/Pessoal/trafego.html) | Central de tráfego pago (anúncios pagos). |
-| [`descricao-imovel.html`](https://serfico21-arch.github.io/Pessoal/descricao-imovel.html) | Cria descrições de imóveis para anúncios. |
-| [`banner-imovel.html`](https://serfico21-arch.github.io/Pessoal/banner-imovel.html) | Cria banner (arte) de imóvel. |
-| [`foto-editor.html`](https://serfico21-arch.github.io/Pessoal/foto-editor.html) | Fotos e Book: edita fotos e coloca logo. |
-| [`tour-imoveis.html`](https://serfico21-arch.github.io/Pessoal/tour-imoveis.html) | Cria vídeo-tour do imóvel a partir de fotos. |
-| [`gravador-teleprompter.html`](https://serfico21-arch.github.io/Pessoal/gravador-teleprompter.html) | Estúdio: grava vídeo com teleprompter. |
-| [`modelo-i-a.html`](https://serfico21-arch.github.io/Pessoal/modelo-i-a.html) | Modelo IA: cria imagem e voz de apresentadora virtual. |
-| [`tv-fcosta.html`](https://serfico21-arch.github.io/Pessoal/tv-fcosta.html) | TV FCosta: lista de vídeos de imóveis (cada vídeo tem sua página v-XXXX.html). |
-| [`portfolio.html`](https://serfico21-arch.github.io/Pessoal/portfolio.html) | Portfólio de imóveis (modo público, para o cliente). |
-| [`portfolio-admin.html`](https://serfico21-arch.github.io/Pessoal/portfolio-admin.html) | Portfólio de imóveis (modo editor, para cadastrar). |
-| [`portfolio-fcosta.html`](https://serfico21-arch.github.io/Pessoal/portfolio-fcosta.html) | Página pública 'Imóveis à venda'. |
-| [`selecao-fcosta.html`](https://serfico21-arch.github.io/Pessoal/selecao-fcosta.html) | Seleção de imóveis para enviar ao cliente. |
+| [`anunciar.html`](https://serfico21-arch.github.io/central_fcosta/anunciar.html) | Atalhos para sites, portais e redes onde anunciar. |
+| [`divulgacao.html`](https://serfico21-arch.github.io/central_fcosta/divulgacao.html) | Central de publicação (controle geral). |
+| [`painel-divulgacao.html`](https://serfico21-arch.github.io/central_fcosta/painel-divulgacao.html) | Painel de divulgação: o que divulgar hoje. |
+| [`publicacao.html`](https://serfico21-arch.github.io/central_fcosta/publicacao.html) | Painel de publicação: escolhe os imóveis do dia. |
+| [`publicador-fcosta.html`](https://serfico21-arch.github.io/central_fcosta/publicador-fcosta.html) | Publicador FCosta. |
+| [`trafego.html`](https://serfico21-arch.github.io/central_fcosta/trafego.html) | Central de tráfego pago (anúncios pagos). |
+| [`descricao-imovel.html`](https://serfico21-arch.github.io/central_fcosta/descricao-imovel.html) | Cria descrições de imóveis para anúncios. |
+| [`banner-imovel.html`](https://serfico21-arch.github.io/central_fcosta/banner-imovel.html) | Cria banner (arte) de imóvel. |
+| [`foto-editor.html`](https://serfico21-arch.github.io/central_fcosta/foto-editor.html) | Fotos e Book: edita fotos e coloca logo. |
+| [`tour-imoveis.html`](https://serfico21-arch.github.io/central_fcosta/tour-imoveis.html) | Cria vídeo-tour do imóvel a partir de fotos. |
+| [`gravador-teleprompter.html`](https://serfico21-arch.github.io/central_fcosta/gravador-teleprompter.html) | Estúdio: grava vídeo com teleprompter. |
+| [`modelo-i-a.html`](https://serfico21-arch.github.io/central_fcosta/modelo-i-a.html) | Modelo IA: cria imagem e voz de apresentadora virtual. |
+| [`tv-fcosta.html`](https://serfico21-arch.github.io/central_fcosta/tv-fcosta.html) | TV FCosta: lista de vídeos de imóveis (cada vídeo tem sua página v-XXXX.html). |
+| [`portfolio.html`](https://serfico21-arch.github.io/central_fcosta/portfolio.html) | Portfólio de imóveis (modo público, para o cliente). |
+| [`portfolio-admin.html`](https://serfico21-arch.github.io/central_fcosta/portfolio-admin.html) | Portfólio de imóveis (modo editor, para cadastrar). |
+| [`portfolio-fcosta.html`](https://serfico21-arch.github.io/central_fcosta/portfolio-fcosta.html) | Página pública 'Imóveis à venda'. |
+| [`selecao-fcosta.html`](https://serfico21-arch.github.io/central_fcosta/selecao-fcosta.html) | Seleção de imóveis para enviar ao cliente. |
 
 ### Igreja
 
 | Arquivo | O que faz |
 |---|---|
-| [`gerador-esboco.html`](https://serfico21-arch.github.io/Pessoal/gerador-esboco.html) | Gerador de esboço de sermão. |
-| [`biblia-explicada.html`](https://serfico21-arch.github.io/Pessoal/biblia-explicada.html) | Bíblia explicada. |
-| [`pedidos-oracao.html`](https://serfico21-arch.github.io/Pessoal/pedidos-oracao.html) | Pedidos de oração. |
-| [`visitas-pastorais.html`](https://serfico21-arch.github.io/Pessoal/visitas-pastorais.html) | Visitas pastorais e aconselhamento. |
-| [`simulado.html`](https://serfico21-arch.github.io/Pessoal/simulado.html) | Simulado: Ações de Servos na Família, Igreja e Sociedade. |
-| [`pix.html`](https://serfico21-arch.github.io/Pessoal/pix.html) | Controle financeiro da OBPC São Fernando (entradas, saídas, Pix). |
+| [`gerador-esboco.html`](https://serfico21-arch.github.io/central_fcosta/gerador-esboco.html) | Gerador de esboço de sermão. |
+| [`biblia-explicada.html`](https://serfico21-arch.github.io/central_fcosta/biblia-explicada.html) | Bíblia explicada. |
+| [`pedidos-oracao.html`](https://serfico21-arch.github.io/central_fcosta/pedidos-oracao.html) | Pedidos de oração. |
+| [`visitas-pastorais.html`](https://serfico21-arch.github.io/central_fcosta/visitas-pastorais.html) | Visitas pastorais e aconselhamento. |
+| [`simulado.html`](https://serfico21-arch.github.io/central_fcosta/simulado.html) | Simulado: Ações de Servos na Família, Igreja e Sociedade. |
+| [`pix.html`](https://serfico21-arch.github.io/central_fcosta/pix.html) | Controle financeiro da OBPC São Fernando (entradas, saídas, Pix). |
 
 ---
 

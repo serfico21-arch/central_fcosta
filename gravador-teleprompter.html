@@ -4,7 +4,7 @@
   AJUDA — gravador-teleprompter.html
   Seção: Divulgação e marketing
   O que faz: Estúdio: grava vídeo com teleprompter.
-  Endereço: https://serfico21-arch.github.io/Pessoal/gravador-teleprompter.html
+  Endereço: https://serfico21-arch.github.io/central_fcosta/gravador-teleprompter.html
 
   Os dados que você digita ficam guardados NESTE aparelho/navegador (localStorage).
   Se limpar o navegador ou trocar de celular, eles somem: use o botão de exportar/backup se a página tiver.
@@ -28,7 +28,7 @@
 <meta name="theme-color" content="#13233d">
 <title>Estúdio FCosta · Teleprompter</title>
 <meta name="description" content="Grave vídeos com teleprompter direto no celular · FCosta Corretor de Imóveis · CRECI-SP 294791-F">
-<meta property="og:type" content="website"><meta property="og:locale" content="pt_BR"><meta property="og:site_name" content="FCosta Corretor"><meta property="og:title" content="Estúdio FCosta · Teleprompter"><meta property="og:description" content="Grave vídeos com teleprompter direto no celular · FCosta Corretor de Imóveis"><meta property="og:url" content="https://serfico21-arch.github.io/Pessoal/gravador-teleprompter.html"><meta property="og:image" content="https://serfico21-arch.github.io/Pessoal/banner-tv-fcosta-v2.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://serfico21-arch.github.io/Pessoal/banner-tv-fcosta-v2.png">
+<meta property="og:type" content="website"><meta property="og:locale" content="pt_BR"><meta property="og:site_name" content="FCosta Corretor"><meta property="og:title" content="Estúdio FCosta · Teleprompter"><meta property="og:description" content="Grave vídeos com teleprompter direto no celular · FCosta Corretor de Imóveis"><meta property="og:url" content="https://serfico21-arch.github.io/central_fcosta/gravador-teleprompter.html"><meta property="og:image" content="https://serfico21-arch.github.io/central_fcosta/banner-tv-fcosta-v2.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://serfico21-arch.github.io/central_fcosta/banner-tv-fcosta-v2.png">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Estúdio FCosta"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -855,7 +855,7 @@ $('bShare').onclick=async()=>{
 
 
 // ---------- compartilhar o estúdio (link) ----------
-const SHARE_URL='https://serfico21-arch.github.io/Pessoal/gravador-teleprompter.html';
+const SHARE_URL='https://serfico21-arch.github.io/central_fcosta/gravador-teleprompter.html';
 function shareLink(){return /^https?:$/.test(location.protocol)?location.href.split('#')[0].split('?')[0]:SHARE_URL}
 function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2400)}
 async function copyTxt(t){try{await navigator.clipboard.writeText(t);toast('Link copiado!')}catch(e){const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();try{document.execCommand('copy');toast('Link copiado!')}catch(_){toast('Copie: '+t)}x.remove()}}

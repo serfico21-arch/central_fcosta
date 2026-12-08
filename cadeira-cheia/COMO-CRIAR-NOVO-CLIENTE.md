@@ -23,8 +23,8 @@ Receita feita a partir da R-17 (Espaço Barber Shop R-17), o primeiro cliente, e
 
 | Item | Local |
 |---|---|
-| Site R-17 (modelo) | repositório `serfico21-arch/Pessoal`, pasta `r17/` → https://serfico21-arch.github.io/Pessoal/r17/ |
-| Painel R-17 | https://serfico21-arch.github.io/Pessoal/r17/painel/ |
+| Site R-17 (modelo) | repositório `serfico21-arch/central_fcosta`, pasta `r17/` → https://serfico21-arch.github.io/central_fcosta/r17/ |
+| Painel R-17 | https://serfico21-arch.github.io/central_fcosta/r17/painel/ |
 | Página que gera o comando SQL | `r17/instalar.html` (atualizações de banco) e `r17/email.html` (e-mail de recuperação) |
 | Banco | Supabase projeto "variaveis", id `avvhnajfczdedlydkcrb` (região São Paulo, plano grátis) |
 | Arquivos SQL (ordem) | pasta de arquivos do projeto `barbearia/supabase/`: `instalar-banco.sql` (001), `atualizar-codigo.sql` (002/003), `004-agenda-dono-caixa.sql`, `005-pedidos.sql`, `006-saidas-barbeiro.sql`, `007-avisos-celular.sql`, `008-alarme-repete.sql` |

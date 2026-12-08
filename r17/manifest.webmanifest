@@ -2,7 +2,7 @@
   "name": "Espaço Barber Shop R-17",
   "short_name": "R-17 Barber",
   "description": "Agende seu horário na Espaço Barber Shop R-17.",
-  "id": "/Pessoal/r17/",
+  "id": "/central_fcosta/r17/",
   "start_url": "./index.html",
   "scope": "./index.html",
   "display": "standalone",

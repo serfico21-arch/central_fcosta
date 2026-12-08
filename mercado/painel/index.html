@@ -4,7 +4,7 @@
   Recebe o arquivo JSON do fcosta-gestor.html e coloca os produtos no site.
   Aceita: o BACKUP COMPLETO do gestor (com fotos) ou a LISTA DE PRODUTOS.
   Do backup só são usados: produtos (sem preço de custo) e nome/endereço/telefone/logo da loja.
-  Endereço: https://serfico21-arch.github.io/Pessoal/mercado/painel/
+  Endereço: https://serfico21-arch.github.io/central_fcosta/mercado/painel/
 -->
 <html lang="pt-BR">
 <head>
@@ -840,7 +840,7 @@ async function desenharAtivos(){
 }
 
 /* ---------- Convite: enviar a loja para o cliente ---------- */
-const LINK_LOJA = 'https://serfico21-arch.github.io/Pessoal/mercado/';
+const LINK_LOJA = 'https://serfico21-arch.github.io/central_fcosta/mercado/';
 function conviteOriginal(){
   const g = Number(CFG.frete_gratis_acima)||0, tx = Number(CFG.taxa_entrega)||0;
   const brl = v => Number.isInteger(v) ? 'R$ '+v : 'R$ '+v.toFixed(2).replace('.',',');

@@ -8,7 +8,7 @@ SetCompressor /SOLID lzma
 
 !define APP_NOME "Central Pinheiro & Costa"
 !define APP_VERSAO "1.1.0"
-!define URL_CENTRAL "https://serfico21-arch.github.io/Pessoal/mercado/painel/"
+!define URL_CENTRAL "https://serfico21-arch.github.io/central_fcosta/mercado/painel/"
 
 Name "${APP_NOME}"
 OutFile "Central-Pinheiro-Costa-Instalador.exe"
