@@ -365,6 +365,17 @@ header{box-shadow:0 2px 14px -8px rgba(23,51,43,.25)}
         <input type="file" accept="image/*" id="prec-foto-input-alvo" style="display:none;" onchange="carregarFotoPrec(event,'alvo')" />
       </div>
 
+      <div class="comp-box" style="border:2px solid #1a73e8">
+        <div class="comp-box-titulo"><i class="ti ti-brand-google"></i>Buscar comparáveis no Google</div>
+        <p style="margin:0 0 10px;font-size:14px">Preencha o endereço e a área do imóvel acima. O Google procura anúncios parecidos na região e preenche os 3 comparáveis. Confira sempre antes de usar.</p>
+        <div class="linha">
+          <div class="campo"><label>Tipo</label><select id="prec-g-tipo"><option>Casa</option><option>Sobrado</option><option>Apartamento</option><option>Terreno</option><option>Sala comercial</option><option>Chácara</option></select></div>
+          <div class="campo"><label>Quartos</label><input type="number" id="prec-g-quartos" placeholder="opcional" /></div>
+        </div>
+        <button type="button" class="btn" id="prec-g-btn" style="background:#1a73e8" onclick="buscarComparaveisGoogle(this)"><i class="ti ti-search"></i>Buscar no Google</button>
+        <div id="prec-g-fontes" style="font-size:13px;margin-top:8px;overflow-wrap:anywhere"></div>
+      </div>
+
       <div class="comp-box">
         <div class="comp-box-titulo"><i class="ti ti-building"></i>Comparável 1</div>
         <div class="campo"><label>Endereço / rua</label><input type="text" id="prec-endereco1" placeholder="ex: Rua X, nº 45 - mesmo bairro" /></div>
@@ -635,6 +646,31 @@ function calcularPrecificacao() {
   };
 }
 
+/* (08/12/2026) Comparáveis achados pela Busca do Google (Gemini + Google Search) com a chave do Cofre de Chaves Google */
+function buscarComparaveisGoogle(btn) {
+  if (!window.FCG) { alert('Atualize a página e tente de novo.'); return; }
+  const end = document.getElementById('prec-endereco-alvo').value.trim(), area = parseFloat(document.getElementById('prec-area-alvo').value);
+  if (!end) { alert('Escreva primeiro o endereço do imóvel avaliado.'); return; }
+  const tipo = document.getElementById('prec-g-tipo').value, q = document.getElementById('prec-g-quartos').value, txt = btn.innerHTML, box = document.getElementById('prec-g-fontes');
+  btn.disabled = true; btn.innerHTML = '⏳ Procurando no Google (pode levar 1 minuto)…'; box.textContent = '';
+  FCG.gemini('Pesquise na Busca do Google anúncios REAIS e atuais de ' + tipo + ' À VENDA o mais perto possível de: ' + end +
+    (area ? ', com área parecida com ' + area + ' m²' : '') + (q ? ', ' + q + ' quartos' : '') + '. Prefira o mesmo bairro; se não houver, bairros vizinhos. ' +
+    'Use sites como ZAP, VivaReal, OLX, Imovelweb, QuintoAndar, Chaves na Mão. Não invente nada: só anúncios que você achou, com preço e área do próprio anúncio. ' +
+    'Responda SÓ com JSON: {"amostras":[{"endereco":"rua ou bairro do anúncio","preco":número em reais,"area":número em m²,"url":"link do anúncio"}]} com até 3 amostras.', { busca: true, json: true })
+    .then(function (r) {
+      const l = (r && Array.isArray(r.amostras) ? r.amostras : []).filter(a => +a.preco > 0 && +a.area > 0).slice(0, 3);
+      if (!l.length) { alert('O Google não achou anúncios com preço e área para esta região. Tente com outro tipo ou só o bairro.'); return; }
+      l.forEach(function (a, i) {
+        document.getElementById('prec-endereco' + (i + 1)).value = String(a.endereco || 'Anúncio ' + (i + 1)).slice(0, 120);
+        const v = document.getElementById('prec-valor' + (i + 1)); v.value = Math.round(+a.preco) + '00'; formatarMoedaInput(v);
+        document.getElementById('prec-area' + (i + 1)).value = Math.round(+a.area * 100) / 100;
+      });
+      box.innerHTML = '<b>Fontes (abra e confira):</b><br>' + l.map(function (a, i) { const u = String(a.url || ''); return (i + 1) + ') ' + (/^https?:\/\//.test(u) ? '<a href="' + u.replace(/"/g, '%22') + '" target="_blank" rel="noopener">' + u.replace(/&/g, '&amp;').replace(/</g, '&lt;').slice(0, 90) + '</a>' : 'sem link'); }).join('<br>');
+    })
+    .catch(function (e) { alert(e.message); })
+    .then(function () { btn.disabled = false; btn.innerHTML = txt; });
+}
+
 /* ── LAUDO EM PDF ──────────────────────────────────── */
 function formatoImagemPrec(dataUrl) {
   return dataUrl && dataUrl.startsWith('data:image/png') ? 'PNG' : 'JPEG';
@@ -806,6 +842,6 @@ document.addEventListener("DOMContentLoaded",function(){});
 <script>try{if(window.self!==window.top)document.getElementById('fc-voltar-painel').style.display='none'}catch(e){}</script>
 <!-- /fc-voltar-painel -->
 <script src="protecao-dados.js" defer></script>
-<script src="fcosta-ficha.js" defer></script>
+<script src="fcosta-google.js" defer></script><script src="fcosta-ficha.js" defer></script>
 </body>
 </html>
