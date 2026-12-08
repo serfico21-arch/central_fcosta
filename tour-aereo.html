@@ -3,12 +3,14 @@
   AJUDA — tour-aereo.html (FCosta Corretor)
   O que faz: monta o vídeo do imóvel no formato do tour aéreo do FCV006.
   Ordem do vídeo: vista de satélite descendo bem perto do telhado (com círculo) → caminhada da câmera pela rua até o endereço (Street View/Mapillary) → vídeo da fachada → fotos com zoom suave → final com logo, tipo, metragem e WhatsApp piscando.
-  Para chegar mais perto ou menos perto do telhado: Ctrl+F e procure Z1 (maior = mais perto).
+  Para chegar mais perto ou menos perto do telhado: Ctrl+F e procure ZPERTO (0 = termina no zoom máximo do satélite; 1 = mais perto, fica mais borrado).
   O endereço serve SÓ para achar o lugar no mapa. Endereço e valor nunca aparecem no vídeo.
   Fotos: melhora só luz, cor e nitidez (não apaga nem inventa nada).
   Logo FCosta no canto com 50% de opacidade e grande no final.
   Narração e música por IA (chave do Google AI Studio), igual ao Tour de Imóveis. Sem música da IA, entra uma música calma feita no próprio aparelho.
-  Satélite: Esri World Imagery (crédito aparece no vídeo). Para mexer: Ctrl+F e procure TURL.
+  Satélite: Google (Map Tiles API, mostra as ruas e loteamentos novos, igual ao Google Maps) ou Esri World Imagery (grátis). O crédito aparece no vídeo. Para mexer: Ctrl+F e procure TURL.
+  Busca do endereço: Google Geocoding (com a chave do passo 1). Aceita endereço, coordenadas ou link do Google Maps. Sem chave, usa Esri/OpenStreetMap.
+  Chave do Google (AIza...) precisa de: Map Tiles API + Geocoding API (+ Street View Static API para a fachada).
   Para trocar o zap: Ctrl+F e procure 99350-9109.
   Resultado: MP4 em pé (720x1280), até 10 MB. Precisa do Google Chrome (celular ou PC) com a tela ligada.
   Se algo quebrar no GitHub: abra o arquivo > "History" e volte a versão.
@@ -72,9 +74,14 @@ a.btn{display:block;text-align:center;text-decoration:none;background:#25D366;co
       <!-- 1 -->
       <div class="card">
         <h2>1 · Onde fica o imóvel</h2>
+        <label>Fonte do satélite</label>
+        <select id="fonte"><option value="google">Google Satélite (mostra ruas e loteamentos novos)</option><option value="esri">Esri (grátis, imagem mais antiga)</option></select>
+        <label>Chave do Google Maps <span class="h">(AIza... · vale para o satélite, a busca do endereço e o Street View)</span></label>
+        <input type="password" id="gkey" placeholder="AIza..." autocomplete="off">
+        <p class="h">No Google Cloud, ative: <a href="https://console.cloud.google.com/apis/library/tile.googleapis.com" target="_blank" rel="noopener" style="color:var(--gold,#E0A93E)">Map Tiles API</a> · <a href="https://console.cloud.google.com/apis/library/geocoding-backend.googleapis.com" target="_blank" rel="noopener" style="color:var(--gold,#E0A93E)">Geocoding API</a> · <a href="https://console.cloud.google.com/apis/library/street-view-image-backend.googleapis.com" target="_blank" rel="noopener" style="color:var(--gold,#E0A93E)">Street View Static API</a>. Sem a chave, o tour usa o satélite da Esri.</p>
         <label>Endereço <span class="h">(só para achar no mapa, não aparece no vídeo)</span></label>
         <div style="position:relative"><input type="text" id="end" placeholder="Digite: rua, número, bairro, cidade" autocomplete="off"><div id="sug"></div></div>
-        <p class="h">Também serve um link do Google Maps ou as coordenadas (ex.: -23.510, -46.365).</p>
+        <p class="h">Também serve as coordenadas (ex.: -23.3841, -46.0690) ou um link do Google Maps. "s/nº" é aceito.</p>
         <button class="big" id="bAchar">Achar no mapa</button>
         <p id="mapMsg"></p>
         <div id="mapBox" style="display:none">
@@ -112,8 +119,7 @@ a.btn{display:block;text-align:center;text-decoration:none;background:#25D366;co
         <input type="password" id="mkey" placeholder="MLY|..." autocomplete="off">
         <button class="big" id="bMLY" style="margin-top:8px">Buscar fachada no Mapillary</button>
         <p class="h" style="margin:6px 0 14px"><a href="https://www.mapillary.com/dashboard/developers" target="_blank" rel="noopener" style="color:var(--gold,#E0A93E)">Pegar token do Mapillary</a></p>
-        <label>Google Street View <span class="h">(com "Street View Static API" ativada)</span></label>
-        <input type="password" id="gkey" placeholder="AIza..." autocomplete="off">
+        <label>Google Street View <span class="h">(usa a chave do Google do passo 1, com "Street View Static API" ativada)</span></label>
         <button class="big" id="bSV" style="margin-top:8px">Buscar fachada no Google Street View</button>
         <p class="h" style="margin:6px 0 0"><a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener" style="color:var(--gold,#E0A93E)">Pegar chave do Google</a> · <a href="https://console.cloud.google.com/apis/library/street-view-image-backend.googleapis.com" target="_blank" rel="noopener" style="color:var(--gold,#E0A93E)">Ativar Street View Static API</a></p>
         <p class="h" id="svMsg"></p>
@@ -185,7 +191,6 @@ const LS=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.s
 const rmLS=k=>{try{localStorage.removeItem(k)}catch(e){}};
 const W=720,H=1280,X=.6,A_DUR=14,FIM_DUR=5.5;
 const ZAP='(11) 99350-9109',ASSIN='Sérgio Costa · CRECI-SP 294791-F';
-const CREDITO='Imagens de satélite: Esri, Maxar, Earthstar Geographics';
 const SERIF='"Playfair Display",Georgia,serif',SANS='Inter,system-ui,Arial,sans-serif';
 const OURO='#C9A96E',TXT='#EDE8DF';
 const cv=$('#cv'),g=cv.getContext('2d');g.imageSmoothingQuality='high';
@@ -196,7 +201,7 @@ const val=id=>$('#'+id).value.trim();
 const smsg=t=>{$('#msg').textContent=t};
 
 /* ---------- campos salvos neste aparelho ---------- */
-const K='ta1_',CAMPOS=['end','regiao','bairro','tipo','area','q','b','v','cod','fachDur','fotoDur'];
+const K='ta1_',CAMPOS=['fonte','end','regiao','bairro','tipo','area','q','b','v','cod','fachDur','fotoDur'];
 CAMPOS.forEach(id=>{const e=$('#'+id),v=LS(K+id);if(v!==null)e.value=v;e.addEventListener('input',()=>{LS(K+id,e.value);rotulos();refreshT();upd()})});
 /* v2: a fachada ficou mais longa (10 s). Troca o valor antigo de 5 s que ficou salvo */
 if(!LS(K+'v2')){$('#fachDur').value=10;LS(K+'fachDur','10');LS(K+'v2','1')}
@@ -210,7 +215,37 @@ function refreshT(){const t=val('tipo')||'Imóvel',b=val('bairro').split('·')[0
   S.T={title:t+(b?' em '+b:''),price:'',facts:[ar?ar+' metros quadrados':''].concat(detalhes()).filter(Boolean).join(', '),zapN:ZAP}}
 
 /* ---------- mapa de satélite (Esri World Imagery) ---------- */
-const TURL=(z,x,y)=>'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+z+'/'+y+'/'+x;
+const CRED_ESRI='Imagens de satélite: Esri, Maxar, Earthstar Geographics';
+const SAT={src:'esri',tok:'',k:'',zmax:19,cred:CRED_ESRI,pt:null,cur:'e',fb:0,msg:''};
+const TURL=(z,x,y)=>SAT.src==='google'
+  ?'https://tile.googleapis.com/v1/2dtiles/'+z+'/'+x+'/'+y+'?session='+encodeURIComponent(SAT.tok)+'&key='+encodeURIComponent(SAT.k)
+  :'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+z+'/'+y+'/'+x;
+function usarEsri(msg){SAT.src='esri';SAT.zmax=19;SAT.cred=CRED_ESRI;SAT.msg=msg||'';Z1=21.6;if(SAT.cur!=='e'){TC.clear();SAT.cur='e'}MZ=Math.min(MZ,19);return SAT}
+/* escolhe a fonte (Google ou Esri), abre a sessão do Google e descobre o zoom máximo que existe no ponto */
+async function fonteSat(){
+  const k=val('gkey').replace(/\s+/g,'');
+  if($('#fonte').value!=='google'||SAT.fb)return usarEsri();
+  if(!/^AIza/.test(k))return usarEsri('Para ver o satélite do Google, cole a chave (AIza...) no campo acima. Por enquanto usando a Esri.');
+  try{
+    if(SAT.k!==k||!SAT.tok){
+      const r=await fetch('https://tile.googleapis.com/v1/createSession?key='+encodeURIComponent(k),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mapType:'satellite',language:'pt-BR',region:'BR'})}),j=await r.json();
+      if(!j.session)throw new Error((j.error&&j.error.message)||'sem sessão');
+      SAT.tok=j.session;SAT.k=k;SAT.pt=null}
+    const id='g'+SAT.tok;if(SAT.cur!==id){TC.clear();SAT.cur=id}
+    SAT.src='google';
+    if(P.lat!=null&&(!SAT.pt||Math.hypot((P.lat-SAT.pt[0])*111320,(P.lng-SAT.pt[1])*102000)>400)){
+      let zm=0;for(const z of [20,19,18]){const [cx,cy]=wpx(P.lat,P.lng,z),t=await tile(z,Math.floor(cx/256),Math.floor(cy/256)).p;if(t.ok){zm=z;break}}
+      if(!zm)throw new Error('os blocos de imagem não carregaram');
+      SAT.zmax=zm;SAT.pt=[P.lat,P.lng];
+      try{const d=.002,v=await (await fetch('https://tile.googleapis.com/tile/v1/viewport?session='+encodeURIComponent(SAT.tok)+'&key='+encodeURIComponent(k)+'&zoom='+zm+'&north='+(P.lat+d)+'&south='+(P.lat-d)+'&east='+(P.lng+d)+'&west='+(P.lng-d))).json();SAT.cred='Google · '+(v.copyright||'imagens de satélite')}catch(e){SAT.cred='Google · imagens de satélite'}}
+    Z1=SAT.zmax-.4+ZPERTO;MZ=Math.min(MZ,SAT.zmax);SAT.msg='';return SAT
+  }catch(e){SAT.tok='';return usarEsri('O Google não liberou o satélite ('+String((e&&e.message)||'erro').slice(0,90)+'). Ative a "Map Tiles API" na chave. Por enquanto usando a Esri.')}}
+let iniN=0;
+function iniciarMapa(){const n=++iniN;fonteSat().then(()=>{if(n!==iniN)return;mapPromise=null;miniMapa();upd();carregarMapa();if(SAT.msg)$('#mapMsg').textContent+=' '+SAT.msg})}
+/* se o Google falhar na hora de gravar, cai para a Esri para o vídeo não sair sem satélite */
+async function garantirMapa(onP){let r=await carregarMapa(onP);
+  if(mapFail&&SAT.src==='google'){SAT.fb=1;TC.clear();mapPromise=null;mapFail=false;await fonteSat();smsg('O satélite do Google não carregou. Usando a Esri.');r=await carregarMapa(onP)}
+  return r}
 const TC=new Map();
 function tile(z,x,y){const k=z+'/'+x+'/'+y;let t=TC.get(k);if(t)return t;
   t={im:new Image(),ok:false,err:false};t.p=new Promise(r=>{t.im.crossOrigin='anonymous';t.im.onload=()=>{t.ok=true;r(t)};t.im.onerror=()=>{t.err=true;r(t)};t.im.src=TURL(z,x,y)});
@@ -218,11 +253,11 @@ function tile(z,x,y){const k=z+'/'+x+'/'+y;let t=TC.get(k);if(t)return t;
 function wpx(lat,lng,z){const n=256*2**z,s=Math.sin(lat*Math.PI/180);return[(lng+180)/360*n,(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n]}
 function wll(x,y,z){const n=256*2**z;return[Math.atan(Math.sinh(Math.PI*(1-2*y/n)))*180/Math.PI,x/n*360-180]}
 /* descida automática até o zoom máximo do satélite (19) e depois zoom digital sobre o telhado e a rua */
-const Z0=11.6,Z1=21.6,ease=x=>-(Math.cos(Math.PI*x)-1)/2;
+let Z1=21.6;const Z0=11.6,ZPERTO=0,ease=x=>-(Math.cos(Math.PI*x)-1)/2;
 function camA(p){const e=p<.86?ease(p/.86):1;return{z:Z0+(Z1-Z0)*e+(p>.86?ease((p-.86)/.14)*.4:0),ang:(1-e)*-14*Math.PI/180}}
 function cobre(z,ang,L,fn){const s=2**(z-L),[cx,cy]=wpx(P.lat,P.lng,L),c=Math.abs(Math.cos(ang)),si=Math.abs(Math.sin(ang)),hw=(W/2*c+H/2*si)/s,hh=(W/2*si+H/2*c)/s;
   for(let x=Math.floor((cx-hw)/256);x<=Math.floor((cx+hw)/256);x++)for(let y=Math.floor((cy-hh)/256);y<=Math.floor((cy+hh)/256);y++)fn(x,y);return{s,cx,cy}}
-const nivel=z=>Math.max(2,Math.min(19,Math.round(z)));
+const nivel=z=>Math.max(2,Math.min(SAT.zmax,Math.round(z)));
 let mapPromise=null,mapKey='';
 function carregarMapa(onP){const k=P.lat+','+P.lng;if(mapPromise&&mapKey===k)return mapPromise;mapKey=k;
   const set=new Map(),N=A_DUR*15;
@@ -244,7 +279,7 @@ function cenaAerea(lt,a,t){const p=lt/A_DUR,{z,ang}=camA(p),L=nivel(z);
   const reg=val('regiao'),bai=val('bairro');
   if(reg)rotuloCaps(reg,lt,.5,A_DUR*.38,a);
   if(bai)rotuloSerif(bai,lt,A_DUR*.42,A_DUR*.76,a,H*.8);
-  g.globalAlpha=a*.85;g.font='400 16px '+SANS;g.fillStyle='#fff';g.textAlign='left';g.shadowColor='#000';g.shadowBlur=4;g.fillText(CREDITO,18,H-20);g.shadowBlur=0}
+  g.globalAlpha=a*.85;let fs=16;g.font='400 '+fs+'px '+SANS;while(g.measureText(SAT.cred).width>W-36&&fs>10){fs--;g.font='400 '+fs+'px '+SANS}g.fillStyle='#fff';g.textAlign='left';g.shadowColor='#000';g.shadowBlur=4;g.fillText(SAT.cred,18,H-20);g.shadowBlur=0}
 function janela(lt,ini,fim){return Math.max(0,Math.min(1,(lt-ini)/.5,(fim-lt)/.5))}
 function caber(txt,font,px,max){g.font=font.replace('#',px);while(g.measureText(txt).width>max&&px>16){px-=2;g.font=font.replace('#',px)}}
 function rotuloCaps(txt,lt,ini,fim,a,y){const k=janela(lt,ini,fim);if(!k)return;txt=txt.toUpperCase();
@@ -261,24 +296,35 @@ function miniMapa(){const c=$('#mini'),x=c.getContext('2d'),N=c.width;if(P.lat==
   for(let tx=Math.floor((cx-N/2)/256);tx<=Math.floor((cx+N/2)/256);tx++)for(let ty=Math.floor((cy-N/2)/256);ty<=Math.floor((cy+N/2)/256);ty++){
     const t=tile(MZ,tx,ty);if(t.ok)x.drawImage(t.im,Math.round(tx*256-cx+N/2),Math.round(ty*256-cy+N/2));else if(!t.err&&!t.w){t.w=1;t.p.then(miniMapa)}}
   x.lineWidth=5;x.strokeStyle=OURO;x.beginPath();x.arc(N/2,N/2,26,0,Math.PI*2);x.stroke();x.fillStyle='#ff3b30';x.beginPath();x.arc(N/2,N/2,6,0,Math.PI*2);x.fill()}
-function marcar(lat,lng){P.lat=+lat;P.lng=+lng;if(SV.im){SV.im=SV.rua=SV.walk=null;SV.tok++;$('#svBox').style.display='none';$('#svMsg').textContent='O ponto mudou: busque a fachada de novo.'}LS(K+'pt',JSON.stringify(P));mapPromise=null;miniMapa();upd();carregarMapa()}
+function marcar(lat,lng){P.lat=+lat;P.lng=+lng;if(SV.im){SV.im=SV.rua=SV.walk=null;SV.tok++;$('#svBox').style.display='none';$('#svMsg').textContent='O ponto mudou: busque a fachada de novo.'}LS(K+'pt',JSON.stringify(P));mapPromise=null;iniciarMapa()}
 $('#mini').onclick=e=>{const c=e.currentTarget,r=c.getBoundingClientRect(),k=c.width/r.width,[cx,cy]=wpx(P.lat,P.lng,MZ);
   const [la,ln]=wll(cx+((e.clientX-r.left)*k-c.width/2),cy+((e.clientY-r.top)*k-c.height/2),MZ);marcar(la,ln);$('#mapMsg').textContent='Ponto marcado.'};
-$('#mMais').onclick=()=>{MZ=Math.min(19,MZ+1);miniMapa()};$('#mMenos').onclick=()=>{MZ=Math.max(14,MZ-1);miniMapa()};
-async function achar(mk){$('#sug').style.display='none';const q=val('end'),mm=$('#mapMsg');if(!q)return mm.textContent='Escreva o endereço primeiro.';
-  const m=q.match(/(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})/);
-  if(m){marcar(m[1],m[2]);mm.textContent='Achei. Confira o telhado no mapa.';return}
-  mm.textContent='Procurando…';let ok=false,bai='',reg='';
-  try{const r=await fetch('https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?f=json&maxLocations=1&countryCode=BRA&outFields=*&SingleLine='+encodeURIComponent(q)+(typeof mk==='string'?'&magicKey='+encodeURIComponent(mk):''));
+$('#mMais').onclick=()=>{MZ=Math.min(SAT.zmax,MZ+1);miniMapa()};$('#mMenos').onclick=()=>{MZ=Math.max(14,MZ-1);miniMapa()};
+async function achar(mk){$('#sug').style.display='none';let q=val('end');const mm=$('#mapMsg');if(!q)return mm.textContent='Escreva o endereço, as coordenadas ou cole o link do Google Maps.';
+  /* link do Google Maps: pino exato (!3d!4d), centro do mapa (@lat,lng) ou o texto da busca */
+  const d34=q.match(/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/);if(d34){marcar(d34[1],d34[2]);mm.textContent='Achei pelo link. Confira o ponto no mapa.';return}
+  const m=q.match(/(-?\d{1,2}\.\d{3,})[\s,;]+(-?\d{1,3}\.\d{3,})/);
+  if(m){marcar(m[1],m[2]);mm.textContent='Achei. Confira o ponto no mapa.';return}
+  const lk=q.match(/google\.[a-z.]+\/maps\/(?:search|place)\/([^/@?]+)/i);if(lk){try{q=decodeURIComponent(lk[1].replace(/\+/g,' '))}catch(e){q=lk[1].replace(/\+/g,' ')}}
+  mm.textContent='Procurando…';let ok=false,bai='',reg='',via='';const gk=val('gkey').replace(/\s+/g,'');
+  /* 1º Google Geocoding (acha as ruas novas, igual ao Google Maps) */
+  if(/^AIza/.test(gk)){const qq=q.replace(/,?\s*\bs\/n[º°]?(?=[\s,]|$)/gi,'').replace(/\s{2,}/g,' ').trim();
+    try{const j=await (await fetch('https://maps.googleapis.com/maps/api/geocode/json?region=br&language=pt-BR&address='+encodeURIComponent(qq)+'&key='+encodeURIComponent(gk))).json();
+      if(j.status==='OK'&&j.results&&j.results[0]){const r=j.results[0],l=r.geometry.location,ac=r.address_components||[],pega=ts=>{for(const t of ts){const c=ac.find(x=>x.types.includes(t));if(c)return c.long_name}return''};
+        marcar(l.lat,l.lng);ok=true;bai=pega(['sublocality_level_1','sublocality','neighborhood']);reg=pega(['administrative_area_level_2','locality']);
+        via='Achei pelo Google'+(r.geometry.location_type==='APPROXIMATE'||r.partial_match?' (aproximado: confira o ponto no mapa e toque para ajustar)':'. Confira o ponto no mapa')+'.'}
+      else if(j.status==='REQUEST_DENIED')mm.textContent='O Google recusou a busca ('+(j.error_message||'ative a Geocoding API na chave')+'). Tentando outra fonte…'}catch(e){}}
+  if(!ok)try{const r=await fetch('https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?f=json&maxLocations=1&countryCode=BRA&outFields=*&SingleLine='+encodeURIComponent(q)+(typeof mk==='string'?'&magicKey='+encodeURIComponent(mk):''));
     const j=await r.json(),c=j.candidates&&j.candidates[0];
     if(c){const at=c.attributes||{};marcar(c.location.y,c.location.x);ok=true;bai=[at.Nbrhd||at.Neighborhood,at.District].filter((v,i,a)=>v&&a.indexOf(v)===i).join(' · ');reg=at.City||at.Subregion||''}}catch(e){}
   if(!ok)try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&addressdetails=1&q='+encodeURIComponent(q));
     const j=await r.json();if(j[0]){const ad=j[0].address||{};marcar(j[0].lat,j[0].lon);ok=true;bai=[ad.suburb||ad.neighbourhood,ad.city_district].filter((v,i,a)=>v&&a.indexOf(v)===i).join(' · ');reg=ad.city||ad.town||''}}catch(e){}
-  if(!ok){mm.textContent='Não achei. Tente com cidade e bairro, ou cole o link do Google Maps.';return}
+  if(!ok){mm.textContent='Não achei. Tente com cidade e bairro, cole as coordenadas (ex.: -23.3841, -46.0690) ou o link do Google Maps.';return}
   if(!val('bairro')&&bai){$('#bairro').value=bai;LS(K+'bairro',bai)}
   if(!val('regiao')&&reg){$('#regiao').value=reg;LS(K+'regiao',reg)}
-  refreshT();upd();mm.textContent='Achei. Confira no mapa e toque no telhado se precisar ajustar.'}
+  refreshT();upd();mm.textContent=via||'Achei. Confira no mapa e toque no telhado se precisar ajustar.'}
 $('#bAchar').onclick=()=>achar();$('#end').addEventListener('keydown',e=>{if(e.key==='Enter')achar()});
+const refazSat=()=>{SAT.fb=0;if(P.lat!=null){mapPromise=null;iniciarMapa()}};$('#fonte').addEventListener('change',refazSat);$('#gkey').addEventListener('change',refazSat);
 /* sugestões enquanto digita (igual ao Google Maps) */
 let sugT=null,sugN=0;
 $('#end').addEventListener('input',()=>{clearTimeout(sugT);const q=val('end');if(q.length<4||/-?\d{1,2}\.\d{3,}\s*,/.test(q)){$('#sug').style.display='none';return}
@@ -487,7 +533,7 @@ async function gravar(fator){
   if(!cv.captureStream||!window.MediaRecorder)return smsg('Este navegador não grava vídeo. Abra no Google Chrome.');
   if(P.lat==null&&!FOTOS.length&&!VIDok)return smsg('Marque o imóvel no mapa e coloque as fotos primeiro.');
   if(playing)parar();$('#bRec').disabled=true;$('#res').style.display='none';
-  if(P.lat!=null){mapFail=false;const r=await carregarMapa((f,n)=>smsg('Baixando a vista de satélite… '+Math.round(f/n*100)+'%'));
+  if(P.lat!=null){mapFail=false;await fonteSat();const r=await garantirMapa((f,n)=>smsg('Baixando a vista de satélite… '+Math.round(f/n*100)+'%'));
     if(mapFail)smsg('A vista de satélite não carregou. O vídeo sai sem ela.')}
   smsg('Preparando a música…');await prontoFontes();upd();const T=total();if(!AI.A.mus)await musicaLocal(T);
   const C=window.AudioContext||window.webkitAudioContext,ac=new C(),dst=ac.createMediaStreamDestination();await ac.resume();
@@ -633,7 +679,7 @@ return{has:()=>!!(A.nar||A.mus),play,prev,stop,A};
 $('#aiFit').onclick=()=>{const A=AI.A,n=FOTOS.length,msg=t=>{$('#aiMsg').textContent=t};if(!A.nar)return msg('Gere a narração primeiro.');if(!n)return msg('Coloque as fotos primeiro.');
   const fd0=+$('#fotoDur').value,fixo=total()-n*(fd0-X),fd=Math.min(6,Math.max(2,Math.ceil(((A.nar.duration+2.1-fixo)/n+X)*2)/2));
   $('#fotoDur').value=fd;LS(K+'fotoDur',fd);rotulos();upd();msg('Tempo de cada foto: '+fd+' s. Vídeo: '+Math.round(total())+' s.')};
-rotulos();refreshT();lista();upd();if(P.lat!=null){miniMapa();carregarMapa()}
+rotulos();refreshT();lista();upd();if(P.lat!=null)iniciarMapa();
 </script>
 <script src="protecao-dados.js" defer></script>
 <script src="fcosta-google.js" defer></script><script src="fcosta-ficha.js" defer></script>
