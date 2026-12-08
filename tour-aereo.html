@@ -2,7 +2,7 @@
 <!--
   AJUDA — tour-aereo.html (FCosta Corretor)
   O que faz: monta o vídeo do imóvel no formato do tour aéreo do FCV006.
-  Ordem do vídeo: vista de satélite descendo bem perto do telhado (com círculo) → caminhada da câmera pela rua até o endereço (Street View/Mapillary) → vídeo da fachada → fotos com zoom suave → final com logo, tipo, metragem e WhatsApp piscando.
+  Ordem do vídeo: vista de satélite descendo bem perto do telhado (com círculo) → caminhada da câmera pela rua até o endereço (Street View) → vídeo da fachada → fotos com zoom suave → final com logo, tipo, metragem e WhatsApp piscando.
   Para chegar mais perto ou menos perto do telhado: Ctrl+F e procure ZPERTO (0 = termina no zoom máximo do satélite; 1 = mais perto, fica mais borrado).
   O endereço serve SÓ para achar o lugar no mapa. Endereço e valor nunca aparecem no vídeo.
   Fotos: melhora só luz, cor e nitidez (não apaga nem inventa nada).
@@ -78,7 +78,7 @@ a.btn{display:block;text-align:center;text-decoration:none;background:#25D366;co
         <select id="fonte"><option value="google">Google Satélite (mostra ruas e loteamentos novos)</option><option value="esri">Esri (grátis, imagem mais antiga)</option></select>
         <label>Chave do Google Maps <span class="h">(AIza... · vale para o satélite, a busca do endereço e o Street View)</span></label>
         <input type="password" id="gkey" placeholder="AIza..." autocomplete="off">
-        <p class="h">No Google Cloud, ative: <a href="https://console.cloud.google.com/apis/library/tile.googleapis.com" target="_blank" rel="noopener" style="color:var(--gold,#E0A93E)">Map Tiles API</a> · <a href="https://console.cloud.google.com/apis/library/geocoding-backend.googleapis.com" target="_blank" rel="noopener" style="color:var(--gold,#E0A93E)">Geocoding API</a> · <a href="https://console.cloud.google.com/apis/library/street-view-image-backend.googleapis.com" target="_blank" rel="noopener" style="color:var(--gold,#E0A93E)">Street View Static API</a>. Sem a chave, o tour usa o satélite da Esri.</p>
+        <p class="h"><a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener" style="color:var(--gold,#E0A93E)">Pegar chave do Google</a>. No Google Cloud, ative: <a href="https://console.cloud.google.com/apis/library/tile.googleapis.com" target="_blank" rel="noopener" style="color:var(--gold,#E0A93E)">Map Tiles API</a> · <a href="https://console.cloud.google.com/apis/library/geocoding-backend.googleapis.com" target="_blank" rel="noopener" style="color:var(--gold,#E0A93E)">Geocoding API</a> · <a href="https://console.cloud.google.com/apis/library/street-view-image-backend.googleapis.com" target="_blank" rel="noopener" style="color:var(--gold,#E0A93E)">Street View Static API</a>. Sem a chave, o tour usa o satélite da Esri.</p>
         <label>Endereço <span class="h">(só para achar no mapa, não aparece no vídeo)</span></label>
         <div style="position:relative"><input type="text" id="end" placeholder="Digite: rua, número, bairro, cidade" autocomplete="off"><div id="sug"></div></div>
         <p class="h">Também serve as coordenadas (ex.: -23.3841, -46.0690) ou um link do Google Maps. "s/nº" é aceito.</p>
@@ -114,11 +114,7 @@ a.btn{display:block;text-align:center;text-decoration:none;background:#25D366;co
       <!-- 3 -->
       <div class="card">
         <h2>3 · Fachada</h2>
-        <p class="h">O editor pega a rua e a frente do imóvel e faz a câmera caminhar pela rua até o endereço. Entra logo depois da descida do satélite. Escolha um dos dois: Mapillary (grátis, token começa com MLY) ou Google Street View (chave começa com AIza). A chave do AI Studio (começa com AQ) não serve aqui, ela só vale para a voz e a música.</p>
-        <label>Mapillary <span class="h">(grátis)</span></label>
-        <input type="password" id="mkey" placeholder="MLY|..." autocomplete="off">
-        <button class="big" id="bMLY" style="margin-top:8px">Buscar fachada no Mapillary</button>
-        <p class="h" style="margin:6px 0 14px"><a href="https://www.mapillary.com/dashboard/developers" target="_blank" rel="noopener" style="color:var(--gold,#E0A93E)">Pegar token do Mapillary</a></p>
+        <p class="h">O editor pega a rua e a frente do imóvel e faz a câmera caminhar pela rua até o endereço. Entra logo depois da descida do satélite. Usa o Google Street View (chave do Google, começa com AIza). A chave do AI Studio (começa com AQ) não serve aqui, ela só vale para a voz e a música.</p>
         <label>Google Street View <span class="h">(usa a chave do Google do passo 1, com "Street View Static API" ativada)</span></label>
         <button class="big" id="bSV" style="margin-top:8px">Buscar fachada no Google Street View</button>
         <p class="h" style="margin:6px 0 0"><a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener" style="color:var(--gold,#E0A93E)">Pegar chave do Google</a> · <a href="https://console.cloud.google.com/apis/library/street-view-image-backend.googleapis.com" target="_blank" rel="noopener" style="color:var(--gold,#E0A93E)">Ativar Street View Static API</a></p>
@@ -220,7 +216,7 @@ const SAT={src:'esri',tok:'',k:'',zmax:19,cred:CRED_ESRI,pt:null,cur:'e',fb:0,ms
 const TURL=(z,x,y)=>SAT.src==='google'
   ?'https://tile.googleapis.com/v1/2dtiles/'+z+'/'+x+'/'+y+'?session='+encodeURIComponent(SAT.tok)+'&key='+encodeURIComponent(SAT.k)
   :'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+z+'/'+y+'/'+x;
-function usarEsri(msg){SAT.src='esri';SAT.zmax=19;SAT.cred=CRED_ESRI;SAT.msg=msg||'';Z1=21.6;if(SAT.cur!=='e'){TC.clear();SAT.cur='e'}MZ=Math.min(MZ,19);return SAT}
+function usarEsri(msg){SAT.src='esri';SAT.zmax=19;SAT.cred=CRED_ESRI;SAT.msg=msg||'';Z1=21.6;if(SAT.cur!=='e'){TC.clear();SAT.cur='e'}MZ=Math.min(MZ,19+MZX);return SAT}
 /* escolhe a fonte (Google ou Esri), abre a sessão do Google e descobre o zoom máximo que existe no ponto */
 async function fonteSat(){
   const k=val('gkey').replace(/\s+/g,'');
@@ -238,7 +234,7 @@ async function fonteSat(){
       if(!zm)throw new Error('os blocos de imagem não carregaram');
       SAT.zmax=zm;SAT.pt=[P.lat,P.lng];
       try{const d=.002,v=await (await fetch('https://tile.googleapis.com/tile/v1/viewport?session='+encodeURIComponent(SAT.tok)+'&key='+encodeURIComponent(k)+'&zoom='+zm+'&north='+(P.lat+d)+'&south='+(P.lat-d)+'&east='+(P.lng+d)+'&west='+(P.lng-d))).json();SAT.cred='Google · '+(v.copyright||'imagens de satélite')}catch(e){SAT.cred='Google · imagens de satélite'}}
-    Z1=SAT.zmax-.4+ZPERTO;MZ=Math.min(MZ,SAT.zmax);SAT.msg='';return SAT
+    Z1=SAT.zmax-.4+ZPERTO;MZ=Math.min(MZ,SAT.zmax+MZX);SAT.msg='';return SAT
   }catch(e){SAT.tok='';return usarEsri('O Google não liberou o satélite ('+String((e&&e.message)||'erro').slice(0,90)+'). Ative a "Map Tiles API" na chave. Por enquanto usando a Esri.')}}
 let iniN=0;
 function iniciarMapa(){const n=++iniN;fonteSat().then(()=>{if(n!==iniN)return;mapPromise=null;miniMapa();upd();carregarMapa();if(SAT.msg)$('#mapMsg').textContent+=' '+SAT.msg})}
@@ -290,16 +286,18 @@ function rotuloSerif(txt,lt,ini,fim,a,y){const k=janela(lt,ini,fim);if(!k)return
 function sombraBaixo(a){g.globalAlpha=a;const gr=g.createLinearGradient(0,H*.6,0,H);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.65)');g.fillStyle=gr;g.fillRect(0,H*.6,W,H*.4)}
 
 /* ---------- mapa pequeno para marcar o telhado ---------- */
-let MZ=18;
+let MZ=18;const MZX=3; /* quantos níveis de zoom digital além do máximo do satélite (aproximar até o telhado) */
 function miniMapa(){const c=$('#mini'),x=c.getContext('2d'),N=c.width;if(P.lat==null)return;$('#mapBox').style.display='';
-  const [cx,cy]=wpx(P.lat,P.lng,MZ);x.fillStyle='#222';x.fillRect(0,0,N,N);
-  for(let tx=Math.floor((cx-N/2)/256);tx<=Math.floor((cx+N/2)/256);tx++)for(let ty=Math.floor((cy-N/2)/256);ty<=Math.floor((cy+N/2)/256);ty++){
-    const t=tile(MZ,tx,ty);if(t.ok)x.drawImage(t.im,Math.round(tx*256-cx+N/2),Math.round(ty*256-cy+N/2));else if(!t.err&&!t.w){t.w=1;t.p.then(miniMapa)}}
+  const TL=Math.min(MZ,SAT.zmax),s=2**(MZ-TL),h=N/2/s,[cx,cy]=wpx(P.lat,P.lng,TL);x.fillStyle='#222';x.fillRect(0,0,N,N);
+  x.save();x.translate(N/2,N/2);x.scale(s,s);
+  for(let tx=Math.floor((cx-h)/256);tx<=Math.floor((cx+h)/256);tx++)for(let ty=Math.floor((cy-h)/256);ty<=Math.floor((cy+h)/256);ty++){
+    const t=tile(TL,tx,ty);if(t.ok)x.drawImage(t.im,Math.round(tx*256-cx),Math.round(ty*256-cy),256+(s>1?.6:0),256+(s>1?.6:0));else if(!t.err&&!t.w){t.w=1;t.p.then(miniMapa)}}
+  x.restore();
   x.lineWidth=5;x.strokeStyle=OURO;x.beginPath();x.arc(N/2,N/2,26,0,Math.PI*2);x.stroke();x.fillStyle='#ff3b30';x.beginPath();x.arc(N/2,N/2,6,0,Math.PI*2);x.fill()}
 function marcar(lat,lng){P.lat=+lat;P.lng=+lng;if(SV.im){SV.im=SV.rua=SV.walk=null;SV.tok++;$('#svBox').style.display='none';$('#svMsg').textContent='O ponto mudou: busque a fachada de novo.'}LS(K+'pt',JSON.stringify(P));mapPromise=null;iniciarMapa()}
-$('#mini').onclick=e=>{const c=e.currentTarget,r=c.getBoundingClientRect(),k=c.width/r.width,[cx,cy]=wpx(P.lat,P.lng,MZ);
-  const [la,ln]=wll(cx+((e.clientX-r.left)*k-c.width/2),cy+((e.clientY-r.top)*k-c.height/2),MZ);marcar(la,ln);$('#mapMsg').textContent='Ponto marcado.'};
-$('#mMais').onclick=()=>{MZ=Math.min(SAT.zmax,MZ+1);miniMapa()};$('#mMenos').onclick=()=>{MZ=Math.max(14,MZ-1);miniMapa()};
+$('#mini').onclick=e=>{const c=e.currentTarget,r=c.getBoundingClientRect(),k=c.width/r.width,TL=Math.min(MZ,SAT.zmax),s=2**(MZ-TL),[cx,cy]=wpx(P.lat,P.lng,TL);
+  const [la,ln]=wll(cx+((e.clientX-r.left)*k-c.width/2)/s,cy+((e.clientY-r.top)*k-c.height/2)/s,TL);marcar(la,ln);$('#mapMsg').textContent='Ponto marcado.'};
+$('#mMais').onclick=()=>{MZ=Math.min(SAT.zmax+MZX,MZ+1);miniMapa()};$('#mMenos').onclick=()=>{MZ=Math.max(14,MZ-1);miniMapa()};
 async function achar(mk){$('#sug').style.display='none';let q=val('end');const mm=$('#mapMsg');if(!q)return mm.textContent='Escreva o endereço, as coordenadas ou cole o link do Google Maps.';
   /* link do Google Maps: pino exato (!3d!4d), centro do mapa (@lat,lng) ou o texto da busca */
   const d34=q.match(/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/);if(d34){marcar(d34[1],d34[2]);mm.textContent='Achei pelo link. Confira o ponto no mapa.';return}
@@ -407,37 +405,11 @@ function draw(t){g.globalAlpha=1;g.fillStyle='#000';g.fillRect(0,0,W,H);
   const fin=SEG[SEG.length-1],fa=t>=fin.st?Math.min(1,(t-fin.st)/X):0;
   if(LOGO.naturalWidth&&fa<1){g.globalAlpha=.5*(1-fa);g.drawImage(LOGO,W-152,34,118,118)}
   const T=total();if(t>T-.8){g.globalAlpha=Math.min(1,(t-(T-.8))/.8);g.fillStyle='#000';g.fillRect(0,0,W,H)}g.globalAlpha=1}
-/* ---------- fachada pelo Mapillary (alternativa gratuita ao Google) ---------- */
-const MLY={c:[],i:0,r:null};
-function mlyCarrega(u){return new Promise((ok,no)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>ok(im);im.onerror=no;im.src=u})}
-function mlyQuad(im){const c=document.createElement('canvas');c.width=c.height=640;const x=c.getContext('2d'),k=Math.max(640/im.width,640/im.height),w=im.width*k,h=im.height*k;x.drawImage(im,(640-w)/2,(640-h)/2,w,h);return c}
-async function mlyFoto(){const m=$('#svMsg'),c=MLY.c[MLY.i];m.textContent='Carregando a foto…';SV.walk=null;SV.tok++;
-  try{const im=await mlyCarrega(c.u);SV.im=mlyQuad(im);SV.rua=null;SV.fonte='mly';$('#svImg').src=SV.im.toDataURL('image/jpeg',.9);
-    if(MLY.r){try{SV.rua=mlyQuad(await mlyCarrega(MLY.r.u))}catch(e){SV.rua=null}}
-    $('#svBox').style.display='';m.textContent='Rua e fachada do Mapillary prontas ('+(MLY.i+1)+' de '+MLY.c.length+'). Use as setas para trocar de foto.';upd();mlyCaminho(c)}
-  catch(e){m.textContent='A foto não carregou. Tente de novo ou use outra foto com as setas.'}}
-async function mlyCaminho(c){const my=++SV.tok;SV.walk=null;
-  const far=[];let ult=c.d;MLY.c.slice().sort((a,b)=>a.d-b.d).forEach(x=>{if(x!==c&&x.d>ult+5&&far.length<4){far.push(x);ult=x.d}});
-  if(!far.length)return;far.reverse();
-  const q=await Promise.all(far.map(x=>mlyCarrega(x.u).then(mlyQuad).catch(()=>null)));
-  if(my!==SV.tok)return;const fr=q.filter(Boolean);if(!fr.length)return;
-  SV.walk=fr;$('#svMsg').textContent+=' Caminhada com '+(fr.length+1)+' fotos.';upd()}
-async function buscarMLY(){const m=$('#svMsg');if(P.lat==null)return m.textContent='Primeiro ache o imóvel no mapa (passo 1).';if(!val('mkey'))return m.textContent='Cole o token do Mapillary (MLY...) no campo do Mapillary.';m.textContent='Procurando fotos da rua no Mapillary…';
-  try{const tk=encodeURIComponent(val('mkey').replace(/\s+/g,'')),fl='&fields=id,thumb_1024_url,computed_compass_angle,compass_angle,computed_geometry,geometry,is_pano&limit=100',base='https://graph.mapillary.com/images?access_token='+tk+fl;
-    /* 1ª tentativa: lat/lng + raio de 50 m. Se o Mapillary recusar, 2ª tentativa: quadrado de ~55 m em volta do imóvel */
-    let j=await (await fetch(base+'&lat='+P.lat+'&lng='+P.lng+'&radius=50')).json();
-    if(j.error&&!(j.error.code===190||/token|oauth|access/i.test(j.error.message||''))){const d=.0005;j=await (await fetch(base+'&bbox='+[P.lng-d,P.lat-d,P.lng+d,P.lat+d].map(n=>n.toFixed(6)).join(','))).json()}
-    if(j.error){const ms=(j.error.message||'').replace(/[.\s]+$/,'');m.textContent='O Mapillary recusou: '+(ms||'erro desconhecido')+(j.error.code===190||/token|oauth|access/i.test(ms)?'. Confira se copiou o token inteiro, do MLY até o fim.':'.');return}
-    const L=(j.data||[]).filter(x=>!x.is_pano&&x.thumb_1024_url&&(x.computed_geometry||x.geometry)).map(x=>{const g=(x.computed_geometry||x.geometry).coordinates,a=x.computed_compass_angle!=null?x.computed_compass_angle:x.compass_angle,b=rumo([g[1],g[0]],[P.lat,P.lng]),dx=(P.lng-g[0])*Math.cos(P.lat*Math.PI/180)*111320,dy=(P.lat-g[1])*111320;return{u:x.thumb_1024_url,d:Math.hypot(dx,dy),df:a==null?90:Math.abs(((a-b+540)%360)-180)}});
-    if(!L.length){m.textContent='O Mapillary não tem foto desta rua. Use um vídeo da fachada.';return}
-    let F=L.filter(x=>x.df<40&&x.d>=6).sort((a,b)=>a.d-b.d);if(!F.length)F=L.slice().sort((a,b)=>a.df-b.df);
-    MLY.c=F.slice(0,12);MLY.i=0;MLY.r=L.filter(x=>x.df>=60&&x.df<=120&&x.d<45).sort((a,b)=>a.d-b.d)[0]||null;mlyFoto()}
-  catch(e){m.textContent='Não consegui falar com o Mapillary ('+(e&&e.message?e.message:'erro')+'). Confira a internet e o token.'}}
 /* ---------- fachada pelo Google Street View ---------- */
 const SV={im:null,rua:null,walk:null,tok:0,pano:null,head:0,ll:null};
 const svURL2=(pano,h)=>'https://maps.googleapis.com/maps/api/streetview?size=640x640&pano='+encodeURIComponent(pano)+'&heading='+Math.round((h+360)%360)+'&fov=80&pitch=6&key='+encodeURIComponent(val('gkey'));
 const svURL=h=>'https://maps.googleapis.com/maps/api/streetview?size=640x640&pano='+encodeURIComponent(SV.pano)+'&heading='+Math.round((h+360)%360)+'&fov=80&pitch=6&key='+encodeURIComponent(val('gkey'));
-{let k=LS(K+'gkey'),mk=LS(K+'mkey');if(k&&/^MLY/i.test(k.trim())){if(!mk){mk=k;LS(K+'mkey',mk)}k='';LS(K+'gkey','')}if(k)$('#gkey').value=k;else{try{const vv=JSON.parse(localStorage.getItem('fcosta_chaves_google'))||{};if(vv.maps&&vv.maps.ok&&vv.maps.k)$('#gkey').value=vv.maps.k}catch(e){}}if(mk)$('#mkey').value=mk;$('#gkey').oninput=()=>LS(K+'gkey',val('gkey'));$('#mkey').oninput=()=>LS(K+'mkey',val('mkey'))}
+{let k=LS(K+'gkey');if(k&&/^MLY/i.test(k.trim())){k='';LS(K+'gkey','')}if(k)$('#gkey').value=k;else{try{const vv=JSON.parse(localStorage.getItem('fcosta_chaves_google'))||{};if(vv.maps&&vv.maps.ok&&vv.maps.k)$('#gkey').value=vv.maps.k}catch(e){}}$('#gkey').oninput=()=>LS(K+'gkey',val('gkey'))}
 function rumo(a,b){const r=Math.PI/180,y=Math.sin((b[1]-a[1])*r)*Math.cos(b[0]*r),x=Math.cos(a[0]*r)*Math.sin(b[0]*r)-Math.sin(a[0]*r)*Math.cos(b[0]*r)*Math.cos((b[1]-a[1])*r);return(Math.atan2(y,x)/r+360)%360}
 function svFoto(){const m=$('#svMsg');m.textContent='Carregando a foto…';const im=new Image();im.crossOrigin='anonymous';
   im.onload=()=>{SV.fonte='google';SV.im=im;$('#svImg').src=im.src;$('#svBox').style.display='';m.textContent='Fachada do Street View pronta. Montando a caminhada até o imóvel…';upd();svCaminho()};
@@ -468,12 +440,12 @@ async function svCaminho(){const my=++SV.tok,m=$('#svMsg');SV.walk=null;
     const fr=imgs.filter(Boolean);if(!fr.length)return;
     SV.walk=fr;m.textContent='Caminhada pronta: a câmera anda pela rua até o imóvel ('+(fr.length+1)+' pontos).';upd()
   }catch(e){}}
-async function buscarSV(){const m=$('#svMsg');if(P.lat==null)return m.textContent='Primeiro ache o imóvel no mapa (passo 1).';if(!val('gkey'))return m.textContent='Cole a chave do Google Maps (AIza...) no campo do Google.';if(/^MLY/i.test(val('gkey').replace(/\s+/g,'')))return m.textContent='Isso é um token do Mapillary (MLY...). Cole no campo do Mapillary, acima.';if(/^AQ\./.test(val('gkey')))return m.textContent='Essa chave (AQ...) é do AI Studio e não funciona no Street View. Use a chave do Google Cloud, que começa com AIza.';
+async function buscarSV(){const m=$('#svMsg');if(P.lat==null)return m.textContent='Primeiro ache o imóvel no mapa (passo 1).';if(!val('gkey'))return m.textContent='Cole a chave do Google Maps (AIza...) no campo do Google.';if(/^AQ\./.test(val('gkey')))return m.textContent='Essa chave (AQ...) é do AI Studio e não funciona no Street View. Use a chave do Google Cloud, que começa com AIza.';
   m.textContent='Procurando a rua no Street View…';
   try{const j=await (await fetch('https://maps.googleapis.com/maps/api/streetview/metadata?source=outdoor&radius=60&location='+P.lat+','+P.lng+'&key='+encodeURIComponent(val('gkey')))).json();
     if(j.status!=='OK'){m.textContent=j.status==='ZERO_RESULTS'?'O Street View não tem foto desta rua. Use um vídeo da fachada.':'O Google recusou: '+(j.error_message||j.status)+'. Confira a chave.';return}
     SV.pano=j.pano_id;SV.ll=[j.location.lat,j.location.lng];SV.head=rumo(SV.ll,[P.lat,P.lng]);svFoto()}catch(e){m.textContent='Sem conexão com o Google. Tente de novo.'}}
-$('#bSV').onclick=buscarSV;$('#bMLY').onclick=buscarMLY;$('#svE').onclick=()=>{if(SV.fonte==='mly'&&MLY.c.length){MLY.i=(MLY.i+MLY.c.length-1)%MLY.c.length;mlyFoto();return}SV.head=(SV.head+340)%360;svFoto()};$('#svD').onclick=()=>{if(SV.fonte==='mly'&&MLY.c.length){MLY.i=(MLY.i+1)%MLY.c.length;mlyFoto();return}SV.head=(SV.head+20)%360;svFoto()};
+$('#bSV').onclick=buscarSV;$('#svE').onclick=()=>{SV.head=(SV.head+340)%360;svFoto()};$('#svD').onclick=()=>{SV.head=(SV.head+20)%360;svFoto()};
 $('#svX').onclick=()=>{SV.im=SV.rua=SV.walk=null;SV.tok++;$('#svBox').style.display='none';$('#svMsg').textContent='';upd()};
 function svQuadro(im,p,a,dir){const sw=360,sh=640,sx=140+(ease(p)-.5)*120*dir,z=1+.2*p,cw=sw/z,ch=sh/z;g.globalAlpha=a;g.drawImage(im,sx+(sw-cw)/2,(sh-ch)/2,cw,ch,0,0,W,H)}
 function walkQuadro(im,z,a){const sw=360,sh=640,cw=sw/z,ch=sh/z;g.globalAlpha=a;g.drawImage(im,140+(sw-cw)/2,(sh-ch)/2,cw,ch,0,0,W,H)}
@@ -488,7 +460,7 @@ function cenaSV(lt,d,a){const F=SV.walk&&SV.walk.length?SV.walk.concat([SV.im]):
   if(SV.rua&&lt<m+X)svQuadro(SV.rua,Math.min(1,lt/(m+X)),a,-1);
   if(!SV.rua||lt>m)svQuadro(SV.im,(lt-m)/(d-m),a*(SV.rua?Math.min(1,(lt-m)/X):1),1)}
   sombraBaixo(a);rotuloCaps((val('tipo')||'Imóvel')+' à venda',lt,.3,d-.2,a,H*.79);if(val('bairro'))rotuloSerif(val('bairro'),lt,.3,d-.2,a,H*.79+58);
-  g.globalAlpha=a*.85;g.font='400 16px '+SANS;g.fillStyle='#fff';g.textAlign='left';g.shadowColor='#000';g.shadowBlur=4;g.fillText(SV.fonte==='mly'?'Imagem: Mapillary (CC BY-SA)':'Imagem: Google Street View',18,H-20);g.shadowBlur=0}
+  g.globalAlpha=a*.85;g.font='400 16px '+SANS;g.fillStyle='#fff';g.textAlign='left';g.shadowColor='#000';g.shadowBlur=4;g.fillText('Imagem: Google Street View',18,H-20);g.shadowBlur=0}
 function segFac(){return SEG.find(s=>s.k==='fac')}
 function redraw(){if(playing||recording)return;const s=segFac();
   if(s&&tcur>=s.st&&tcur<=s.st+s.d){const lt=Math.min(tcur-s.st,(VID.duration||1)-.05);if(Math.abs(VID.currentTime-lt)>.05){VID.currentTime=Math.max(0,lt);return}}draw(tcur)}
