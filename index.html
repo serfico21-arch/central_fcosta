@@ -50,7 +50,7 @@
 <script src="aniversarios-igreja.js"></script>
 <script>try{document.documentElement.setAttribute('data-theme',JSON.parse(localStorage.getItem('painel_tema2'))||'light')}catch(e){}</script>
 <script>/* VERSÃO DA CENTRAL: a cada atualização do arquivo, aumente SÓ este número (ex.: 10 → 11). Ele aparece grande na tela inicial e também dispara a limpeza de cache nos aparelhos. */
-window.VERSAO_CENTRAL={n:41,d:'08/12/2026'};</script>
+window.VERSAO_CENTRAL={n:42,d:'08/12/2026'};</script>
 <style>
 :root{--bg:#1f2a3d;--card:#283550;--card2:#2e3c5b;--line:rgba(255,255,255,.13);--tx:#eef2fa;--texto-muted:#b3bfd6;--tx2:#d3dcef;--in:#1d283b;--inb:rgba(255,255,255,.2);--okbg:rgba(111,216,174,.12);--brand:#8ab4ff;--onbrand:#10203f;--cy:#6fd6e8;--em:#6fd8ae;--am:#f4cd7a;--vi:#bba8f5;--ro:#f5949f;--sk:#86b8f7;--or:#f6aa6c;--ac:var(--brand);--dock:92px;--hh:64px}
 [data-theme=light]{--bg:#f2f5fa;--card:#fff;--card2:#fff;--line:rgba(30,41,59,.1);--tx:#1e293b;--texto-muted:#64748b;--tx2:#334155;--in:#f3f6fb;--inb:rgba(30,41,59,.16);--okbg:#ecf8f2;--brand:#4c7ef3;--onbrand:#fff;--cy:#2aa6bd;--em:#2fa37a;--am:#d99a1c;--vi:#8b6fe0;--ro:#e0607a;--sk:#4c8df0;--or:#e8863a}
@@ -698,6 +698,9 @@ FIM DAS MELHORIAS DE LEITURA
 .cf-v{flex:1;min-width:0;font:500 15px 'DM Sans',sans-serif;color:var(--tx);overflow-wrap:anywhere}
 .cf-dado .cf-b{min-height:38px;padding:0 10px}
 .cf-form{display:flex;flex-direction:column;gap:10px}
+.cf-row .tx small.cf-d{display:block;margin-top:4px;font:500 13.5px/1.45 'DM Sans',sans-serif;color:var(--tx2);white-space:normal;overflow:visible;text-overflow:clip}
+.gtit{scroll-margin-top:110px}
+.gtit .pin{display:inline-flex;align-items:center;gap:5px;flex:none;min-height:38px;padding:0 10px;border-radius:10px;border:1px solid var(--c);background:none;color:var(--c);font:700 13px 'DM Sans',sans-serif;cursor:pointer}.gtit .pin.on{background:var(--c);color:#fff}
 .cf-acoes{display:flex;flex-wrap:wrap;gap:8px}
 .cf-add{--c:var(--brand)}
 </style>
@@ -1058,9 +1061,9 @@ var FERRAMENTAS = [
   {m:"corretor", g:"hospedagem", t:"GitHub — Central (Pessoal)", s:"Repositório desta Central FCosta (central_fcosta)", i:"ti-brand-github", h:"https://github.com/serfico21-arch/central_fcosta", k:"github repositorio central pessoal painel"},
   {m:"corretor", g:"hospedagem", t:"GitHub — Site OBPC", s:"Repositório do site da igreja", i:"ti-brand-github", h:"https://github.com/obpcsaofernando199-sudo/Obpc", k:"github repositorio obpc igreja"},
   {m:"corretor", g:"hospedagem", t:"Central no ar (GitHub Pages)", s:"Endereço publicado desta Central", i:"ti-world", h:"https://serfico21-arch.github.io/central_fcosta/index.html", k:"github pages endereco publicado central"},
-  {m:"corretor", g:"hospedagem", t:"Netlify", s:"Funções, chaves de ambiente e deploys", i:"ti-cloud-up", h:"https://app.netlify.com/sites/spontaneous-arithmetic-6c7a53/overview", k:"netlify deploy funcoes variaveis chave chatbot whatsapp"},
-  {m:"corretor", g:"hospedagem", t:"Cloudflare", s:"Domínio, DNS e proteção do site", i:"ti-cloud", h:"https://dash.cloudflare.com/", k:"cloudflare dns dominio protecao"},
-  {m:"corretor", g:"hospedagem", t:"Cloudinary", s:"Banco de fotos e vídeos dos imóveis", i:"ti-photo-cloud", h:"https://console.cloudinary.com/", k:"cloudinary fotos imagens banco midia imoveis"},
+  {m:"corretor", g:"hospedagem", t:"Netlify", s:"Lista dos seus projetos (Meu painel online e prévias do site)", i:"ti-cloud-up", h:"https://app.netlify.com/", k:"netlify deploy funcoes variaveis chave chatbot whatsapp"},
+  {m:"corretor", g:"hospedagem", t:"Cloudflare", s:"DNS do domínio fcostacorretor.com", i:"ti-cloud", h:"https://dash.cloudflare.com/?to=/:account/fcostacorretor.com/dns/records", k:"cloudflare dns dominio protecao"},
+  {m:"corretor", g:"hospedagem", t:"Cloudinary", s:"Fotos dos imóveis (nuvem dm0egn0ks)", i:"ti-photo-cloud", h:"https://console.cloudinary.com/", k:"cloudinary fotos imagens banco midia imoveis"},
   {m:"corretor", g:"hospedagem", t:"Firebase — Banco da Central", s:"Banco de dados fcosta2026-847c3 (imóveis do painel)", i:"ti-database", h:"https://console.firebase.google.com/project/fcosta2026-847c3/database/fcosta2026-847c3-default-rtdb/data", k:"firebase banco de dados realtime imoveis painel"},
   {m:"corretor", g:"hospedagem", t:"Firebase — Banco do Site", s:"Banco de dados fcosta-31125", i:"ti-database", h:"https://console.firebase.google.com/project/fcosta-31125/database/fcosta-31125-default-rtdb/data", k:"firebase banco de dados realtime site"},
   {m:"corretor", g:"hospedagem", t:"Google Cloud Console", s:"Chaves de API, APIs ativas e faturamento", i:"ti-brand-google", h:"https://console.cloud.google.com/apis/credentials", k:"google cloud console chaves api faturamento"},
@@ -1527,8 +1530,12 @@ var FERRAMENTAS = [
       ['ti-book-2', 'Pastor', 'Sermões, Bíblia e igreja', '--pk', 'go', 'pastor'],
       ['ti-search', 'Procurar', 'Achar qualquer ferramenta', '--sl', 'open', 'busca']
     ];
+    /* (08/12/2026) Categorias que o Sérgio marcou com "Pôr na Início" viram botão grande aqui */
+    resolverGrupos(itens);
+    homeCats().forEach(function (k) { var g = GRP.filter(function (x) { return x.mo + '|' + x.id === k; })[0]; if (g) PRINCIPAIS.push([g.i, g.n, g.s ? (g.s.length > 44 ? g.s.slice(0, 44).replace(/[\s,(]+\S*$/, '') + '…' : g.s) : 'Abrir a categoria', g.c, 'cat', k]); });
     var topo = html + anivHojeHtml() + mktRenovarHtml() + mktMsgHtml() + '<h2 class="sec simples-tit">O que você quer fazer?</h2><div class="simples">' + PRINCIPAIS.map(function (b) {
       var miolo = '<i class="ti ' + b[0] + '"></i><b>' + esc(b[1]) + '</b><small>' + esc(b[2]) + '</small>', st = ' style="--c:var(' + b[3] + ')"';
+      if (b[4] === 'cat') return '<button type="button" class="simples-btn"' + st + ' data-gocat="' + esc(b[5]) + '">' + miolo + '</button>';
       if (b[4] === 'link') return '<a class="simples-btn"' + st + ' href="' + esc(b[5]) + '"' + (b[5].indexOf('http') === 0 ? ' target="_blank" rel="noopener"' : '') + '>' + miolo + '</a>';
       return '<button type="button" class="simples-btn"' + st + (b[4] === 'go' ? ' data-go="' : ' data-open="') + b[5] + '"' + (b[5] === 'compartilhar' ? ' data-sh-pg="0"' : '') + '>' + miolo + '</button>';
     }).join('') + '</div>' + ctAlertasHtml();
@@ -1696,8 +1703,10 @@ var FERRAMENTAS = [
 
   var edicao = false;
   function gtitHtml(g, n) {
-    return '<h3 class="gtit" style="--c:var(' + g.c + ')"><i class="ti ' + esc(g.i) + '"></i><span class="gtxt"><small class="nivel">Categoria</small>' + esc(g.n) + '</span>' +
-      '<button type="button" class="lapis" data-ed="nome-g:' + esc(g.mo + '|' + g.id) + '" title="Mudar o nome desta categoria" aria-label="Renomear a categoria ' + esc(g.n) + '"><i class="ti ti-pencil"></i></button><em>' + n + '</em></h3>';
+    return '<h3 class="gtit" id="cat-' + esc(slug(g.mo + '-' + g.id)) + '" style="--c:var(' + g.c + ')"><i class="ti ' + esc(g.i) + '"></i><span class="gtxt"><small class="nivel">Categoria</small>' + esc(g.n) + '</span>' +
+      '<button type="button" class="lapis" data-ed="nome-g:' + esc(g.mo + '|' + g.id) + '" title="Mudar o nome desta categoria" aria-label="Renomear a categoria ' + esc(g.n) + '"><i class="ti ti-pencil"></i></button>' +
+      (function () { var on = homeCats().indexOf(g.mo + '|' + g.id) > -1; return '<button type="button" class="pin' + (on ? ' on' : '') + '" data-pin="' + esc(g.mo + '|' + g.id) + '" title="' + (on ? 'Tirar este botão da Início' : 'Pôr esta categoria como botão grande na Início') + '"><i class="ti ti-' + (on ? 'pinned-filled' : 'pin') + '"></i>' + (on ? 'Na Início' : 'Pôr na Início') + '</button>'; })() +
+      '<em>' + n + '</em></h3>';
   }
   function opcoesMundos(sel) { return ORDEM.map(function (m) { return '<option value="' + esc(m) + '"' + (m === sel ? ' selected' : '') + '>' + esc(MUNDOS[m].n) + '</option>'; }).join(''); }
   function opcoesCats(sel) {
@@ -1776,9 +1785,9 @@ var FERRAMENTAS = [
     { id: 'gh-site', n: 'GitHub — Site FCosta', i: 'ti-brand-github', u: 'https://github.com/login', ph: 'sergiofcostacorretor-jpg' },
     { id: 'gh-central', n: 'GitHub — Central FCosta', i: 'ti-brand-github', u: 'https://github.com/login', ph: 'serfico21-arch' },
     { id: 'gh-obpc', n: 'GitHub — OBPC', i: 'ti-brand-github', u: 'https://github.com/login', ph: 'obpcsaofernando199-sudo' },
-    { id: 'netlify', n: 'Netlify', i: 'ti-cloud-up', u: 'https://app.netlify.com/sites/spontaneous-arithmetic-6c7a53/overview' },
-    { id: 'cloudflare', n: 'Cloudflare', i: 'ti-cloud', u: 'https://dash.cloudflare.com/' },
-    { id: 'cloudinary', n: 'Cloudinary', i: 'ti-photo-cloud', u: 'https://console.cloudinary.com/' },
+    { id: 'netlify', n: 'Netlify', i: 'ti-cloud-up', u: 'https://app.netlify.com/', d: 'Seus projetos lá: spontaneous-arithmetic-6c7a53 (Meu painel online), ephemeral-kitten-41b175 e starlit-manatee-2cbc48 (prévias do site). O site fcostacorretor.com NÃO fica no Netlify: fica no GitHub Pages.' },
+    { id: 'cloudflare', n: 'Cloudflare (domínio)', i: 'ti-cloud', u: 'https://dash.cloudflare.com/?to=/:account/fcostacorretor.com/dns/records', d: 'Aqui fica o DNS do domínio fcostacorretor.com (servidores lucy e walt.ns.cloudflare.com). Ele aponta para o GitHub Pages. Só mexa com ajuda.' },
+    { id: 'cloudinary', n: 'Cloudinary (fotos)', i: 'ti-photo-cloud', u: 'https://console.cloudinary.com/', d: 'Sua nuvem de fotos se chama dm0egn0ks (pasta de envio: fcosta_imoveis). Depois de entrar, toque em Media Library (ou Assets) para ver as fotos.' },
     { id: 'fb-central', n: 'Firebase — Banco da Central', i: 'ti-database', u: 'https://console.firebase.google.com/project/fcosta2026-847c3/database/fcosta2026-847c3-default-rtdb/data' },
     { id: 'fb-login', n: 'Firebase — Logins do Painel ADM', i: 'ti-users', u: 'https://console.firebase.google.com/project/fcosta2026-847c3/authentication/users' },
     { id: 'supabase', n: 'Supabase — Fotos antigas do site', i: 'ti-database', u: 'https://supabase.com/dashboard/project/rqqdeurrxwvkeiaefuws' },
@@ -1788,7 +1797,7 @@ var FERRAMENTAS = [
     { id: 'mapillary', n: 'Mapillary', i: 'ti-map-pin', u: 'https://www.mapillary.com/dashboard/developers' },
     { id: 'gplay', n: 'Google Play Console (app FCosta)', i: 'ti-brand-google-play', u: 'https://play.google.com/console' },
     { id: 'meta', n: 'Meta Business Suite', i: 'ti-brand-meta', u: 'https://business.facebook.com/' },
-    { id: 'hostinger', n: 'Hostinger', i: 'ti-server', u: 'https://hpanel.hostinger.com/' },
+    { id: 'hostinger', n: 'Hostinger', i: 'ti-server', u: 'https://hpanel.hostinger.com/', d: 'Hoje o site não usa a Hostinger (está no GitHub Pages). Só se você tiver e-mail ou plano lá.' },
     { id: 'site-adm', n: 'Site FCosta — Painel ADM', i: 'ti-settings', u: 'https://fcostacorretor.com/painel_adm' }
   ];
   var CF = { dados: {}, extras: [], erro: false }, cfAberto = null, cfVer = {}, cfPediuPersist = false;
@@ -1838,7 +1847,7 @@ var FERRAMENTAS = [
   function cfRow(s) {
     var d = cfDado(s), u = cfEnd(s), tem = !!(d.e || d.s), h;
     h = '<div class="cf-row" data-cfid="' + esc(s.id) + '"><div class="cf-top"><span class="ic"><i class="ti ' + esc(s.i) + '"></i></span>' +
-      '<span class="tx"><b class="t">' + esc(s.n) + '</b><small>' + esc(cfCurto(u)) + '</small></span>' +
+      '<span class="tx"><b class="t">' + esc(s.n) + '</b><small>' + esc(cfCurto(u)) + '</small>' + (s.d ? '<small class="cf-d">' + esc(s.d) + '</small>' : '') + '</span>' +
       (u ? '<a class="cf-abrir" data-cfabrir="' + esc(s.id) + '" href="' + esc(u) + '" target="_blank" rel="noopener"><i class="ti ti-external-link"></i>Abrir</a>' : '') + '</div>';
     if (cfAberto === s.id) h += cfForm(s);
     else if (tem) {
@@ -2094,6 +2103,21 @@ var FERRAMENTAS = [
     vistaEl.innerHTML = (modo === 'inicio' || modo === 'pastor' ? '' : anivHojeHtml() + mktRenovarHtml()) + (modo === 'inicio' ? htmlInicio() : modo === 'controle' ? htmlControle() : modo === 'favoritos' ? htmlFavoritos() : modo === 'mapa' ? htmlMapa() : modo === 'sumario' ? htmlSumario() : modo === 'redes' ? htmlRedes() : modo === 'paineis' ? htmlPaineis() : htmlMundo(modo));
     if (modo === 'controle' && ctAba === 'sites') setTimeout(function () { ctTestarSites(); }, 60);
   }
+  function homeCats() { var l = lerStorage('painel_home_cats', []); return Array.isArray(l) ? l : []; }
+  document.addEventListener('click', function (e) {
+    var pn = e.target.closest('[data-pin]'), gc = e.target.closest('[data-gocat]');
+    if (pn) {
+      var k = pn.getAttribute('data-pin'), l = homeCats(), i = l.indexOf(k);
+      if (i > -1) l.splice(i, 1); else l.push(k);
+      gravarStorage('painel_home_cats', l); var y = window.scrollY; render(); window.scrollTo(0, y);
+      avisar(i > -1 ? 'Tirei da Início.' : 'Pronto! Agora esta categoria é um botão grande na Início.');
+    } else if (gc) {
+      var k2 = gc.getAttribute('data-gocat'), g = GRP.filter(function (x) { return x.mo + '|' + x.id === k2; })[0];
+      if (!g) return;
+      aplicarModo(g.m);
+      setTimeout(function () { var el = document.getElementById('cat-' + slug(g.mo + '-' + g.id)); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120);
+    }
+  });
   function aplicarModo(m) {
     modo = m; gravarStorage('painel_vista', m);
     aba = null;
