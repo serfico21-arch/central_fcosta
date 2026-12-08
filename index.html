@@ -50,7 +50,7 @@
 <script src="aniversarios-igreja.js"></script>
 <script>try{document.documentElement.setAttribute('data-theme',JSON.parse(localStorage.getItem('painel_tema2'))||'light')}catch(e){}</script>
 <script>/* VERSÃO DA CENTRAL: a cada atualização do arquivo, aumente SÓ este número (ex.: 10 → 11). Ele aparece grande na tela inicial e também dispara a limpeza de cache nos aparelhos. */
-window.VERSAO_CENTRAL={n:42,d:'08/12/2026'};</script>
+window.VERSAO_CENTRAL={n:43,d:'08/12/2026'};</script>
 <style>
 :root{--bg:#1f2a3d;--card:#283550;--card2:#2e3c5b;--line:rgba(255,255,255,.13);--tx:#eef2fa;--texto-muted:#b3bfd6;--tx2:#d3dcef;--in:#1d283b;--inb:rgba(255,255,255,.2);--okbg:rgba(111,216,174,.12);--brand:#8ab4ff;--onbrand:#10203f;--cy:#6fd6e8;--em:#6fd8ae;--am:#f4cd7a;--vi:#bba8f5;--ro:#f5949f;--sk:#86b8f7;--or:#f6aa6c;--ac:var(--brand);--dock:92px;--hh:64px}
 [data-theme=light]{--bg:#f2f5fa;--card:#fff;--card2:#fff;--line:rgba(30,41,59,.1);--tx:#1e293b;--texto-muted:#64748b;--tx2:#334155;--in:#f3f6fb;--inb:rgba(30,41,59,.16);--okbg:#ecf8f2;--brand:#4c7ef3;--onbrand:#fff;--cy:#2aa6bd;--em:#2fa37a;--am:#d99a1c;--vi:#8b6fe0;--ro:#e0607a;--sk:#4c8df0;--or:#e8863a}
@@ -2114,6 +2114,7 @@ var FERRAMENTAS = [
     } else if (gc) {
       var k2 = gc.getAttribute('data-gocat'), g = GRP.filter(function (x) { return x.mo + '|' + x.id === k2; })[0];
       if (!g) return;
+      [].forEach.call(document.querySelectorAll('dialog[open]'), fecharDlg);
       aplicarModo(g.m);
       setTimeout(function () { var el = document.getElementById('cat-' + slug(g.mo + '-' + g.id)); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120);
     }
@@ -2157,11 +2158,18 @@ var FERRAMENTAS = [
     var itens = ligar(todosItens()), q = norm(buscaIn.value.trim()), lista;
     if (!q) lista = favs.map(function (k) { return itens.filter(function (i) { return chave(i) === k; })[0]; }).filter(Boolean);
     else lista = itens.filter(function (it) { return norm([it.t, it.s, it.k, it._g.n, MUNDOS[it.m].n].join(' ')).indexOf(q) !== -1; }).sort(porNome).slice(0, 40);
-    buscaRes.innerHTML = (q ? '' : '<p class="vazio">Digite para buscar. Seus favoritos:</p>') + (lista.length ? lista.map(function (it) {
+    /* (08/12/2026) a busca também acha CATEGORIAS: toque e abre a aba já na categoria */
+    var cats = q ? GRP.filter(function (g) { return !g.oculta && MUNDOS[g.m] && norm(g.n + ' ' + (g.s || '')).indexOf(q) !== -1 && itens.some(function (it) { return it._g === g; }); }).slice(0, 8) : [];
+    var catHtml = cats.length ? '<p class="vazio" style="margin:4px 0 6px"><b>Categorias</b></p>' + cats.map(function (g) {
+      var n = itens.filter(function (it) { return it._g === g; }).length;
+      return '<button type="button" class="item-link" data-gocat="' + esc(g.mo + '|' + g.id) + '" style="--c:var(' + g.c + ');width:100%;text-align:left;font:inherit;cursor:pointer;background:none;border:2px solid var(--c);border-radius:14px"><span class="ic"><i class="ti ' + esc(g.i) + '"></i></span>' +
+        '<span class="tx"><b class="t">📂 ' + esc(g.n) + '</b><small>Categoria · ' + MUNDOS[g.m].n + ' · ' + n + ' ferramenta' + (n > 1 ? 's' : '') + '</small></span></button>';
+    }).join('') + (lista.length ? '<p class="vazio" style="margin:10px 0 6px"><b>Ferramentas</b></p>' : '') : '';
+    buscaRes.innerHTML = (q ? catHtml : '<p class="vazio">Digite para buscar. Seus favoritos:</p>') + (lista.length ? lista.map(function (it) {
       var ext = /^https?:\/\//i.test(it.h);
       return '<a class="item-link" style="--c:var(' + it._g.c + ')" href="' + esc(it.h) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '><span class="ic"><i class="ti ' + esc(it.i || 'ti-link') + '"></i></span>' +
         '<span class="tx"><b class="t">' + esc(it.t) + '</b><small>' + MUNDOS[it.m].n + ' · ' + esc(it._g.n) + '</small></span></a>';
-    }).join('') : '<p class="vazio">Nada encontrado.</p>');
+    }).join('') : (cats.length ? '' : '<p class="vazio">Nada encontrado.</p>'));
   }
   function abrirBusca() { abrirDlg(dlgBusca); buscaIn.value = ''; resultadosBusca(); buscaIn.focus(); }
   buscaIn.addEventListener('input', resultadosBusca);
