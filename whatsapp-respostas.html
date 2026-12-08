@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<!--
+  ============================================================
+  AJUDA — whatsapp-respostas.html
+  O que faz: Respostas prontas para o WhatsApp. Toca em "Mandar" e o
+  WhatsApp abre com o texto já escrito. Também tem os textos para
+  configurar o WhatsApp Business (saudação, ausência, respostas rápidas).
+  Endereço: https://serfico21-arch.github.io/central_fcosta/whatsapp-respostas.html
+
+  Guarda as respostas neste navegador (localStorage 'fc_wa_respostas').
+  Não guarda nome nem telefone de cliente.
+  ============================================================
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<script src="nuvem-sync.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WhatsApp — Respostas prontas</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css" />
+<style>
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#eef5f2;color:#17332b;font-size:18px;line-height:1.45}
+header{background:linear-gradient(135deg,#1fa855,#0f7d4a);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+header a.volta{color:#fff;text-decoration:none;font-size:16px;background:rgba(255,255,255,.2);padding:8px 12px;border-radius:12px;white-space:nowrap}
+header h1{margin:0;font-size:22px;flex:1}
+main{max-width:820px;margin:0 auto;padding:14px}
+.card{background:#fff;border-radius:18px;padding:16px;margin:0 0 14px;box-shadow:0 4px 16px -10px rgba(0,0,0,.25)}
+.card h2{margin:0 0 8px;font-size:21px}
+.mut{color:#5a6e67;font-size:15px}
+label{display:block;font-weight:700;margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;padding:12px;border:2px solid #bfe3d3;border-radius:12px;background:#fff;color:inherit}
+textarea{min-height:120px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn{font:inherit;font-weight:700;border:0;border-radius:14px;padding:12px 16px;cursor:pointer;background:#e3f4ec;color:#0f7d4a;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn.p{background:#1fa855;color:#fff}
+.btn.big{font-size:20px;padding:16px 20px;flex:1;justify-content:center}
+.btn.x{background:#fde8e8;color:#b91c1c}
+.resp{border:2px solid #d6eee3;border-radius:16px;padding:12px;margin:10px 0}
+.resp b.t{font-size:19px;display:block}
+.resp .tx{white-space:pre-wrap;margin:6px 0;font-size:16px;color:#28463c;max-height:7.5em;overflow:hidden}
+.atalho{display:inline-block;background:#fff6d6;color:#7a5a00;border-radius:8px;padding:1px 8px;font-size:14px;font-weight:700;margin-left:6px}
+details.card summary{font-size:21px;font-weight:800;cursor:pointer;list-style:none}
+details.card summary::before{content:'▸ ';}details.card[open] summary::before{content:'▾ ';}
+ol{padding-left:22px;margin:6px 0}ol li{margin:4px 0}
+.aviso{background:#fff6d6;border-radius:12px;padding:10px 12px;font-size:15px;margin-top:8px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#17332b;color:#fff;padding:12px 20px;border-radius:14px;font-weight:700;display:none;z-index:9}
+dialog{border:0;border-radius:18px;padding:16px;width:min(560px,94vw)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+</style>
+</head>
+<body>
+<header><a class="volta" href="index.html">← Central</a><h1><i class="ti ti-brand-whatsapp"></i> WhatsApp</h1></header>
+<main>
+
+<div class="card">
+  <h2>1. Para quem? (pode deixar em branco)</h2>
+  <label for="num">Número do cliente com DDD</label>
+  <input id="num" inputmode="tel" placeholder="Ex.: 11 98765-4321 (em branco = você escolhe no WhatsApp)">
+  <label for="nome">Nome do cliente</label>
+  <input id="nome" placeholder="Ex.: Maria">
+  <div class="row">
+    <a class="btn p big" id="abrirWa" href="https://web.whatsapp.com" target="_blank" rel="noopener"><i class="ti ti-brand-whatsapp"></i> Abrir o WhatsApp</a>
+  </div>
+  <p class="mut">Nada disso fica guardado. Ao fechar a página, some.</p>
+</div>
+
+<div class="card">
+  <h2>2. Respostas prontas</h2>
+  <p class="mut">Toque em <b>Mandar</b>: o WhatsApp abre com o texto já escrito. Confira e aperte enviar.</p>
+  <div id="lista"></div>
+  <div class="row"><button class="btn" id="nova"><i class="ti ti-plus"></i> Nova resposta</button></div>
+</div>
+
+<div class="card">
+  <h2>3. Mandar um imóvel</h2>
+  <select id="selImovel"><option>Carregando imóveis…</option></select>
+  <div id="imovelTx" class="resp" style="display:none"></div>
+</div>
+
+<details class="card" id="cfg">
+  <summary>Arrumar o WhatsApp Business (uma vez só)</summary>
+  <p class="mut">No celular: abra o WhatsApp Business → <b>⋮</b> (ou Configurações) → <b>Ferramentas comerciais</b>. Copie aqui e cole lá.</p>
+
+  <div class="resp"><b class="t">👋 Mensagem de saudação</b>
+    <div class="mut">Vai sozinha quando um cliente novo escreve.</div>
+    <div class="tx" id="cfgSaud"></div>
+    <div class="row"><button class="btn p" data-copiar="cfgSaud"><i class="ti ti-copy"></i> Copiar</button></div>
+  </div>
+
+  <div class="resp"><b class="t">🌙 Mensagem de ausência</b>
+    <div class="mut">Vai sozinha fora do horário. Lá escolha "Fora do horário comercial".</div>
+    <div class="tx" id="cfgAus"></div>
+    <div class="row"><button class="btn p" data-copiar="cfgAus"><i class="ti ti-copy"></i> Copiar</button></div>
+  </div>
+
+  <div class="resp"><b class="t">⚡ Respostas rápidas</b>
+    <ol>
+      <li>Ferramentas comerciais → <b>Respostas rápidas</b> → <b>+</b>.</li>
+      <li>Em "Atalho" escreva o nome (ex.: <b>visita</b>).</li>
+      <li>Em "Mensagem" cole o texto (botão Copiar da lista acima).</li>
+      <li>Na conversa, digite <b>/visita</b> e o texto aparece.</li>
+    </ol>
+    <p class="mut">Os atalhos sugeridos aparecem em amarelo na lista de respostas. Para cada imóvel, use o código (ex.: <b>/fcv003</b>).</p>
+  </div>
+
+  <div class="resp"><b class="t">🏠 Catálogo de imóveis</b>
+    <ol>
+      <li>Ferramentas comerciais → <b>Catálogo</b> → <b>Adicionar novo item</b>.</li>
+      <li>Ponha 1 a 3 fotos do imóvel.</li>
+      <li>Nome: código e título (ex.: FCV003 Salão comercial Cidade Kemel).</li>
+      <li>Preço, descrição curta e o link do imóvel no site.</li>
+      <li>Salvar. Na conversa, toque no 📎 → Catálogo para mandar.</li>
+    </ol>
+    <p class="mut">Seu catálogo: <a href="https://wa.me/c/5511993509109" target="_blank" rel="noopener">wa.me/c/5511993509109</a></p>
+  </div>
+
+  <div class="aviso">Receber e responder as mensagens <b>dentro</b> da Central não dá sem a API paga da Meta. Por isso aqui os botões abrem o seu WhatsApp já com o texto pronto.</div>
+</details>
+
+</main>
+
+<dialog id="dlg">
+  <h2 id="dlgTit" style="margin:0 0 6px">Resposta</h2>
+  <label for="eT">Nome da resposta</label><input id="eT">
+  <label for="eA">Atalho (opcional, sem a barra)</label><input id="eA" placeholder="ex.: visita">
+  <label for="eX">Texto <span class="mut">(use {nome} para pôr o nome do cliente)</span></label><textarea id="eX"></textarea>
+  <div class="row">
+    <button class="btn p" id="eSalvar"><i class="ti ti-check"></i> Salvar</button>
+    <button class="btn" id="eFechar">Cancelar</button>
+    <button class="btn x" id="eApagar" style="margin-left:auto"><i class="ti ti-trash"></i> Apagar</button>
+  </div>
+</dialog>
+<div id="toast"></div>
+
+<script>
+(function(){
+var FONE='5511993509109', FONE_F='(11) 99350-9109', CRECI='CRECI-SP 294791-F', SITE='https://fcostacorretor.com/';
+var CAPTA='https://serfico21-arch.github.io/central_fcosta/captacao-fcosta.html';
+var FB='https://fcosta2026-847c3-default-rtdb.firebaseio.com/fcosta_imoveis.json';
+var K='fc_wa_respostas';
+var ASSIN='\n\nSérgio Costa — FCosta Corretor\n'+CRECI;
+
+var PADRAO=[
+ {t:'Boas-vindas',a:'ola',x:'Olá, {nome}! Aqui é o Sérgio Costa, corretor de imóveis.\nObrigado pelo contato! 😊\nVocê quer comprar, alugar ou vender? Em qual bairro?'},
+ {t:'O que o cliente procura',a:'procura',x:'Para eu achar o imóvel certo, me diga:\n1) Bairro ou região\n2) Quantos quartos\n3) Valor que pretende pagar\n4) Vai financiar ou é à vista?'},
+ {t:'Marcar visita',a:'visita',x:'{nome}, podemos marcar uma visita. 🏠\nQual dia e horário ficam bons para você?'},
+ {t:'Financiamento',a:'financiar',x:'Faço a simulação do financiamento sem custo.\nMe mande: renda bruta da família, sua idade e se tem FGTS.'},
+ {t:'Documentos para financiar',a:'docs',x:'Documentos para o financiamento:\n• RG e CPF (ou CNH)\n• Certidão de estado civil\n• Comprovante de residência\n• 3 últimos holerites ou extratos\n• Declaração do Imposto de Renda\n• Extrato do FGTS (se for usar)'},
+ {t:'Ver todos os imóveis',a:'site',x:'Veja todos os imóveis com fotos e vídeo:\n'+SITE},
+ {t:'Quer vender ou alugar o imóvel',a:'anunciar',x:'Para anunciar seu imóvel, preencha aqui (leva 2 minutos):\n'+CAPTA},
+ {t:'Retorno (cliente sumiu)',a:'retorno',x:'Olá, {nome}, tudo bem?\nAinda está procurando imóvel? Chegaram opções novas. Posso te mandar?'},
+ {t:'Obrigado',a:'obrigado',x:'Obrigado, {nome}! Qualquer dúvida é só chamar aqui. 🙏'}
+];
+
+function $(i){return document.getElementById(i);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function toast(m){var t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(function(){t.style.display='none';},2200);}
+function ler(){try{var v=JSON.parse(localStorage.getItem(K)||'null');if(Array.isArray(v)&&v.length)return v;}catch(e){}return PADRAO.slice();}
+function gravar(l){try{localStorage.setItem(K,JSON.stringify(l));}catch(e){toast('Não consegui salvar');}}
+var R=ler();
+var celular=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+function numero(){var n=$('num').value.replace(/\D/g,'');if(!n)return '';if(n.length<=11)n='55'+n;return n;}
+function preencher(x,semNome){var nm=semNome?'':$('nome').value.trim();
+  if(nm)return x.replace(/\{nome\}/g,nm);
+  return x.replace(/,\s*\{nome\}/g,'').replace(/\{nome\},\s*(\S)/g,function(m,c){return c.toUpperCase();}).replace(/\{nome\}\s*/g,'');}
+function linkWa(texto){var n=numero();return 'https://wa.me/'+(n||'')+'?text='+encodeURIComponent(texto);}
+function copiar(t){if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){toast('Copiado ✓');},function(){prompt('Copie:',t);});else prompt('Copie:',t);}
+function abrir(texto){window.open(linkWa(texto),'_blank','noopener');}
+
+function atualizaAbrir(){var a=$('abrirWa'),n=numero();
+  if(n){a.href='https://wa.me/'+n;a.innerHTML='<i class="ti ti-brand-whatsapp"></i> Abrir conversa com esse número';}
+  else{a.href=celular?'whatsapp://send':'https://web.whatsapp.com';a.innerHTML='<i class="ti ti-brand-whatsapp"></i> '+(celular?'Abrir o WhatsApp':'Abrir o WhatsApp Web');}}
+
+function lista(){
+  $('lista').innerHTML=R.map(function(r,i){
+    return '<div class="resp"><b class="t">'+esc(r.t)+(r.a?'<span class="atalho">/'+esc(r.a)+'</span>':'')+'</b><div class="tx">'+esc(r.x)+'</div>'+
+    '<div class="row"><button class="btn p" data-mandar="'+i+'"><i class="ti ti-send"></i> Mandar</button>'+
+    '<button class="btn" data-cop="'+i+'"><i class="ti ti-copy"></i> Copiar</button>'+
+    '<button class="btn" data-edit="'+i+'"><i class="ti ti-pencil"></i> Mudar</button></div></div>';
+  }).join('');
+}
+
+var editando=-1;
+function editar(i){editando=i;var r=i>=0?R[i]:{t:'',a:'',x:''};
+  $('dlgTit').textContent=i>=0?'Mudar resposta':'Nova resposta';$('eT').value=r.t;$('eA').value=r.a||'';$('eX').value=r.x;
+  $('eApagar').style.display=i>=0?'':'none';$('dlg').showModal();}
+$('eSalvar').onclick=function(){var r={t:$('eT').value.trim()||'Resposta',a:$('eA').value.trim().replace(/^\//,'').replace(/\s+/g,''),x:$('eX').value.trim()};
+  if(!r.x){toast('Escreva o texto');return;}
+  if(editando>=0)R[editando]=r;else R.push(r);gravar(R);lista();$('dlg').close();toast('Salvo ✓');};
+$('eFechar').onclick=function(){$('dlg').close();};
+$('eApagar').onclick=function(){if(editando<0)return;if(!confirm('Apagar esta resposta?'))return;R.splice(editando,1);gravar(R);lista();$('dlg').close();};
+$('nova').onclick=function(){editar(-1);};
+
+document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+  if(b.dataset.mandar!=null)abrir(preencher(R[+b.dataset.mandar].x));
+  else if(b.dataset.cop!=null)copiar(preencher(R[+b.dataset.cop].x));
+  else if(b.dataset.edit!=null)editar(+b.dataset.edit);
+  else if(b.dataset.copiar)copiar($(b.dataset.copiar).textContent);
+  else if(b.id==='imMandar')abrir(textoImovel(sel));
+  else if(b.id==='imCopiar')copiar(textoImovel(sel));
+  else if(b.id==='imAtalho')copiar(textoImovel(sel,1));
+});
+$('num').addEventListener('input',atualizaAbrir);
+
+/* textos do WhatsApp Business */
+$('cfgSaud').textContent='Olá! 👋 Aqui é o Sérgio Costa, corretor de imóveis (FCosta — '+CRECI+').\nObrigado pelo contato!\nMe diga: quer comprar, alugar ou vender? Em qual bairro?\n\nVeja os imóveis com fotos e vídeo: '+SITE;
+$('cfgAus').textContent='Olá! Agora não consigo atender. 🙏\nDeixe seu nome e o que procura, que eu respondo assim que puder.\n\nEnquanto isso, veja os imóveis: '+SITE+'\n\nSérgio Costa — '+CRECI;
+
+/* imóveis do site */
+var IM=[],sel=null;
+function fmtPreco(p){p=String(p==null?'':p).trim();if(!p)return'';if(/^\d+([.,]\d+)?$/.test(p)){var n=parseFloat(p.replace(',','.'));if(isFinite(n))return'R$ '+n.toLocaleString('pt-BR');}return p;}
+function textoImovel(p,semNome){if(!p)return '';
+  var c=[];if(+p.quartos)c.push(p.quartos+' dorm.');if(+p.banheiros)c.push(p.banheiros+' banh.');if(+p.vagas)c.push(p.vagas+' vaga(s)');if(p.area)c.push(String(p.area).replace(/\s*m.*$/i,'')+' m²');
+  var pr=fmtPreco(p.preco);if(pr&&p.status==='aluguel'&&!/m[eê]s/i.test(pr))pr+='/mês';
+  var t='{nome}, olha este imóvel:\n\n🏠 '+(p.titulo||'Imóvel')+(p.codigo?' ('+p.codigo+')':'')+
+    (p.bairro?'\n📍 '+p.bairro+(p.cidade?' — '+p.cidade:''):'')+(c.length?'\n'+c.join(' · '):'')+(pr?'\n💰 '+pr:'')+
+    '\n\nFotos e vídeo: '+SITE+'imovel?id='+encodeURIComponent(p._id)+'\n\nQuer marcar uma visita?';
+  return preencher(t,semNome);}
+function mostraImovel(){var o=$('imovelTx');if(!sel){o.style.display='none';return;}
+  var at=String(sel.codigo||'').toLowerCase().replace(/\s+/g,'');
+  o.style.display='';o.innerHTML='<div class="tx" style="max-height:none">'+esc(textoImovel(sel))+'</div>'+
+   '<div class="row"><button class="btn p" id="imMandar"><i class="ti ti-send"></i> Mandar</button><button class="btn" id="imCopiar"><i class="ti ti-copy"></i> Copiar</button>'+
+   (at?'<button class="btn" id="imAtalho" title="Texto sem nome, para a resposta rápida"><i class="ti ti-bolt"></i> Copiar p/ atalho /'+esc(at)+'</button>':'')+'</div>';}
+fetch(FB).then(function(r){return r.json();}).then(function(d){
+  Object.keys(d||{}).forEach(function(k){var o=d[k];if(!o||typeof o!=='object')return;if(o.status==='panfleto'||o.status==='vendido'||o.publicado===false)return;o._id=k;IM.push(o);});
+  IM.sort(function(a,b){return String(a.codigo||'')<String(b.codigo||'')?-1:1;});
+  $('selImovel').innerHTML='<option value="">— Escolha o imóvel —</option>'+IM.map(function(o,i){return '<option value="'+i+'">'+esc((o.codigo?o.codigo+' · ':'')+(o.titulo||'Imóvel')+(o.bairro?' — '+o.bairro:''))+'</option>';}).join('');
+}).catch(function(){$('selImovel').innerHTML='<option value="">Sem internet agora</option>';});
+$('selImovel').onchange=function(){sel=this.value===''?null:IM[+this.value];mostraImovel();};
+$('nome').addEventListener('input',function(){if(sel)mostraImovel();});
+
+lista();atualizaAbrir();
+})();
+</script>
+</body>
+</html>
