@@ -2,7 +2,7 @@
   "name": "R-17 ADM - Painel do Dono",
   "short_name": "R-17 ADM",
   "description": "Painel do dono: agenda, agendados, caixa e ajustes da Espaço Barber Shop R-17.",
-  "id": "/Pessoal/r17/painel/?app=adm",
+  "id": "/central_fcosta/r17/painel/?app=adm",
   "start_url": "./?app=adm#adm",
   "scope": "./",
   "display": "standalone",

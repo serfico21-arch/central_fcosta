@@ -23,10 +23,10 @@ WhatsApp (11) 98254-4101. Rua Desembargador Flávio Torres, 230, Jardim Kemel, I
 
 | Para quê | Link |
 |---|---|
-| Site do cliente | https://serfico21-arch.github.io/Pessoal/r17/ |
-| Painel do Rodrigo | https://serfico21-arch.github.io/Pessoal/r17/painel/ |
-| Instalador do banco | https://serfico21-arch.github.io/Pessoal/r17/instalar.html |
-| Página de vendas | https://serfico21-arch.github.io/Pessoal/cadeira-cheia/ |
+| Site do cliente | https://serfico21-arch.github.io/central_fcosta/r17/ |
+| Painel do Rodrigo | https://serfico21-arch.github.io/central_fcosta/r17/painel/ |
+| Instalador do banco | https://serfico21-arch.github.io/central_fcosta/r17/instalar.html |
+| Página de vendas | https://serfico21-arch.github.io/central_fcosta/cadeira-cheia/ |
 
 ---
 
@@ -100,7 +100,7 @@ Toda vez que mudar o site ou o painel:
    - `r17/index.html` (site)
    - `r17/painel/index.html` (painel)
 2. Aumentar também o número do cache em `r17/sw.js` (ex.: `r17-v19` para `r17-v20`).
-3. Publicar no GitHub (repositório `serfico21-arch/Pessoal`, ramo `main`).
+3. Publicar no GitHub (repositório `serfico21-arch/central_fcosta`, ramo `main`).
 4. Esperar uns **10 minutos**. O app confere a versão sozinho e se atualiza.
    Não precisa reinstalar o app.
 
