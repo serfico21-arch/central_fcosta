@@ -18,7 +18,7 @@
   }
  },
  "menu_hamburger": {
-  "pg-blog": false
+  "pg-blog": true
  },
  "paginas_site": {
   "pg-alugar": {
