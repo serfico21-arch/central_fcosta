@@ -1,0 +1,42 @@
+name: Postar campanha de captação (1 por semana)
+on:
+  schedule:
+    # Toda quarta-feira à noite. O GitHub às vezes pula horários; tenta 3 vezes e posta só 1 vez por semana
+    - cron: "7 21 * * 3"    # 18h07 (Brasília)
+    - cron: "23 22 * * 3"   # 19h23, se a das 18h não rodou
+    - cron: "41 23 * * 3"   # 20h41, última tentativa
+  workflow_dispatch:
+    inputs:
+      so_previa:
+        description: "Só mostrar a prévia, sem postar? (sim/nao)"
+        default: "sim"
+      campanha:
+        description: "Número da campanha (1 a 5, opcional)"
+        default: ""
+concurrency: postar-campanhas
+permissions:
+  contents: write
+jobs:
+  postar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Postar
+        if: ${{ hashFiles('divulgar/PAUSADO') == '' }}
+        env:
+          META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
+          META_PAGE_TOKEN_2: ${{ secrets.META_PAGE_TOKEN_2 }}
+          SO_PREVIA: ${{ github.event.inputs.so_previa || 'nao' }}
+          CAMPANHA: ${{ github.event.inputs.campanha || '' }}
+        run: node .github/robo/postar-campanhas.mjs
+      - name: Anotar a campanha (para não repetir)
+        if: ${{ hashFiles('divulgar/PAUSADO') == '' && (github.event_name == 'schedule' || github.event.inputs.so_previa == 'nao') }}
+        run: |
+          git config user.name "robo-fcosta"
+          git config user.email "robo-fcosta@users.noreply.github.com"
+          git add divulgar/campanha-ultima.txt 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "Robô: postou a campanha de captação" && git pull --rebase -q && git push)
