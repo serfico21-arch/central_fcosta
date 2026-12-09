@@ -72,7 +72,7 @@ var STATUS="https://raw.githubusercontent.com/serfico21-arch/central_fcosta/main
 var CFG={nome:"Sérgio Costa",creci:"CRECI-SP 294791-F",whats:"11993509109",insta:"f.costa_corretor"};
 try{var o=JSON.parse(localStorage.getItem("pub2_fcosta")||"null");if(o&&o.cfg){["nome","creci","whats","insta"].forEach(function(k){if(o.cfg[k])CFG[k]=o.cfg[k]})}}catch(e){}
 var CEL=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-var IM=[],cur=null,busca="",CARREGOU=false,FOTOS=[],FD={};
+var IM=[],cur=null,busca="",CARREGOU=false,FOTOS=[],FD={},VID=null,VIDST="";
 try{FD=JSON.parse(localStorage.getItem(KDT)||"{}")||{}}catch(e){FD={}}
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -87,7 +87,7 @@ function achaFotos(d){var out=[];function add(u){if(typeof u==="string"&&/^https
  add(d.fotoDestaque);arr(d.fotos).forEach(function(f){if(typeof f==="string")add(f);else if(f&&typeof f==="object")add(f.url||f.src)});["foto","imagem","capa"].forEach(function(k){add(d[k])});return out}
 function cloud(u,w){return(u&&u.indexOf("res.cloudinary.com")>-1&&u.indexOf("/upload/")>-1)?u.replace("/upload/","/upload/f_jpg,q_auto,w_"+w+"/"):u}
 function norm(id,d){var slug=String(d.slug||"").replace(/^\/+|\/+$/g,"");return{id:id,codigo:d.codigo||"",titulo:d.titulo||"Imóvel",status:d.status||"venda",tipo:d.tipo||"",preco:d.preco||"",area:d.area||"",
- quartos:+d.quartos||0,banheiros:+d.banheiros||0,vagas:+d.vagas||0,bairro:d.bairro||"",cidade:d.cidade||"",descricao:String(d.descricao||"").trim(),fotos:achaFotos(d),destaque:!!d.destaque,atualizado:d.atualizado||"",
+ quartos:+d.quartos||0,banheiros:+d.banheiros||0,vagas:+d.vagas||0,bairro:d.bairro||"",cidade:d.cidade||"",descricao:String(d.descricao||"").trim(),fotos:achaFotos(d),video:[d.tourMp4,d.videoMp4].filter(function(v){return typeof v==="string"&&/^https?:\/\/\S+$/.test(v)})[0]||"",destaque:!!d.destaque,atualizado:d.atualizado||"",
  link:/^[a-z0-9-]+$/i.test(slug)?SITE+"/"+slug+"/":SITE+"/imovel?id="+encodeURIComponent(id)}}
 function carregar(){fetch(DB+"/fcosta_imoveis.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(d){
   var l=Object.keys(d||{}).filter(function(k){var x=d[k];return x&&typeof x==="object"&&x.publicado!==false&&x._del!==true&&x._excluido!==true&&x.status!=="panfleto"&&x.status!=="vendido"}).map(function(k){return norm(k,d[k])});
@@ -116,6 +116,17 @@ function txtInsta(i){var tg=["#imoveis",i.status==="aluguel"?"#aluguel":"#imovel
 function prepFotos(i){FOTOS=[];if(!i.fotos.length)return;var alvo=i.id;
  Promise.all(i.fotos.slice(0,6).map(function(u,n){return fetch(cloud(u,1600)).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){return new File([b],(i.codigo||"imovel")+"-"+(n+1)+".jpg",{type:"image/jpeg"})}).catch(function(){return null})}))
  .then(function(fs){if(!cur||cur.id!==alvo)return;FOTOS=fs.filter(Boolean);var s=$("fst");if(s)s.textContent=FOTOS.length?"📷 "+FOTOS.length+" fotos prontas":"📷 sem fotos"})}
+/* ===== Vídeo tour (09/12/2026): Status do WhatsApp e Stories levam o VÍDEO TOUR narrado do Painel ADM (tourMp4/videoMp4).
+   O vídeo é baixado assim que o imóvel é escolhido, para o "Compartilhar" do celular abrir na hora. Sem vídeo: vai a foto. ===== */
+function prepVideo(i){VID=null;VIDST=i.video?"carregando":"";if(!i.video)return;var alvo=i.id;
+ fetch(i.video).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){if(!cur||cur.id!==alvo)return;
+  VID=new File([b],(i.codigo||"imovel")+"-tour.mp4",{type:"video/mp4"});VIDST="pronto";mostraVid()})
+ .catch(function(){if(!cur||cur.id!==alvo)return;VIDST="falhou";mostraVid()})}
+function mostraVid(){var s=$("vst");if(s)s.textContent=VIDST==="pronto"?"🎬 Vídeo tour pronto: vai nos Status e Stories":VIDST==="carregando"?"⏳ preparando o vídeo tour…":VIDST==="falhou"?"🎬 Não consegui pegar o vídeo: vai a foto":""}
+function podeVideo(){return VID&&navigator.canShare&&navigator.canShare({files:[VID]})}
+function baixarVideo(){var i=cur;if(VID){var a=document.createElement("a");a.href=URL.createObjectURL(VID);a.download="FCOSTA-"+(i.codigo||"imovel")+"-tour.mp4";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000)}else window.open(i.video,"_blank","noopener")}
+function compartilharVideo(txt,comTexto){copiar(txt);if(podeVideo()&&navigator.share){var d={files:[VID]};if(comTexto)d.text=txt;navigator.share(d).catch(function(){});return}
+ baixarVideo();toast("Texto copiado. O vídeo tour está baixando: depois escolha ele na galeria.")}
 function podeArquivo(){return FOTOS.length&&navigator.canShare&&navigator.canShare({files:FOTOS})}
 function compartilhar(txt,soFoto){copiar(txt);var d=soFoto?{}:{text:txt};if(podeArquivo())d.files=soFoto?FOTOS.slice(0,1):FOTOS;
  if(navigator.share){navigator.share(d).catch(function(){});return true}
@@ -126,11 +137,11 @@ function baixar(n){var i=cur;i.fotos.slice(0,n||6).forEach(function(u,n){setTime
    faz: o que o botão faz. dica: o que fazer depois que abrir. */
 var LUGARES=[
  {k:"fbauto",ic:"🤖",n:"Facebook: 2 Páginas",s:"FCosta corretor + Canal de Missões. Posta SOZINHO",auto:1},
- {k:"wast",ic:"⭕",n:"Status do WhatsApp",s:"Escolha WhatsApp › Meu status",dica:"Na lista que abrir, toque em WhatsApp › Meu status › Enviar. O texto já está copiado: segure o dedo na legenda › Colar."},
+ {k:"wast",ic:"⭕",n:"Status do WhatsApp",s:"Vai o vídeo tour. Escolha WhatsApp › Meu status",dica:"Na lista que abrir, toque em WhatsApp › Meu status › Enviar. O texto já está copiado: segure o dedo na legenda › Colar."},
  {k:"wagr",ic:"🟢",n:"Grupos e contatos do WhatsApp",s:"Escolha os grupos e envie",dica:"Escolha os grupos ou pessoas e toque em Enviar."},
  {k:"igfeed",ic:"📸",n:"Instagram (post)",s:"Escolha Instagram › Feed",dica:"Escolha Instagram › Feed. Na legenda: segure o dedo › Colar. Toque em Compartilhar."},
- {k:"igst",ic:"🌀",n:"Stories do Instagram",s:"Escolha Instagram › Stories",dica:"Escolha Instagram › Stories. Toque em Seu story."},
- {k:"fbst",ic:"📘",n:"Stories do Facebook",s:"Escolha Facebook › Story",dica:"Escolha Facebook › Story (ou Seu story). Toque em Compartilhar."},
+ {k:"igst",ic:"🌀",n:"Stories do Instagram",s:"Vai o vídeo tour. Escolha Instagram › Stories",dica:"Escolha Instagram › Stories. Toque em Seu story."},
+ {k:"fbst",ic:"📘",n:"Stories do Facebook",s:"Vai o vídeo tour. Escolha Facebook › Story",dica:"Escolha Facebook › Story (ou Seu story). Toque em Compartilhar."},
  {k:"fbperfil",ic:"👤",n:"Seu perfil do Facebook (amigos)",s:"Escolha Facebook › Feed",dica:"Escolha Facebook › Feed. Na caixa de texto: segure o dedo › Colar. Toque em Publicar."},
  {k:"msgr",ic:"💬",n:"Messenger",s:"Escolha os contatos e envie",dica:"Escolha Messenger, marque os contatos e toque em Enviar."},
  {k:"mbs",ic:"♾️",n:"Meta Business Suite",s:"Facebook + Instagram juntos (feed e story)",dica:"No Meta: Criar publicação › Adicionar foto (as fotos estão baixando) › no texto: segure o dedo › Colar › marque Facebook e Instagram › Publicar."},
@@ -169,6 +180,9 @@ function fazer(k){var i=cur,L=LUGARES.filter(function(x){return x.k===k})[0];
  if(k==="gmn"){copiar(txtLongo(i).split("\n").filter(function(l){return!/WhatsApp|wa\.me/i.test(l)}).join("\n"));baixar(10);window.open("https://www.google.com/search?q=FCosta+-+Corretor+de+im%C3%B3veis&authuser=sergiofcostacorretor%40gmail.com","_blank","noopener");toast("Texto copiado e fotos do Painel ADM indo para Downloads. No Google: clique em Posts › Descrição › Ctrl+V › Selecionar imagens › Postagem.");abri(k);return}
  if(k==="mbs"){copiar(txtLongo(i));baixar();window.open("https://business.facebook.com/latest/composer","_blank","noopener");toast(L.dica);abri(k);return}
  if(k==="olx"){copiar(txtLongo(i));baixar();window.open("https://www.olx.com.br/anuncio/novo","_blank","noopener");toast(L.dica);abri(k);return}
+ if((k==="wast"||k==="igst"||k==="fbst")&&i.video&&VIDST!=="falhou"){var tv=k==="igst"?txtInsta(i):txtCurto(i);
+  if(VIDST==="carregando"){copiar(tv);toast("⏳ O vídeo tour ainda está carregando. Espere uns segundos e toque de novo.");return}
+  compartilharVideo(tv,k==="wast");toast("🎬 Vai o vídeo tour. "+(L.dica||""));abri(k);return}
  var t=k==="igfeed"||k==="igst"?txtInsta(i):k==="wast"||k==="igst"||k==="fbst"?txtCurto(i):txtLongo(i);
  if(k==="msgr"&&!CEL){copiar(t);window.open("https://www.facebook.com/dialog/send?link="+encodeURIComponent(i.link)+"&app_id=966242223397117&redirect_uri="+encodeURIComponent(i.link),"_blank","noopener");abri(k);return}
  if(k==="wagr"&&!podeArquivo()){copiar(t);window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank","noopener");abri(k);return}
@@ -187,19 +201,19 @@ setInterval(function(){if(cur&&document.visibilityState==="visible")lerRobo()},6
 /* ===== Telas ===== */
 function lista(){var t=busca.toLowerCase(),l=IM.filter(function(i){return!t||(i.titulo+" "+i.codigo+" "+i.bairro+" "+i.cidade).toLowerCase().indexOf(t)>-1});
  return l.map(function(i){var f=i.fotos[0];return'<button class="imv" data-im="'+esc(i.id)+'">'+(f?'<img loading="lazy" src="'+esc(cloud(f,200))+'" alt="">':'<div class="ph"></div>')+'<div><b>'+esc(i.titulo)+'</b><span>'+esc([i.codigo,onde(i)].filter(Boolean).join(" · "))+'<br>'+esc(preco(i))+'</span></div></button>'}).join("")||'<p class="mut">'+(CARREGOU?"Nenhum imóvel encontrado.":"⏳ Carregando os imóveis…")+'</p>'}
-function escolhe(i){cur=i;prepFotos(i);render();window.scrollTo(0,0);lerRobo()}
+function escolhe(i){cur=i;prepFotos(i);prepVideo(i);render();window.scrollTo(0,0);lerRobo()}
 function render(){var h="";
  if(!cur){h+='<div class="card"><h2>Qual imóvel vai divulgar?</h2><p class="mut">Toque no imóvel. Depois é só ir tocando nos lugares, um de cada vez.</p><input id="bus" type="search" placeholder="🔎 Procurar (nome, código, bairro)" value="'+esc(busca)+'" aria-label="Procurar imóvel"></div><div id="lis">'+lista()+'</div>';
   $("app").innerHTML=h;var b=$("bus");if(b)b.oninput=function(){busca=this.value;$("lis").innerHTML=lista()};return}
  var i=cur,f=i.fotos[0],LV=aqui(),n=LV.filter(function(L){return L.auto?feito(L.k)&&ROBOMSG.indexOf("CONFIRMADO")>-1:feito(L.k)}).length,tot=LV.length;
  h+='<div class="card esc">'+(f?'<img src="'+esc(cloud(f,300))+'" alt="">':'')+'<div><b>'+esc(i.titulo)+'</b><span class="mut">'+esc([i.codigo,onde(i),preco(i)].filter(Boolean).join(" · "))+'</span><br><a href="#" data-a="trocar">Trocar imóvel</a></div></div>';
- h+='<div class="card"><h2>'+(n===tot?"🎉 Divulgado em tudo!":"Feito hoje: "+n+" de "+tot)+'</h2><div class="barra"><i style="width:'+Math.round(n/tot*100)+'%"></i></div><p class="mut" id="fst">'+(i.fotos.length?"⏳ preparando as fotos…":"📷 este imóvel não tem fotos")+'</p>'
+ h+='<div class="card"><h2>'+(n===tot?"🎉 Divulgado em tudo!":"Feito hoje: "+n+" de "+tot)+'</h2><div class="barra"><i style="width:'+Math.round(n/tot*100)+'%"></i></div><p class="mut" id="fst">'+(i.fotos.length?"⏳ preparando as fotos…":"📷 este imóvel não tem fotos")+'</p>'+(i.video?'<p class="mut" id="vst"></p>':'<p class="mut">🎬 Sem vídeo tour: nos Status e Stories vai a foto.</p>')
   +'<p class="mut">O site <b>fcostacorretor.com</b> já mostra este imóvel sozinho. Toque em cada lugar abaixo, <b>um de cada vez</b>. O texto já vai copiado.</p></div>';
  if(!CEL)h+='<div class="card" style="border:2px solid #f59e0b"><b>📱 Status, stories e Instagram: faça pelo CELULAR</b><p class="mut">Toque no botão verde. O imóvel vai sozinho para a Central do celular.</p><button class="btn" data-a="cel" style="background:#16a34a;color:#fff;font-size:18px;margin:6px 0">📲 Mandar este imóvel para o celular</button><p class="mut">No celular vai aparecer um aviso verde: <b>Imóvel pronto para postar</b>. É só tocar.</p><a href="#" data-a="qr">Ainda não tenho a Central no celular (código QR, só 1 vez)</a></div>';
  h+='<div class="card">'+LV.map(function(L,x){var fz=feito(L.k);return'<button class="lugar'+(fz?" feito":"")+(L.auto?" auto":"")+'" data-l="'+L.k+'"><span class="ic">'+L.ic+'</span><span><b>'+(x+1)+'. '+esc(L.n)+'</b><small>'+esc(L.s)+'</small>'+(L.auto?'<small id="robo"'+(fz?' style="color:var(--ok);font-weight:700"':'')+'>'+(ROBOMSG?(ROBOMSG.indexOf("CONFIRMADO")>-1?"✅ Postado de verdade (veja abaixo)":"⚠️ Não postou (veja abaixo)"):(fz?"⏳ Na fila. O robô passa de tempos em tempos (pode levar algumas horas). Quando postar, aparece aqui ✅ com o link do post.":"Toque 1 vez e pronto"))+'</small>':'')+'</span><span class="ck">'+(fz?(L.auto&&ROBOMSG.indexOf("CONFIRMADO")<0?"⏳":"✅"):"▶️")+'</span></button>'+(L.auto&&ROBOMSG?'<div class="conf" style="background:#dcfce7">'+ROBOMSG+'</div>':'')+(!fz&&PEND[chave(L.k)]?'<div class="conf">Postou em <b>'+esc(L.n)+'</b>? <button type="button" data-ok="'+L.k+'">✅ Sim, já postei</button></div>':'')}).join("")+'</div>';
  h+='<details class="card"><summary><b>Por que alguns não postam sozinhos?</b></summary><p class="mut" style="margin-top:8px">O Facebook, o Instagram, o WhatsApp, a OLX e o Google <b>não deixam</b> nenhum site postar sozinho no seu perfil, nos status, nos stories ou nos grupos. Só as <b>Páginas do Facebook</b> deixam, e essas o robô já faz. Nos outros, a Central deixa tudo pronto: texto copiado e fotos juntas. Você só escolhe onde e toca em Enviar.</p></details>';
  h+='<button class="btn" data-a="trocar">🏠 Divulgar outro imóvel</button>';h+='<details style="margin-top:12px"><summary>Outros jeitos de divulgar</summary><p><a href="publicacao.html?id='+encodeURIComponent(cur.id||"")+'">📣 Publicador completo</a></p><p><a href="https://business.facebook.com/" target="_blank" rel="noopener">📘 Meta Business Suite (Facebook + Instagram)</a></p><p><a href="publicacao.html?google=1">📍 Publicador do Google</a></p></details>';
- $("app").innerHTML=h;if(FOTOS.length){var s=$("fst");if(s)s.textContent="📷 "+FOTOS.length+" fotos prontas"}}
+ $("app").innerHTML=h;if(FOTOS.length){var s=$("fst");if(s)s.textContent="📷 "+FOTOS.length+" fotos prontas"}mostraVid()}
 document.addEventListener("click",function(e){var t=e.target.closest("[data-im],[data-a],[data-l],[data-ok]");if(!t)return;
  if(t.dataset.im){var i=IM.filter(function(x){return x.id===t.dataset.im})[0];if(i)escolhe(i);return}
  e.preventDefault();
@@ -207,7 +221,7 @@ document.addEventListener("click",function(e){var t=e.target.closest("[data-im],
  if(t.dataset.l){fazer(t.dataset.l);return}
  if(t.dataset.a==="qr"){noCelular();return}
  if(t.dataset.a==="cel"){mandarCel();return}
- if(t.dataset.a==="trocar"){cur=null;FOTOS=[];render();window.scrollTo(0,0)}});
+ if(t.dataset.a==="trocar"){cur=null;FOTOS=[];VID=null;VIDST="";render();window.scrollTo(0,0)}});
 render();carregar();
 })();
 </script>
