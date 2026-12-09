@@ -94,7 +94,7 @@ function carregar(){fetch(DB+"/fcosta_imoveis.json",{cache:"no-store"}).then(fun
   IM=l;$("st").textContent="✅ "+l.length+(l.length===1?" imóvel":" imóveis")+" do site";pronto()
  }).catch(function(){var c=null;try{c=JSON.parse(localStorage.getItem(KIM)||"null")}catch(e){}
   if(c&&c.l&&c.l.length){IM=c.l;$("st").textContent="⚠️ Sem internet agora. Usando a lista salva."}else $("st").textContent="⚠️ Não consegui buscar os imóveis. Confira a internet.";pronto()})}
-function pronto(){CARREGOU=true;var q=new URLSearchParams(location.search).get("id");if(q&&!cur){var f=IM.filter(function(i){return i.id===q||i.codigo===q})[0];if(f){escolhe(f);return}}render()}
+function pronto(){CARREGOU=true;var q=new URLSearchParams(location.search).get("id"),pk=new URLSearchParams(location.search).get("pk");if(pk)try{localStorage.setItem("tudo_cel_visto",pk)}catch(e){}if(q&&!cur){var f=IM.filter(function(i){return i.id===q||i.codigo===q})[0];if(f){escolhe(f);return}}render()}
 
 /* ===== Textos ===== */
 function money(p){if(p===""||p==null)return"Consulte";if(typeof p==="number")return p.toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});p=String(p).trim();if(/^\d+(\.\d+)?$/.test(p))return money(Number(p));return/^R\$/.test(p)?p:"R$ "+p}
@@ -152,6 +152,10 @@ function noCelular(){var url=location.href.replace(/divulgar-tudo\.html.*$/,"");
  document.body.appendChild(m);m.querySelector("button").onclick=function(){m.remove()};
  function desenha(){try{new QRCode(document.getElementById("qrc"),{text:url,width:200,height:200})}catch(e){$("qrc").textContent=url}}
  if(window.QRCode)desenha();else{var sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";sc.onload=desenha;sc.onerror=function(){$("qrc").textContent=url};document.head.appendChild(sc)}}
+/* PC → celular (09/12/2026): grava só o código do imóvel (o imóvel já é público no site) em fcosta_publicacoes com pedido:"celular".
+   A Central do celular lê os últimos e mostra o aviso verde "Imóvel pronto para postar". */
+function mandarCel(){var i=cur;fetch(DB+"/fcosta_publicacoes.json",{method:"POST",body:JSON.stringify({pedido:"celular",imovelId:i.id,codigo:i.codigo,titulo:i.titulo,capa:i.fotos[0]||"",ferramenta:"divulgar-tudo",criado:new Date().toISOString()})})
+ .then(function(r){if(!r.ok)throw 0;toast("✅ Mandado! Abra a Central no celular: vai aparecer o aviso verde.")}).catch(function(){toast("⚠️ Sem internet. Tente de novo.")})}
 function aqui(){return CEL?LUGARES:LUGARES.filter(function(L){return!SO_CEL[L.k]})}
 function fazer(k){var i=cur,L=LUGARES.filter(function(x){return x.k===k})[0];
  if(k==="fbauto"){if(feito(k)){toast("Já pedido hoje. O robô posta em poucos minutos.");return}
@@ -184,7 +188,7 @@ function render(){var h="";
  h+='<div class="card esc">'+(f?'<img src="'+esc(cloud(f,300))+'" alt="">':'')+'<div><b>'+esc(i.titulo)+'</b><span class="mut">'+esc([i.codigo,onde(i),preco(i)].filter(Boolean).join(" · "))+'</span><br><a href="#" data-a="trocar">Trocar imóvel</a></div></div>';
  h+='<div class="card"><h2>'+(n===tot?"🎉 Divulgado em tudo!":"Feito hoje: "+n+" de "+tot)+'</h2><div class="barra"><i style="width:'+Math.round(n/tot*100)+'%"></i></div><p class="mut" id="fst">'+(i.fotos.length?"⏳ preparando as fotos…":"📷 este imóvel não tem fotos")+'</p>'
   +'<p class="mut">O site <b>fcostacorretor.com</b> já mostra este imóvel sozinho. Toque em cada lugar abaixo, <b>um de cada vez</b>. O texto já vai copiado.</p></div>';
- if(!CEL)h+='<div class="card" style="border:2px solid #f59e0b"><b>📱 Status, stories e Instagram: faça pelo CELULAR</b><p class="mut">No celular, toque no ícone da <b>Central FCosta</b> › <b>Divulgação</b> › <b>🚀 Divulgar em tudo</b>. Lá aparecem esses lugares.</p><a href="#" data-a="qr">Ainda não tenho a Central no celular</a></div>';
+ if(!CEL)h+='<div class="card" style="border:2px solid #f59e0b"><b>📱 Status, stories e Instagram: faça pelo CELULAR</b><p class="mut">Toque no botão verde. O imóvel vai sozinho para a Central do celular.</p><button class="btn" data-a="cel" style="background:#16a34a;color:#fff;font-size:18px;margin:6px 0">📲 Mandar este imóvel para o celular</button><p class="mut">No celular vai aparecer um aviso verde: <b>Imóvel pronto para postar</b>. É só tocar.</p><a href="#" data-a="qr">Ainda não tenho a Central no celular (código QR, só 1 vez)</a></div>';
  h+='<div class="card">'+LV.map(function(L,x){var fz=feito(L.k);return'<button class="lugar'+(fz?" feito":"")+(L.auto?" auto":"")+'" data-l="'+L.k+'"><span class="ic">'+L.ic+'</span><span><b>'+(x+1)+'. '+esc(L.n)+'</b><small>'+esc(L.s)+'</small>'+(L.auto?'<small id="robo"'+(fz?' style="color:var(--ok);font-weight:700"':'')+'>'+(fz?"✅ Pedido enviado. O robô posta em poucos minutos.":"Toque 1 vez e pronto")+'</small>':'')+'</span><span class="ck">'+(fz?"✅":"▶️")+'</span></button>'}).join("")+'</div>';
  h+='<details class="card"><summary><b>Por que alguns não postam sozinhos?</b></summary><p class="mut" style="margin-top:8px">O Facebook, o Instagram, o WhatsApp, a OLX e o Google <b>não deixam</b> nenhum site postar sozinho no seu perfil, nos status, nos stories ou nos grupos. Só as <b>Páginas do Facebook</b> deixam, e essas o robô já faz. Nos outros, a Central deixa tudo pronto: texto copiado e fotos juntas. Você só escolhe onde e toca em Enviar.</p></details>';
  h+='<button class="btn" data-a="trocar">🏠 Divulgar outro imóvel</button>';h+='<details style="margin-top:12px"><summary>Outros jeitos de divulgar</summary><p><a href="publicacao.html?id='+encodeURIComponent(cur.id||"")+'">📣 Publicador completo</a></p><p><a href="https://business.facebook.com/" target="_blank" rel="noopener">📘 Meta Business Suite (Facebook + Instagram)</a></p><p><a href="publicacao.html?google=1">📍 Publicador do Google</a></p></details>';
@@ -194,6 +198,7 @@ document.addEventListener("click",function(e){var t=e.target.closest("[data-im],
  e.preventDefault();
  if(t.dataset.l){fazer(t.dataset.l);return}
  if(t.dataset.a==="qr"){noCelular();return}
+ if(t.dataset.a==="cel"){mandarCel();return}
  if(t.dataset.a==="trocar"){cur=null;FOTOS=[];render();window.scrollTo(0,0)}});
 render();carregar();
 })();
