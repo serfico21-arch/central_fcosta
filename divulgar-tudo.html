@@ -132,6 +132,7 @@ var LUGARES=[
  {k:"fbst",ic:"📘",n:"Stories do Facebook",s:"Escolha Facebook › Story",dica:"Escolha Facebook › Story (ou Seu story). Toque em Compartilhar."},
  {k:"fbperfil",ic:"👤",n:"Seu perfil do Facebook (amigos)",s:"Escolha Facebook › Feed",dica:"Escolha Facebook › Feed. Na caixa de texto: segure o dedo › Colar. Toque em Publicar."},
  {k:"msgr",ic:"💬",n:"Messenger",s:"Escolha os contatos e envie",dica:"Escolha Messenger, marque os contatos e toque em Enviar."},
+ {k:"mbs",ic:"♾️",n:"Meta Business Suite",s:"Facebook + Instagram juntos (feed e story)",dica:"No Meta: Criar publicação › Adicionar foto (as fotos estão baixando) › no texto: segure o dedo › Colar › marque Facebook e Instagram › Publicar."},
  {k:"mkt",ic:"🛒",n:"Marketplace",s:"Abre a página do Marketplace com este imóvel"},
  {k:"gmn",ic:"📍",n:"Google (Meu Negócio)",s:"Abre o seu perfil FCosta no Google. Toque em Posts e cole"},
  {k:"olx",ic:"🟣",n:"OLX",s:"Copia o texto e abre o anúncio da OLX",dica:"Na OLX: Anunciar › Imóveis. Na Descrição: segure o dedo › Colar."}
@@ -150,6 +151,7 @@ function fazer(k){var i=cur,L=LUGARES.filter(function(x){return x.k===k})[0];
   .catch(function(){toast("⚠️ Sem internet. Tente de novo.")});return}
  if(k==="mkt"){location.href="marketplace.html?id="+encodeURIComponent(i.id);marca(k);return}
  if(k==="gmn"){copiar(txtLongo(i));baixar();window.open("https://www.google.com/search?q="+encodeURIComponent("FCosta - Corretor de imóveis"),"_blank","noopener");toast("Texto copiado e fotos baixando. No Google: toque em Posts › Colar o texto › Adicionar fotos.");marca(k);return}
+ if(k==="mbs"){copiar(txtLongo(i));baixar();window.open("https://business.facebook.com/latest/composer","_blank","noopener");toast(L.dica);marca(k);return}
  if(k==="olx"){copiar(txtLongo(i));baixar();window.open("https://www.olx.com.br/anuncio/novo","_blank","noopener");toast(L.dica);marca(k);return}
  var t=k==="igfeed"||k==="igst"?txtInsta(i):k==="wast"||k==="igst"||k==="fbst"?txtCurto(i):txtLongo(i);
  if(k==="msgr"&&!CEL){copiar(t);window.open("https://www.facebook.com/dialog/send?link="+encodeURIComponent(i.link)+"&app_id=966242223397117&redirect_uri="+encodeURIComponent(i.link),"_blank","noopener");marca(k);return}
@@ -175,7 +177,7 @@ function render(){var h="";
   +'<p class="mut">O site <b>fcostacorretor.com</b> já mostra este imóvel sozinho. Toque em cada lugar abaixo, <b>um de cada vez</b>. O texto já vai copiado.</p></div>';
  h+='<div class="card">'+LUGARES.map(function(L,x){var fz=feito(L.k);return'<button class="lugar'+(fz?" feito":"")+(L.auto?" auto":"")+'" data-l="'+L.k+'"><span class="ic">'+L.ic+'</span><span><b>'+(x+1)+'. '+esc(L.n)+'</b><small>'+esc(L.s)+'</small>'+(L.auto?'<small id="robo"'+(fz?' style="color:var(--ok);font-weight:700"':'')+'>'+(fz?"✅ Pedido enviado. O robô posta em poucos minutos.":"Toque 1 vez e pronto")+'</small>':'')+'</span><span class="ck">'+(fz?"✅":"▶️")+'</span></button>'}).join("")+'</div>';
  h+='<details class="card"><summary><b>Por que alguns não postam sozinhos?</b></summary><p class="mut" style="margin-top:8px">O Facebook, o Instagram, o WhatsApp, a OLX e o Google <b>não deixam</b> nenhum site postar sozinho no seu perfil, nos status, nos stories ou nos grupos. Só as <b>Páginas do Facebook</b> deixam, e essas o robô já faz. Nos outros, a Central deixa tudo pronto: texto copiado e fotos juntas. Você só escolhe onde e toca em Enviar.</p></details>';
- h+='<button class="btn" data-a="trocar">🏠 Divulgar outro imóvel</button>';
+ h+='<button class="btn" data-a="trocar">🏠 Divulgar outro imóvel</button>';h+='<details style="margin-top:12px"><summary>Outros jeitos de divulgar</summary><p><a href="publicacao.html?id='+encodeURIComponent(cur.id||"")+'">📣 Publicador completo</a></p><p><a href="https://business.facebook.com/" target="_blank" rel="noopener">📘 Meta Business Suite (Facebook + Instagram)</a></p><p><a href="publicacao.html?google=1">📍 Publicador do Google</a></p></details>';
  $("app").innerHTML=h;if(FOTOS.length){var s=$("fst");if(s)s.textContent="📷 "+FOTOS.length+" fotos prontas"}}
 document.addEventListener("click",function(e){var t=e.target.closest("[data-im],[data-a],[data-l]");if(!t)return;
  if(t.dataset.im){var i=IM.filter(function(x){return x.id===t.dataset.im})[0];if(i)escolhe(i);return}
