@@ -1,0 +1,1 @@
+{"descricao":"Teste de gravação: grava e apaga uma marca de teste","teste":false,"ops":[{"tipo":"gravar","caminho":"fcosta_config/ponte_teste","valor":{"quando":"2026-12-09T02:48:25Z","por":"Claude"}},{"tipo":"apagar","caminho":"fcosta_config/ponte_teste"}]}
