@@ -1,0 +1,27 @@
+{
+  "arquivo": "teste-gravacao.json",
+  "quando": "2026-12-09T02:48:43.548Z",
+  "status": "ok",
+  "ops": [
+    {
+      "tipo": "gravar",
+      "caminho": "fcosta_config/ponte_teste",
+      "antes": null,
+      "depois": {
+        "por": "Claude",
+        "quando": "2026-12-09T02:48:25Z"
+      }
+    },
+    {
+      "tipo": "apagar",
+      "caminho": "fcosta_config/ponte_teste",
+      "antes": {
+        "por": "Claude",
+        "quando": "2026-12-09T02:48:25Z"
+      },
+      "depois": null
+    }
+  ],
+  "descricao": "Teste de gravação: grava e apaga uma marca de teste",
+  "teste": false
+}
