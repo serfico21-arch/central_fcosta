@@ -125,6 +125,9 @@
     <div class="grid">
       <div class="card">
         <h2>1. O imóvel</h2>
+        <label>Escolha da sua lista (do site)</label>
+        <select id="ia-lista"><option value="">⏳ Buscando seus imóveis...</option></select>
+        <div class="hint">Ao escolher, eu preencho tudo abaixo sozinho.</div>
         <label>Qual imóvel? (tipo, quartos, o que tem de bom)</label>
         <textarea id="ia-imovel" rows="3" placeholder="Ex.: Casa 2 quartos, quintal grande, aceita financiamento"></textarea>
         <label>Bairro e cidade</label>
@@ -762,6 +765,31 @@ renderCk();
     $('ia-out').innerHTML=h;
   }
   mostrar(salvo.campanha);
+
+  /* Lista de imóveis do site (mesmo banco do Painel ADM) */
+  const DB='https://fcosta2026-847c3-default-rtdb.firebaseio.com',SITE='https://fcostacorretor.com';let IMS=[];
+  function encher(){
+    const sel=$('ia-lista');
+    sel.innerHTML='<option value="">'+(IMS.length?'👉 Toque para escolher o imóvel ('+IMS.length+')':'⚠️ Não achei a lista. Escreva abaixo.')+'</option>'+IMS.map((i,n)=>`<option value="${n}">${esc((i.codigo?i.codigo+' · ':'')+i.titulo+(i.bairro?' · '+i.bairro:''))}</option>`).join('');
+    const q=new URLSearchParams(location.search).get('id');
+    if(q){const n=IMS.findIndex(i=>i.id===q||i.codigo===q);if(n>-1){sel.value=String(n);usar(IMS[n])}}
+  }
+  function usar(i){
+    $('ia-imovel').value=[i.titulo,i.tipo,i.quartos&&i.quartos+' quartos',i.vagas&&i.vagas+' vagas',i.area&&i.area+(/m/i.test(String(i.area))?'':' m²'),i.descricao&&i.descricao.replace(/\s+/g,' ').slice(0,300)].filter(Boolean).join('. ');
+    $('ia-bairro').value=[i.bairro,i.cidade].filter(Boolean).join(', ');
+    $('ia-preco').value=i.preco?String(i.preco)+(i.status==='aluguel'?' por mês (aluguel)':''):'';
+    $('ia-link').value=(i.codigo?i.codigo+' · ':'')+i.link;
+    guardar();
+  }
+  $('ia-lista').onchange=function(){if(this.value!=='')usar(IMS[+this.value])};
+  fetch(DB+'/fcosta_imoveis.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(d=>{
+    IMS=Object.keys(d||{}).filter(k=>{const x=d[k];return x&&typeof x==='object'&&x.publicado!==false&&x._del!==true&&x._excluido!==true&&x.status!=='panfleto'&&x.status!=='vendido'}).map(k=>{const x=d[k],slug=String(x.slug||'').replace(/^\/+|\/+$/g,'');
+      return{id:k,codigo:x.codigo||'',titulo:x.titulo||'Imóvel',tipo:x.tipo||'',status:x.status||'venda',preco:x.preco||'',area:x.area||'',quartos:+x.quartos||0,vagas:+x.vagas||0,bairro:x.bairro||'',cidade:x.cidade||'',descricao:String(x.descricao||''),destaque:!!x.destaque,atualizado:x.atualizado||'',
+        link:/^[a-z0-9-]+$/i.test(slug)?SITE+'/'+slug+'/':SITE+'/imovel.html?id='+encodeURIComponent(k)}});
+    IMS.sort((a,b)=>(b.destaque-a.destaque)||String(b.atualizado).localeCompare(String(a.atualizado)));
+    try{localStorage.setItem('trafego_imoveis',JSON.stringify(IMS))}catch(e){}
+    encher();
+  }).catch(()=>{try{IMS=JSON.parse(localStorage.getItem('trafego_imoveis'))||[]}catch(e){IMS=[]}encher()});
   $('ia-montar').onclick=async function(){
     const e=semIA();if(e){alert(e);return}
     if(!$('ia-imovel').value.trim()&&!$('ia-link').value.trim()){alert('Escreva qual é o imóvel.');$('ia-imovel').focus();return}
