@@ -265,7 +265,9 @@ function linkWa(){return"https://wa.me/?text="+encodeURIComponent(tx("wa",S.v))}
 /* ===== JEITO MAIS SIMPLES (03/12/2026): 3 redes, Stories/Status com foto e Reels com o vídeo do tour ===== */
 var TRES=[["wa","🟢","WhatsApp"],["fb","📘","Facebook"],["ig","📸","Instagram"]];
 function tresPos(){return S.pos["tres|"+(cur?cur.id:"")]||0}
+var SO_GOOGLE=/[?&]google=1/.test(location.search);
 function telaFacil(){var i=cur,p=tresPos(),h='<div class="card" style="border:3px solid #C9A96E"><h2>⭐ Divulgar este imóvel</h2>';
+ if(SO_GOOGLE)h+=blocoGoogle(i)+'<hr style="border:0;border-top:1px solid rgba(201,169,110,.35);margin:4px 0 18px">';
  h+='<button class="b3 dz" data-a="tres">'+(p>=TRES.length?'✔ Postado nas 3 redes! Tocar para começar de novo':(p?'Próxima: '+TRES[p][1]+' '+TRES[p][2]+' ('+(p+1)+' de 3)':'Postar nas 3 redes'))+'</button>';
  h+='<p class="n3">'+(p&&p<TRES.length?'Postou no '+TRES[p-1][2]+'? Toque para abrir a próxima.':'WhatsApp, Facebook e Instagram: um toque para cada. O texto e o link vão prontos.')+'</p>';
  h+='<button class="b3 st" data-a="story">Postar nos Stories e Status</button>';
@@ -273,10 +275,12 @@ function telaFacil(){var i=cur,p=tresPos(),h='<div class="card" style="border:3p
  if(i.video){h+='<button class="b3 rl" data-a="reels">Reels, TikTok e Shorts: baixar o vídeo do tour</button>';
   h+='<p class="n3" style="margin-bottom:0">Baixa o vídeo e copia o texto. Abra o Reels, TikTok ou Shorts, escolha o vídeo e cole o texto.</p>'}
  else h+='<p class="n3">🎬 Este imóvel ainda não tem vídeo do tour para Reels.</p>';
- h+='<button class="b3 gg" data-a="google">Publicar no Google</button>';
- if(window._gmn===i.id)h+='<div class="gpas"><b>Agora, lá no Google:</b><ol><li>Toque em <b>Adicionar atualização</b> (ou "Adicionar postagem").</li><li>Segure o dedo na caixa de texto e toque em <b>Colar</b>.</li><li>Toque em <b>Adicionar fotos</b> e escolha a foto que acabou de baixar.</li><li>Toque em <b>Publicar</b>. Pronto!</li></ol><p class="mut" style="margin:0 0 10px">Se o Google não mostrar o seu perfil, entre com o e-mail da sua empresa no Google e toque de novo no botão.</p><div class="row"><button class="btn" data-a="gtexto">📋 Copiar o texto de novo</button><button class="btn" data-a="gfoto">⬇️ Baixar a foto de novo</button><button class="btn" data-a="glink">🔗 Copiar link (botão "Saiba mais")</button></div></div>';
- else h+='<p class="n3" style="margin-bottom:0">Um toque: copia o texto certo para o Google, baixa a foto e abre o seu perfil para postar.</p>';
+ if(!SO_GOOGLE)h+=blocoGoogle(i);
  return h+'</div>'}
+function blocoGoogle(i){var h='<button class="b3 gg" data-a="google">Publicar no Google</button>';
+ if(window._gmn===i.id)h+='<div class="gpas"><b>Agora, lá no Google:</b><ol><li>Toque em <b>Adicionar atualização</b> (ou "Adicionar postagem").</li><li>Segure o dedo na caixa de texto e toque em <b>Colar</b>.</li><li>Toque em <b>Adicionar fotos</b> e escolha a foto que acabou de baixar.</li><li>Toque em <b>Publicar</b>. Pronto!</li></ol><p class="mut" style="margin:0 0 10px">Se o Google não mostrar o seu perfil, entre com o e-mail da sua empresa no Google e toque de novo no botão.</p><div class="row"><button class="btn" data-a="gtexto">📋 Copiar o texto de novo</button><button class="btn" data-a="gfoto">⬇️ Baixar a foto de novo</button><button class="btn" data-a="glink">🔗 Copiar link (botão "Saiba mais")</button></div></div>';
+ else h+='<p class="n3">Um toque: copia o texto certo para o Google, baixa a foto e abre o seu perfil para postar.</p>';
+ return h}
 function acaoTres(){var p=tresPos();if(p>=TRES.length)p=0;var k=TRES[p][0],t;
  if(k==="wa"){t=tx("wa",S.v);window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank","noopener")}
  else if(k==="fb"){t=tx("fb",S.v);copiar(t);window.open("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(lk(cur,"facebook")),"_blank","noopener");toast("Texto copiado! No Facebook, cole na caixa do post.")}
@@ -343,7 +347,7 @@ function abreItem(tipo,idx){var it=S.listas[tipo][idx];if(!it)return;var r={fb:"
 function telaDivulgar(){var h="";
  if(!cur&&IM.length){var dd=IM[Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5)%IM.length],fd=dd.fotos[0];
   h+='<div class="card" style="border:3px solid #C9A96E"><h2>⭐ Imóvel do dia</h2><p class="mut">A Central escolhe um imóvel por dia, revezando. Divulgue este hoje:</p><button class="imv" data-im="'+esc(dd.id)+'">'+(fd?'<img src="'+esc(cloud(fd,300))+'" alt="">':'<div class="ph"></div>')+'<div><b>'+esc(dd.titulo)+'</b><span>'+esc(dd.codigo)+' · '+esc(onde(dd))+' · '+esc(preco(dd))+'</span></div></button><button class="b3 dz" data-im="'+esc(dd.id)+'" style="margin-top:10px">Divulgar o imóvel do dia</button></div>'}
- if(!cur){h+='<div class="card"><h2>1. Qual imóvel você quer divulgar?</h2><input id="busca" type="search" placeholder="Buscar por código, bairro ou título" value="'+esc(window._q||"")+'"><div id="lista" style="margin-top:10px">'+listaIm()+'</div></div>';return h}
+ if(!cur){h+='<div class="card"><h2>'+(SO_GOOGLE?'Qual imóvel você quer publicar no Google?':'1. Qual imóvel você quer divulgar?')+'</h2><input id="busca" type="search" placeholder="Buscar por código, bairro ou título" value="'+esc(window._q||"")+'"><div id="lista" style="margin-top:10px">'+listaIm()+'</div></div>';return h}
  var i=cur,f=i.fotos[0];
  h+='<div class="card"><div class="imv sel" style="cursor:default">'+(f?'<img src="'+esc(cloud(f,300))+'" alt="">':'<div class="ph"></div>')+'<div><b>'+esc(i.titulo)+'</b><span>'+esc(i.codigo)+' · '+esc(onde(i))+' · '+esc(preco(i))+'</span></div></div><div class="row"><button class="btn" data-a="trocar">↩️ Trocar imóvel</button><a class="btn" href="'+esc(i.link)+'" target="_blank" rel="noopener">🔗 Ver no site</a></div></div>';
  h+=telaSimples();
