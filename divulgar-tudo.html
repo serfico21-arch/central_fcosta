@@ -135,7 +135,7 @@ var LUGARES=[
  {k:"msgr",ic:"💬",n:"Messenger",s:"Escolha os contatos e envie",dica:"Escolha Messenger, marque os contatos e toque em Enviar."},
  {k:"mbs",ic:"♾️",n:"Meta Business Suite",s:"Facebook + Instagram juntos (feed e story)",dica:"No Meta: Criar publicação › Adicionar foto (as fotos estão baixando) › no texto: segure o dedo › Colar › marque Facebook e Instagram › Publicar."},
  {k:"mkt",ic:"🛒",n:"Marketplace",s:"Abre a página do Marketplace com este imóvel"},
- {k:"gmn",ic:"📍",n:"Google (Meu Negócio)",s:"Abre o seu perfil FCosta. Clique na folhinha com + e cole"},
+ {k:"gmn",ic:"📍",n:"Google (Meu Negócio)",s:"Abre o seu perfil FCosta. Clique em Posts e cole"},
  {k:"olx",ic:"🟣",n:"OLX",s:"Copia o texto e abre o anúncio da OLX",dica:"Na OLX: Anunciar › Imóveis. Na Descrição: segure o dedo › Colar."}
 ];
 function chave(k){return cur.id+"|"+k}
@@ -166,7 +166,7 @@ function fazer(k){var i=cur,L=LUGARES.filter(function(x){return x.k===k})[0];
   .then(function(r){if(!r.ok)throw 0;FD[chave(k)]={d:hoje(),t:Date.now()};try{localStorage.setItem(KDT,JSON.stringify(FD))}catch(e){}toast("⏳ Pedido na fila! Quando o robô postar, aparece ✅ com o link.");render()})
   .catch(function(){toast("⚠️ Sem internet. Tente de novo.")});return}
  if(k==="mkt"){location.href="marketplace.html?id="+encodeURIComponent(i.id);marca(k);return}
- if(k==="gmn"){copiar(txtLongo(i).split("\n").filter(function(l){return!/WhatsApp|wa\.me/i.test(l)}).join("\n"));baixar();window.open("https://business.google.com/locations?authuser=sergiofcostacorretor%40gmail.com","_blank","noopener");toast("Texto copiado e fotos baixando. No Google: clique na folhinha com + › Descrição › Ctrl+V › Selecionar imagens › Postagem.");abri(k);return}
+ if(k==="gmn"){copiar(txtLongo(i).split("\n").filter(function(l){return!/WhatsApp|wa\.me/i.test(l)}).join("\n"));baixar();window.open("https://www.google.com/search?q=FCosta+-+Corretor+de+im%C3%B3veis&authuser=sergiofcostacorretor%40gmail.com","_blank","noopener");toast("Texto copiado e fotos baixando. No Google: clique em Posts › Descrição › Ctrl+V › Selecionar imagens › Postagem.");abri(k);return}
  if(k==="mbs"){copiar(txtLongo(i));baixar();window.open("https://business.facebook.com/latest/composer","_blank","noopener");toast(L.dica);abri(k);return}
  if(k==="olx"){copiar(txtLongo(i));baixar();window.open("https://www.olx.com.br/anuncio/novo","_blank","noopener");toast(L.dica);abri(k);return}
  var t=k==="igfeed"||k==="igst"?txtInsta(i):k==="wast"||k==="igst"||k==="fbst"?txtCurto(i):txtLongo(i);

@@ -256,7 +256,7 @@ function urlRede(c){
   case 'tiktok':return 'https://www.tiktok.com/upload';
   case 'youtube':return 'https://www.youtube.com/upload';
   case 'linkedin':return 'https://www.linkedin.com/sharing/share-offsite/?url='+encodeURIComponent(L);
-  case 'google':return gmb.url||'https://business.google.com/locations?authuser=sergiofcostacorretor%40gmail.com';
+  case 'google':return gmb.url||'https://www.google.com/search?q=FCosta+-+Corretor+de+im%C3%B3veis&authuser=sergiofcostacorretor%40gmail.com';
   }
   return SITE;
 }
@@ -396,7 +396,7 @@ function rGoo(){
   var o='<div class="card"><h2>📍 Google Meu Negócio — FCosta</h2><div class="mut">Cole aqui o link do seu perfil e o Place ID. Ficam salvos neste aparelho.</div>'
    +'<h3>Link do perfil</h3><input data-in="gurl" placeholder="https://g.page/... ou link do Google Maps do seu perfil" value="'+esc(gmb.url)+'">'
    +'<h3>Place ID (para o link de avaliação)</h3><input data-in="gpid" placeholder="Ex.: ChIJ..." value="'+esc(gmb.placeId)+'"><div class="hint">Como achar: no Google, pesquise “Place ID Finder”, busque “FCosta Corretor” e copie o código que começa com ChIJ.</div>'
-   +'<div class="row" style="margin-top:12px"><a class="btn p" target="_blank" rel="noopener" href="https://business.google.com/locations?authuser=sergiofcostacorretor%40gmail.com">⚙️ Gerenciar perfil</a><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/search?q=FCosta+Corretor+Itaim+Paulista">🔎 Ver como cliente</a>'+(gmb.url?'<a class="btn" target="_blank" rel="noopener" href="'+esc(gmb.url)+'">📍 Abrir meu perfil</a>':'')+'</div></div>';
+   +'<div class="row" style="margin-top:12px"><a class="btn p" target="_blank" rel="noopener" href="https://www.google.com/search?q=FCosta+-+Corretor+de+im%C3%B3veis&authuser=sergiofcostacorretor%40gmail.com">⚙️ Gerenciar perfil</a><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/search?q=FCosta+Corretor+Itaim+Paulista">🔎 Ver como cliente</a>'+(gmb.url?'<a class="btn" target="_blank" rel="noopener" href="'+esc(gmb.url)+'">📍 Abrir meu perfil</a>':'')+'</div></div>';
   o+='<div class="card"><h2>📝 Criar postagem</h2><div class="row" style="margin:8px 0">'+['Novidade','Oferta','Evento'].map(function(t){return '<button class="chip'+(gtipo===t?' on':'')+'" data-a="gtipo" data-v="'+t+'">'+t+'</button>';}).join('')+'</div>';
   if(P){var t=txtOf('google');o+='<textarea data-in="txt" data-c="google" rows="9">'+esc(t)+'</textarea><div class="cnt" id="cnt-google" style="text-align:right">'+t.length+'/1500</div><div class="row" style="margin-top:6px"><button class="btn p s" data-a="cp" data-c="google">📋 Copiar texto</button><button class="btn s" data-a="gart">🎨 Baixar arte 4:3</button><button class="btn s" data-a="cpl">🔗 Copiar link do botão</button><button class="btn s" data-a="mk" data-c="google">✅ Publicado</button></div><div class="hint">Passo a passo: 1) copie o texto · 2) baixe a arte · 3) abra “Gerenciar perfil” → Adicionar atualização · 4) cole, anexe a arte, botão “Saiba mais” com o link copiado.</div>';}
   else o+=sem();

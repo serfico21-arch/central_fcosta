@@ -109,7 +109,7 @@ summary{cursor:pointer;font-weight:700;padding:8px 0;font-size:18px}
    <a class="onde" href="https://www.linkedin.com/in/sergio-costa-corretor-b6a984371/" target="_blank" rel="noopener"><i aria-hidden="true">💼</i><span><b>LinkedIn</b><small>Sergio Costa Corretor</small></span></a>
    <a class="onde" href="https://x.com/fcosta_s87688" target="_blank" rel="noopener"><i aria-hidden="true">✖️</i><span><b>X (Twitter)</b><small>@fcosta_s87688</small></span></a>
    <a class="onde" href="https://www.threads.net/@f.costa_corretor" target="_blank" rel="noopener"><i aria-hidden="true">🧵</i><span><b>Threads</b><small>@f.costa_corretor</small></span></a>
-   <a class="onde" href="https://business.google.com/locations?authuser=sergiofcostacorretor%40gmail.com" target="_blank" rel="noopener"><i aria-hidden="true">📍</i><span><b>Google Meu Negócio</b><small>FCosta — Corretor de imóveis</small></span></a>
+   <a class="onde" href="https://www.google.com/search?q=FCosta+-+Corretor+de+im%C3%B3veis&authuser=sergiofcostacorretor%40gmail.com" target="_blank" rel="noopener"><i aria-hidden="true">📍</i><span><b>Google Meu Negócio</b><small>FCosta — Corretor de imóveis</small></span></a>
   </div>
  </section>
  <section id="t-lis" class="hide"></section>
@@ -201,14 +201,14 @@ function texto(i,rede,v){if(!i)return"";v=Math.abs(v||0);var a=ABRE[v%ABRE.lengt
  if(rede==="msg")return[a,"📍 "+onde(i),"💰 "+preco(i),ft&&"🛏️ "+ft,"","Veja fotos e detalhes: "+lk(i,src),"",assin].filter(function(x){return x!==false&&x!==0&&x!=null}).join("\n");
  return[a,"","📍 "+onde(i),"💰 "+preco(i),ft&&"🛏️ "+ft,"",curta(i,rede==="grupo"?450:700),"","🔗 Fotos e detalhes: "+lk(i,src),"",f+" "+zap(),"",assin+(i.codigo?" · Cód. "+i.codigo:"")].filter(function(x){return x!==false&&x!==0&&x!=null}).join("\n").replace(/\n{3,}/g,"\n\n")}
 /* Texto do Google (Perfil da Empresa): sem telefone e sem WhatsApp (o Google recusa), até 1500 letras */
-var GURL="https://business.google.com/locations?authuser=sergiofcostacorretor%40gmail.com";
+var GURL="https://www.google.com/search?q=FCosta+-+Corretor+de+im%C3%B3veis&authuser=sergiofcostacorretor%40gmail.com";
 function textoGoogle(i){var c=S.cfg,tp=i.status==="aluguel"?"PARA ALUGAR":i.status==="lancamento"?"LANÇAMENTO":"À VENDA",ft=feats(i);
  return[tp+" – "+i.titulo,[onde(i),preco(i)].filter(Boolean).join(" | "),ft,"",curta(i,900),"","Veja fotos, vídeo e todos os detalhes no site: "+lk(i,"google"),"",c.nome+" · "+c.creci+(i.codigo?" · Cód. "+i.codigo:"")].filter(function(x){return x!==false&&x!==0&&x!=null}).join("\n").replace(/\n{3,}/g,"\n\n").slice(0,1500)}
 function semFone(t){return String(t).split("\n").filter(function(l){return!/wa\.me|whatsapp/i.test(l)}).join("\n").replace(/(\+?55\s?)?\(?\d{2}\)?\s?9?\s?\d{4}[-.\s]?\d{4}/g,"").replace(/\b(ligue|ligar|telefone|tel|fone)\b\.?\s*:?\s*[.!,]?(?=\s|$)/gi,"").replace(/[ \t]{2,}/g," ").slice(0,1500)}
 function txGoogle(){return semFone(ED||textoGoogle(cur))}
 function baixarUma(){if(!cur||!cur.fotos.length){toast("Este imóvel não tem fotos");return}var u=cur.fotos[0];
  fetch(cloud(u,1600)).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=(cur.codigo||"imovel")+"-google.jpg";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000)}).catch(function(){window.open(u,"_blank")})}
-function acaoGoogle(){copiar(txGoogle());window.open(GURL,"_blank","noopener");baixarUma();marca("Google Meu Negócio");window._gmn=cur.id;toast("Texto copiado e foto baixando. Clique na folhinha com +.");setTimeout(render,120)}
+function acaoGoogle(){copiar(txGoogle());window.open(GURL,"_blank","noopener");baixarUma();marca("Google Meu Negócio");window._gmn=cur.id;toast("Texto copiado e foto baixando. No Google, clique em Posts.");setTimeout(render,120)}
 function txtAtual(){var t=$("txt");return t?t.value:texto(cur,"fb",S.v)}
 var ED="";/* se o Sergio mudar o texto à mão, usamos o texto dele em tudo */
 function tx(rede,v){return ED||texto(cur,rede,v)}
@@ -278,7 +278,7 @@ function telaFacil(){var i=cur,p=tresPos(),h='<div class="card" style="border:3p
  if(!SO_GOOGLE)h+=blocoGoogle(i);
  return h+'</div>'}
 function blocoGoogle(i){var h='<button class="b3 gg" data-a="google">Publicar no Google</button>';
- if(window._gmn===i.id)h+='<div class="gpas"><b>Agora, lá no Google:</b><ol><li>Na linha do <b>FCosta</b>, clique no <b>3º ícone</b> (a folhinha com <b>+</b>).</li><li>Clique em <b>Descrição</b> e cole o texto (<b>Ctrl+V</b>, ou segure o dedo e toque em Colar).</li><li>Clique em <b>Selecionar imagens</b> e escolha a foto que acabou de baixar.</li><li>Clique em <b>Postagem</b>. Pronto!</li></ol><p class="mut" style="margin:0 0 10px">Se aparecer <b>"0 empresa"</b>, clique na sua foto no canto de cima e escolha a conta <b>sergiofcostacorretor</b>. Funciona melhor no computador.</p><div class="row"><button class="btn" data-a="gtexto">📋 Copiar o texto de novo</button><button class="btn" data-a="gfoto">⬇️ Baixar a foto de novo</button><button class="btn" data-a="glink">🔗 Copiar link (botão "Saiba mais")</button></div></div>';
+ if(window._gmn===i.id)h+='<div class="gpas"><b>Agora, lá no Google:</b><ol><li>No quadro <b>"Sua empresa no Google"</b>, clique em <b>Posts</b>.</li><li>Clique em <b>Descrição</b> e cole o texto (<b>Ctrl+V</b>, ou segure o dedo e toque em Colar).</li><li>Clique em <b>Selecionar imagens</b> e escolha a foto que acabou de baixar.</li><li>Clique em <b>Postagem</b>. Pronto!</li></ol><p class="mut" style="margin:0 0 10px">Se o quadro não aparecer, clique na foto no canto de cima e escolha a conta com o <b>logo FCosta</b>. Funciona melhor no computador.</p><div class="row"><button class="btn" data-a="gtexto">📋 Copiar o texto de novo</button><button class="btn" data-a="gfoto">⬇️ Baixar a foto de novo</button><button class="btn" data-a="glink">🔗 Copiar link (botão "Saiba mais")</button></div></div>';
  else h+='<p class="n3">Um toque: copia o texto certo para o Google, baixa a foto e abre o seu perfil para postar.</p>';
  return h}
 function acaoTres(){var p=tresPos();if(p>=TRES.length)p=0;var k=TRES[p][0],t;
