@@ -1,0 +1,27 @@
+{
+  "arquivo": "titulos-erros.json",
+  "quando": "2026-12-09T16:12:04.147Z",
+  "status": "ok",
+  "ops": [
+    {
+      "tipo": "gravar",
+      "caminho": "fcosta_imoveis/-OsY60m63S3egI2LlW3-/titulo",
+      "antes": "Imóvel Único e Versátil no Itaim Paulista – Cidade Keme l- FCV003",
+      "depois": "Imóvel Único e Versátil no Itaim Paulista – Cidade Kemel – FCV003"
+    },
+    {
+      "tipo": "gravar",
+      "caminho": "fcosta_imoveis/-P2iY5YGvKksZzWnaLv8/titulo",
+      "antes": "SOBRADDO EM CIDADE KEMEL",
+      "depois": "SOBRADO EM CIDADE KEMEL"
+    },
+    {
+      "tipo": "gravar",
+      "caminho": "fcosta_imoveis/-P-_4-GY_sQJo5IC0p7v/titulo",
+      "antes": "IMÓVEL EM FERRAZ DE VASCONCELO",
+      "depois": "IMÓVEL EM FERRAZ DE VASCONCELOS"
+    }
+  ],
+  "descricao": "Corrigir erros de digitação nos títulos (FCV003, FCV015, FCV020), pedido do Sérgio 09/12",
+  "teste": false
+}

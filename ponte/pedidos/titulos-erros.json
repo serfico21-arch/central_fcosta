@@ -1,8 +1,0 @@
-{
-  "descricao": "Corrigir erros de digitação nos títulos (FCV003, FCV015, FCV020), pedido do Sérgio 09/12",
-  "ops": [
-    {"tipo": "gravar", "caminho": "fcosta_imoveis/-OsY60m63S3egI2LlW3-/titulo", "valor": "Imóvel Único e Versátil no Itaim Paulista – Cidade Kemel – FCV003"},
-    {"tipo": "gravar", "caminho": "fcosta_imoveis/-P2iY5YGvKksZzWnaLv8/titulo", "valor": "SOBRADO EM CIDADE KEMEL"},
-    {"tipo": "gravar", "caminho": "fcosta_imoveis/-P-_4-GY_sQJo5IC0p7v/titulo", "valor": "IMÓVEL EM FERRAZ DE VASCONCELOS"}
-  ]
-}
