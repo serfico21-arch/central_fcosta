@@ -133,7 +133,7 @@ var LUGARES=[
  {k:"fbperfil",ic:"👤",n:"Seu perfil do Facebook (amigos)",s:"Escolha Facebook › Feed",dica:"Escolha Facebook › Feed. Na caixa de texto: segure o dedo › Colar. Toque em Publicar."},
  {k:"msgr",ic:"💬",n:"Messenger",s:"Escolha os contatos e envie",dica:"Escolha Messenger, marque os contatos e toque em Enviar."},
  {k:"mkt",ic:"🛒",n:"Marketplace",s:"Abre a página do Marketplace com este imóvel"},
- {k:"gmn",ic:"📍",n:"Google (Meu Negócio)",s:"Copia o texto e abre o seu perfil no Google"},
+ {k:"gmn",ic:"📍",n:"Google (Meu Negócio)",s:"Abre o seu perfil FCosta no Google. Toque em Posts e cole"},
  {k:"olx",ic:"🟣",n:"OLX",s:"Copia o texto e abre o anúncio da OLX",dica:"Na OLX: Anunciar › Imóveis. Na Descrição: segure o dedo › Colar."}
 ];
 function chave(k){return cur.id+"|"+k}
@@ -149,7 +149,7 @@ function fazer(k){var i=cur,L=LUGARES.filter(function(x){return x.k===k})[0];
   .then(function(r){if(!r.ok)throw 0;FD[chave(k)]={d:hoje(),t:Date.now()};try{localStorage.setItem(KDT,JSON.stringify(FD))}catch(e){}toast("✅ Pedido enviado! O robô posta no Facebook em poucos minutos.");render()})
   .catch(function(){toast("⚠️ Sem internet. Tente de novo.")});return}
  if(k==="mkt"){location.href="marketplace.html?id="+encodeURIComponent(i.id);marca(k);return}
- if(k==="gmn"){copiar(txtLongo(i));baixar();window.open("https://business.google.com/","_blank","noopener");toast("Texto copiado e foto baixando. No Google: Adicionar atualização › Colar.");marca(k);return}
+ if(k==="gmn"){copiar(txtLongo(i));baixar();window.open("https://www.google.com/search?q="+encodeURIComponent("FCosta - Corretor de imóveis"),"_blank","noopener");toast("Texto copiado e fotos baixando. No Google: toque em Posts › Colar o texto › Adicionar fotos.");marca(k);return}
  if(k==="olx"){copiar(txtLongo(i));baixar();window.open("https://www.olx.com.br/anuncio/novo","_blank","noopener");toast(L.dica);marca(k);return}
  var t=k==="igfeed"||k==="igst"?txtInsta(i):k==="wast"||k==="igst"||k==="fbst"?txtCurto(i):txtLongo(i);
  if(k==="msgr"&&!CEL){copiar(t);window.open("https://www.facebook.com/dialog/send?link="+encodeURIComponent(i.link)+"&app_id=966242223397117&redirect_uri="+encodeURIComponent(i.link),"_blank","noopener");marca(k);return}
