@@ -119,7 +119,11 @@ function prepFotos(i){FOTOS=[];if(!i.fotos.length)return;var alvo=i.id;
 /* ===== Vídeo tour (09/12/2026): Status do WhatsApp e Stories levam o VÍDEO TOUR narrado do Painel ADM (tourMp4/videoMp4).
    O vídeo é baixado assim que o imóvel é escolhido, para o "Compartilhar" do celular abrir na hora. Sem vídeo: vai a foto. ===== */
 function prepVideo(i){VID=null;VIDST=i.video?"carregando":"";if(!i.video)return;var alvo=i.id;
- fetch(i.video).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){if(!cur||cur.id!==alvo)return;
+ /* Se o site não deixar baixar direto, tenta a cópia do mesmo vídeo no GitHub (raw), que sempre deixa. */
+ var m=/^https?:\/\/(?:www\.)?fcostacorretor\.com\/(videos\/[^?#]+\.mp4)/i.exec(i.video),fontes=[i.video];
+ if(m)fontes.push("https://raw.githubusercontent.com/sergiofcostacorretor-jpg/fcostacorrigido/main/"+m[1]);
+ function pega(n){return fetch(fontes[n]).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){if(!b.size||b.size<1000)throw 0;return b}).catch(function(e){if(n+1<fontes.length)return pega(n+1);throw e})}
+ pega(0).then(function(b){if(!cur||cur.id!==alvo)return;
   VID=new File([b],(i.codigo||"imovel")+"-tour.mp4",{type:"video/mp4"});VIDST="pronto";mostraVid()})
  .catch(function(){if(!cur||cur.id!==alvo)return;VIDST="falhou";mostraVid()})}
 function mostraVid(){var s=$("vst");if(s)s.textContent=VIDST==="pronto"?"🎬 Vídeo tour pronto: vai nos Status e Stories":VIDST==="carregando"?"⏳ preparando o vídeo tour…":VIDST==="falhou"?"🎬 Não consegui pegar o vídeo: vai a foto":""}
@@ -131,6 +135,9 @@ function podeArquivo(){return FOTOS.length&&navigator.canShare&&navigator.canSha
 function compartilhar(txt,soFoto){copiar(txt);var d=soFoto?{}:{text:txt};if(podeArquivo())d.files=soFoto?FOTOS.slice(0,1):FOTOS;
  if(navigator.share){navigator.share(d).catch(function(){});return true}
  baixar();toast("Texto copiado. Fotos baixando…");return false}
+/* Status e Stories: 1 arquivo só (cada arquivo vira um status separado no WhatsApp). */
+function compartilhar1(txt,comTexto){copiar(txt);var d=comTexto?{text:txt}:{};if(podeArquivo())d.files=FOTOS.slice(0,1);
+ if(navigator.share){navigator.share(d).catch(function(){});return}baixar(1);toast("Texto copiado. Foto baixando…")}
 function baixar(n){var i=cur;i.fotos.slice(0,n||6).forEach(function(u,n){setTimeout(function(){fetch(cloud(u,1600)).then(function(r){return r.blob()}).then(function(b){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="FCOSTA-"+(i.codigo||"imovel")+"-"+(n+1)+".jpg";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000)}).catch(function(){window.open(u,"_blank")})},n*500)})}
 
 /* ===== Lugares (ordem = ordem dos passos) =====
@@ -186,7 +193,8 @@ function fazer(k){var i=cur,L=LUGARES.filter(function(x){return x.k===k})[0];
  var t=k==="igfeed"||k==="igst"?txtInsta(i):k==="wast"||k==="igst"||k==="fbst"?txtCurto(i):txtLongo(i);
  if(k==="msgr"&&!CEL){copiar(t);window.open("https://www.facebook.com/dialog/send?link="+encodeURIComponent(i.link)+"&app_id=966242223397117&redirect_uri="+encodeURIComponent(i.link),"_blank","noopener");abri(k);return}
  if(k==="wagr"&&!podeArquivo()){copiar(t);window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank","noopener");abri(k);return}
- compartilhar(t,k==="igst"||k==="fbst");toast(L.dica||"Texto copiado");abri(k)}
+ if(k==="wast"||k==="igst"||k==="fbst"){compartilhar1(t,k==="wast");toast("Sem vídeo tour: vai 1 foto. "+(L.dica||""));abri(k);return}
+ compartilhar(t,false);toast(L.dica||"Texto copiado");abri(k)}
 
 /* ===== Robô: mostra se já postou ===== */
 var ROBOMSG="",PAG={"510205592173482":"FCosta corretor","104288041290126":"Canal de Missões"};
