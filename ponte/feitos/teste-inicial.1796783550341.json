@@ -1,0 +1,8 @@
+{
+  "arquivo": "teste-inicial.json",
+  "quando": "2026-12-09T02:32:30.341Z",
+  "status": "ok",
+  "ops": [],
+  "descricao": "Primeiro teste: só ler o espelho, sem gravar nada",
+  "teste": true
+}
