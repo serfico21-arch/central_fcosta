@@ -206,9 +206,9 @@ function textoGoogle(i){var c=S.cfg,tp=i.status==="aluguel"?"PARA ALUGAR":i.stat
  return[tp+" – "+i.titulo,[onde(i),preco(i)].filter(Boolean).join(" | "),ft,"",curta(i,900),"","Veja fotos, vídeo e todos os detalhes no site: "+lk(i,"google"),"",c.nome+" · "+c.creci+(i.codigo?" · Cód. "+i.codigo:"")].filter(function(x){return x!==false&&x!==0&&x!=null}).join("\n").replace(/\n{3,}/g,"\n\n").slice(0,1500)}
 function semFone(t){return String(t).split("\n").filter(function(l){return!/wa\.me|whatsapp/i.test(l)}).join("\n").replace(/(\+?55\s?)?\(?\d{2}\)?\s?9?\s?\d{4}[-.\s]?\d{4}/g,"").replace(/\b(ligue|ligar|telefone|tel|fone)\b\.?\s*:?\s*[.!,]?(?=\s|$)/gi,"").replace(/[ \t]{2,}/g," ").slice(0,1500)}
 function txGoogle(){return semFone(ED||textoGoogle(cur))}
-function baixarUma(){if(!cur||!cur.fotos.length){toast("Este imóvel não tem fotos");return}var u=cur.fotos[0];
- fetch(cloud(u,1600)).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=(cur.codigo||"imovel")+"-google.jpg";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000)}).catch(function(){window.open(u,"_blank")})}
-function acaoGoogle(){copiar(txGoogle());window.open(GURL,"_blank","noopener");baixarUma();marca("Google Meu Negócio");window._gmn=cur.id;toast("Texto copiado e foto baixando. No Google, clique em Posts.");setTimeout(render,120)}
+function baixarUma(){if(!cur||!cur.fotos.length){toast("Este imóvel não tem fotos");return}var c=cur,l=c.fotos.slice(0,10);
+ l.forEach(function(u,n){setTimeout(function(){fetch(cloud(u,1600)).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=(c.codigo||"imovel")+"-"+(n+1)+".jpg";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000)}).catch(function(){})},n*500)})}
+function acaoGoogle(){copiar(txGoogle());window.open(GURL,"_blank","noopener");baixarUma();marca("Google Meu Negócio");window._gmn=cur.id;toast("Texto copiado e fotos do Painel ADM indo para Downloads. No Google, clique em Posts.");setTimeout(render,120)}
 function txtAtual(){var t=$("txt");return t?t.value:texto(cur,"fb",S.v)}
 var ED="";/* se o Sergio mudar o texto à mão, usamos o texto dele em tudo */
 function tx(rede,v){return ED||texto(cur,rede,v)}
@@ -278,8 +278,8 @@ function telaFacil(){var i=cur,p=tresPos(),h='<div class="card" style="border:3p
  if(!SO_GOOGLE)h+=blocoGoogle(i);
  return h+'</div>'}
 function blocoGoogle(i){var h='<button class="b3 gg" data-a="google">Publicar no Google</button>';
- if(window._gmn===i.id)h+='<div class="gpas"><b>Agora, lá no Google:</b><ol><li>No quadro <b>"Sua empresa no Google"</b>, clique em <b>Posts</b>.</li><li>Clique em <b>Descrição</b> e cole o texto (<b>Ctrl+V</b>, ou segure o dedo e toque em Colar).</li><li>Clique em <b>Selecionar imagens</b> e escolha a foto que acabou de baixar.</li><li>Clique em <b>Postagem</b>. Pronto!</li></ol><p class="mut" style="margin:0 0 10px">Se o quadro não aparecer, clique na foto no canto de cima e escolha a conta com o <b>logo FCosta</b>. Funciona melhor no computador.</p><div class="row"><button class="btn" data-a="gtexto">📋 Copiar o texto de novo</button><button class="btn" data-a="gfoto">⬇️ Baixar a foto de novo</button><button class="btn" data-a="glink">🔗 Copiar link (botão "Saiba mais")</button></div></div>';
- else h+='<p class="n3">Um toque: copia o texto certo para o Google, baixa a foto e abre o seu perfil para postar.</p>';
+ if(window._gmn===i.id)h+='<div class="gpas"><b>Agora, lá no Google:</b><ol><li>No quadro <b>"Sua empresa no Google"</b>, clique em <b>Posts</b>.</li><li>Clique em <b>Descrição</b> e cole o texto (<b>Ctrl+V</b>, ou segure o dedo e toque em Colar).</li><li>Clique em <b>Selecionar imagens</b>, abra a pasta <b>Downloads</b> e escolha as fotos do imóvel (o nome começa com o código, ex.: FCV003-1).</li><li>Clique em <b>Postagem</b>. Pronto!</li></ol><p class="mut" style="margin:0 0 10px">Se o quadro não aparecer, clique na foto no canto de cima e escolha a conta com o <b>logo FCosta</b>. Funciona melhor no computador.</p><div class="row"><button class="btn" data-a="gtexto">📋 Copiar o texto de novo</button><button class="btn" data-a="gfoto">⬇️ Baixar as fotos de novo</button><button class="btn" data-a="glink">🔗 Copiar link (botão "Saiba mais")</button></div></div>';
+ else h+='<p class="n3">Um toque: copia o texto, baixa as fotos do Painel ADM (até 10) e abre o seu perfil no Google.</p>';
  return h}
 function acaoTres(){var p=tresPos();if(p>=TRES.length)p=0;var k=TRES[p][0],t;
  if(k==="wa"){t=tx("wa",S.v);window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank","noopener")}
@@ -432,7 +432,7 @@ document.addEventListener("click",function(e){var t=e.target.closest("[data-tab]
  else if(a==="story")acaoStory();
  else if(a==="google")acaoGoogle();
  else if(a==="gtexto"){copiar(txGoogle());toast("Texto copiado!")}
- else if(a==="gfoto"){baixarUma();toast("Baixando a foto…")}
+ else if(a==="gfoto"){baixarUma();toast("Baixando as fotos para Downloads…")}
  else if(a==="glink"){copiar(lk(cur,"google"));toast("Link copiado! No Google: Adicionar botão > Saiba mais > cole.")}
  else if(a==="reels")acaoReels();
  else if(a==="fotos")baixarFotos();

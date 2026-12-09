@@ -120,7 +120,7 @@ function podeArquivo(){return FOTOS.length&&navigator.canShare&&navigator.canSha
 function compartilhar(txt,soFoto){copiar(txt);var d=soFoto?{}:{text:txt};if(podeArquivo())d.files=soFoto?FOTOS.slice(0,1):FOTOS;
  if(navigator.share){navigator.share(d).catch(function(){});return true}
  baixar();toast("Texto copiado. Fotos baixando…");return false}
-function baixar(){var i=cur;i.fotos.slice(0,6).forEach(function(u,n){setTimeout(function(){fetch(cloud(u,1600)).then(function(r){return r.blob()}).then(function(b){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="FCOSTA-"+(i.codigo||"imovel")+"-"+(n+1)+".jpg";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000)}).catch(function(){window.open(u,"_blank")})},n*500)})}
+function baixar(n){var i=cur;i.fotos.slice(0,n||6).forEach(function(u,n){setTimeout(function(){fetch(cloud(u,1600)).then(function(r){return r.blob()}).then(function(b){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="FCOSTA-"+(i.codigo||"imovel")+"-"+(n+1)+".jpg";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000)}).catch(function(){window.open(u,"_blank")})},n*500)})}
 
 /* ===== Lugares (ordem = ordem dos passos) =====
    faz: o que o botão faz. dica: o que fazer depois que abrir. */
@@ -166,7 +166,7 @@ function fazer(k){var i=cur,L=LUGARES.filter(function(x){return x.k===k})[0];
   .then(function(r){if(!r.ok)throw 0;FD[chave(k)]={d:hoje(),t:Date.now()};try{localStorage.setItem(KDT,JSON.stringify(FD))}catch(e){}toast("⏳ Pedido na fila! Quando o robô postar, aparece ✅ com o link.");render()})
   .catch(function(){toast("⚠️ Sem internet. Tente de novo.")});return}
  if(k==="mkt"){location.href="marketplace.html?id="+encodeURIComponent(i.id);marca(k);return}
- if(k==="gmn"){copiar(txtLongo(i).split("\n").filter(function(l){return!/WhatsApp|wa\.me/i.test(l)}).join("\n"));baixar();window.open("https://www.google.com/search?q=FCosta+-+Corretor+de+im%C3%B3veis&authuser=sergiofcostacorretor%40gmail.com","_blank","noopener");toast("Texto copiado e fotos baixando. No Google: clique em Posts › Descrição › Ctrl+V › Selecionar imagens › Postagem.");abri(k);return}
+ if(k==="gmn"){copiar(txtLongo(i).split("\n").filter(function(l){return!/WhatsApp|wa\.me/i.test(l)}).join("\n"));baixar(10);window.open("https://www.google.com/search?q=FCosta+-+Corretor+de+im%C3%B3veis&authuser=sergiofcostacorretor%40gmail.com","_blank","noopener");toast("Texto copiado e fotos do Painel ADM indo para Downloads. No Google: clique em Posts › Descrição › Ctrl+V › Selecionar imagens › Postagem.");abri(k);return}
  if(k==="mbs"){copiar(txtLongo(i));baixar();window.open("https://business.facebook.com/latest/composer","_blank","noopener");toast(L.dica);abri(k);return}
  if(k==="olx"){copiar(txtLongo(i));baixar();window.open("https://www.olx.com.br/anuncio/novo","_blank","noopener");toast(L.dica);abri(k);return}
  var t=k==="igfeed"||k==="igst"?txtInsta(i):k==="wast"||k==="igst"||k==="fbst"?txtCurto(i):txtLongo(i);
