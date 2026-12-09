@@ -1,0 +1,15 @@
+{
+  "arquivo": "ligar-blog.json",
+  "quando": "2026-12-09T03:08:50.828Z",
+  "status": "ok",
+  "ops": [
+    {
+      "tipo": "gravar",
+      "caminho": "fcosta_config/home_botoes/pg-blog",
+      "antes": false,
+      "depois": true
+    }
+  ],
+  "descricao": "Ligar botao Blog na home",
+  "teste": false
+}
