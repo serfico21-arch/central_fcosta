@@ -19,6 +19,7 @@ for (const [k, p] of novos) {
     env: { ...process.env, IMOVEL: p.codigo || p.imovelId, PEDIDO: "1", SO_PREVIA: temChave ? "nao" : "sim" } });
   const saida = (r.stdout || "") + (r.stderr || ""); console.log(saida.replace(/EAA[A-Za-z0-9]+/g, "[chave]"));
   st[k] = { codigo: p.codigo || "", imovelId: p.imovelId || "", quando: new Date().toISOString(),
-    ok: r.status === 0 && /Facebook postado/.test(saida), paginas: (saida.match(/✅ Facebook postado/g) || []).length };
+    ok: r.status === 0 && /Facebook postado/.test(saida), paginas: (saida.match(/✅ Facebook postado/g) || []).length,
+    posts: [...saida.matchAll(/Facebook postado: (\d+_\d+)/g)].map(m => m[1]) };
 }
 fs.mkdirSync("divulgar", { recursive: true }); fs.writeFileSync(ARQ, JSON.stringify(st, null, 1) + "\n");
