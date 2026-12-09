@@ -105,18 +105,72 @@
   <p class="sub">Para corretor de imóveis: simule, planeje, crie anúncios e controle seus leads em um só lugar.</p>
 
   <nav id="tabs">
-    <button data-t="pago" class="on">🚀 Tráfego Pago</button>
+    <button data-t="ia" class="on">🤖 Agente I.A.</button>
+    <button data-t="pago">🚀 Tráfego Pago</button>
     <button data-t="org">🌱 Tráfego Orgânico</button>
     <button data-t="calc">Calculadora</button>
     <button data-t="orc">Orçamento</button>
-    <button data-t="txt">Textos</button>
+    <button data-t="txt" style="display:none">Textos</button>
     <button data-t="leads">Meus leads</button>
     <button data-t="chk">Checklist</button>
     <button data-t="guia">Guia</button>
   </nav>
 
   <!-- TRÁFEGO PAGO (passo a passo) -->
-  <section id="pago" class="on pa">
+  <!-- AGENTE I.A. (monta a campanha, escreve os anúncios e lê os números) -->
+  <section id="ia" class="on pa">
+    <div class="tip"><b>Seu gestor de tráfego com I.A.</b><br>
+      1) Diga o imóvel e quanto quer gastar. 2) Toque em <b>Montar campanha</b>. 3) Copie e cole no Gerenciador de Anúncios.<br>
+      Quem aperta <b>"Publicar"</b> no Facebook é sempre você. Depois, volte aqui e mande os números para a I.A. ler.</div>
+    <div class="grid">
+      <div class="card">
+        <h2>1. O imóvel</h2>
+        <label>Escolha da sua lista (do site)</label>
+        <select id="ia-lista"><option value="">⏳ Buscando seus imóveis...</option></select>
+        <div class="hint">Ao escolher, eu preencho tudo abaixo sozinho.</div>
+        <label>Qual imóvel? (tipo, quartos, o que tem de bom)</label>
+        <textarea id="ia-imovel" rows="3" placeholder="Ex.: Casa 2 quartos, quintal grande, aceita financiamento"></textarea>
+        <label>Bairro e cidade</label>
+        <input id="ia-bairro" placeholder="Ex.: Jardim São Fernando, Santa Bárbara d'Oeste">
+        <label>Preço (R$)</label>
+        <input id="ia-preco" placeholder="Ex.: 350.000">
+        <label>Código ou link do imóvel (se tiver)</label>
+        <input id="ia-link" placeholder="Ex.: FCV003 ou fcostacorretor.com/imovel.html?id=...">
+      </div>
+      <div class="card">
+        <h2>2. Quanto quer gastar</h2>
+        <label>Por dia (R$)</label>
+        <input type="number" id="ia-dia" value="20" min="6" step="1">
+        <label>Quantos dias</label>
+        <input type="number" id="ia-dias" value="7" min="1" step="1">
+        <label>O que você quer</label>
+        <select id="ia-obj"><option>Receber mensagens no WhatsApp</option><option>Pessoas entrarem no meu site</option><option>Preencher um formulário (cadastro)</option></select>
+        <label>Quem pode comprar (opcional)</label>
+        <input id="ia-quem" placeholder="Ex.: família jovem, investidor, comércio">
+        <div class="btns"><button class="btn" id="ia-montar">🤖 Montar campanha com I.A.</button></div>
+        <div class="hint" id="ia-total"></div>
+      </div>
+    </div>
+    <div id="ia-out" style="margin-top:14px"></div>
+
+    <div class="card" style="margin-top:14px">
+      <h2>3. Ler meus números (depois de 2 ou 3 dias)</h2>
+      <div class="hint" style="font-size:.9rem">Jeito mais fácil: tire um <b>print da tela</b> do Gerenciador de Anúncios e mande aqui. Ou digite os números.</div>
+      <label>📷 Print do Gerenciador (opcional)</label>
+      <input type="file" id="ia-foto" accept="image/*">
+      <div class="grid" style="margin-top:4px">
+        <div><label>Valor gasto (R$)</label><input type="number" id="ia-gasto" min="0" step="0.01"></div>
+        <div><label>Pessoas alcançadas</label><input type="number" id="ia-alc" min="0"></div>
+        <div><label>Cliques no link</label><input type="number" id="ia-cli" min="0"></div>
+        <div><label>Mensagens / contatos</label><input type="number" id="ia-msg" min="0"></div>
+      </div>
+      <div id="ia-conta" style="margin-top:10px"></div>
+      <div class="btns"><button class="btn" id="ia-ler">🤖 I.A., leia meus números</button></div>
+      <div id="ia-rel" style="margin-top:10px"></div>
+    </div>
+  </section>
+
+  <section id="pago" class="pa">
     <div class="tip"><b>Leia antes de gastar 1 real:</b><br>
       1) Comece pequeno: <b>R$ 20 por dia</b> durante 7 dias (R$ 140 no total). Só aumente se chegarem mensagens.<br>
       2) Use sempre o objetivo <b>"Mensagens no WhatsApp"</b>. É o mais fácil e o que mais traz cliente para corretor.<br>
@@ -671,6 +725,125 @@ function renderCk(){
 window.marcar=(k,v)=>{ck[k]=v;store('trafego_ck',ck);renderCk()};
 $('c-reset').onclick=()=>{ck={};store('trafego_ck',ck);renderCk()};
 renderCk();
+
+/* ===== AGENTE I.A. (usa a chave Google da Central via fcosta-google.js) ===== */
+(function(){
+  const IA_K='trafego_agente';
+  const campos=['ia-imovel','ia-bairro','ia-preco','ia-link','ia-dia','ia-dias','ia-obj','ia-quem'];
+  const salvo=store(IA_K)||{};
+  campos.forEach(id=>{if(salvo[id]!=null)$(id).value=salvo[id]});
+  /* Puxa da Ficha comum (se tiver) só o que estiver vazio */
+  try{const f=(JSON.parse(localStorage.getItem('fc_ficha'))||{}).c||{};
+    if(!$('ia-bairro').value&&f.imovel_bairro)$('ia-bairro').value=f.imovel_bairro;
+    if(!$('ia-preco').value&&f.imovel_valor)$('ia-preco').value=f.imovel_valor;
+    if(!$('ia-link').value&&f.imovel_codigo)$('ia-link').value=f.imovel_codigo;
+    if(!$('ia-imovel').value&&(f.imovel_quartos||f.imovel_area))$('ia-imovel').value=[f.imovel_quartos&&f.imovel_quartos+' quartos',f.imovel_area&&f.imovel_area+' m²',f.imovel_vagas&&f.imovel_vagas+' vagas'].filter(Boolean).join(', ');
+  }catch(e){}
+  function guardar(extra){const o=store(IA_K)||{};campos.forEach(id=>o[id]=$(id).value);Object.assign(o,extra||{});store(IA_K,o)}
+  function total(){const t=num('ia-dia')*num('ia-dias');$('ia-total').textContent='Total: '+brl(t)+' em '+dec(num('ia-dias'),0)+' dias.'}
+  campos.forEach(id=>$(id).addEventListener('input',()=>{guardar();total()}));total();
+  const semIA=()=>!window.FCG?'A ligação com o Google não carregou. Recarregue a página.':'';
+  const blocoCopiar=(id,tit,txt)=>`<h3>${esc(tit)}</h3><div class="out" id="${id}" style="white-space:pre-wrap;background:#0b1220;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:.95rem">${esc(txt)}</div><div class="btns"><button class="btn sec" onclick="copiar('${id}',this)">Copiar</button></div>`;
+  function mostrar(c){
+    if(!c){$('ia-out').innerHTML='';return}
+    const p=c.publico||{},o=c.orcamento||{};
+    let h=`<div class="card"><h2>✅ Sua campanha pronta</h2>`;
+    h+=`<div class="row"><span>Nome da campanha</span><b>${esc(c.nome||'')}</b></div>`;
+    h+=`<div class="row"><span>Objetivo (no Gerenciador)</span><b>${esc(c.objetivo||'')}</b></div>`;
+    h+=`<div class="row"><span>Orçamento</span><b>${esc(o.texto||'')}</b></div>`;
+    h+=`<div class="row"><span>Local</span><b>${esc(p.local||'')}${p.raio_km?' · raio de '+esc(p.raio_km)+' km':''}</b></div>`;
+    h+=`<div class="row"><span>Idade</span><b>${esc(p.idade||'')}</b></div>`;
+    h+=`<div class="row"><span>Interesses</span><b>${esc((p.interesses||[]).join(', '))}</b></div>`;
+    h+=`<div class="row"><span>Onde aparece</span><b>${esc(c.posicionamentos||'')}</b></div></div>`;
+    h+=`<div class="card" style="margin-top:14px"><h2>✍️ Anúncios prontos (teste os ${(c.anuncios||[]).length})</h2>`;
+    (c.anuncios||[]).forEach((a,i)=>{h+=blocoCopiar('iaa'+i,'Anúncio '+(i+1)+' · texto principal',a.texto||'')+blocoCopiar('iat'+i,'Anúncio '+(i+1)+' · título',a.titulo||'')});
+    if(c.mensagem_whatsapp)h+=blocoCopiar('iaw','Mensagem pronta do WhatsApp',c.mensagem_whatsapp);
+    h+=`</div>`;
+    if((c.criativos||[]).length)h+=`<div class="card" style="margin-top:14px"><h2>📸 Ideias de foto e vídeo</h2><ul style="font-size:.95rem">${c.criativos.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></div>`;
+    h+=`<div class="card" style="margin-top:14px"><h2>👆 Como publicar (você confirma)</h2><ol style="font-size:.95rem;line-height:1.6;padding-left:20px">${(c.passos||[]).map(x=>'<li>'+esc(x)+'</li>').join('')}</ol>
+      <div class="btns"><a class="lnk" href="https://adsmanager.facebook.com/adsmanager/manage/campaigns" target="_blank" rel="noopener">Abrir o Gerenciador de Anúncios</a></div></div>`;
+    $('ia-out').innerHTML=h;
+  }
+  mostrar(salvo.campanha);
+
+  /* Lista de imóveis do site (mesmo banco do Painel ADM) */
+  const DB='https://fcosta2026-847c3-default-rtdb.firebaseio.com',SITE='https://fcostacorretor.com';let IMS=[];
+  function encher(){
+    const sel=$('ia-lista');
+    sel.innerHTML='<option value="">'+(IMS.length?'👉 Toque para escolher o imóvel ('+IMS.length+')':'⚠️ Não achei a lista. Escreva abaixo.')+'</option>'+IMS.map((i,n)=>`<option value="${n}">${esc((i.codigo?i.codigo+' · ':'')+i.titulo+(i.bairro?' · '+i.bairro:''))}</option>`).join('');
+    const q=new URLSearchParams(location.search).get('id');
+    if(q){const n=IMS.findIndex(i=>i.id===q||i.codigo===q);if(n>-1){sel.value=String(n);usar(IMS[n])}}
+  }
+  function usar(i){
+    $('ia-imovel').value=[i.titulo,i.tipo,i.quartos&&i.quartos+' quartos',i.vagas&&i.vagas+' vagas',i.area&&i.area+(/m/i.test(String(i.area))?'':' m²'),i.descricao&&i.descricao.replace(/\s+/g,' ').slice(0,300)].filter(Boolean).join('. ');
+    $('ia-bairro').value=[i.bairro,i.cidade].filter(Boolean).join(', ');
+    $('ia-preco').value=i.preco?String(i.preco)+(i.status==='aluguel'?' por mês (aluguel)':''):'';
+    $('ia-link').value=(i.codigo?i.codigo+' · ':'')+i.link;
+    guardar();
+  }
+  $('ia-lista').onchange=function(){if(this.value!=='')usar(IMS[+this.value])};
+  fetch(DB+'/fcosta_imoveis.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(d=>{
+    IMS=Object.keys(d||{}).filter(k=>{const x=d[k];return x&&typeof x==='object'&&x.publicado!==false&&x._del!==true&&x._excluido!==true&&x.status!=='panfleto'&&x.status!=='vendido'}).map(k=>{const x=d[k],slug=String(x.slug||'').replace(/^\/+|\/+$/g,'');
+      return{id:k,codigo:x.codigo||'',titulo:x.titulo||'Imóvel',tipo:x.tipo||'',status:x.status||'venda',preco:x.preco||'',area:x.area||'',quartos:+x.quartos||0,vagas:+x.vagas||0,bairro:x.bairro||'',cidade:x.cidade||'',descricao:String(x.descricao||''),destaque:!!x.destaque,atualizado:x.atualizado||'',
+        link:/^[a-z0-9-]+$/i.test(slug)?SITE+'/'+slug+'/':SITE+'/imovel.html?id='+encodeURIComponent(k)}});
+    IMS.sort((a,b)=>(b.destaque-a.destaque)||String(b.atualizado).localeCompare(String(a.atualizado)));
+    try{localStorage.setItem('trafego_imoveis',JSON.stringify(IMS))}catch(e){}
+    encher();
+  }).catch(()=>{try{IMS=JSON.parse(localStorage.getItem('trafego_imoveis'))||[]}catch(e){IMS=[]}encher()});
+  $('ia-montar').onclick=async function(){
+    const e=semIA();if(e){alert(e);return}
+    if(!$('ia-imovel').value.trim()&&!$('ia-link').value.trim()){alert('Escreva qual é o imóvel.');$('ia-imovel').focus();return}
+    const b=this;b.disabled=true;b.textContent='⏳ Montando... (uns 20 segundos)';
+    const pedido=`Você é um gestor de tráfego do Meta Ads (Facebook e Instagram) especialista em imóveis no Brasil.
+Monte uma campanha para o corretor Sérgio Costa (FCosta Corretor, CRECI 294791-F, WhatsApp (11) 99350-9109).
+Imóvel: ${$('ia-imovel').value}
+Bairro/cidade: ${$('ia-bairro').value}
+Preço: ${$('ia-preco').value}
+Código/link: ${$('ia-link').value}
+Verba: R$ ${num('ia-dia')} por dia, ${num('ia-dias')} dias.
+Objetivo: ${$('ia-obj').value}
+Comprador provável: ${$('ia-quem').value||'você decide'}
+Regras: português simples; anúncios curtos com preço, bairro e CRECI 294791-F; nada de promessas falsas nem termos proibidos pelo Meta para moradia (não segmentar nem citar raça, religião, idade, gênero ou família de forma discriminatória; categoria especial de anúncio "Moradia"/Habitação). Lembre que na categoria Moradia o Meta limita idade 18-65+, raio mínimo de 25 km e não deixa escolher gênero.
+Responda SÓ em JSON assim:
+{"nome":"nome curto da campanha","objetivo":"nome do objetivo como aparece no Gerenciador","orcamento":{"texto":"ex.: R$ 20 por dia, 7 dias"},"publico":{"local":"cidade/região","raio_km":25,"idade":"18 a 65+","interesses":["..."]},"posicionamentos":"ex.: Automático (Facebook, Instagram, WhatsApp)","anuncios":[{"texto":"texto principal","titulo":"título curto"},{"texto":"","titulo":""},{"texto":"","titulo":""}],"mensagem_whatsapp":"mensagem que o cliente manda ao tocar no botão","criativos":["3 a 5 ideias de foto/vídeo"],"passos":["passo a passo simples no Gerenciador de Anúncios, de 6 a 10 passos, terminando com: confira tudo e toque em Publicar"]}`;
+    try{const c=await FCG.gemini(pedido,{json:true});guardar({campanha:c});mostrar(c);$('ia-out').scrollIntoView({behavior:'smooth'})}
+    catch(err){alert(err.message||err)}
+    finally{b.disabled=false;b.textContent='🤖 Montar campanha com I.A.'}
+  };
+  /* Números: conta na hora */
+  const nums=['ia-gasto','ia-alc','ia-cli','ia-msg'];
+  function conta(){
+    const g=num('ia-gasto'),a=num('ia-alc'),c=num('ia-cli'),m=num('ia-msg');
+    if(!g){$('ia-conta').innerHTML='';return}
+    let h='';
+    if(c)h+=`<div class="row"><span>Custo por clique</span><b>${brl(g/c)}</b></div>`;
+    if(a&&c)h+=`<div class="row"><span>De cada 100 pessoas, clicaram</span><b>${dec(c/a*100)}</b></div>`;
+    h+=`<div class="row"><span>Custo por mensagem/contato</span><b class="${m&&g/m<=30?'ok':m?'warn':'bad'}">${m?brl(g/m):'nenhum ainda'}</b></div>`;
+    $('ia-conta').innerHTML=h;
+  }
+  nums.forEach(id=>$(id).addEventListener('input',conta));
+  $('ia-ler').onclick=async function(){
+    const e=semIA();if(e){alert(e);return}
+    const arq=$('ia-foto').files[0];
+    if(!arq&&!num('ia-gasto')){alert('Mande o print ou digite pelo menos o valor gasto.');return}
+    const b=this;b.disabled=true;b.textContent='⏳ Lendo...';
+    try{
+      let foto=null;
+      if(arq)foto=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(arq)});
+      const camp=(store(IA_K)||{}).campanha;
+      const pedido=`Você é gestor de tráfego do Meta Ads para um corretor de imóveis de 64 anos. Fale em português bem simples, frases curtas, sem siglas (se usar, explique).
+Números da campanha: gasto R$ ${num('ia-gasto')||'?'}, alcance ${num('ia-alc')||'?'}, cliques ${num('ia-cli')||'?'}, mensagens/contatos ${num('ia-msg')||'?'}.
+${foto?'Leia também os números do print da tela do Gerenciador de Anúncios.':''}
+${camp?'Campanha: '+(camp.nome||'')+', imóvel '+$('ia-imovel').value+', '+$('ia-bairro').value+'.':''}
+Para imóveis, um custo por mensagem até uns R$ 30 é bom.
+Responda em no máximo 8 linhas: 1) Como está (bom, médio ou ruim) e por quê. 2) O que fazer agora (no máximo 3 ações, uma por linha, começando com ✅). 3) Se deve continuar, pausar ou aumentar a verba.`;
+      const t=await FCG.gemini(pedido,foto?{foto}:{});
+      $('ia-rel').innerHTML=`<div class="ret" style="white-space:pre-wrap">${esc(t)}</div>`;
+    }catch(err){alert(err.message||err)}
+    finally{b.disabled=false;b.textContent='🤖 I.A., leia meus números'}
+  };
+})();
 </script>
+<script src="fcosta-google.js" defer></script>
 </body>
 </html>
