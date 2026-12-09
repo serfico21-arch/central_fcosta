@@ -146,14 +146,14 @@ function marca(k){FD[chave(k)]={d:hoje(),t:Date.now()};try{localStorage.setItem(
 
 /* No computador, Status e stories não existem: mostra um código QR para abrir esta mesma página no celular. */
 var SO_CEL={wast:1,igst:1,fbst:1,igfeed:1};
-function noCelular(L){var url=location.origin+location.pathname+"?id="+encodeURIComponent(cur.id);
+function noCelular(){var url=location.href.replace(/divulgar-tudo\.html.*$/,"");
  var m=document.createElement("div");m.id="qrbox";m.setAttribute("style","position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99;display:flex;align-items:center;justify-content:center;padding:16px");
- m.innerHTML='<div style="background:#fff;color:#1e293b;border-radius:16px;padding:20px;max-width:360px;text-align:center;font-size:17px;line-height:1.4"><b style="font-size:20px">📱 '+L.n+' só pelo CELULAR</b><p>1. Abra a <b>câmera do celular</b> e aponte para o código.</p><div id="qrc" style="display:inline-block;margin:6px auto"></div><p>2. Vai abrir esta página no celular, com o mesmo imóvel.</p><p>3. Lá, toque em <b>'+L.n+'</b>.</p><button type="button" style="font-size:18px;padding:10px 28px;border-radius:10px;border:0;background:#16a34a;color:#fff">Entendi</button></div>';
+ m.innerHTML='<div style="background:#fff;color:#1e293b;border-radius:16px;padding:20px;max-width:360px;text-align:center;font-size:17px;line-height:1.4"><b style="font-size:20px">📱 Pôr a Central no celular (só 1 vez)</b><p>1. Abra a <b>câmera do celular</b> e aponte para o código.</p><div id="qrc" style="display:inline-block;margin:6px auto"></div><p>2. Abre a Central no Chrome. Toque nos <b>3 pontinhos ⋮</b> › <b>Adicionar à tela inicial</b> (ou <b>Instalar app</b>).</p><p>3. Pronto: o ícone fica no celular. Depois é só tocar nele.</p><button type="button" style="font-size:18px;padding:10px 28px;border-radius:10px;border:0;background:#16a34a;color:#fff">Entendi</button></div>';
  document.body.appendChild(m);m.querySelector("button").onclick=function(){m.remove()};
  function desenha(){try{new QRCode(document.getElementById("qrc"),{text:url,width:200,height:200})}catch(e){$("qrc").textContent=url}}
  if(window.QRCode)desenha();else{var sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";sc.onload=desenha;sc.onerror=function(){$("qrc").textContent=url};document.head.appendChild(sc)}}
+function aqui(){return CEL?LUGARES:LUGARES.filter(function(L){return!SO_CEL[L.k]})}
 function fazer(k){var i=cur,L=LUGARES.filter(function(x){return x.k===k})[0];
- if(!CEL&&SO_CEL[k]){noCelular(L);return}
  if(k==="fbauto"){if(feito(k)){toast("Já pedido hoje. O robô posta em poucos minutos.");return}
   fetch(DB+"/fcosta_publicacoes.json",{method:"POST",body:JSON.stringify({pedido:"tudo",imovelId:i.id,codigo:i.codigo,titulo:i.titulo,capa:i.fotos[0]||"",link:i.link,canal:"Facebook (robô)",ferramenta:"divulgar-tudo",criado:new Date().toISOString()})})
   .then(function(r){if(!r.ok)throw 0;FD[chave(k)]={d:hoje(),t:Date.now()};try{localStorage.setItem(KDT,JSON.stringify(FD))}catch(e){}toast("✅ Pedido enviado! O robô posta no Facebook em poucos minutos.");render()})
@@ -180,11 +180,12 @@ function escolhe(i){cur=i;prepFotos(i);render();window.scrollTo(0,0);lerRobo()}
 function render(){var h="";
  if(!cur){h+='<div class="card"><h2>Qual imóvel vai divulgar?</h2><p class="mut">Toque no imóvel. Depois é só ir tocando nos lugares, um de cada vez.</p><input id="bus" type="search" placeholder="🔎 Procurar (nome, código, bairro)" value="'+esc(busca)+'" aria-label="Procurar imóvel"></div><div id="lis">'+lista()+'</div>';
   $("app").innerHTML=h;var b=$("bus");if(b)b.oninput=function(){busca=this.value;$("lis").innerHTML=lista()};return}
- var i=cur,f=i.fotos[0],n=LUGARES.filter(function(L){return feito(L.k)}).length,tot=LUGARES.length;
+ var i=cur,f=i.fotos[0],LV=aqui(),n=LV.filter(function(L){return feito(L.k)}).length,tot=LV.length;
  h+='<div class="card esc">'+(f?'<img src="'+esc(cloud(f,300))+'" alt="">':'')+'<div><b>'+esc(i.titulo)+'</b><span class="mut">'+esc([i.codigo,onde(i),preco(i)].filter(Boolean).join(" · "))+'</span><br><a href="#" data-a="trocar">Trocar imóvel</a></div></div>';
  h+='<div class="card"><h2>'+(n===tot?"🎉 Divulgado em tudo!":"Feito hoje: "+n+" de "+tot)+'</h2><div class="barra"><i style="width:'+Math.round(n/tot*100)+'%"></i></div><p class="mut" id="fst">'+(i.fotos.length?"⏳ preparando as fotos…":"📷 este imóvel não tem fotos")+'</p>'
   +'<p class="mut">O site <b>fcostacorretor.com</b> já mostra este imóvel sozinho. Toque em cada lugar abaixo, <b>um de cada vez</b>. O texto já vai copiado.</p></div>';
- h+='<div class="card">'+LUGARES.map(function(L,x){var fz=feito(L.k);return'<button class="lugar'+(fz?" feito":"")+(L.auto?" auto":"")+'" data-l="'+L.k+'"><span class="ic">'+L.ic+'</span><span><b>'+(x+1)+'. '+esc(L.n)+'</b><small>'+esc(L.s)+'</small>'+(L.auto?'<small id="robo"'+(fz?' style="color:var(--ok);font-weight:700"':'')+'>'+(fz?"✅ Pedido enviado. O robô posta em poucos minutos.":"Toque 1 vez e pronto")+'</small>':'')+'</span><span class="ck">'+(fz?"✅":"▶️")+'</span></button>'}).join("")+'</div>';
+ if(!CEL)h+='<div class="card" style="border:2px solid #f59e0b"><b>📱 Status, stories e Instagram: faça pelo CELULAR</b><p class="mut">No celular, toque no ícone da <b>Central FCosta</b> › <b>Divulgação</b> › <b>🚀 Divulgar em tudo</b>. Lá aparecem esses lugares.</p><a href="#" data-a="qr">Ainda não tenho a Central no celular</a></div>';
+ h+='<div class="card">'+LV.map(function(L,x){var fz=feito(L.k);return'<button class="lugar'+(fz?" feito":"")+(L.auto?" auto":"")+'" data-l="'+L.k+'"><span class="ic">'+L.ic+'</span><span><b>'+(x+1)+'. '+esc(L.n)+'</b><small>'+esc(L.s)+'</small>'+(L.auto?'<small id="robo"'+(fz?' style="color:var(--ok);font-weight:700"':'')+'>'+(fz?"✅ Pedido enviado. O robô posta em poucos minutos.":"Toque 1 vez e pronto")+'</small>':'')+'</span><span class="ck">'+(fz?"✅":"▶️")+'</span></button>'}).join("")+'</div>';
  h+='<details class="card"><summary><b>Por que alguns não postam sozinhos?</b></summary><p class="mut" style="margin-top:8px">O Facebook, o Instagram, o WhatsApp, a OLX e o Google <b>não deixam</b> nenhum site postar sozinho no seu perfil, nos status, nos stories ou nos grupos. Só as <b>Páginas do Facebook</b> deixam, e essas o robô já faz. Nos outros, a Central deixa tudo pronto: texto copiado e fotos juntas. Você só escolhe onde e toca em Enviar.</p></details>';
  h+='<button class="btn" data-a="trocar">🏠 Divulgar outro imóvel</button>';h+='<details style="margin-top:12px"><summary>Outros jeitos de divulgar</summary><p><a href="publicacao.html?id='+encodeURIComponent(cur.id||"")+'">📣 Publicador completo</a></p><p><a href="https://business.facebook.com/" target="_blank" rel="noopener">📘 Meta Business Suite (Facebook + Instagram)</a></p><p><a href="publicacao.html?google=1">📍 Publicador do Google</a></p></details>';
  $("app").innerHTML=h;if(FOTOS.length){var s=$("fst");if(s)s.textContent="📷 "+FOTOS.length+" fotos prontas"}}
@@ -192,6 +193,7 @@ document.addEventListener("click",function(e){var t=e.target.closest("[data-im],
  if(t.dataset.im){var i=IM.filter(function(x){return x.id===t.dataset.im})[0];if(i)escolhe(i);return}
  e.preventDefault();
  if(t.dataset.l){fazer(t.dataset.l);return}
+ if(t.dataset.a==="qr"){noCelular();return}
  if(t.dataset.a==="trocar"){cur=null;FOTOS=[];render();window.scrollTo(0,0)}});
 render();carregar();
 })();
