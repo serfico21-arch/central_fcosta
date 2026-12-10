@@ -145,9 +145,10 @@
     itens(r.itens, 'Botões e ferramentas');
     itens(r.paginas, 'Dentro das páginas');
     /* (v73) nos dados salvos: mostra a ferramenta e o que achou; tocando, abre lá já marcando */
-    if (r.dados && r.dados.length) {
-      achados.appendChild(titulo('Nos seus dados (onde está)'));
-      r.dados.forEach(function (it) {
+    function dados(lista, nome) {
+      if (!lista || !lista.length) return;
+      achados.appendChild(titulo(nome));
+      lista.forEach(function (it) {
         var c = el('div', 'ma-c'), a = el(it.h ? 'a' : 'div', 'ma-link');
         if (it.h) a.href = it.h;
         a.appendChild(el('b', '', '📌 ' + it.t));
@@ -155,6 +156,9 @@
         a.appendChild(sm); c.appendChild(a); c.style.gridColumn = 'span 2'; achados.appendChild(c);
       });
     }
+    dados(r.dados, 'Nos seus dados (onde está)');
+    /* (v74) também nos "bancos" (IndexedDB) das ferramentas: chega um instante depois */
+    if (P.procurarBancos) P.procurarBancos(q).then(function (b) { if (b.length && campo.value.trim() === q) dados(b, 'Nos bancos das ferramentas'); });
   }
 
   function pintar() {

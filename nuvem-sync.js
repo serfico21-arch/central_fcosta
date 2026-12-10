@@ -50,6 +50,13 @@
       ondeTimer = setTimeout(function () { try { setOrig.call(LS, '_fc_onde', JSON.stringify(ondeMem)); } catch (e) {} }, 800);
     } catch (e) {}
   }
+  /* (v74) também anota qual página abre cada banco IndexedDB ("idb:nome") */
+  try {
+    if (window.indexedDB && !/(^|\/)index\.html$/.test(PAG)) {
+      var idbOpen = indexedDB.open.bind(indexedDB);
+      indexedDB.open = function (n) { anotar('idb:' + String(n), true); return idbOpen.apply(null, arguments); };
+    }
+  } catch (e) {}
   Storage.prototype.getItem = function (k) {
     if (this === LS) anotar(String(k), false);
     return getOrig.call(this, k);
