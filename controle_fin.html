@@ -84,6 +84,10 @@ details.arq{order:-2;width:100%}
 .legenda{display:none}
 
 /* seletor de mês fixo */
+.ano-bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;width:100%;max-width:760px;margin:10px auto 0;padding:0 14px}
+.ano-bar span{font-weight:800;color:#334155}
+.ano-bar a{font:800 17px Nunito,system-ui,sans-serif;text-decoration:none;padding:9px 16px;border-radius:12px;border:2px solid #cbd5e1;background:#fff;color:#0f172a}
+.ano-bar a.on{background:#0f172a;color:#fff;border-color:#0f172a}
 .mes-selector{order:0;position:sticky;top:0;z-index:50;background:var(--bg);display:flex;gap:6px;overflow-x:auto;padding:12px 14px 10px;scrollbar-width:none;width:100%;max-width:760px;margin:0 auto}
 .mes-selector::-webkit-scrollbar{display:none}
 .mes-pill{flex:0 0 auto;border:1.5px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:8px 15px;font-family:inherit;font-weight:800;font-size:.82rem;cursor:pointer}
@@ -236,6 +240,7 @@ details.arq{order:-2;width:100%}
 </div>
 
 <!-- SELETOR RÁPIDO DE MÊS -->
+<div class="ano-bar" id="ano-bar"></div>
 <div class="mes-selector" id="mes-selector"></div>
 
 <!-- CARDS DOS MESES -->
@@ -304,6 +309,12 @@ details.arq{order:-2;width:100%}
 <div id="toast"></div>
 
 <script>
+/* (10/12/2026, Central v78) VÁRIOS ANOS: cada ano tem a sua folha.
+   2026 continua na mesma gaveta de sempre (fcosta_fin_v2) — nada do que já foi lançado muda de lugar.
+   Os outros anos ficam em fcosta_fin_v2_2027, fcosta_fin_v2_2028... Troca de ano pelos botões do alto (?ano=2027). */
+const ANO_HOJE=new Date().getFullYear();
+const ANO=(function(){const a=parseInt(new URLSearchParams(location.search).get('ano'),10);return a>=2020&&a<=2100?a:ANO_HOJE;})();
+const CHAVE_FIN=ANO===2026?'fcosta_fin_v2':'fcosta_fin_v2_'+ANO;
 const MESES=["JANEIRO","FEVEREIRO","MARÇO","ABRIL","MAIO","JUNHO","JULHO","AGOSTO","SETEMBRO","OUTUBRO","NOVEMBRO","DEZEMBRO"];
 
 const sharedCols=[
@@ -655,7 +666,7 @@ function criarCardMes(mIdx){
   head.className='mes-head';
 
   head.innerHTML=`
-    <div class="mes-head-nome">${MESES[mIdx]}<small>${new Date().getFullYear()}</small></div>
+    <div class="mes-head-nome">${MESES[mIdx]}<small>${ANO}</small></div>
     <div class="mes-head-totais">
       <span class="mes-mini-tot mmt-sh" id="mmt-sh-${mIdx}"></span>
       <span class="mes-mini-tot mmt-ro" id="mmt-ro-${mIdx}"></span>
@@ -801,12 +812,12 @@ function buildUI(){
 /* ── AUTO-SAVE LOCALSTORAGE ── */
 function autoSaveLS(){
   const dados=coletarTodosDados();
-  try{localStorage.setItem('fcosta_fin_v2',JSON.stringify(dados));}catch(e){toast('⚠️ Não foi possível salvar: a memória do navegador está cheia. Faça uma cópia (exportar) e apague itens antigos.');}
+  try{localStorage.setItem(CHAVE_FIN,JSON.stringify(dados));}catch(e){toast('⚠️ Não foi possível salvar: a memória do navegador está cheia. Faça uma cópia (exportar) e apague itens antigos.');}
 }
 
 /* ── COLETAR DADOS ── */
 function coletarTodosDados(){
-  const dados={versao:'fcosta_fin_v3',exportadoEm:new Date().toISOString(),ano:new Date().getFullYear(),meses:{},extras:{}};
+  const dados={versao:'fcosta_fin_v3',exportadoEm:new Date().toISOString(),ano:ANO,meses:{},extras:{}};
   // Salvar estrutura de extras
   ['sh','ro','se'].forEach(tipo=>{
     dados.extras[tipo]={};
@@ -908,7 +919,7 @@ function aplicarDados(dados,nomeArq){
   atualizarPins();
   const nomeSemExt=nomeArq.replace(/\.json$/i,'');
   document.getElementById('nome-arq').value=nomeSemExt;
-  localStorage.setItem('fcosta_fin_v2',JSON.stringify(dados));
+  localStorage.setItem(CHAVE_FIN,JSON.stringify(dados));
   toast('✅ Carregado: '+nomeArq);
   mostrarStatus('✅ Carregado: '+nomeArq,false);
 }
@@ -941,7 +952,7 @@ function salvarMesEspecifico(){
 
 /* ── LOAD LOCAL STORAGE ── */
 function loadFromLS(){
-  const raw=localStorage.getItem('fcosta_fin_v2');
+  const raw=localStorage.getItem(CHAVE_FIN);
   if(!raw) return;
   try{
     const dados=JSON.parse(raw);
@@ -959,7 +970,7 @@ function loadFromLS(){
       recalcTotals(parseInt(mIdx));
     });
   }catch(e){}
-  if(!raw.includes('fcosta_fin_v2')) loadLegacyLS();
+  if(ANO===2026&&!raw.includes('fcosta_fin_v2')) loadLegacyLS();
 }
 
 function loadLegacyLS(){
@@ -1107,6 +1118,8 @@ document.querySelectorAll('.modal-ov').forEach(ov=>{
   ov.addEventListener('click',e=>{ if(e.target===ov) ov.classList.remove('on'); });
 });
 
+(function(){const b=document.getElementById('ano-bar');let h='<span>Ano:</span>';for(let a=Math.min(2026,ANO_HOJE)-1;a<=Math.max(ANO,ANO_HOJE)+5;a++)h+='<a href="?ano='+a+'" class="'+(a===ANO?'on':'')+'">'+a+'</a>';b.innerHTML=h;
+  const n=document.getElementById('nome-arq');if(n)n.value='Financeiro_FCosta_'+ANO;document.title=document.title+' '+ANO;})();
 buildUI();
 loadFromLS();
 </script>
