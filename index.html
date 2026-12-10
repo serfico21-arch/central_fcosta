@@ -51,7 +51,7 @@
 <script src="aniversarios-igreja.js"></script>
 <script>try{document.documentElement.setAttribute('data-theme',JSON.parse(localStorage.getItem('painel_tema2'))||'light')}catch(e){}</script>
 <script>/* VERSÃO DA CENTRAL: a cada atualização do arquivo, aumente SÓ este número (ex.: 10 → 11). Ele aparece grande na tela inicial e também dispara a limpeza de cache nos aparelhos. */
-window.VERSAO_CENTRAL={n:75,d:'10/12/2026'};</script>
+window.VERSAO_CENTRAL={n:76,d:'10/12/2026'};</script>
 <style>
 :root{--bg:#1f2a3d;--card:#283550;--card2:#2e3c5b;--line:rgba(255,255,255,.13);--tx:#eef2fa;--texto-muted:#b3bfd6;--tx2:#d3dcef;--in:#1d283b;--inb:rgba(255,255,255,.2);--okbg:rgba(111,216,174,.12);--brand:#8ab4ff;--onbrand:#10203f;--cy:#6fd6e8;--em:#6fd8ae;--am:#f4cd7a;--vi:#bba8f5;--ro:#f5949f;--sk:#86b8f7;--or:#f6aa6c;--ac:var(--brand);--dock:92px;--hh:64px}
 [data-theme=light]{--bg:#f2f5fa;--card:#fff;--card2:#fff;--line:rgba(30,41,59,.1);--tx:#1e293b;--texto-muted:#64748b;--tx2:#334155;--in:#f3f6fb;--inb:rgba(30,41,59,.16);--okbg:#ecf8f2;--brand:#4c7ef3;--onbrand:#fff;--cy:#2aa6bd;--em:#2fa37a;--am:#d99a1c;--vi:#8b6fe0;--ro:#e0607a;--sk:#4c8df0;--or:#e8863a}
@@ -662,6 +662,14 @@ FIM DAS MELHORIAS DE LEITURA
 .voltar-sub{display:inline-flex;align-items:center;gap:8px;margin:4px 0 10px;padding:10px 16px;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:inherit;font:700 15px/1 inherit;cursor:pointer}
 /* ═══ PAINEL SIMPLES (nov/2026): botões grandes do início ═══ */
 .simples-tit{margin-top:18px}
+.desfazer-faixa{display:flex;align-items:center;gap:16px;margin:12px 0 6px;padding:18px 20px;border-radius:22px;background:linear-gradient(135deg,#0e7490,#0891b2);color:#fff!important;text-decoration:none;box-shadow:0 6px 18px rgba(8,145,178,.35);border:3px solid #fde68a}
+.desfazer-faixa>i{font-size:52px;color:#fde68a}
+.desfazer-faixa span{flex:1;display:flex;flex-direction:column;gap:4px}
+.desfazer-faixa b{font:800 clamp(22px,4.6vw,30px)/1.15 'Sora',system-ui,sans-serif;color:#fff}
+.desfazer-faixa small{font-size:17px;line-height:1.3;color:#e0f2fe}
+.desfazer-faixa em{font:700 15px system-ui;font-style:normal;background:#fde68a;color:#7c2d12;border-radius:999px;padding:6px 12px}
+.desfazer-faixa em:empty{display:none}
+.desfazer-faixa:active{transform:scale(.98)}
 .simples{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:10px 0 14px}
 .simples-btn{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:128px;padding:16px;border-radius:20px;border:2px solid color-mix(in srgb,var(--c) 45%,var(--line));background:linear-gradient(150deg,color-mix(in srgb,var(--c) 18%,var(--card)),var(--card) 80%);color:var(--tx);font:inherit;text-align:left;text-decoration:none;cursor:pointer;box-shadow:var(--sombra,none)}
 .simples-btn i{font-size:36px;color:var(--c)}
@@ -1686,8 +1694,18 @@ var FERRAMENTAS = [
     /* ═══ PAINEL SIMPLES (nov/2026): poucos botões grandes no topo. Tudo o que existia continua em "Mais coisas" logo abaixo.
        Para trocar um botão, mude uma linha da lista PRINCIPAIS: [ícone, nome, explicação, cor, tipo, destino]
        tipo: "link" = abre a página · "go" = abre a aba do painel · "open" = abre a janela (busca, compartilhar) ═══ */
+/* (10/12/2026, v76) FAIXA GRANDE "DESFAZER" no topo da Início: leva para copias.html */
+  function desfazerHtml() {
+    return '<a href="copias.html" class="desfazer-faixa"><i class="ti ti-lifebuoy"></i><span><b>Desfazer — perdeu algo?</b><small>Toque aqui para trazer de volta o que sumiu (dados e páginas)</small></span><em id="desfazer-n"></em></a>';
+  }
+  setTimeout(function () {
+    try { if (!window.indexedDB) return; var r = indexedDB.open('fc_copias'); r.onupgradeneeded = function () { try { r.transaction.abort(); } catch (e) {} };
+      r.onsuccess = function () { var d = r.result; if (!d.objectStoreNames.contains('lixeira')) return; var c = d.transaction('lixeira').objectStore('lixeira').count();
+        c.onsuccess = function () { var el = document.getElementById('desfazer-n'); if (el && c.result) el.textContent = c.result + ' guardado' + (c.result > 1 ? 's' : ''); }; }; } catch (e) {}
+  }, 1500);
     var mobWa0 = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
     var PRINCIPAIS = [
+      ['ti-lifebuoy', 'Desfazer e cópias', 'Trazer de volta o que sumiu', '--cy', 'link', 'copias.html'],
       ['ti-receipt', 'Recibos e Inquilinos', 'Fazer o recibo do mês', '--em', 'link', 'recibos.html'],
       ['ti-file-certificate', 'Contratos', 'Locação, venda e autorizações', '--vi', 'go', 'contratos'],
       ['ti-home-plus', 'Captar imóvel', 'Mandar o link para o cliente', '--or', 'open', 'compartilhar'],
@@ -1696,13 +1714,12 @@ var FERRAMENTAS = [
       ['ti-message-bolt', 'Respostas prontas', 'WhatsApp com o texto já escrito', '--em', 'link', 'whatsapp-respostas.html'],
       ['ti-calendar-event', 'Agenda de Visitas', 'Visitas marcadas', '--sk', 'link', 'agenda-visitas.html'],
       ['ti-book-2', 'Pastor', 'Sermões, Bíblia e igreja', '--pk', 'go', 'pastor'],
-      ['ti-search', 'Procurar', 'Achar qualquer ferramenta', '--sl', 'open', 'busca'],
-      ['ti-lifebuoy', 'Desfazer e cópias', 'Trazer de volta o que sumiu', '--cy', 'link', 'copias.html']
+      ['ti-search', 'Procurar', 'Achar qualquer ferramenta', '--sl', 'open', 'busca']
     ];
     /* (08/12/2026) Categorias que o Sérgio marcou com "Pôr na Início" viram botão grande aqui */
     resolverGrupos(itens);
     homeCats().forEach(function (k) { var g = GRP.filter(function (x) { return x.mo + '|' + x.id === k; })[0]; if (g) PRINCIPAIS.push([g.i, g.n, g.s ? (g.s.length > 44 ? g.s.slice(0, 44).replace(/[\s,(]+\S*$/, '') + '…' : g.s) : 'Abrir a categoria', g.c, 'cat', k]); });
-    var topo = html + anivHojeHtml() + mktRenovarHtml() + mktMsgHtml() + '<h2 class="sec simples-tit">O que você quer fazer?</h2><div class="simples">' + PRINCIPAIS.map(function (b) {
+    var topo = html + desfazerHtml() + anivHojeHtml() + mktRenovarHtml() + mktMsgHtml() + '<h2 class="sec simples-tit">O que você quer fazer?</h2><div class="simples">' + PRINCIPAIS.map(function (b) {
       var miolo = '<i class="ti ' + b[0] + '"></i><b>' + esc(b[1]) + '</b><small>' + esc(b[2]) + '</small>', st = ' style="--c:var(' + b[3] + ')"';
       if (b[4] === 'cat') return '<button type="button" class="simples-btn"' + st + ' data-gocat="' + esc(b[5]) + '">' + miolo + '</button>';
       if (b[4] === 'link') return '<a class="simples-btn"' + st + ' href="' + esc(b[5]) + '"' + (b[5].indexOf('http') === 0 ? ' target="_blank" rel="noopener"' : '') + '>' + miolo + '</a>';
