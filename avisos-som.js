@@ -42,33 +42,13 @@
         a.push({ t: 'aniv', id: 'aniv|' + o.nome, txt: o.nome + (igr ? ' (igreja: toque para mandar o banner no grupo)' : ''), p: igr ? 'https://obpcsaofernando199-sudo.github.io/Obpc/painel.html' : '' });
       }
     });
-    lista('fcosta_visitas').forEach(function (v) {
-      if (v && v.data === h && !a.some(function (x) { return x.id === 'vis|' + v.cliente + '|' + (v.hora || ''); })) {
-        var tx = v.cliente + (v.hora ? ' às ' + v.hora : '') + (v.imovel ? ' — ' + v.imovel : '');
-        a.push({ t: 'visita', id: 'vis|' + v.cliente + '|' + (v.hora || ''), txt: tx });
-        /* (10/12/2026) 1 hora antes: avisa de novo com som (ex.: visita 10:00 → aviso às 09:00) */
-        if (perto(v.hora)) a.push({ t: 'visita', id: 'vis1h|' + v.cliente + '|' + v.hora, txt: 'Daqui a pouco: ' + tx });
-      }
-    });
+    /* (v89) agendas antigas (fcosta_visitas) tiradas: a agenda agora é o Google Agenda, que avisa sozinho */
     var fu = ler('fcosta_followup_v1', null), cs = fu && Array.isArray(fu.c) ? fu.c : [];
     cs.forEach(function (c) {
       if (!c || c.del || c.etapa === 'Fechado' || c.etapa === 'Desistiu') return;
       if (c.visita && String(c.visita).slice(0, 10) === h) a.push({ t: 'visita', id: 'fuv|' + c.id, txt: c.nome + (String(c.visita).length > 10 ? ' às ' + String(c.visita).slice(11, 16) : '') });
       if (c.visita && String(c.visita).slice(0, 10) === h && perto(String(c.visita).slice(11, 16))) a.push({ t: 'visita', id: 'fuv1h|' + c.id, txt: 'Daqui a pouco: ' + c.nome + ' às ' + String(c.visita).slice(11, 16) });
       if (c.ret && c.ret <= h) a.push({ t: 'cliente', id: 'fur|' + c.id, txt: c.nome + (c.ret < h ? ' (atrasado desde ' + dm(c.ret) + ')' : ' (hoje)') });
-    });
-    /* (10/12/2026, v84) Agenda FCosta (fcosta-ag2): compromissos e lembretes. Avisa no dia e de novo antes da hora
-       (o "Avisar" de cada um; padrão 1 hora). Se já tem visita igual (mesmo dia e hora) em outra agenda, não toca 2 vezes. */
-    var jaVis = {}; a.forEach(function (x) { if (x.t === 'visita') { var m = /às (\d{1,2}:\d{2})/.exec(x.txt); if (m) jaVis[m[1]] = 1; } });
-    var am = amanha();
-    lista('fcosta-ag2').forEach(function (e) {
-      if (!e || !e.di) return;
-      var t = e.cat === 'lembrete' ? 'lembrete' : 'agenda', av = e.av == null ? 60 : +e.av || 0;
-      var tx = (e.tit || '') + (e.hi ? ' às ' + e.hi : '') + (e.loc ? ' — ' + e.loc : '');
-      if (e.di === h) {
-        if (!(e.hi && jaVis[e.hi])) a.push({ t: t, id: 'ag|' + e.id, txt: tx });
-        if (e.hi && !jaVis[e.hi] && av > 0 && av < 1440 && perto(e.hi, av)) a.push({ t: t, id: 'agp|' + e.id, txt: 'Daqui a pouco: ' + tx });
-      } else if (e.di === am && av >= 1440) a.push({ t: t, id: 'agd|' + e.id, txt: 'Amanhã: ' + tx });
     });
     var f = ler('mkt_fcosta', {}), nm = ler('mkt_nomes', {});
     var vel = Object.keys(f || {}).filter(function (k) { return typeof f[k] === 'number' && Date.now() - f[k] >= 7 * 864e5; });
@@ -264,13 +244,6 @@
   function visitasDaFaixa() {
     var h = hoje(), n = agoraMin(), r = [];
     function ok(hm) { var m = mins(hm); return m != null && n >= m - 60 && n <= m + 30; }
-    lista('fcosta_visitas').forEach(function (v) {
-      if (v && v.data === h && ok(v.hora)) r.push({ h: v.hora, txt: v.cliente + (v.imovel ? ' — ' + v.imovel : ''), obs: v.obs || '' });
-    });
-    lista('fcosta-ag2').forEach(function (e) {
-      if (!e || e.di !== h || !e.hi) return; var m = mins(e.hi), av = e.av == null ? 60 : Math.min(+e.av || 0, 240);
-      if (m != null && n >= m - Math.max(av, 30) && n <= m + 30 && !r.some(function (x) { return x.h === e.hi; })) r.push({ h: e.hi, txt: (e.cat === 'lembrete' ? '📌 ' : '') + (e.tit || '') + (e.loc ? ' — ' + e.loc : ''), obs: e.nota || '' });
-    });
     var fu = ler('fcosta_followup_v1', null), cs = fu && Array.isArray(fu.c) ? fu.c : [];
     cs.forEach(function (c) {
       if (!c || c.del || !c.visita) return; var vs = String(c.visita);
