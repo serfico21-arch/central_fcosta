@@ -50,7 +50,7 @@
 <script src="aniversarios-igreja.js"></script>
 <script>try{document.documentElement.setAttribute('data-theme',JSON.parse(localStorage.getItem('painel_tema2'))||'light')}catch(e){}</script>
 <script>/* VERSÃO DA CENTRAL: a cada atualização do arquivo, aumente SÓ este número (ex.: 10 → 11). Ele aparece grande na tela inicial e também dispara a limpeza de cache nos aparelhos. */
-window.VERSAO_CENTRAL={n:67,d:'09/12/2026'};</script>
+window.VERSAO_CENTRAL={n:68,d:'10/12/2026'};</script>
 <style>
 :root{--bg:#1f2a3d;--card:#283550;--card2:#2e3c5b;--line:rgba(255,255,255,.13);--tx:#eef2fa;--texto-muted:#b3bfd6;--tx2:#d3dcef;--in:#1d283b;--inb:rgba(255,255,255,.2);--okbg:rgba(111,216,174,.12);--brand:#8ab4ff;--onbrand:#10203f;--cy:#6fd6e8;--em:#6fd8ae;--am:#f4cd7a;--vi:#bba8f5;--ro:#f5949f;--sk:#86b8f7;--or:#f6aa6c;--ac:var(--brand);--dock:92px;--hh:64px}
 [data-theme=light]{--bg:#f2f5fa;--card:#fff;--card2:#fff;--line:rgba(30,41,59,.1);--tx:#1e293b;--texto-muted:#64748b;--tx2:#334155;--in:#f3f6fb;--inb:rgba(30,41,59,.16);--okbg:#ecf8f2;--brand:#4c7ef3;--onbrand:#fff;--cy:#2aa6bd;--em:#2fa37a;--am:#d99a1c;--vi:#8b6fe0;--ro:#e0607a;--sk:#4c8df0;--or:#e8863a}
@@ -964,23 +964,11 @@ var GRUPOS = {
     { id: "igreja",   n: "Igreja",              i: "ti-building-church", c: "--vi", s: "Sites e canais da igreja" },
     { id: "pregacao", n: "Pregação & Vídeo",    i: "ti-microphone-2",    c: "--ro", s: "Esboços, roteiro e gravação" },
     { id: "biblia",   n: "Bíblia",              i: "ti-book",            c: "--am", s: "Estudo e explicação dos livros" },
-    { id: "estudos",  n: "Estudos & Simulados", i: "ti-clipboard-text",  c: "--cy", s: "Instituto Bíblico O Brasil Para Cristo" },
-    { id: "recuperados", n: "Estudos Recuperados (IBBC)", i: "ti-history", c: "--am", s: "Simulados, guias e o ensaio do TCC que tinham sido apagados e voltaram" }
+    { id: "estudos",  n: "Estudos", i: "ti-clipboard-text",  c: "--cy", s: "Instituto Bíblico O Brasil Para Cristo" },
   ]
 };
 
 var FERRAMENTAS = [
-  {m:"pastor", g:"recuperados", t:"Simulado: Aconselhamento Pastoral", s:"Simulado completo", i:"ti-clipboard-check", h:"simulado_aconselhamento_pastoral.html", k:"simulado estudo prova ibbc simulado: aconselhamento pastoral", b:"Recuperado"},
-  {m:"pastor", g:"recuperados", t:"Guia: Aconselhamento Pastoral", s:"Guia de memorização", i:"ti-clipboard-check", h:"gabarito_aconselhamento_pastoral.html", k:"simulado estudo prova ibbc guia: aconselhamento pastoral", b:"Recuperado"},
-  {m:"pastor", g:"recuperados", t:"Simulado: Teologia Pastoral", s:"Simulado completo", i:"ti-clipboard-check", h:"simulado_teologia_pastoral.html", k:"simulado estudo prova ibbc simulado: teologia pastoral", b:"Recuperado"},
-  {m:"pastor", g:"recuperados", t:"Guia: Teologia Pastoral", s:"Guia de memorização", i:"ti-clipboard-check", h:"gabarito_teologia_pastoral.html", k:"simulado estudo prova ibbc guia: teologia pastoral", b:"Recuperado"},
-  {m:"pastor", g:"recuperados", t:"Simulado: Administração Eclesiástica", s:"Simulado completo", i:"ti-clipboard-check", h:"simulado_adm_eclesiastica.html", k:"simulado estudo prova ibbc simulado: administração eclesiástica", b:"Recuperado"},
-  {m:"pastor", g:"recuperados", t:"Guia: Administração Eclesiástica", s:"Guia de memorização", i:"ti-clipboard-check", h:"simulado-adm-eclesiastica.html", k:"simulado estudo prova ibbc guia: administração eclesiástica", b:"Recuperado"},
-  {m:"pastor", g:"recuperados", t:"Simulado: Eclesiologia", s:"Simulado completo", i:"ti-clipboard-check", h:"simulado_eclesiologia.html", k:"simulado estudo prova ibbc simulado: eclesiologia", b:"Recuperado"},
-  {m:"pastor", g:"recuperados", t:"Simulado: Escatologia", s:"Simulado completo", i:"ti-clipboard-check", h:"simulado_escatologia.html", k:"simulado estudo prova ibbc simulado: escatologia", b:"Recuperado"},
-  {m:"pastor", g:"recuperados", t:"Simulado: História da Igreja III", s:"Simulado completo", i:"ti-clipboard-check", h:"simulado_historia_igreja3.html", k:"simulado estudo prova ibbc simulado: história da igreja iii", b:"Recuperado"},
-  {m:"pastor", g:"recuperados", t:"Simulado: Instituição Divina da Família", s:"Simulado completo", i:"ti-clipboard-check", h:"simulado_instituicao_familia.html", k:"simulado estudo prova ibbc simulado: instituição divina da família", b:"Recuperado"},
-  {m:"pastor", g:"recuperados", t:"Ensaio do TCC: Pena de Morte", s:"Simulador de apresentação com modo de estudo", i:"ti-clipboard-check", h:"ensaio_tcc.html", k:"simulado estudo prova ibbc ensaio do tcc: pena de morte", b:"Recuperado"},
   {oculto:1 /* repetido na Divulgação (dez/2026): volta pelo olho na Central de Controle */, m:"corretor", g:"anuncios", t:"Painel de Divulgação", s:"O que divulgar hoje", i:"ti-speakerphone", h:"painel-divulgacao.html", k:"divulgar hoje plano posts", b:"Novo"},
   {oculto:1 /* repetido na Divulgação (dez/2026): volta pelo olho na Central de Controle */, m:"corretor", g:"anuncios", t:"Onde Anunciar", s:"Atalhos para portais, sites e redes onde anunciar", i:"ti-world-share", h:"publicacao.html#anunciar", k:"portais zap olx viva real anunciar sites", b:"Novo"},
   {m:"corretor", g:"anuncios", t:"Tráfego Pago", s:"Agente I.A. monta a campanha, escreve os anúncios e lê os números", i:"ti-chart-arrows-vertical", h:"trafego.html", k:"trafego pago anuncio patrocinado meta ads google ads agente gestor de trafego ia", b:"Novo"},
@@ -1078,7 +1066,6 @@ var FERRAMENTAS = [
   {m:"corretor", g:"hospedagem", t:"Google Cloud — Street View API", s:"Ativar a Street View Static API (chave AIza...)", i:"ti-brand-google", h:"https://console.cloud.google.com/apis/library/street-view-image-backend.googleapis.com", k:"street view api google cloud chave aiza tour aereo"},
   {m:"corretor", g:"hospedagem", t:"Site OBPC (no ar)", s:"obpcsaofernando199-sudo.github.io/Obpc", i:"ti-world", h:"https://obpcsaofernando199-sudo.github.io/Obpc/", k:"site obpc igreja no ar github pages publicado"},
   {m:"corretor", g:"hospedagem", t:"PTAM FCosta (no ar)", s:"serfico21-arch.github.io/PTAM_FCOSTA", i:"ti-world", h:"https://serfico21-arch.github.io/PTAM_FCOSTA/", k:"ptam fcosta no ar github pages publicado"},
-  {m:"corretor", g:"hospedagem", t:"IBBC (no ar)", s:"serfico21-arch.github.io/ibbc", i:"ti-world", h:"https://serfico21-arch.github.io/ibbc/", k:"ibbc no ar github pages publicado"},
   {m:"corretor", g:"hospedagem", t:"Apostilas CRECI (no ar)", s:"serfico21-arch.github.io/Apostilas-creci", i:"ti-world", h:"https://serfico21-arch.github.io/Apostilas-creci/", k:"apostilas creci no ar github pages publicado"},
   {m:"corretor", g:"site-fcosta", t:"Site — Comprar", s:"Imóveis à venda (FCV)", i:"ti-building-store", h:"https://fcostacorretor.com/comprar", k:"site fcostacorretor comprar venda imoveis fcv"},
   {m:"corretor", g:"site-fcosta", t:"Site — Alugar", s:"Imóveis para locação (FCA)", i:"ti-key", h:"https://fcostacorretor.com/alugar", k:"site fcostacorretor alugar locacao imoveis fca"},
@@ -1142,7 +1129,6 @@ var FERRAMENTAS = [
   {m:"pastor", g:"pregacao", t:"Gerador de Esboços", s:"Esboço por palavra-chave", i:"ti-notebook", h:"gerador-esboco.html", k:"gerador de esboços palavra-chave pregação sermão tema texto"},
   {m:"pastor", g:"pregacao", t:"Gravador com Teleprompter", s:"Grave vídeo lendo o roteiro na tela", i:"ti-video", h:"gravador-teleprompter.html", k:"gravador de vídeo teleprompter pregação gravar câmera roteiro"},
   {m:"pastor", g:"biblia", t:"Bíblia Explicada FCosta", s:"Livros, capítulos e versículos explicados para o sermão", i:"ti-book", h:"biblia-explicada.html", k:"bíblia explicada fcosta livros capítulos versículos resumo sermão estudo", d:1, b:"Novo"},
-  {m:"pastor", g:"estudos", t:"Simulado", s:"Palestra 6: Ministério e Família", i:"ti-checklist", h:"simulado.html", k:"simulado palestra ministério e família", d:1},
 
   /* ── Novas ferramentas ── */
   {m:"corretor", g:"clientes", t:"Captação de Imóveis", s:"Proprietários, imóveis captados, comissão potencial e situação", i:"ti-home-plus", h:"captacao-imoveis.html", k:"captação captar imóveis proprietário carteira exclusividade angariação"},
@@ -1222,7 +1208,7 @@ var FERRAMENTAS = [
   }
 
   /* Páginas que saíram do site: botões salvos no navegador que apontam para elas não aparecem */
-  var REMOVIDAS = ['anunciar.html', 'divulgacao.html', 'consulta-imovel.html', 'contratos-creci.html', 'fcosta_corretor.html', 'fcosta-corretor.html', 'ferramentas.html', 'kit-corretor.html', 'logo-nas-fotos.html', 'publicacao-antigo.html', 'publicador-antigo.html', 'publicador-fcosta.html', 'selecao-fcosta.html', 'idades-da-vida.html', 'apostila-teologia-filosofia.html', 'geografia-historica-e-biblica-apostila-simulado.html'];
+  var REMOVIDAS = ['simulado_aconselhamento_pastoral.html', 'gabarito_aconselhamento_pastoral.html', 'simulado_teologia_pastoral.html', 'gabarito_teologia_pastoral.html', 'simulado_adm_eclesiastica.html', 'simulado-adm-eclesiastica.html', 'simulado_eclesiologia.html', 'simulado_escatologia.html', 'simulado_historia_igreja3.html', 'simulado_instituicao_familia.html', 'ensaio_tcc.html', 'anunciar.html', 'divulgacao.html', 'consulta-imovel.html', 'contratos-creci.html', 'fcosta_corretor.html', 'fcosta-corretor.html', 'ferramentas.html', 'kit-corretor.html', 'logo-nas-fotos.html', 'publicacao-antigo.html', 'publicador-antigo.html', 'publicador-fcosta.html', 'selecao-fcosta.html', 'idades-da-vida.html', 'apostila-teologia-filosofia.html', 'geografia-historica-e-biblica-apostila-simulado.html'];
   function paginaRemovida(h) {
     var p = String(h || '').split(/[?#]/)[0].replace(/^(https?:\/\/serfico21-arch\.github\.io\/pessoal\/|\.\/|\/pessoal\/)/i, '');
     return REMOVIDAS.indexOf(p.toLowerCase()) !== -1;
@@ -1453,7 +1439,6 @@ var FERRAMENTAS = [
     "Gerador de Esboços": ["Monta o esboço de um sermão a partir de uma palavra-chave.", ["Digite a palavra-chave ou o texto bíblico.", "Gere o esboço.", "Leia, ajuste e use na pregação."], "O esboço é um ponto de partida. Revise com a Bíblia aberta."],
     "Gravador com Teleprompter": ["Grava vídeo enquanto você lê o roteiro na tela.", ["Cole o roteiro.", "Ajuste a velocidade da leitura.", "Toque para gravar e depois baixe o vídeo."]],
     "Bíblia Explicada FCosta": ["Explica livros, capítulos e versículos para ajudar no sermão.", ["Escolha o livro, o capítulo ou o versículo.", "Peça a explicação.", "Leia e use no preparo."], "Confira sempre o texto na Bíblia."],
-    "Simulado": ["Perguntas para treinar o conteúdo da palestra: Ministério e Família.", ["Responda cada pergunta.", "Veja o que acertou e errou.", "Estude o que errou e tente de novo."]]
   };
 
   function comoHtml(t, h, sub) {
@@ -1599,7 +1584,7 @@ var FERRAMENTAS = [
         '<span class="mn">Mapa dos repositórios</span><span class="md">Qual repositório é de quê, e qual não mexer</span>' +
         '<span class="mq">Abrir <i class="ti ti-arrow-right"></i></span></a>' +
       '<a class="mundo" style="--c:var(--or)" href="repositorios-github.html"><i class="ti ti-brand-github big"></i>' +
-      '<span class="mn">Repositórios</span><span class="md">Pessoal, IBBC, Apostilas CRECI, ADM e PTAM</span>' +
+      '<span class="mn">Repositórios</span><span class="md">Pessoal, Apostilas CRECI, ADM e PTAM</span>' +
       '<span class="mq">5 repositórios <i class="ti ti-arrow-right"></i></span></a>' +
       '<button type="button" class="mundo" style="--c:var(--vi)" data-open="novo"><i class="ti ti-pencil big"></i>' +
       '<span class="mn">Edição</span><span class="md">Novo botão, ferramentas de edição e backup, tudo num lugar só</span>' +
@@ -1706,7 +1691,7 @@ var FERRAMENTAS = [
       rap('ti-map-pin', 'Google Maps', 'Atalho útil', '', 'https://www.google.com/maps') +
       rap('ti-mailbox', 'Consulta de CEP', 'Correios', '', 'https://buscacepinter.correios.com.br/app/endereco/index.php') +
       rap('ti-certificate', 'CRECI-SP', 'Site oficial', '', 'https://www.crecisp.gov.br') +
-      rap('ti-brand-github', 'Repositórios no GitHub', 'Pessoal, IBBC, Apostilas CRECI, ADM e PTAM', '', 'repositorios-github.html') + '</div>';
+      rap('ti-brand-github', 'Repositórios no GitHub', 'Pessoal, Apostilas CRECI, ADM e PTAM', '', 'repositorios-github.html') + '</div>';
     return html;
   }
 
@@ -2431,7 +2416,6 @@ var FERRAMENTAS = [
     { n: 'OBPC São Fernando', u: 'https://obpcsaofernando199-sudo.github.io/Obpc/' },
     { n: 'Pessoal', u: 'https://serfico21-arch.github.io/central_fcosta/' },
     { n: 'PTAM FCosta', u: 'https://serfico21-arch.github.io/PTAM_FCOSTA/' },
-    { n: 'IBBC', u: 'https://serfico21-arch.github.io/ibbc/' },
     { n: 'Apostilas CRECI', u: 'https://serfico21-arch.github.io/Apostilas-creci/' },
     { n: 'CORRETOR.IA', u: 'https://corretoriaferramentas.lovable.app/dashboard' }
   ];
