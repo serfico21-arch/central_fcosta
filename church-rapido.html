@@ -56,6 +56,13 @@ label{display:block;font-weight:bold;font-size:15px;margin:8px 0 4px}
     <select id="sel-a" style="width:auto" onchange="trocarMes()"></select>
   </div>
 
+  <div class="card" style="border:3px dashed #1d4ed8">
+    <button class="btn azul" style="font-size:19px" onclick="document.getElementById('f-pdf').click()">📄 Importar comprovante (PDF) da saída</button>
+    <input type="file" id="f-pdf" accept="application/pdf" multiple style="display:none" onchange="importarPDF(this)">
+    <div style="font-size:14px;color:#475569;margin-top:6px">Pode escolher vários PDFs de uma vez. Eu leio a data, o valor e quem recebeu, e anoto a saída sozinho.</div>
+    <div id="pdf-res" style="margin-top:8px"></div>
+  </div>
+
   <div class="card">
     <div class="tg"><button id="b-e" class="e on" onclick="setTipo('entrada')">💚 Entrada</button><button id="b-s" class="s" onclick="setTipo('saida')">🧾 Saída</button></div>
     <div class="lin">
@@ -74,12 +81,7 @@ label{display:block;font-weight:bold;font-size:15px;margin:8px 0 4px}
     <div style="margin-top:12px"><button class="btn verde" onclick="adicionar()">➕ Anotar</button></div>
   </div>
 
-  <div class="card" style="border:3px dashed #1d4ed8">
-    <button class="btn azul" style="font-size:19px" onclick="document.getElementById('f-pdf').click()">📄 Importar comprovante (PDF) da saída</button>
-    <input type="file" id="f-pdf" accept="application/pdf" multiple style="display:none" onchange="importarPDF(this)">
-    <div style="font-size:14px;color:#475569;margin-top:6px">Pode escolher vários PDFs de uma vez. Eu leio a data, o valor e quem recebeu, e anoto a saída sozinho.</div>
-    <div id="pdf-res" style="margin-top:8px"></div>
-  </div>
+
 
   <div class="card">
     <div class="lin" style="margin-bottom:10px">
