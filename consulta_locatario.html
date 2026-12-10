@@ -98,6 +98,8 @@ dialog::backdrop{background:rgba(10,20,40,.5)}
 .cji span{flex:1}.cji small{display:block;color:var(--mut);font-size:.74rem}
 .cji .go{padding:7px 12px;border:1px solid var(--pri);color:var(--pri);background:#fff;border-radius:8px;font:inherit;font-size:.8rem;font-weight:600;cursor:pointer;white-space:nowrap}
 .cji.done span{color:var(--mut);text-decoration:line-through}
+.gratis{background:#e6f7ef;color:var(--ok);font-size:.7rem;font-weight:700;padding:1px 6px;border-radius:6px;margin-left:4px}
+.qpaga{display:block;font-size:.72rem;color:var(--warn);font-weight:600}
 .pago{background:#fdf6e3;color:var(--warn);font-size:.7rem;font-weight:700;padding:1px 6px;border-radius:6px;margin-left:4px}
 .salvas .item .btn{padding:8px 12px;font-size:.82rem}
 @media(max-width:760px){main{grid-template-columns:1fr}.grid{grid-template-columns:1fr}}
@@ -161,7 +163,7 @@ dialog::backdrop{background:rgba(10,20,40,.5)}
  <p class="note">Cada botão copia o CPF, CNPJ ou nome e abre o site oficial em nova aba. Cole o dado no site. Peça ao candidato a autorização por escrito para consultar os dados (LGPD). Os endereços podem mudar; se algum falhar, busque o nome do órgão.</p>
  <h3><span class="tag t-ok">GRATUITAS</span> Sem custo</h3>
  <div class="hub" id="hubFree"></div>
- <h3><span class="tag t-warn">PAGAS</span> Com taxa ou assinatura</h3>
+ <h3><span class="tag t-warn">PAGAS</span> Só se precisar — quem paga é o locador (veja o item 7)</h3>
  <div class="hub paid" id="hubPaid"></div>
 </section>
 
@@ -212,6 +214,24 @@ dialog::backdrop{background:rgba(10,20,40,.5)}
  <div id="cjLista"></div>
  <p class="note" style="margin-top:10px">📂 Lista completa de documentos por tipo de negócio: <a href="documentacao-imoveis.html">Documentação Imobiliária</a> · <a href="documentos-compra-imovel.html">Documentos para Comprar Imóvel</a></p>
  <div style="margin-top:10px"><label for="cj_obs">Anotações sobre esta pessoa / imóvel</label><textarea id="cj_obs" rows="3" placeholder="Ex.: consta 1 protesto de R$ 800 — pedir carta de anuência"></textarea></div>
+</section>
+
+<section class="card full no-print" id="custos">
+ <h2>7. 💰 Economia: grátis primeiro, o pago é repassado</h2>
+ <p class="note"><b>Regra:</b> faça sempre primeiro as consultas <span class="gratis">GRÁTIS</span>. Só use as <span class="pago">PAGO</span> se precisar. O custo do pago <b>não é seu</b>:</p>
+ <ul class="reasons" style="color:var(--ink)">
+  <li><b>Locação:</b> a lei manda o <b>locador</b> pagar as despesas para conferir o inquilino e o fiador (Lei 8.245/91, art. 22, VII).</li>
+  <li><b>Venda:</b> as certidões e a matrícula do imóvel são do <b>vendedor</b>. O comprador paga ITBI e escritura.</li>
+  <li>Combine <b>antes</b>, por escrito (WhatsApp ou cláusula), e guarde os recibos.</li>
+ </ul>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+  <div><label for="cu_nome">Nome do dono (locador ou vendedor)</label><input id="cu_nome" autocomplete="off"></div>
+  <div><label for="cu_tipo">Tipo de negócio</label><select id="cu_tipo"><option value="loc">Locação</option><option value="ven">Venda</option></select></div>
+ </div>
+ <div class="row">
+  <button class="btn" id="cuZap" style="background:#1fa855">📲 Mandar aviso de custos ao dono</button>
+  <button class="btn sec" id="cuClaus">📋 Copiar cláusula para o contrato</button>
+ </div>
 </section>
 
 <section class="card full no-print salvas">
@@ -962,7 +982,9 @@ function cjRender(){
   const r=document.createElement("div");r.className="cji"+(on?" done":"");
   r.innerHTML='<input type="checkbox"'+(on?" checked":"")+'><span></span>';
   const sp=r.querySelector("span");sp.textContent=it.t;
-  if(/tem taxa|PAGO/.test(it.d||"")){const t=document.createElement("b");t.className="pago";t.textContent="PAGO";sp.appendChild(t)}
+  const pg=ehPago(it);
+  if(pg||it.u){const t=document.createElement("b");t.className=pg?"pago":"gratis";t.textContent=pg?"PAGO":"GRÁTIS";sp.appendChild(t)}
+  if(pg){const w=document.createElement("small");w.className="qpaga";w.textContent="💰 "+quemPaga(st.cjp,it);sp.appendChild(w)}
   if(it.d){const sm=document.createElement("small");sm.textContent=it.d;sp.appendChild(sm)}
   r.querySelector("input").onchange=e=>{d.ok[it.t]=e.target.checked;cjRender();save()};
   if(it.u){const g=document.createElement("button");g.className="go";g.textContent="Abrir ↗";g.onclick=()=>{
@@ -973,12 +995,19 @@ function cjRender(){
  $("cjProg").textContent=n+" de "+p.itens.length+" conferidos";
 }
 
+function ehPago(it){return /tem taxa|PAGO|RI Digital/.test(it.d||"")}
+function quemPaga(papel,it){
+ if(papel==="fiador"&&it.q==="p")return "Quem paga: o fiador (documento dele)";
+ if(papel==="vendedor"||papel==="imovel")return "Quem paga: o vendedor (dono)";
+ if(papel==="comprador")return "Quem paga: o comprador";
+ return "Quem paga: o locador (Lei do Inquilinato, art. 22, VII)";
+}
 function cjTexto(){
  cjFix();const p=CJ_PAPEIS[st.cjp],d=st.cj[st.cjp];
  const its=p.itens.filter(x=>x.q==="p");
  const nome=(d.nome||"").trim().split(" ")[0];
  let t="Olá"+(nome&&st.cjp!=="imovel"?", "+nome:"")+"! Tudo bem?\nPara seguirmos, preciso destes documentos:\n";
- its.forEach((it,i)=>{t+="\n*"+(i+1)+". "+it.t+"*\n"+it.d+(it.u?"\n"+it.u:"")+"\n"});
+ its.forEach((it,i)=>{t+="\n*"+(i+1)+". "+it.t+"*"+(it.u?(ehPago(it)?" (tem taxa)":" ✅ grátis"):"")+"\n"+it.d+(it.u?"\n"+it.u:"")+"\n"});
  t+="\nPode mandar foto ou PDF por aqui mesmo. Qualquer dúvida, estou à disposição.\n\nSérgio Costa – Corretor de Imóveis\nCRECI-SP 294791-F";
  return t;
 }
@@ -993,6 +1022,11 @@ function printHead(){
 FREE.forEach(i=>$("hubFree").appendChild(hubBtn(i)));
 PAID.forEach(i=>$("hubPaid").appendChild(hubBtn(i)));
 load();$("cpf").value=maskCPF($("cpf").value);calc();renderAll();renderSalvas();cjRender();
+function cuTexto(){const n=($("cu_nome").value||"").trim().split(" ")[0],v=$("cu_tipo").value==="ven";
+ return "Olá"+(n?", "+n:"")+"! Tudo bem?\n\nPara a segurança do seu negócio, faço a análise completa "+(v?"da documentação da venda":"do interessado e do fiador")+".\n\n✅ As consultas grátis (Receita, protestos, processos na Justiça) já estão incluídas no meu serviço, sem custo para você.\n\n💰 Algumas certidões e consultas são cobradas pelos cartórios e empresas de crédito, por exemplo:\n• Matrícula atualizada do imóvel (cartório): cerca de R$ 60 a R$ 100\n"+(v?"• Outras certidões do cartório, se precisar\n":"• Consulta de crédito (Serasa/SPC), se precisar\n")+"\n"+(v?"Esses custos são do vendedor.":"Pela Lei do Inquilinato (art. 22, VII), esses custos são do locador.")+" Só faço as pagas com o seu OK e passo os recibos.\n\nPosso seguir?\n\nSérgio Costa – Corretor de Imóveis\nCRECI-SP 294791-F"}
+const CLAUS="DAS DESPESAS COM CERTIDÕES E CONSULTAS: As despesas com certidões, matrícula atualizada do imóvel e consultas cadastrais pagas, necessárias à análise deste negócio, correrão por conta do(a) PROPRIETÁRIO(A), que reembolsará o corretor mediante a apresentação dos comprovantes, autorizando desde já o desconto desses valores do primeiro repasse ou da comissão a receber.";
+$("cuZap").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent(cuTexto()),"_blank","noopener");
+$("cuClaus").onclick=()=>{try{navigator.clipboard.writeText(CLAUS);toast("Cláusula copiada. Cole no contrato.")}catch(e){toast("Não deu para copiar.")}};
 $("cjZap").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent(cjTexto()),"_blank","noopener");
 $("cjCopiar").onclick=()=>{try{navigator.clipboard.writeText(cjTexto());toast("Lista copiada. Cole no WhatsApp.")}catch(e){toast("Não deu para copiar.")}};
 [["cj_nome","nome"],["cj_doc","doc"],["cj_obs","obs"]].forEach(([id,f])=>$(id).addEventListener("input",e=>{cjFix();st.cj[st.cjp][f]=e.target.value;save()}));
