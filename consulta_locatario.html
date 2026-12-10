@@ -228,8 +228,12 @@ dialog::backdrop{background:rgba(10,20,40,.5)}
   <div><label for="cu_nome">Nome do dono (locador ou vendedor)</label><input id="cu_nome" autocomplete="off"></div>
   <div><label for="cu_tipo">Tipo de negócio</label><select id="cu_tipo"><option value="loc">Locação</option><option value="ven">Venda</option></select></div>
  </div>
+ <h3>Soma das consultas pagas</h3>
+ <p class="note">Marque o que vai usar. Os valores são aproximados: troque pelo valor certo do recibo.</p>
+ <div id="cuLista"></div>
+ <div class="calc" style="margin-top:10px"><div class="note" style="margin:0">Total a repassar ao dono</div><div class="big" id="cuTotal">R$ 0,00</div></div>
  <div class="row">
-  <button class="btn" id="cuZap" style="background:#1fa855">📲 Mandar aviso de custos ao dono</button>
+  <button class="btn" id="cuZap" style="background:#1fa855">📲 Mandar a soma e o aviso ao dono</button>
   <button class="btn sec" id="cuClaus">📋 Copiar cláusula para o contrato</button>
  </div>
 </section>
@@ -960,7 +964,7 @@ function renderSalvas(){
   d.querySelector("b").textContent=x.nome+(x.cpf?" – "+x.cpf:"");
   d.querySelector("small").textContent=(x.res||"")+" · guardada em "+(x.quando||"");
   const [ab,ap]=d.querySelectorAll("button");
-  ab.onclick=()=>{guardar(true);F.forEach(f=>{$(f).value=x[f]!=null?x[f]:""});st=JSON.parse(JSON.stringify(x.st||{}));fix();calc();renderAll();cjRender();save();window.scrollTo(0,0);toast("Ficha de "+x.nome+" aberta.")};
+  ab.onclick=()=>{guardar(true);F.forEach(f=>{$(f).value=x[f]!=null?x[f]:""});st=JSON.parse(JSON.stringify(x.st||{}));fix();calc();renderAll();cjRender();cuRender();save();window.scrollTo(0,0);toast("Ficha de "+x.nome+" aberta.")};
   ap.onclick=()=>{if(confirm("Apagar a ficha de "+x.nome+"?")){const M=lista();M.splice(i,1);localStorage.setItem(KL,JSON.stringify(M));renderSalvas()}};
   box.appendChild(d)});
 }
@@ -997,7 +1001,6 @@ function cjRender(){
 
 function ehPago(it){return /tem taxa|PAGO|RI Digital/.test(it.d||"")}
 function quemPaga(papel,it){
- if(papel==="fiador"&&it.q==="p")return "Quem paga: o fiador (documento dele)";
  if(papel==="vendedor"||papel==="imovel")return "Quem paga: o vendedor (dono)";
  if(papel==="comprador")return "Quem paga: o comprador";
  return "Quem paga: o locador (Lei do Inquilinato, art. 22, VII)";
@@ -1022,8 +1025,38 @@ function printHead(){
 FREE.forEach(i=>$("hubFree").appendChild(hubBtn(i)));
 PAID.forEach(i=>$("hubPaid").appendChild(hubBtn(i)));
 load();$("cpf").value=maskCPF($("cpf").value);calc();renderAll();renderSalvas();cjRender();
+const CU_ITENS=[
+ {t:"Matrícula atualizada do imóvel (cartório)",v:90},
+ {t:"Matrícula do imóvel do fiador (cartório)",v:90},
+ {t:"Consulta de crédito Serasa/SPC – locatário/comprador",v:30},
+ {t:"Consulta de crédito Serasa/SPC – fiador",v:30},
+ {t:"Certidão de protesto (cartório)",v:40},
+ {t:"Consulta Assertiva / Procob",v:25},
+ {t:"Outra despesa",v:0}
+];
+function cuFix(){st.cu=st.cu||{};CU_ITENS.forEach((x,i)=>{st.cu[i]=st.cu[i]||{on:false,v:x.v}})}
+function cuSel(){cuFix();return CU_ITENS.map((x,i)=>({t:x.t,on:st.cu[i].on,v:+st.cu[i].v||0})).filter(x=>x.on&&x.v>0)}
+function cuSoma(){return cuSel().reduce((a,x)=>a+x.v,0)}
+function cuRender(){
+ cuFix();const L=$("cuLista");L.innerHTML="";
+ CU_ITENS.forEach((x,i)=>{const c=st.cu[i];
+  const r=document.createElement("div");r.className="cji";
+  r.innerHTML='<input type="checkbox"'+(c.on?" checked":"")+'><span></span><input type="number" min="0" step="1" style="width:90px;height:auto;padding:6px" aria-label="valor">';
+  r.querySelector("span").textContent=x.t;
+  const [ck,vl]=r.querySelectorAll("input");vl.value=c.v;
+  ck.onchange=e=>{c.on=e.target.checked;cuTot();save()};
+  vl.oninput=e=>{c.v=e.target.value;cuTot();save()};
+  L.appendChild(r)});
+ cuTot();
+}
+function cuTot(){$("cuTotal").textContent=brl(cuSoma())}
 function cuTexto(){const n=($("cu_nome").value||"").trim().split(" ")[0],v=$("cu_tipo").value==="ven";
+ const sel=cuSel();
+ if(sel.length){
+  return "Olá"+(n?", "+n:"")+"! Tudo bem?\n\nPara a segurança do seu negócio, faço a análise completa "+(v?"da documentação da venda":"do interessado e do fiador")+".\n\n✅ As consultas grátis (Receita, protestos, processos na Justiça) já estão incluídas no meu serviço, sem custo para você.\n\n💰 Consultas pagas necessárias:\n"+sel.map(x=>"• "+x.t+": "+brl(x.v)).join("\n")+"\n\n*Total: "+brl(cuSoma())+"*\n\n"+(v?"Esses custos são do vendedor.":"Pela Lei do Inquilinato (art. 22, VII), esses custos são do locador.")+" Os valores podem variar um pouco; passo os recibos. Posso seguir?\n\nSérgio Costa – Corretor de Imóveis\nCRECI-SP 294791-F";
+ }
  return "Olá"+(n?", "+n:"")+"! Tudo bem?\n\nPara a segurança do seu negócio, faço a análise completa "+(v?"da documentação da venda":"do interessado e do fiador")+".\n\n✅ As consultas grátis (Receita, protestos, processos na Justiça) já estão incluídas no meu serviço, sem custo para você.\n\n💰 Algumas certidões e consultas são cobradas pelos cartórios e empresas de crédito, por exemplo:\n• Matrícula atualizada do imóvel (cartório): cerca de R$ 60 a R$ 100\n"+(v?"• Outras certidões do cartório, se precisar\n":"• Consulta de crédito (Serasa/SPC), se precisar\n")+"\n"+(v?"Esses custos são do vendedor.":"Pela Lei do Inquilinato (art. 22, VII), esses custos são do locador.")+" Só faço as pagas com o seu OK e passo os recibos.\n\nPosso seguir?\n\nSérgio Costa – Corretor de Imóveis\nCRECI-SP 294791-F"}
+cuRender();
 const CLAUS="DAS DESPESAS COM CERTIDÕES E CONSULTAS: As despesas com certidões, matrícula atualizada do imóvel e consultas cadastrais pagas, necessárias à análise deste negócio, correrão por conta do(a) PROPRIETÁRIO(A), que reembolsará o corretor mediante a apresentação dos comprovantes, autorizando desde já o desconto desses valores do primeiro repasse ou da comissão a receber.";
 $("cuZap").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent(cuTexto()),"_blank","noopener");
 $("cuClaus").onclick=()=>{try{navigator.clipboard.writeText(CLAUS);toast("Cláusula copiada. Cole no contrato.")}catch(e){toast("Não deu para copiar.")}};
@@ -1052,7 +1085,7 @@ $("sera").onclick=()=>window.open("https://www.serasa.com.br/","_blank","noopene
 $("bv").onclick=()=>window.open("https://www.consumidorpositivo.com.br/","_blank","noopener");
 $("cls").onclick=()=>$("dlg").close();
 $("print").onclick=()=>{printHead();window.print()};
-$("clear").onclick=()=>{if(confirm("Começar nova ficha? A ficha atual fica guardada na lista.")){guardar(true);F.filter(f=>f!=="aval").forEach(f=>$(f).value="");st={res:{},docs:{},resF:{},docsF:{},quem:"loc"};cjRender();$("cpfErr").textContent="";$("fcpfErr").textContent="";calc();renderAll();save()}};
+$("clear").onclick=()=>{if(confirm("Começar nova ficha? A ficha atual fica guardada na lista.")){guardar(true);F.filter(f=>f!=="aval").forEach(f=>$(f).value="");st={res:{},docs:{},resF:{},docsF:{},quem:"loc"};cjRender();cuRender();$("cpfErr").textContent="";$("fcpfErr").textContent="";calc();renderAll();save()}};
 })();
 </script>
 <script src="protecao-dados.js" defer></script>
