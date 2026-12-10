@@ -50,7 +50,7 @@
 <script src="aniversarios-igreja.js"></script>
 <script>try{document.documentElement.setAttribute('data-theme',JSON.parse(localStorage.getItem('painel_tema2'))||'light')}catch(e){}</script>
 <script>/* VERSÃO DA CENTRAL: a cada atualização do arquivo, aumente SÓ este número (ex.: 10 → 11). Ele aparece grande na tela inicial e também dispara a limpeza de cache nos aparelhos. */
-window.VERSAO_CENTRAL={n:71,d:'10/12/2026'};</script>
+window.VERSAO_CENTRAL={n:72,d:'10/12/2026'};</script>
 <style>
 :root{--bg:#1f2a3d;--card:#283550;--card2:#2e3c5b;--line:rgba(255,255,255,.13);--tx:#eef2fa;--texto-muted:#b3bfd6;--tx2:#d3dcef;--in:#1d283b;--inb:rgba(255,255,255,.2);--okbg:rgba(111,216,174,.12);--brand:#8ab4ff;--onbrand:#10203f;--cy:#6fd6e8;--em:#6fd8ae;--am:#f4cd7a;--vi:#bba8f5;--ro:#f5949f;--sk:#86b8f7;--or:#f6aa6c;--ac:var(--brand);--dock:92px;--hh:64px}
 [data-theme=light]{--bg:#f2f5fa;--card:#fff;--card2:#fff;--line:rgba(30,41,59,.1);--tx:#1e293b;--texto-muted:#64748b;--tx2:#334155;--in:#f3f6fb;--inb:rgba(30,41,59,.16);--okbg:#ecf8f2;--brand:#4c7ef3;--onbrand:#fff;--cy:#2aa6bd;--em:#2fa37a;--am:#d99a1c;--vi:#8b6fe0;--ro:#e0607a;--sk:#4c8df0;--or:#e8863a}
@@ -1301,14 +1301,49 @@ var FERRAMENTAS = [
   /* ponte usada pela faixa do visor (menu hambúrguer + atalhos) */
   window.__painel = {
     mundos: function () { return ORDEM.map(function (m) { return { id: m, n: MUNDOS[m].n, i: MUNDOS[m].i, c: MUNDOS[m].c }; }); },
-    itens: function () { return ligar(todosItens()).map(function (x) { return { m: x.m, t: x.t, s: x.s || '', i: x.i || 'ti-link', h: x.h, g: x._g ? x._g.n : '', c: x._g ? x._g.c : '' }; }); },
+    itens: function () { return ligar(todosItens()).map(function (x) { return { m: x.m, t: x.t, s: x.s || '', k: x.k || '', i: x.i || 'ti-link', h: x.h, g: x._g ? x._g.n : '', c: x._g ? x._g.c : '' }; }); },
     ir: function (m) { aplicarModo(m); },
     /* (08/12/2026) categorias para os "Meus atalhos": a categoria inteira vira 1 botão */
     cats: function () { var it = ligar(todosItens()); return GRP.filter(function (g) { return !g.oculta && MUNDOS[g.m] && it.some(function (x) { return x._g === g; }); }).map(function (g) { return { k: g.mo + '|' + g.id, n: g.n, i: g.i, c: g.c, s: g.s || '', aba: MUNDOS[g.m].n, q: it.filter(function (x) { return x._g === g; }).length }; }); },
     abrirCat: function (k) { var g = GRP.filter(function (x) { return x.mo + '|' + x.id === k; })[0]; if (!g) return; [].forEach.call(document.querySelectorAll('dialog[open]'), fecharDlg); aplicarModo(g.m); soCat = k; render(); window.scrollTo(0, 0); },
     fixarCat: function (k, on) { var l = homeCats().filter(function (x) { return x !== k; }); if (on) l.push(k); gravarStorage('painel_home_cats', l); if (modo === 'inicio') render(); },
-    novaArea: function () { abrirDialogo('abas'); }
+    novaArea: function () { abrirDialogo('abas'); },
+    /* (10/12/2026, v72) BUSCA EM TUDO com uma palavra só: abas, categorias, botões (título, descrição,
+       palavras-chave, categoria, aba, arquivo) e o que está escrito DENTRO das páginas (busca-indice.js).
+       Sem ligar para acento nem maiúscula. Com várias palavras, acha o que tem todas. */
+    procurar: function (q) { return procurarTudo(q); }
   };
+  function procurarTudo(q) {
+    var partes = norm(q).replace(/[^a-z0-9]+/g, ' ').trim().split(/\s+/).filter(Boolean);
+    var vazio = { abas: [], cats: [], itens: [], paginas: [], total: 0 };
+    if (!partes.length) return vazio;
+    function tem(txt) { txt = norm(txt); return partes.every(function (p) { return txt.indexOf(p) > -1; }); }
+    function arq(h) { return String(h || '').split(/[?#]/)[0].replace(/^(https?:\/\/serfico21-arch\.github\.io\/(pessoal|central_fcosta)\/|\.\/|\/(pessoal|central_fcosta)\/)/i, '').toLowerCase(); }
+    var itens = ligar(todosItens()), r = { abas: [], cats: [], itens: [], paginas: [] };
+    r.abas = ORDEM.filter(function (m) { return MUNDOS[m] && tem(MUNDOS[m].n + ' ' + (MUNDOS[m].d || '')); })
+      .map(function (m) { return { id: m, n: MUNDOS[m].n, i: MUNDOS[m].i, c: MUNDOS[m].c, d: MUNDOS[m].d || '' }; });
+    r.cats = GRP.filter(function (g) { return !g.oculta && MUNDOS[g.m] && tem(g.n + ' ' + g.s) && itens.some(function (x) { return x._g === g; }); })
+      .map(function (g) { return { k: g.mo + '|' + g.id, n: g.n, i: g.i, c: g.c, s: g.s || '', aba: MUNDOS[g.m].n, q: itens.filter(function (x) { return x._g === g; }).length }; });
+    var ja = {};
+    r.itens = itens.filter(function (it) {
+      var h = it.h; if (ja[h]) return false;
+      var ok = tem([it.t, it.s, it.k, it._g.n, it._g.s, MUNDOS[it.m].n, arq(h).replace(/[-_.]/g, ' ')].join(' '));
+      if (ok) { ja[h] = 1; ja[arq(h)] = 1; }
+      return ok;
+    }).sort(porNome).map(function (it) { return { t: it.t, s: it.s || '', k: it.k || '', i: it.i || 'ti-link', h: it.h, g: it._g.n, c: it._g.c, aba: MUNDOS[it.m].n }; });
+    /* palavras de DENTRO das páginas */
+    var todos = todosItens(true), idx = Array.isArray(window.BUSCA_INDICE) ? window.BUSCA_INDICE : [];
+    idx.forEach(function (pg) {
+      var a = arq(pg.h); if (ja[a] || paginaRemovida(pg.h)) return;
+      if (!tem(pg.t + ' ' + pg.w)) return;
+      ja[a] = 1;
+      var bt = todos.filter(function (x) { return arq(x.h) === a; })[0];
+      r.paginas.push({ t: bt ? bt.t : pg.t, s: 'A palavra está escrita dentro desta página', i: bt && bt.i || 'ti-file-search', h: bt ? bt.h : pg.h, c: '--sl' });
+    });
+    r.paginas.sort(function (a, b) { return a.t.localeCompare(b.t, 'pt-BR', { sensitivity: 'base' }); });
+    r.total = r.abas.length + r.cats.length + r.itens.length + r.paginas.length;
+    return r;
+  }
   var vistaEl = document.getElementById('vista');
   var modo = lerStorage('painel_vista', 'inicio');
   if (modo !== 'inicio' && modo !== 'favoritos' && modo !== 'mapa' && modo !== 'sumario' && modo !== 'controle' && modo !== 'redes' && modo !== 'paineis' && !MUNDOS[modo]) modo = 'inicio';
@@ -2167,21 +2202,28 @@ var FERRAMENTAS = [
   }
   var dlgBusca = document.getElementById('dlg-busca'), buscaIn = document.getElementById('busca-in'), buscaRes = document.getElementById('busca-res');
   function resultadosBusca() {
-    var itens = ligar(todosItens()), q = norm(buscaIn.value.trim()), lista;
-    if (!q) lista = favs.map(function (k) { return itens.filter(function (i) { return chave(i) === k; })[0]; }).filter(Boolean);
-    else lista = itens.filter(function (it) { return norm([it.t, it.s, it.k, it._g.n, MUNDOS[it.m].n].join(' ')).indexOf(q) !== -1; }).sort(porNome).slice(0, 40);
-    /* (08/12/2026) a busca também acha CATEGORIAS: toque e abre a aba já na categoria */
-    var cats = q ? GRP.filter(function (g) { return !g.oculta && MUNDOS[g.m] && norm(g.n + ' ' + (g.s || '')).indexOf(q) !== -1 && itens.some(function (it) { return it._g === g; }); }).slice(0, 8) : [];
-    var catHtml = cats.length ? '<p class="vazio" style="margin:4px 0 6px"><b>Categorias</b></p>' + cats.map(function (g) {
-      var n = itens.filter(function (it) { return it._g === g; }).length;
-      return '<button type="button" class="item-link" data-gocat="' + esc(g.mo + '|' + g.id) + '" style="--c:var(' + g.c + ');width:100%;text-align:left;font:inherit;cursor:pointer;background:none;border:2px solid var(--c);border-radius:14px"><span class="ic"><i class="ti ' + esc(g.i) + '"></i></span>' +
-        '<span class="tx"><b class="t">📂 ' + esc(g.n) + '</b><small>Categoria · ' + MUNDOS[g.m].n + ' · ' + n + ' ferramenta' + (n > 1 ? 's' : '') + '</small></span></button>';
-    }).join('') + (lista.length ? '<p class="vazio" style="margin:10px 0 6px"><b>Ferramentas</b></p>' : '') : '';
-    buscaRes.innerHTML = (q ? catHtml : '<p class="vazio">Digite para buscar. Seus favoritos:</p>') + (lista.length ? lista.map(function (it) {
-      var ext = /^https?:\/\//i.test(it.h);
-      return '<a class="item-link" style="--c:var(' + it._g.c + ')" href="' + esc(it.h) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '><span class="ic"><i class="ti ' + esc(it.i || 'ti-link') + '"></i></span>' +
-        '<span class="tx"><b class="t">' + esc(it.t) + '</b><small>' + MUNDOS[it.m].n + ' · ' + esc(it._g.n) + '</small></span></a>';
-    }).join('') : (cats.length ? '' : '<p class="vazio">Nada encontrado.</p>'));
+    var q = buscaIn.value.trim();
+    if (!norm(q)) {
+      var itens = ligar(todosItens()), lista = favs.map(function (k) { return itens.filter(function (i) { return chave(i) === k; })[0]; }).filter(Boolean);
+      buscaRes.innerHTML = '<p class="vazio">Digite uma palavra (ex.: cdhu, recibo). Acho em todo lugar. Seus favoritos:</p>' + lista.map(function (it) {
+        return linkBusca({ t: it.t, h: it.h, i: it.i, c: it._g.c, s: MUNDOS[it.m].n + ' · ' + it._g.n });
+      }).join('');
+      return;
+    }
+    /* (10/12/2026, v72) uma palavra só acha TUDO: abas, categorias, botões e o que está dentro das páginas */
+    var r = procurarTudo(q), html = '<p class="vazio" style="margin:2px 0 8px"><b>' + (r.total ? 'Achei ' + r.total + ' lugar' + (r.total > 1 ? 'es' : '') + ' com “' + esc(q) + '”. Toque no que quer.' : 'Nada encontrado com “' + esc(q) + '”. Tente outra palavra.') + '</b></p>';
+    function tit(t) { return '<p class="vazio" style="margin:10px 0 6px"><b>' + t + '</b></p>'; }
+    function bt(attr, c, i, t, s) { return '<button type="button" class="item-link" ' + attr + ' style="--c:var(' + c + ');width:100%;text-align:left;font:inherit;cursor:pointer;background:none;border:2px solid var(--c);border-radius:14px"><span class="ic"><i class="ti ' + esc(i) + '"></i></span><span class="tx"><b class="t">' + t + '</b><small>' + s + '</small></span></button>'; }
+    if (r.abas.length) html += tit('Abas') + r.abas.map(function (m) { return bt('data-go="' + esc(m.id) + '"', m.c, m.i, '🗂️ ' + esc(m.n), 'Aba · ' + esc(m.d)); }).join('');
+    if (r.cats.length) html += tit('Categorias') + r.cats.map(function (g) { return bt('data-gocat="' + esc(g.k) + '"', g.c, g.i, '📂 ' + esc(g.n), 'Categoria · ' + esc(g.aba) + ' · ' + g.q + ' ferramenta' + (g.q > 1 ? 's' : '')); }).join('');
+    if (r.itens.length) html += tit('Botões e ferramentas') + r.itens.map(function (it) { return linkBusca({ t: it.t, h: it.h, i: it.i, c: it.c, s: it.aba + ' · ' + it.g }); }).join('');
+    if (r.paginas.length) html += tit('Dentro das páginas') + r.paginas.map(function (it) { return linkBusca(it); }).join('');
+    buscaRes.innerHTML = html;
+  }
+  function linkBusca(it) {
+    var ext = /^https?:\/\//i.test(it.h);
+    return '<a class="item-link" style="--c:var(' + (it.c || '--sl') + ')" href="' + esc(it.h) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '><span class="ic"><i class="ti ' + esc(it.i || 'ti-link') + '"></i></span>' +
+      '<span class="tx"><b class="t">' + esc(it.t) + '</b><small>' + esc(it.s || '') + '</small></span></a>';
   }
   function abrirBusca() { abrirDlg(dlgBusca); buscaIn.value = ''; resultadosBusca(); buscaIn.focus(); }
   buscaIn.addEventListener('input', resultadosBusca);
@@ -2197,7 +2239,7 @@ var FERRAMENTAS = [
     var t = e.target.closest('[data-go],[data-goaba],[data-open],[data-aba],[data-fav],[data-fechar]');
     if (t) {
       if (t.hasAttribute('data-goaba')) { var ga = t.getAttribute('data-goaba').split('|'); aplicarModo(ga[0]); irParaAba(ga[1]); }
-      else if (t.hasAttribute('data-go')) aplicarModo(t.getAttribute('data-go'));
+      else if (t.hasAttribute('data-go')) { var dgo = t.closest('dialog'); if (dgo) fecharDlg(dgo); aplicarModo(t.getAttribute('data-go')); }
       else if (t.hasAttribute('data-aba')) irParaAba(t.getAttribute('data-aba'));
       else if (t.hasAttribute('data-fav')) alternarFav(t);
       else if (t.hasAttribute('data-fechar')) fecharDlg(t.closest('dialog'));
@@ -3291,7 +3333,7 @@ var FERRAMENTAS = [
       fx.forEach(function (x) { topo += '<div class="vg-row"><button type="button" class="vg-it" style="--c:var(' + hx(x.c || '--brand') + ')" data-h="' + hx(x.h) + '" data-n="' + hx(x.n) + '"><i class="ti ' + hx(x.i || 'ti-star') + '"></i><span><b>' + hx(x.n) + '</b><small>' + hx(x.h) + '</small></span></button>' + gPin(x.h, x.n, x.i || 'ti-star', x.c || '--brand') + '</div>'; });
     }
     api.mundos().forEach(function (m) {
-      var l = itens.filter(function (i) { return i.m === m.id && (!q || nrm(i.t + ' ' + i.s + ' ' + i.g + ' ' + m.n).indexOf(q) > -1); });
+      var l = itens.filter(function (i) { return i.m === m.id && (!q || q.split(/\s+/).every(function (p) { return nrm(i.t + ' ' + i.s + ' ' + (i.k || '') + ' ' + i.g + ' ' + m.n + ' ' + i.h).indexOf(p) > -1; })); });
       if (!l.length) return;
       var gs = [], mp = {}; l.forEach(function (i) { if (!mp[i.g]) { mp[i.g] = []; gs.push(i.g); } mp[i.g].push(i); });
       html += '<h3 style="--c:var(' + hx(m.c) + ')"><i class="ti ' + hx(m.i) + '"></i>' + hx(m.n) + ' <small>' + l.length + '</small></h3>';
@@ -3548,7 +3590,8 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 @media print{#fc-sair{display:none!important}}
 </style>
 <button type="button" id="fc-sair" data-sair="1" aria-label="Sair do painel" title="Sair do painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9"/><path d="M6.6 6.6a8 8 0 1 0 10.8 0"/></svg><span>Sair</span></button>
-<script src="meus-atalhos.js?v=49"></script>
+<script src="busca-indice.js?v=72"></script>
+<script src="meus-atalhos.js?v=72"></script>
 <script src="avisos-som.js?v=51"></script>
 </body>
 </html>
