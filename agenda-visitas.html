@@ -444,7 +444,26 @@ function excluirVisita(i) {
 }
 
 
-document.addEventListener("DOMContentLoaded",function(){renderizarVisitas();});
+/* (10/12/2026) Link pronto "agenda-visitas.html#vis=..." (feito pelo Claude): põe a visita na agenda com 1 toque.
+   Só ACRESCENTA. Se a mesma visita (cliente+data+hora) já existe, não repete. */
+function visLink(){
+  var m=location.hash.match(/[#&]vis=([^&]+)/); if(!m) return;
+  try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
+  try{
+    var b=m[1].replace(/-/g,"+").replace(/_/g,"/"); while(b.length%4) b+="=";
+    var v=JSON.parse(decodeURIComponent(escape(atob(b))));
+    if(!v||!v.cliente||!/^\d{4}-\d{2}-\d{2}$/.test(v.data||"")) throw 0;
+    var nova={cliente:String(v.cliente),imovel:String(v.imovel||""),data:v.data,hora:String(v.hora||""),obs:String(v.obs||"")};
+    var vs=JSON.parse(localStorage.getItem("fcosta_visitas")||"[]");
+    var ja=vs.some(function(x){return x&&x.cliente===nova.cliente&&x.data===nova.data&&(x.hora||"")===nova.hora;});
+    if(!ja){vs.push(nova);localStorage.setItem("fcosta_visitas",JSON.stringify(vs));}
+    var d=document.createElement("div");
+    d.style.cssText="position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:99999;background:#047857;color:#fff;padding:14px 20px;border-radius:14px;font:700 18px system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.3)";
+    d.textContent=(ja?"✅ Essa visita já estava na agenda: ":"✅ Visita colocada na agenda: ")+nova.data.split("-").reverse().join("/")+(nova.hora?" às "+nova.hora:"");
+    document.body.appendChild(d); setTimeout(function(){d.remove()},7000);
+  }catch(e){}
+}
+document.addEventListener("DOMContentLoaded",function(){visLink();renderizarVisitas();});
 </script>
 
 <!-- fc-voltar-painel -->
