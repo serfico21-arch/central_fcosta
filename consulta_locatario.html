@@ -98,6 +98,8 @@ dialog::backdrop{background:rgba(10,20,40,.5)}
 .cji span{flex:1}.cji small{display:block;color:var(--mut);font-size:.74rem}
 .cji .go{padding:7px 12px;border:1px solid var(--pri);color:var(--pri);background:#fff;border-radius:8px;font:inherit;font-size:.8rem;font-weight:600;cursor:pointer;white-space:nowrap}
 .cji.done span{color:var(--mut);text-decoration:line-through}
+.gratis{background:#e6f7ef;color:var(--ok);font-size:.7rem;font-weight:700;padding:1px 6px;border-radius:6px;margin-left:4px}
+.qpaga{display:block;font-size:.72rem;color:var(--warn);font-weight:600}
 .pago{background:#fdf6e3;color:var(--warn);font-size:.7rem;font-weight:700;padding:1px 6px;border-radius:6px;margin-left:4px}
 .salvas .item .btn{padding:8px 12px;font-size:.82rem}
 @media(max-width:760px){main{grid-template-columns:1fr}.grid{grid-template-columns:1fr}}
@@ -117,7 +119,7 @@ dialog::backdrop{background:rgba(10,20,40,.5)}
 </style>
 </head>
 <body>
-<header><div class="w"><h1>⚖️ Consultas e Cobertura Jurídica</h1><p>Locatário, fiador, locador, comprador, vendedor e imóvel — tudo em um lugar</p><p style="margin-top:8px"><a href="#cj" style="color:#fff;font-weight:700">↓ Ir para Compra e Venda / Locador / Imóvel</a></p></div></header>
+<header><div class="w"><h1>⚖️ Consultas e Cobertura Jurídica</h1><p>Locatário, fiador, locador, comprador, vendedor e imóvel — tudo em um lugar</p><p style="margin-top:8px"><a href="#cj" style="color:#fff;font-weight:700">↓ O que pedir ao cliente e o que consultar (locatário, fiador, locador, comprador, vendedor)</a></p></div></header>
 
 <main>
 <div class="print-head full"><h1>Ficha de Análise de Locatário</h1><div id="ph"></div></div>
@@ -161,7 +163,7 @@ dialog::backdrop{background:rgba(10,20,40,.5)}
  <p class="note">Cada botão copia o CPF, CNPJ ou nome e abre o site oficial em nova aba. Cole o dado no site. Peça ao candidato a autorização por escrito para consultar os dados (LGPD). Os endereços podem mudar; se algum falhar, busque o nome do órgão.</p>
  <h3><span class="tag t-ok">GRATUITAS</span> Sem custo</h3>
  <div class="hub" id="hubFree"></div>
- <h3><span class="tag t-warn">PAGAS</span> Com taxa ou assinatura</h3>
+ <h3><span class="tag t-warn">PAGAS</span> Só se precisar — quem paga é o locador (veja o item 7)</h3>
  <div class="hub paid" id="hubPaid"></div>
 </section>
 
@@ -199,8 +201,8 @@ dialog::backdrop{background:rgba(10,20,40,.5)}
 </section>
 
 <section class="card full" id="cj">
- <h2>6. Cobertura jurídica — compra, venda e locação</h2>
- <p class="note">Escolha a pessoa (ou o imóvel), escreva o nome e o CPF/CNPJ. O botão <b>Abrir</b> copia o dado e abre o site. Marque ☑ quando a certidão chegar "nada consta" (ou anote o problema embaixo).</p>
+ <h2>6. O que pedir ao cliente e o que eu consulto</h2>
+ <p class="note">1) Escolha a pessoa. 2) Escreva o nome e o CPF. 3) Toque em <b>📲 Mandar a lista no WhatsApp</b> para o cliente saber o que trazer e onde conseguir. 4) Marque ☑ o que chegou e o que você já consultou.</p>
  <div class="cjtab" id="cjtab"></div>
  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
   <div><label for="cj_nome" id="cjLNome">Nome</label><input id="cj_nome" autocomplete="off"></div>
@@ -208,9 +210,32 @@ dialog::backdrop{background:rgba(10,20,40,.5)}
  </div>
  <p class="note" id="cjDica" style="margin-top:10px"></p>
  <div class="note" id="cjProg"></div>
+ <div class="row no-print" style="margin:6px 0 4px"><button class="btn" id="cjZap" style="background:#1fa855">📲 Mandar a lista no WhatsApp</button><button class="btn sec" id="cjCopiar">📋 Copiar a lista</button></div>
  <div id="cjLista"></div>
  <p class="note" style="margin-top:10px">📂 Lista completa de documentos por tipo de negócio: <a href="documentacao-imoveis.html">Documentação Imobiliária</a> · <a href="documentos-compra-imovel.html">Documentos para Comprar Imóvel</a></p>
  <div style="margin-top:10px"><label for="cj_obs">Anotações sobre esta pessoa / imóvel</label><textarea id="cj_obs" rows="3" placeholder="Ex.: consta 1 protesto de R$ 800 — pedir carta de anuência"></textarea></div>
+</section>
+
+<section class="card full no-print" id="custos">
+ <h2>7. 💰 Economia: grátis primeiro, o pago é repassado</h2>
+ <p class="note"><b>Regra:</b> faça sempre primeiro as consultas <span class="gratis">GRÁTIS</span>. Só use as <span class="pago">PAGO</span> se precisar. O custo do pago <b>não é seu</b>:</p>
+ <ul class="reasons" style="color:var(--ink)">
+  <li><b>Locação:</b> a lei manda o <b>locador</b> pagar as despesas para conferir o inquilino e o fiador (Lei 8.245/91, art. 22, VII).</li>
+  <li><b>Venda:</b> as certidões e a matrícula do imóvel são do <b>vendedor</b>. O comprador paga ITBI e escritura.</li>
+  <li>Combine <b>antes</b>, por escrito (WhatsApp ou cláusula), e guarde os recibos.</li>
+ </ul>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+  <div><label for="cu_nome">Nome do dono (locador ou vendedor)</label><input id="cu_nome" autocomplete="off"></div>
+  <div><label for="cu_tipo">Tipo de negócio</label><select id="cu_tipo"><option value="loc">Locação</option><option value="ven">Venda</option></select></div>
+ </div>
+ <h3>Soma das consultas pagas</h3>
+ <p class="note">Marque o que vai usar. Os valores são aproximados: troque pelo valor certo do recibo.</p>
+ <div id="cuLista"></div>
+ <div class="calc" style="margin-top:10px"><div class="note" style="margin:0">Total a repassar ao dono</div><div class="big" id="cuTotal">R$ 0,00</div></div>
+ <div class="row">
+  <button class="btn" id="cuZap" style="background:#1fa855">📲 Mandar a soma e o aviso ao dono</button>
+  <button class="btn sec" id="cuClaus">📋 Copiar cláusula para o contrato</button>
+ </div>
 </section>
 
 <section class="card full no-print salvas">
@@ -232,51 +257,472 @@ dialog::backdrop{background:rgba(10,20,40,.5)}
 </dialog>
 <div class="toast" id="toast"></div>
 <script>
-/* Cobertura jurídica por papel. c = o que copia: cpf (campo CPF/CNPJ) | nome | ambos */
+/* Cada papel: q="p" = PEDIR ao cliente (com onde ele consegue); q="c" = EU (corretor) CONSULTO. c = o que o botão copia: cpf | nome | ambos */
 window.CJ_PAPEIS={
- vendedor:{n:"🏷️ Vendedor",dica:"Certidões do vendedor protegem o comprador contra fraude e penhora do imóvel. Se for casado, consultar o cônjuge também. Se for empresa, use o CNPJ.",itens:[
-  {t:"CPF – situação (Receita)",u:"https://servicos.receita.fazenda.gov.br/servicos/cpf/consultasituacao/consultapublica.asp",c:"cpf"},
-  {t:"Certidão de débitos federais (Receita/PGFN)",d:"CND federal – grátis",u:"https://solucoes.receita.fazenda.gov.br/Servicos/certidaointernet/PF/Emitir",c:"cpf"},
-  {t:"Distribuição cível TJSP (ações, execuções, falência)",d:"Pedido no e-SAJ",u:"https://esaj.tjsp.jus.br/sco/abrirCadastro.do",c:"ambos"},
-  {t:"Interdição, tutela e curatela (TJSP)",d:"Mesmo site, escolha o modelo Interdição",u:"https://esaj.tjsp.jus.br/sco/abrirCadastro.do",c:"ambos"},
-  {t:"Processos TJSP (consulta rápida)",u:"https://esaj.tjsp.jus.br/cpopg/open.do",c:"nome"},
-  {t:"Justiça Federal – certidão (CJF)",u:"https://www.cjf.jus.br/cjf/certidao-negativa",c:"ambos"},
-  {t:"Débitos trabalhistas – CNDT (TST)",u:"https://cndt-certidao.tst.jus.br/inicio.faces",c:"cpf"},
-  {t:"Processos trabalhistas TRT-2",u:"https://pje.trt2.jus.br/consultaprocessual/",c:"nome"},
-  {t:"Protestos (CENPROT)",u:"https://www.cenprotnacional.org.br/",c:"cpf"},
-  {t:"Dívida ativa do Estado de SP (PGE)",u:"https://www.dividaativa.pge.sp.gov.br/",c:"cpf"},
-  {t:"Se empresa: Cartão CNPJ (Receita)",u:"https://solucoes.receita.fazenda.gov.br/servicos/cnpjreva/cnpjreva_solicitacao.asp",c:"cpf"},
-  {t:"Se empresa: FGTS – CRF (Caixa)",u:"https://consulta-crf.caixa.gov.br/consultacrf/pages/consultaEmpregador.jsf",c:"cpf"},
-  {t:"RG, CPF e certidão de casamento/nascimento atualizada",d:"Documento – pedir ao vendedor"}]},
- comprador:{n:"🛒 Comprador",dica:"Confere se o comprador é quem diz ser e se consegue pagar (ou financiar). Se for casado, ver regime de bens.",itens:[
-  {t:"CPF – situação (Receita)",u:"https://servicos.receita.fazenda.gov.br/servicos/cpf/consultasituacao/consultapublica.asp",c:"cpf"},
-  {t:"Protestos (CENPROT)",u:"https://www.cenprotnacional.org.br/",c:"cpf"},
-  {t:"Processos TJSP",u:"https://esaj.tjsp.jus.br/cpopg/open.do",c:"nome"},
-  {t:"Serasa – o comprador consulta o próprio CPF",u:"https://www.serasa.com.br/",c:"cpf"},
-  {t:"Registrato (Banco Central) – dívidas bancárias",d:"O comprador entra com a conta gov.br",u:"https://www.bcb.gov.br/meubc/registrato",c:"cpf"},
-  {t:"Simulação / carta de crédito do banco",d:"Se for financiar"},
-  {t:"RG, CPF, comprovante de renda e residência",d:"Documento"},
-  {t:"Certidão de casamento (regime de bens) ou nascimento",d:"Documento"},
-  {t:"Procuração (se alguém assinar por ele)",d:"Documento – conferir no cartório"}]},
- locador:{n:"🔑 Locador (dono)",dica:"Confere se quem aluga é mesmo o dono e se o imóvel não está penhorado ou em leilão.",itens:[
-  {t:"Matrícula atualizada (prova de que é o dono)",d:"RI Digital – tem taxa",u:"https://ridigital.org.br/Acesso.aspx",c:"nome"},
-  {t:"CPF – situação (Receita)",u:"https://servicos.receita.fazenda.gov.br/servicos/cpf/consultasituacao/consultapublica.asp",c:"cpf"},
-  {t:"Processos TJSP (execução, penhora)",u:"https://esaj.tjsp.jus.br/cpopg/open.do",c:"nome"},
-  {t:"Protestos (CENPROT)",u:"https://www.cenprotnacional.org.br/",c:"cpf"},
-  {t:"IPTU em dia",u:"https://prefeitura.sp.gov.br/fazenda/",c:"nome"},
-  {t:"Condomínio em dia (declaração do síndico)",d:"Documento"},
-  {t:"RG, CPF e conta para receber o aluguel",d:"Documento"},
-  {t:"Procuração (se for administrado por outra pessoa)",d:"Documento"}]},
- imovel:{n:"🏠 Imóvel",nome:"Endereço do imóvel",doc:"Nº da matrícula / Cartório",dica:"Tudo o que se consulta sobre o próprio imóvel antes de vender ou alugar.",itens:[
-  {t:"Matrícula atualizada (até 30 dias)",d:"RI Digital – tem taxa",u:"https://ridigital.org.br/Acesso.aspx",c:"cpf"},
-  {t:"Certidão de ônus reais e ações reipersecutórias",d:"Pedir junto com a matrícula",u:"https://ridigital.org.br/Acesso.aspx",c:"cpf"},
-  {t:"Certidão negativa de IPTU / débitos do imóvel",u:"https://prefeitura.sp.gov.br/fazenda/",c:"nome"},
-  {t:"Valor venal / base do ITBI",u:"https://prefeitura.sp.gov.br/fazenda/",c:"nome"},
-  {t:"Zoneamento, área de risco, mananciais (Geo Sampa)",u:"https://novogeosampa.prefeitura.sp.gov.br/",c:"nome"},
-  {t:"Declaração de quitação do condomínio",d:"Documento – síndico ou administradora"},
-  {t:"Habite-se / planta aprovada / área conferida",d:"Documento"},
-  {t:"Se financiado ou CDHU: termo de quitação",d:"Documento"},
-  {t:"Contas de água e luz sem débito",d:"Documento"}]}
+"locatario": {
+"n": "👤 Locatário",
+"dica": "Quem vai alugar. Peça os documentos e consulte o nome dele.",
+"itens": [
+{
+"q": "p",
+"t": "RG ou CNH (foto da frente e do verso)",
+"d": "Foto do documento. A CNH digital fica no app Carteira Digital de Trânsito."
+},
+{
+"q": "p",
+"t": "Comprovante de endereço recente",
+"d": "Conta de luz, água, gás ou celular dos últimos 3 meses."
+},
+{
+"q": "p",
+"t": "Comprovante de renda",
+"d": "Registrado: 3 últimos holerites (peça no RH). Autônomo: extrato do banco dos últimos 3 meses (app do banco) e declaração do Imposto de Renda."
+},
+{
+"q": "p",
+"t": "Carteira de trabalho digital",
+"d": "Grátis no app Carteira de Trabalho Digital ou no gov.br. Tirar print do emprego atual.",
+"u": "https://www.gov.br/pt-br/servicos/obter-a-carteira-de-trabalho"
+},
+{
+"q": "p",
+"t": "Certidão de casamento ou nascimento",
+"d": "Se não tiver, peça a 2ª via no cartório onde casou/nasceu ou no site Registro Civil (a 2ª via tem custo, pago por quem pede).",
+"u": "https://www.registrocivil.org.br/"
+},
+{
+"q": "p",
+"t": "Print do Serasa do próprio CPF (com data)",
+"d": "Grátis: baixe o app Serasa ou entre no site, faça login e tire print da tela com score e pendências.",
+"u": "https://www.serasa.com.br/"
+},
+{
+"q": "p",
+"t": "Relatório do Registrato (dívidas no banco)",
+"d": "Grátis: entre no site do Banco Central com a conta gov.br e peça o relatório de empréstimos.",
+"u": "https://www.bcb.gov.br/meubc/registrato"
+},
+{
+"q": "p",
+"t": "Autorização para consultar o CPF",
+"d": "Eu mando o papel para você assinar (exigido pela LGPD)."
+},
+{
+"q": "p",
+"t": "Atestado de antecedentes criminais (opcional)",
+"d": "Grátis no site da Polícia Federal.",
+"u": "https://servicos.pf.gov.br/epol-sinic-publico/"
+},
+{
+"q": "c",
+"t": "CPF – situação na Receita",
+"c": "cpf",
+"u": "https://servicos.receita.fazenda.gov.br/servicos/cpf/consultasituacao/consultapublica.asp"
+},
+{
+"q": "c",
+"t": "Protestos em cartório (CENPROT)",
+"c": "cpf",
+"u": "https://www.cenprotnacional.org.br/"
+},
+{
+"q": "c",
+"t": "Processos no TJSP (despejo, cobrança)",
+"c": "nome",
+"u": "https://esaj.tjsp.jus.br/cpopg/open.do"
+},
+{
+"q": "c",
+"t": "Débitos trabalhistas (CNDT)",
+"c": "cpf",
+"u": "https://cndt-certidao.tst.jus.br/inicio.faces"
+},
+{
+"q": "c",
+"t": "Justiça Federal",
+"c": "ambos",
+"u": "https://www.cjf.jus.br/cjf/certidao-negativa"
+},
+{
+"q": "c",
+"t": "Serasa / SPC / Boa Vista (pago, se tiver plano)",
+"c": "cpf",
+"u": "https://www.serasa.com.br/",
+"d": "PAGO"
+}
+]
+},
+"fiador": {
+"n": "🤝 Fiador",
+"dica": "Quem garante o aluguel. Normalmente precisa ter imóvel quitado em SP ou renda boa.",
+"itens": [
+{
+"q": "p",
+"t": "RG ou CNH (foto da frente e do verso)",
+"d": "Foto do documento. A CNH digital fica no app Carteira Digital de Trânsito."
+},
+{
+"q": "p",
+"t": "Comprovante de endereço recente",
+"d": "Conta de luz, água, gás ou celular dos últimos 3 meses."
+},
+{
+"q": "p",
+"t": "Comprovante de renda",
+"d": "Registrado: 3 últimos holerites (peça no RH). Autônomo: extrato do banco dos últimos 3 meses (app do banco) e declaração do Imposto de Renda."
+},
+{
+"q": "p",
+"t": "Certidão de casamento ou nascimento",
+"d": "Se não tiver, peça a 2ª via no cartório onde casou/nasceu ou no site Registro Civil (a 2ª via tem custo, pago por quem pede).",
+"u": "https://www.registrocivil.org.br/"
+},
+{
+"q": "p",
+"t": "RG e CPF do marido ou da esposa (se casado)",
+"d": "O cônjuge também assina a fiança."
+},
+{
+"q": "p",
+"t": "Matrícula atualizada do imóvel (até 30 dias)",
+"d": "Peça no Cartório de Registro de Imóveis da região ou pelo site RI Digital. Tem taxa (cerca de R$ 60 a R$ 100).",
+"u": "https://ridigital.org.br/Acesso.aspx"
+},
+{
+"q": "p",
+"t": "Carnê ou capa do IPTU deste ano",
+"d": "Vem pelo correio. 2ª via no site da Prefeitura de SP.",
+"u": "https://prefeitura.sp.gov.br/fazenda/"
+},
+{
+"q": "p",
+"t": "Print do Serasa do próprio CPF (com data)",
+"d": "Grátis: baixe o app Serasa ou entre no site, faça login e tire print da tela com score e pendências.",
+"u": "https://www.serasa.com.br/"
+},
+{
+"q": "c",
+"t": "CPF – situação na Receita",
+"c": "cpf",
+"u": "https://servicos.receita.fazenda.gov.br/servicos/cpf/consultasituacao/consultapublica.asp"
+},
+{
+"q": "c",
+"t": "Protestos em cartório (CENPROT)",
+"c": "cpf",
+"u": "https://www.cenprotnacional.org.br/"
+},
+{
+"q": "c",
+"t": "Processos no TJSP",
+"c": "nome",
+"u": "https://esaj.tjsp.jus.br/cpopg/open.do"
+},
+{
+"q": "c",
+"t": "Ler a matrícula: imóvel está no nome dele e sem penhora?",
+"c": "nome",
+"u": "https://ridigital.org.br/Acesso.aspx",
+"d": "RI Digital"
+},
+{
+"q": "c",
+"t": "Serasa / SPC (pago)",
+"c": "cpf",
+"u": "https://www.serasa.com.br/",
+"d": "PAGO"
+}
+]
+},
+"locador": {
+"n": "🔑 Locador (dono)",
+"dica": "Quem é dono do imóvel e vai alugar. Conferir se é mesmo o dono.",
+"itens": [
+{
+"q": "p",
+"t": "RG ou CNH (foto da frente e do verso)",
+"d": "Foto do documento. A CNH digital fica no app Carteira Digital de Trânsito."
+},
+{
+"q": "p",
+"t": "Certidão de casamento ou nascimento",
+"d": "Se não tiver, peça a 2ª via no cartório onde casou/nasceu ou no site Registro Civil (a 2ª via tem custo, pago por quem pede).",
+"u": "https://www.registrocivil.org.br/"
+},
+{
+"q": "p",
+"t": "Matrícula atualizada do imóvel (até 30 dias)",
+"d": "Peça no Cartório de Registro de Imóveis da região ou pelo site RI Digital. Tem taxa (cerca de R$ 60 a R$ 100).",
+"u": "https://ridigital.org.br/Acesso.aspx"
+},
+{
+"q": "p",
+"t": "Carnê ou capa do IPTU deste ano",
+"d": "Vem pelo correio. 2ª via no site da Prefeitura de SP.",
+"u": "https://prefeitura.sp.gov.br/fazenda/"
+},
+{
+"q": "p",
+"t": "Declaração de condomínio em dia",
+"d": "Peça ao síndico ou a administradora do prédio."
+},
+{
+"q": "p",
+"t": "Última conta de luz e de água",
+"d": "Para mostrar que não há conta atrasada."
+},
+{
+"q": "p",
+"t": "Dados do banco ou PIX",
+"d": "Para receber o aluguel."
+},
+{
+"q": "p",
+"t": "Procuração (se outra pessoa assinar)",
+"d": "Feita em cartório de notas."
+},
+{
+"q": "c",
+"t": "Ler a matrícula: ele é o dono? Tem penhora?",
+"c": "nome",
+"u": "https://ridigital.org.br/Acesso.aspx",
+"d": "RI Digital"
+},
+{
+"q": "c",
+"t": "CPF – situação na Receita",
+"c": "cpf",
+"u": "https://servicos.receita.fazenda.gov.br/servicos/cpf/consultasituacao/consultapublica.asp"
+},
+{
+"q": "c",
+"t": "Processos no TJSP (execução que pode pegar o imóvel)",
+"c": "nome",
+"u": "https://esaj.tjsp.jus.br/cpopg/open.do"
+},
+{
+"q": "c",
+"t": "Protestos (CENPROT)",
+"c": "cpf",
+"u": "https://www.cenprotnacional.org.br/"
+},
+{
+"q": "c",
+"t": "Débitos de IPTU do imóvel",
+"c": "nome",
+"u": "https://prefeitura.sp.gov.br/fazenda/"
+}
+]
+},
+"comprador": {
+"n": "🛒 Comprador",
+"dica": "Quem vai comprar. Conferir documentos e se consegue pagar ou financiar.",
+"itens": [
+{
+"q": "p",
+"t": "RG ou CNH (foto da frente e do verso)",
+"d": "Foto do documento. A CNH digital fica no app Carteira Digital de Trânsito."
+},
+{
+"q": "p",
+"t": "Comprovante de endereço recente",
+"d": "Conta de luz, água, gás ou celular dos últimos 3 meses."
+},
+{
+"q": "p",
+"t": "Certidão de casamento ou nascimento",
+"d": "Se não tiver, peça a 2ª via no cartório onde casou/nasceu ou no site Registro Civil (a 2ª via tem custo, pago por quem pede).",
+"u": "https://www.registrocivil.org.br/"
+},
+{
+"q": "p",
+"t": "Comprovante de renda",
+"d": "Registrado: 3 últimos holerites (peça no RH). Autônomo: extrato do banco dos últimos 3 meses (app do banco) e declaração do Imposto de Renda."
+},
+{
+"q": "p",
+"t": "Declaração do Imposto de Renda + recibo",
+"d": "Grátis no site Meu Imposto de Renda (entra com gov.br) ou com o contador.",
+"u": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda"
+},
+{
+"q": "p",
+"t": "Extrato do FGTS (se for usar)",
+"d": "Grátis no app FGTS (entra com gov.br).",
+"u": "https://www.fgts.gov.br/"
+},
+{
+"q": "p",
+"t": "Carta de crédito ou aprovação do banco (se financiar)",
+"d": "O banco ou o correspondente bancário fornece."
+},
+{
+"q": "p",
+"t": "Procuração (se outra pessoa assinar)",
+"d": "Feita em cartório de notas."
+},
+{
+"q": "c",
+"t": "CPF – situação na Receita",
+"c": "cpf",
+"u": "https://servicos.receita.fazenda.gov.br/servicos/cpf/consultasituacao/consultapublica.asp"
+},
+{
+"q": "c",
+"t": "Protestos (CENPROT)",
+"c": "cpf",
+"u": "https://www.cenprotnacional.org.br/"
+},
+{
+"q": "c",
+"t": "Processos no TJSP",
+"c": "nome",
+"u": "https://esaj.tjsp.jus.br/cpopg/open.do"
+}
+]
+},
+"vendedor": {
+"n": "🏷️ Vendedor",
+"dica": "Quem vende. É o mais importante: as certidões protegem o comprador. Se for casado, o cônjuge também.",
+"itens": [
+{
+"q": "p",
+"t": "RG ou CNH (foto da frente e do verso)",
+"d": "Foto do documento. A CNH digital fica no app Carteira Digital de Trânsito."
+},
+{
+"q": "p",
+"t": "Certidão de casamento ou nascimento",
+"d": "Se não tiver, peça a 2ª via no cartório onde casou/nasceu ou no site Registro Civil (a 2ª via tem custo, pago por quem pede).",
+"u": "https://www.registrocivil.org.br/"
+},
+{
+"q": "p",
+"t": "RG e CPF do marido ou da esposa (se casado)",
+"d": "O cônjuge também assina a venda."
+},
+{
+"q": "p",
+"t": "Matrícula atualizada do imóvel (até 30 dias)",
+"d": "Peça no Cartório de Registro de Imóveis da região ou pelo site RI Digital. Tem taxa (cerca de R$ 60 a R$ 100).",
+"u": "https://ridigital.org.br/Acesso.aspx"
+},
+{
+"q": "p",
+"t": "Certidão negativa de IPTU do imóvel",
+"d": "Grátis no site da Prefeitura de SP (Certidão de Tributos Imobiliários).",
+"u": "https://prefeitura.sp.gov.br/fazenda/"
+},
+{
+"q": "p",
+"t": "Declaração de condomínio em dia",
+"d": "Peça ao síndico ou a administradora do prédio."
+},
+{
+"q": "p",
+"t": "Certidão de débitos federais (Receita)",
+"d": "Grátis: site da Receita, digita o CPF e imprime.",
+"u": "https://solucoes.receita.fazenda.gov.br/Servicos/certidaointernet/PF/Emitir"
+},
+{
+"q": "p",
+"t": "Certidão trabalhista (CNDT)",
+"d": "Grátis: site do TST, digita o CPF e imprime.",
+"u": "https://cndt-certidao.tst.jus.br/inicio.faces"
+},
+{
+"q": "p",
+"t": "Certidões cíveis e de interdição do TJSP",
+"d": "Pedido grátis no site do TJSP (e-SAJ). Chega por e-mail em poucos dias.",
+"u": "https://esaj.tjsp.jus.br/sco/abrirCadastro.do"
+},
+{
+"q": "p",
+"t": "Certidão da Justiça Federal",
+"d": "Grátis no site do CJF.",
+"u": "https://www.cjf.jus.br/cjf/certidao-negativa"
+},
+{
+"q": "p",
+"t": "Termo de quitação (se o imóvel era financiado)",
+"d": "O banco fornece depois que termina de pagar."
+},
+{
+"q": "c",
+"t": "Ler a matrícula: ônus, penhora, hipoteca?",
+"c": "nome",
+"u": "https://ridigital.org.br/Acesso.aspx",
+"d": "RI Digital"
+},
+{
+"q": "c",
+"t": "CPF – situação na Receita",
+"c": "cpf",
+"u": "https://servicos.receita.fazenda.gov.br/servicos/cpf/consultasituacao/consultapublica.asp"
+},
+{
+"q": "c",
+"t": "Processos no TJSP",
+"c": "nome",
+"u": "https://esaj.tjsp.jus.br/cpopg/open.do"
+},
+{
+"q": "c",
+"t": "Protestos (CENPROT)",
+"c": "cpf",
+"u": "https://www.cenprotnacional.org.br/"
+},
+{
+"q": "c",
+"t": "Dívida ativa do Estado de SP",
+"c": "cpf",
+"u": "https://www.dividaativa.pge.sp.gov.br/"
+},
+{
+"q": "c",
+"t": "Processos trabalhistas TRT-2",
+"c": "nome",
+"u": "https://pje.trt2.jus.br/consultaprocessual/"
+}
+]
+},
+"imovel": {
+"n": "🏠 Imóvel",
+"nome": "Endereço do imóvel",
+"doc": "Nº da matrícula / Cartório",
+"dica": "O que se confere no próprio imóvel antes de vender ou alugar.",
+"itens": [
+{
+"q": "p",
+"t": "Habite-se ou planta aprovada (se tiver)",
+"d": "O dono guarda; senão, na Prefeitura."
+},
+{
+"q": "p",
+"t": "Contas de água e luz sem débito",
+"d": "Última conta paga."
+},
+{
+"q": "c",
+"t": "Matrícula atualizada com ônus reais",
+"c": "cpf",
+"u": "https://ridigital.org.br/Acesso.aspx",
+"d": "RI Digital – tem taxa"
+},
+{
+"q": "c",
+"t": "Débitos de IPTU / valor venal (ITBI)",
+"c": "nome",
+"u": "https://prefeitura.sp.gov.br/fazenda/"
+},
+{
+"q": "c",
+"t": "Zoneamento e área de risco (Geo Sampa)",
+"c": "nome",
+"u": "https://novogeosampa.prefeitura.sp.gov.br/"
+}
+]
+}
 };
 </script>
 
@@ -518,12 +964,12 @@ function renderSalvas(){
   d.querySelector("b").textContent=x.nome+(x.cpf?" – "+x.cpf:"");
   d.querySelector("small").textContent=(x.res||"")+" · guardada em "+(x.quando||"");
   const [ab,ap]=d.querySelectorAll("button");
-  ab.onclick=()=>{guardar(true);F.forEach(f=>{$(f).value=x[f]!=null?x[f]:""});st=JSON.parse(JSON.stringify(x.st||{}));fix();calc();renderAll();cjRender();save();window.scrollTo(0,0);toast("Ficha de "+x.nome+" aberta.")};
+  ab.onclick=()=>{guardar(true);F.forEach(f=>{$(f).value=x[f]!=null?x[f]:""});st=JSON.parse(JSON.stringify(x.st||{}));fix();calc();renderAll();cjRender();cuRender();save();window.scrollTo(0,0);toast("Ficha de "+x.nome+" aberta.")};
   ap.onclick=()=>{if(confirm("Apagar a ficha de "+x.nome+"?")){const M=lista();M.splice(i,1);localStorage.setItem(KL,JSON.stringify(M));renderSalvas()}};
   box.appendChild(d)});
 }
 
-function cjFix(){st.cj=st.cj||{};st.cjp=st.cjp||"vendedor";Object.keys(CJ_PAPEIS).forEach(k=>{st.cj[k]=st.cj[k]||{nome:"",doc:"",obs:"",ok:{}}})}
+function cjFix(){st.cj=st.cj||{};st.cjp=st.cjp||"locatario";Object.keys(CJ_PAPEIS).forEach(k=>{st.cj[k]=st.cj[k]||{nome:"",doc:"",obs:"",ok:{}}})}
 function cjRender(){
  cjFix();const P=CJ_PAPEIS,k=st.cjp,p=P[k],d=st.cj[k];
  const tab=$("cjtab");tab.innerHTML="";
@@ -532,20 +978,41 @@ function cjRender(){
  $("cjLDoc").textContent=p.doc||"CPF ou CNPJ";
  $("cj_nome").value=d.nome;$("cj_doc").value=d.doc;$("cj_obs").value=d.obs||"";$("cjDica").textContent=p.dica;
  const L=$("cjLista");L.innerHTML="";let n=0;
- p.itens.forEach((it,i)=>{
-  const on=!!d.ok[i];if(on)n++;
+ [["p","📨 Pedir ao cliente (e onde ele consegue)"],["c","🔎 Eu (corretor) consulto"]].forEach(([q,tit])=>{
+  const its=p.itens.filter(x=>x.q===q);if(!its.length)return;
+  const h=document.createElement("h3");h.textContent=tit;L.appendChild(h);
+  its.forEach(it=>{
+  const on=!!d.ok[it.t];if(on)n++;
   const r=document.createElement("div");r.className="cji"+(on?" done":"");
   r.innerHTML='<input type="checkbox"'+(on?" checked":"")+'><span></span>';
   const sp=r.querySelector("span");sp.textContent=it.t;
-  if(/tem taxa|PAGO/.test(it.d||"")){const t=document.createElement("b");t.className="pago";t.textContent="PAGO";sp.appendChild(t)}
+  const pg=ehPago(it);
+  if(pg||it.u){const t=document.createElement("b");t.className=pg?"pago":"gratis";t.textContent=pg?"PAGO":"GRÁTIS";sp.appendChild(t)}
+  if(pg){const w=document.createElement("small");w.className="qpaga";w.textContent="💰 "+quemPaga(st.cjp,it);sp.appendChild(w)}
   if(it.d){const sm=document.createElement("small");sm.textContent=it.d;sp.appendChild(sm)}
-  r.querySelector("input").onchange=e=>{d.ok[i]=e.target.checked;cjRender();save()};
+  r.querySelector("input").onchange=e=>{d.ok[it.t]=e.target.checked;cjRender();save()};
   if(it.u){const g=document.createElement("button");g.className="go";g.textContent="Abrir ↗";g.onclick=()=>{
-   const nm=d.nome.trim(),dc=d.doc.trim();const txt=it.c==="cpf"?dc:it.c==="nome"?nm:[nm,dc].filter(Boolean).join(" – ");
-   if(txt){try{navigator.clipboard.writeText(txt)}catch(e){}toast("Copiado: "+txt+" — cole no site.")}else toast("Escreva o nome e o CPF/CNPJ para copiar automaticamente.");
+   const nm=d.nome.trim(),dc=d.doc.trim();const txt=it.q==="p"?"":it.c==="cpf"?dc:it.c==="nome"?nm:[nm,dc].filter(Boolean).join(" – ");
+   if(txt){try{navigator.clipboard.writeText(txt)}catch(e){}toast("Copiado: "+txt+" — cole no site.")}else if(it.q!=="p")toast("Escreva o nome e o CPF/CNPJ para copiar automaticamente.");
    window.open(it.u,"_blank","noopener")};r.appendChild(g)}
-  L.appendChild(r)});
+  L.appendChild(r)})});
  $("cjProg").textContent=n+" de "+p.itens.length+" conferidos";
+}
+
+function ehPago(it){return /tem taxa|PAGO|RI Digital/.test(it.d||"")}
+function quemPaga(papel,it){
+ if(papel==="vendedor"||papel==="imovel")return "Quem paga: o vendedor (dono)";
+ if(papel==="comprador")return "Quem paga: o comprador";
+ return "Quem paga: o locador (Lei do Inquilinato, art. 22, VII)";
+}
+function cjTexto(){
+ cjFix();const p=CJ_PAPEIS[st.cjp],d=st.cj[st.cjp];
+ const its=p.itens.filter(x=>x.q==="p");
+ const nome=(d.nome||"").trim().split(" ")[0];
+ let t="Olá"+(nome&&st.cjp!=="imovel"?", "+nome:"")+"! Tudo bem?\nPara seguirmos, preciso destes documentos:\n";
+ its.forEach((it,i)=>{t+="\n*"+(i+1)+". "+it.t+"*"+(it.u?(ehPago(it)?" (tem taxa)":" ✅ grátis"):"")+"\n"+it.d+(it.u?"\n"+it.u:"")+"\n"});
+ t+="\nPode mandar foto ou PDF por aqui mesmo. Qualquer dúvida, estou à disposição.\n\nSérgio Costa – Corretor de Imóveis\nCRECI-SP 294791-F";
+ return t;
 }
 
 function printHead(){
@@ -558,6 +1025,43 @@ function printHead(){
 FREE.forEach(i=>$("hubFree").appendChild(hubBtn(i)));
 PAID.forEach(i=>$("hubPaid").appendChild(hubBtn(i)));
 load();$("cpf").value=maskCPF($("cpf").value);calc();renderAll();renderSalvas();cjRender();
+const CU_ITENS=[
+ {t:"Matrícula atualizada do imóvel (cartório)",v:90},
+ {t:"Matrícula do imóvel do fiador (cartório)",v:90},
+ {t:"Consulta de crédito Serasa/SPC – locatário/comprador",v:30},
+ {t:"Consulta de crédito Serasa/SPC – fiador",v:30},
+ {t:"Certidão de protesto (cartório)",v:40},
+ {t:"Consulta Assertiva / Procob",v:25},
+ {t:"Outra despesa",v:0}
+];
+function cuFix(){st.cu=st.cu||{};CU_ITENS.forEach((x,i)=>{st.cu[i]=st.cu[i]||{on:false,v:x.v}})}
+function cuSel(){cuFix();return CU_ITENS.map((x,i)=>({t:x.t,on:st.cu[i].on,v:+st.cu[i].v||0})).filter(x=>x.on&&x.v>0)}
+function cuSoma(){return cuSel().reduce((a,x)=>a+x.v,0)}
+function cuRender(){
+ cuFix();const L=$("cuLista");L.innerHTML="";
+ CU_ITENS.forEach((x,i)=>{const c=st.cu[i];
+  const r=document.createElement("div");r.className="cji";
+  r.innerHTML='<input type="checkbox"'+(c.on?" checked":"")+'><span></span><input type="number" min="0" step="1" style="width:90px;height:auto;padding:6px" aria-label="valor">';
+  r.querySelector("span").textContent=x.t;
+  const [ck,vl]=r.querySelectorAll("input");vl.value=c.v;
+  ck.onchange=e=>{c.on=e.target.checked;cuTot();save()};
+  vl.oninput=e=>{c.v=e.target.value;cuTot();save()};
+  L.appendChild(r)});
+ cuTot();
+}
+function cuTot(){$("cuTotal").textContent=brl(cuSoma())}
+function cuTexto(){const n=($("cu_nome").value||"").trim().split(" ")[0],v=$("cu_tipo").value==="ven";
+ const sel=cuSel();
+ if(sel.length){
+  return "Olá"+(n?", "+n:"")+"! Tudo bem?\n\nPara a segurança do seu negócio, faço a análise completa "+(v?"da documentação da venda":"do interessado e do fiador")+".\n\n✅ As consultas grátis (Receita, protestos, processos na Justiça) já estão incluídas no meu serviço, sem custo para você.\n\n💰 Consultas pagas necessárias:\n"+sel.map(x=>"• "+x.t+": "+brl(x.v)).join("\n")+"\n\n*Total: "+brl(cuSoma())+"*\n\n"+(v?"Esses custos são do vendedor.":"Pela Lei do Inquilinato (art. 22, VII), esses custos são do locador.")+" Os valores podem variar um pouco; passo os recibos. Posso seguir?\n\nSérgio Costa – Corretor de Imóveis\nCRECI-SP 294791-F";
+ }
+ return "Olá"+(n?", "+n:"")+"! Tudo bem?\n\nPara a segurança do seu negócio, faço a análise completa "+(v?"da documentação da venda":"do interessado e do fiador")+".\n\n✅ As consultas grátis (Receita, protestos, processos na Justiça) já estão incluídas no meu serviço, sem custo para você.\n\n💰 Algumas certidões e consultas são cobradas pelos cartórios e empresas de crédito, por exemplo:\n• Matrícula atualizada do imóvel (cartório): cerca de R$ 60 a R$ 100\n"+(v?"• Outras certidões do cartório, se precisar\n":"• Consulta de crédito (Serasa/SPC), se precisar\n")+"\n"+(v?"Esses custos são do vendedor.":"Pela Lei do Inquilinato (art. 22, VII), esses custos são do locador.")+" Só faço as pagas com o seu OK e passo os recibos.\n\nPosso seguir?\n\nSérgio Costa – Corretor de Imóveis\nCRECI-SP 294791-F"}
+cuRender();
+const CLAUS="DAS DESPESAS COM CERTIDÕES E CONSULTAS: As despesas com certidões, matrícula atualizada do imóvel e consultas cadastrais pagas, necessárias à análise deste negócio, correrão por conta do(a) PROPRIETÁRIO(A), que reembolsará o corretor mediante a apresentação dos comprovantes, autorizando desde já o desconto desses valores do primeiro repasse ou da comissão a receber.";
+$("cuZap").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent(cuTexto()),"_blank","noopener");
+$("cuClaus").onclick=()=>{try{navigator.clipboard.writeText(CLAUS);toast("Cláusula copiada. Cole no contrato.")}catch(e){toast("Não deu para copiar.")}};
+$("cjZap").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent(cjTexto()),"_blank","noopener");
+$("cjCopiar").onclick=()=>{try{navigator.clipboard.writeText(cjTexto());toast("Lista copiada. Cole no WhatsApp.")}catch(e){toast("Não deu para copiar.")}};
 [["cj_nome","nome"],["cj_doc","doc"],["cj_obs","obs"]].forEach(([id,f])=>$(id).addEventListener("input",e=>{cjFix();st.cj[st.cjp][f]=e.target.value;save()}));
 document.querySelectorAll("#quem button").forEach(b=>b.onclick=()=>{st.quem=b.dataset.q;renderAll();save();toast(b.dataset.q==="fia"?"Agora os botões copiam os dados do FIADOR.":b.dataset.q==="emp"?"Agora os botões copiam o CNPJ.":"Agora os botões copiam os dados do LOCATÁRIO.")});
 $("f_cpf").addEventListener("input",e=>{e.target.value=maskCPF(e.target.value);const v=e.target.value.replace(/\D/g,"");
@@ -581,7 +1085,7 @@ $("sera").onclick=()=>window.open("https://www.serasa.com.br/","_blank","noopene
 $("bv").onclick=()=>window.open("https://www.consumidorpositivo.com.br/","_blank","noopener");
 $("cls").onclick=()=>$("dlg").close();
 $("print").onclick=()=>{printHead();window.print()};
-$("clear").onclick=()=>{if(confirm("Começar nova ficha? A ficha atual fica guardada na lista.")){guardar(true);F.filter(f=>f!=="aval").forEach(f=>$(f).value="");st={res:{},docs:{},resF:{},docsF:{},quem:"loc"};cjRender();$("cpfErr").textContent="";$("fcpfErr").textContent="";calc();renderAll();save()}};
+$("clear").onclick=()=>{if(confirm("Começar nova ficha? A ficha atual fica guardada na lista.")){guardar(true);F.filter(f=>f!=="aval").forEach(f=>$(f).value="");st={res:{},docs:{},resF:{},docsF:{},quem:"loc"};cjRender();cuRender();$("cpfErr").textContent="";$("fcpfErr").textContent="";calc();renderAll();save()}};
 })();
 </script>
 <script src="protecao-dados.js" defer></script>
