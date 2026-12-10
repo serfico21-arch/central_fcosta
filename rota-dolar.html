@@ -49,6 +49,7 @@ input[type=text],input[type=tel],select,textarea{width:100%;padding:11px;border-
  <button class="b s" data-a="clientes">👥 Meus clientes</button>
  <button class="b s" data-a="msgs">💬 Mensagens prontas</button>
  <button class="b s" data-a="conta">🧮 Quanto posso ganhar</button>
+ <button class="b s" data-a="glossario">📖 Palavras difíceis</button>
 </div>
 
 <!-- ============ PASSO A PASSO ============ -->
@@ -75,6 +76,7 @@ input[type=text],input[type=tel],select,textarea{width:100%;padding:11px;border-
    <li>Fábrica de Dólares — falta</li>
    <li>Dólar com Vídeo Review (YouTube) — falta</li>
    <li>Copywriting com I.A., Facebook Ads, Google Ads — falta (você já usa parecido nos imóveis!)</li>
+   <li>Anúncios de e-book em espanhol (vídeos curtos de petiscos) — <b>material recebido</b>: são exemplos de anúncio para vender um e-book na América Latina. Falta ver a aula que explica.</li>
   </ul>
  </div>
 </section>
@@ -121,6 +123,16 @@ input[type=text],input[type=tel],select,textarea{width:100%;padding:11px;border-
   <p style="font-size:13px;color:var(--mu);margin-top:8px">Os números já preenchidos são só exemplo. Troque pelos seus. A comissão real aparece no painel de afiliados do Wix.</p>
  </div>
  <div class="c" id="k_res"></div>
+</section>
+
+<!-- ============ GLOSSÁRIO (palavras próprias) ============ -->
+<section id="glossario" hidden>
+ <div class="c">
+  <h2>📖 Palavras difíceis do curso, em português simples</h2>
+  <label for="g_q">Procurar uma palavra</label>
+  <input type="text" id="g_q" placeholder="Ex.: lead, CTR, afiliado">
+ </div>
+ <div id="g_lista"></div>
 </section>
 
 <p class="v" style="font-size:13px">Seu progresso e seus clientes ficam salvos e vão para a nuvem da Central.</p>
@@ -211,11 +223,63 @@ function conta(){
 }
 ['k_cli','k_cob','k_com','k_dol','k_gas'].forEach(function(i){$(i).oninput=conta});
 
+/* ---------- GLOSSÁRIO ---------- */
+var GLOS=[
+ ['Básico','Lead','Pessoa que mostrou interesse. 🏠 Como o cliente que pediu informação do imóvel.'],
+ ['Básico','Landing page','Página feita só para uma coisa: a pessoa deixar o contato ou comprar.'],
+ ['Básico','Funil de vendas','O caminho da pessoa: não te conhece → se interessa → compra. 🏠 Contato → visita → proposta → fechamento.'],
+ ['Básico','Conversão','Quando a pessoa faz o que você queria (comprou, mandou mensagem, se cadastrou).'],
+ ['Básico','Taxa de conversão','De cada 100 pessoas, quantas fizeram a ação. Ex.: 3 de 100 = 3%.'],
+ ['Básico','Copy','O texto que convence a comprar. 🏠 O texto do anúncio do imóvel.'],
+ ['Básico','CTA','O botão ou frase que chama para agir: "Chame no WhatsApp", "Compre agora".'],
+ ['Básico','Teste A/B','Fazer 2 versões do anúncio e ver qual dá mais resultado.'],
+ ['Básico','VSL','Vídeo que explica o produto e convence a comprar.'],
+ ['Venda','Oferta','O pacote: produto + bônus + preço + garantia.'],
+ ['Venda','Upsell','Depois da compra, oferecer algo mais caro ou melhor.'],
+ ['Venda','Downsell','Se a pessoa não quis, oferecer algo mais barato.'],
+ ['Venda','Order bump','Um extra baratinho oferecido na hora de pagar.'],
+ ['Venda','Ticket médio','Quanto cada cliente gasta, em média.'],
+ ['Anúncios','Tráfego pago','Visitas que vêm de anúncio pago (Facebook, Google, TikTok).'],
+ ['Anúncios','Tráfego orgânico','Visitas que vêm de graça (Google, redes sociais, indicação).'],
+ ['Anúncios','CPC','Quanto você paga cada vez que alguém clica no anúncio.'],
+ ['Anúncios','CPM','Quanto você paga para o anúncio aparecer 1.000 vezes.'],
+ ['Anúncios','CTR','De cada 100 que viram o anúncio, quantos clicaram.'],
+ ['Anúncios','CPA','Quanto gastou de anúncio para conseguir 1 venda ou 1 contato.'],
+ ['Anúncios','ROAS','Quanto voltou de dinheiro para cada R$ 1 gasto em anúncio. Ex.: ROAS 3 = gastou 1, voltou 3.'],
+ ['Anúncios','ROI','Se o dinheiro investido deu lucro ou prejuízo.'],
+ ['Anúncios','Pixel','Um código no site que conta quem visitou e quem comprou, para o anúncio aprender.'],
+ ['Anúncios','Remarketing','Mostrar anúncio de novo para quem já visitou ou se interessou.'],
+ ['Anúncios','Criativo','A imagem ou o vídeo do anúncio.'],
+ ['Estratégia','Avatar / Persona','O retrato do cliente ideal: quem é, o que quer, o que teme.'],
+ ['Estratégia','Posicionamento','Como você quer ser visto. 🏠 "O corretor de confiança da Zona Leste".'],
+ ['Estratégia','Validação','Testar com pouco dinheiro se vende, antes de gastar muito.'],
+ ['Estratégia','Escala','Quando já funciona, aumentar o investimento para vender mais.'],
+ ['Produtos','Infoproduto','Produto digital: curso, e-book, mentoria.'],
+ ['Produtos','Low ticket / High ticket','Produto barato (até uns R$ 97) / produto caro (acima de uns R$ 2.000).'],
+ ['Produtos','PLR','Produto pronto que você pode revender com o seu nome (se a licença deixar).'],
+ ['Afiliados','Afiliado','Quem vende o produto de outra pessoa e ganha comissão. 🏠 Igual parceria entre corretores.'],
+ ['Afiliados','Produtor','Quem criou o produto.'],
+ ['Afiliados','Link de afiliado','O seu link especial. A venda feita por ele é contada para você.'],
+ ['Afiliados','Comissão','A sua parte em cada venda.'],
+ ['Ferramentas','Automação','Mensagens e tarefas que acontecem sozinhas (e-mail, WhatsApp).'],
+ ['Ferramentas','CRM','Lista organizada dos clientes e de cada conversa. 🏠 Como o Follow-up de Clientes da Central.'],
+ ['Ferramentas','KPI','O número principal que você acompanha. Ex.: vendas no mês.'],
+ ['Ferramentas','SEO','Deixar o site bem feito para aparecer no Google sem pagar.'],
+ ['Ferramentas','Domínio','O endereço do site: www.nome.com.br.']
+];
+function semAc(t){return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
+function pintaGlos(){var q=semAc($('g_q').value.trim()),h='',ult='';
+ GLOS.filter(function(g){return !q||semAc(g[1]+' '+g[2]).indexOf(q)>-1}).forEach(function(g){
+  if(g[0]!==ult){if(ult)h+='</div>';h+='<div class="c"><h2>'+E(g[0])+'</h2>';ult=g[0]}
+  h+='<p style="padding:8px 0;border-top:1px solid var(--line)"><b>'+E(g[1])+'</b><br><span style="color:var(--mu);font-size:16px">'+E(g[2])+'</span></p>'});
+ $('g_lista').innerHTML=h?h+'</div>':'<p class="v">Não achei essa palavra. Pergunte ao Claude.</p>'}
+$('g_q').oninput=pintaGlos;
+
 /* ---------- ABAS ---------- */
-function aba(a){['passos','clientes','msgs','conta'].forEach(function(s){$(s).hidden=s!==a});
+function aba(a){['passos','clientes','msgs','conta','glossario'].forEach(function(s){$(s).hidden=s!==a});
  document.querySelectorAll('.abas button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-a')===a)});S.aba=a;gr()}
 document.querySelector('.abas').addEventListener('click',function(e){var a=e.target.getAttribute('data-a');if(a)aba(a)});
 
-pintaPassos();pintaCli();pintaMsgs();conta();aba(S.aba||'passos');
+pintaPassos();pintaCli();pintaMsgs();conta();pintaGlos();aba(S.aba||'passos');
 </script>
 </body></html>
