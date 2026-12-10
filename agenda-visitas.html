@@ -463,7 +463,14 @@ function visLink(){
     document.body.appendChild(d); setTimeout(function(){d.remove()},7000);
   }catch(e){}
 }
-document.addEventListener("DOMContentLoaded",function(){visLink();renderizarVisitas();});
+/* (10/12/2026, v85) Tira cópias repetidas IGUAIS (mesmo cliente, dia, hora e imóvel). Fica 1. */
+function semRepetidas(){
+  try{var vs=JSON.parse(localStorage.getItem("fcosta_visitas")||"[]"),vist={},fica=[];
+    vs.forEach(function(v){if(!v){return}var k=[String(v.cliente||"").trim().toLowerCase(),v.data,v.hora||"",String(v.imovel||"").trim().toLowerCase()].join("|");if(vist[k])return;vist[k]=1;fica.push(v)});
+    if(fica.length<vs.length)localStorage.setItem("fcosta_visitas",JSON.stringify(fica));
+  }catch(e){}
+}
+document.addEventListener("DOMContentLoaded",function(){semRepetidas();visLink();renderizarVisitas();});
 </script>
 
 <!-- fc-voltar-painel -->
