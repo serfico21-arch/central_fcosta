@@ -96,6 +96,7 @@ button{cursor:pointer}
 <div class="wrap">
   <div class="tabs"><button id="tb-mes" class="on" onclick="setV('mes')">Mês</button><button id="tb-lista" onclick="setV('lista')">Próximos</button></div>
   <div class="chips" id="chips"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px;font-size:.85rem"><a href="agenda-visitas.html" style="padding:8px 12px;border-radius:10px;background:#fff;box-shadow:var(--shadow);text-decoration:none;color:inherit;font-weight:700">🏠 Visitas</a><a href="followup-leads.html" style="padding:8px 12px;border-radius:10px;background:#fff;box-shadow:var(--shadow);text-decoration:none;color:inherit;font-weight:700">📞 Retornos</a><a href="aniversarios.html" style="padding:8px 12px;border-radius:10px;background:#fff;box-shadow:var(--shadow);text-decoration:none;color:inherit;font-weight:700">🎂 Aniversários</a><a href="notas.html" style="padding:8px 12px;border-radius:10px;background:#fff;box-shadow:var(--shadow);text-decoration:none;color:inherit;font-weight:700">📝 Bloco de Notas</a></div>
   <div id="v-mes">
     <div class="cal"><div class="dow" id="dow"></div><div class="grid" id="grid"></div></div>
     <div class="sec"><h2 id="dtit"></h2><span id="dcnt"></span></div>
@@ -108,7 +109,7 @@ button{cursor:pointer}
 <div class="ov" id="ov" onclick="if(event.target===this)fechar()">
  <div class="sheet">
   <h3 id="mh">Novo evento</h3>
-  <div class="f"><label>Título</label><input id="m-t" placeholder="Ex.: Visita ao apartamento"/></div>
+  <div class="f"><label>Título</label><input id="m-t" placeholder="Ex.: Visita ao apartamento, ou um lembrete"/></div>
   <div class="two">
    <div class="f"><label>Data</label><input type="date" id="m-di"/></div>
    <div class="f"><label>Categoria</label><select id="m-cat"></select></div>
@@ -117,6 +118,7 @@ button{cursor:pointer}
    <div class="f"><label>Início</label><input type="time" id="m-hi"/></div>
    <div class="f"><label>Fim</label><input type="time" id="m-hf"/></div>
   </div>
+  <div class="f"><label>Avisar no sino 🔔</label><select id="m-av"><option value="0">Só no dia</option><option value="15">15 min antes</option><option value="30">30 min antes</option><option value="60" selected>1 hora antes</option><option value="120">2 horas antes</option><option value="1440">1 dia antes</option></select></div>
   <div class="f"><label>Local</label><input id="m-loc" placeholder="Endereço ou local"/></div>
   <div class="f"><label>Anotações</label><textarea id="m-nota" rows="3" placeholder="Cliente, telefone, valor…"></textarea></div>
   <div class="f"><label>Cor (opcional)</label><div class="cores" id="cores"></div></div>
@@ -125,7 +127,7 @@ button{cursor:pointer}
 </div>
 
 <script>
-const CATS={visita:{n:"Visita",c:"#2563EB"},reuniao:{n:"Reunião",c:"#8B5CF6"},proposta:{n:"Proposta",c:"#F59E0B"},assinatura:{n:"Assinatura",c:"#10B981"},vistoria:{n:"Vistoria",c:"#EF4444"},pessoal:{n:"Pessoal",c:"#0EA5E9"},outro:{n:"Outro",c:"#6B7280"}};
+const CATS={visita:{n:"Visita",c:"#2563EB"},reuniao:{n:"Reunião",c:"#8B5CF6"},proposta:{n:"Proposta",c:"#F59E0B"},assinatura:{n:"Assinatura",c:"#10B981"},vistoria:{n:"Vistoria",c:"#EF4444"},pessoal:{n:"Pessoal",c:"#0EA5E9"},lembrete:{n:"Lembrete / Nota",c:"#DB2777"},outro:{n:"Outro",c:"#6B7280"},_ext:{n:"Outras agendas",c:"#475569"}};
 const CORES=["#EF4444","#F97316","#EAB308","#22C55E","#10B981","#3B82F6","#6366F1","#8B5CF6","#EC4899","#14B8A6"];
 const MES=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
 const DC=["D","S","T","Q","Q","S","S"],DL=["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
@@ -137,10 +139,29 @@ const hoje=new Date();hoje.setHours(0,0,0,0);
 let evs=[],ref=new Date(hoje.getFullYear(),hoje.getMonth(),1),sel=ds(hoje),view="mes",filt=new Set(Object.keys(CATS)),cur=null,curCor=null;
 try{evs=JSON.parse(localStorage.getItem("fcosta-ag2")||"[]")}catch(e){}
 function save(){try{localStorage.setItem("fcosta-ag2",JSON.stringify(evs))}catch(e){}}
-function vis(){return evs.filter(e=>filt.has(e.cat)||!CATS[e.cat])}
+/* (10/12/2026, v84) AGENDA FCOSTA: junta aqui o que está nas outras agendas da Central (só mostra, não mexe nelas).
+   Tocar num item de outra agenda abre a página de onde ele veio. */
+function lerJ(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function externos(){
+  const r=[];
+  (Array.isArray(lerJ("fcosta_visitas",[]))?lerJ("fcosta_visitas",[]):[]).forEach((v,i)=>{if(v&&v.data)r.push({id:"xv"+i,tit:"🏠 "+(v.cliente||"Visita")+(v.imovel?" — "+v.imovel:""),di:v.data,hi:v.hora||"",nota:v.obs||"",cat:"_ext",src:"Agenda de Visitas",href:"agenda-visitas.html"})});
+  const fu=lerJ("fcosta_followup_v1",null),cs=fu&&Array.isArray(fu.c)?fu.c:[];
+  cs.forEach(c=>{if(!c||c.del)return;
+    if(c.visita)r.push({id:"xf"+c.id,tit:"🏠 Visita: "+(c.nome||""),di:String(c.visita).slice(0,10),hi:String(c.visita).slice(11,16),cat:"_ext",src:"Follow-up",href:"followup-leads.html"});
+    if(c.ret&&c.etapa!=="Fechado"&&c.etapa!=="Desistiu")r.push({id:"xr"+c.id,tit:"📞 Retornar: "+(c.nome||""),di:String(c.ret).slice(0,10),hi:"",cat:"_ext",src:"Follow-up",href:"followup-leads.html"})});
+  const an=lerJ("fc_aniv",[]),y=ref.getFullYear();
+  (Array.isArray(an)?an:[]).forEach((o,i)=>{if(!o||!o.nasc||String(o.nasc).length<10)return;const md=String(o.nasc).slice(5,10);
+    [y-1,y,y+1].forEach(a=>r.push({id:"xa"+i+"_"+a,tit:"🎂 "+o.nome,di:a+"-"+md,hi:"",cat:"_ext",src:"Aniversários",href:"aniversarios.html"}))});
+  return r;
+}
+const norm=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+/* repetido = mesmo dia e mesma hora, ou mesmo dia e mesmo nome */
+function repetidos(lst){const m={},rep=new Set();lst.forEach(e=>{if(e.src==="Aniversários")return;[e.hi?e.di+"|h"+e.hi:"",e.di+"|t"+norm(e.tit.replace(/^\S+\s/,"")).slice(0,25)].filter(Boolean).forEach(k=>{(m[k]=m[k]||[]).push(e.id)})});Object.values(m).forEach(a=>{if(a.length>1)a.forEach(i=>rep.add(i))});return rep}
+let REP=new Set();
+function vis(){const t=evs.concat(externos());REP=repetidos(t);return t.filter(e=>filt.has(e.cat)||!CATS[e.cat])}
 function ordena(a){return a.sort((x,y)=>x.di.localeCompare(y.di)||(x.hi||"").localeCompare(y.hi||""))}
 function render(){
-  $("tt").firstChild.nodeValue=view==="mes"?MES[ref.getMonth()]:"Próximos eventos";
+  $("tt").firstChild.nodeValue=view==="mes"?"Agenda FCosta · "+MES[ref.getMonth()]:"Agenda FCosta · Próximos";
   $("ts").textContent=view==="mes"?ref.getFullYear():"A partir de hoje";
   $("v-mes").style.display=view==="mes"?"block":"none";$("v-lista").style.display=view==="lista"?"block":"none";
   $("tb-mes").classList.toggle("on",view==="mes");$("tb-lista").classList.toggle("on",view==="lista");
@@ -165,7 +186,7 @@ function pick(s){sel=s;const d=pd(s);if(d.getMonth()!==ref.getMonth())ref=new Da
 function card(e,comData){
   const hr=e.hi?e.hi+(e.hf?`<small>${e.hf}</small>`:""):"Dia<small>todo</small>";
   const ex=[e.loc?"📍 "+esc(e.loc):"",e.nota?esc(e.nota):""].filter(Boolean).join("<br>");
-  return `<button class="ev" style="border-left-color:${cor(e)}" onclick="edit('${e.id}')"><div class="h">${hr}</div><div class="t">${esc(e.tit)}${(comData?`<small>${pd(e.di).getDate()}/${p2(pd(e.di).getMonth()+1)} · ${(CATS[e.cat]||{}).n||""}</small>`:"")}${ex?`<small>${ex}</small>`:""}</div></button>`}
+  return `<button class="ev" style="border-left-color:${cor(e)}" onclick="${e.href?`location.href='${e.href}'`:`edit('${e.id}')`}"><div class="h">${hr}</div><div class="t">${REP.has(e.id)?'<span style="color:#DC2626">⚠️ Repetido? </span>':''}${esc(e.tit)}${e.src?`<small>📂 ${esc(e.src)} — toque para abrir</small>`:""}${e.av>0&&e.hi?`<small>🔔 avisa ${e.av>=1440?"1 dia":e.av>=60?(e.av/60)+"h":e.av+" min"} antes</small>`:""}${(comData?`<small>${pd(e.di).getDate()}/${p2(pd(e.di).getMonth()+1)} · ${(CATS[e.cat]||{}).n||""}</small>`:"")}${ex?`<small>${ex}</small>`:""}</div></button>`}
 function dia(){
   const d=pd(sel),es=ordena(vis().filter(e=>e.di===sel));
   $("dtit").textContent=(sel===ds(hoje)?"Hoje · ":"")+DL[d.getDay()]+", "+d.getDate()+" de "+MES[d.getMonth()].toLowerCase();
@@ -173,19 +194,19 @@ function dia(){
   $("dlist").innerHTML=es.length?es.map(e=>card(e)).join(""):`<div class="vazio">Nada marcado neste dia.<br>Toque no <b>+</b> para adicionar.</div>`;
 }
 function lista(){
-  const es=ordena(vis().filter(e=>e.di>=ds(hoje))),box=$("v-lista");let h="",ult="";
+  const lim=ds(new Date(hoje.getTime()+60*864e5)),es=ordena(vis().filter(e=>e.di>=ds(hoje)&&(!e.src||e.di<=lim))),box=$("v-lista");let h="",ult="";
   es.forEach(e=>{if(e.di!==ult){ult=e.di;const d=pd(e.di);h+=`<div class="dh">${e.di===ds(hoje)?"Hoje":DL[d.getDay()]} · ${d.getDate()} de ${MES[d.getMonth()].toLowerCase()}</div>`}h+=card(e,0)});
   box.innerHTML=h||`<div class="vazio">Nenhum evento próximo.</div>`;
 }
 function novo(){abrir(null,view==="mes"?sel:ds(hoje))}
-function edit(id){abrir(evs.find(e=>e.id===id))}
+function edit(id){const e=evs.find(e=>e.id===id);if(e)abrir(e)}
 function abrir(e,di){
   cur=e||null;curCor=e?e.cor||null:null;
   $("mh").textContent=e?"Editar evento":"Novo evento";
   $("m-cat").innerHTML=Object.entries(CATS).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join("");
   $("m-t").value=e?e.tit:"";$("m-di").value=e?e.di:di;$("m-hi").value=e?e.hi||"":"";$("m-hf").value=e?e.hf||"":"";
   $("m-cat").value=e?e.cat:"visita";$("m-loc").value=e?e.loc||"":"";$("m-nota").value=e?e.nota||"":"";
-  $("m-del").style.display=e?"block":"none";cores();$("ov").classList.add("on");
+  $("m-av").value=e&&e.av!=null?String(e.av):"60";$("m-del").style.display=e?"block":"none";cores();$("ov").classList.add("on");
   if(!e)setTimeout(()=>$("m-t").focus(),150);
 }
 function cores(){$("cores").innerHTML=CORES.map(c=>`<button class="cb ${c===curCor?"on":""}" style="background:${c}" onclick="curCor=curCor==='${c}'?null:'${c}';cores()"></button>`).join("")}
@@ -194,13 +215,17 @@ function salvar(){
   const t=$("m-t").value.trim(),di=$("m-di").value;
   if(!t){alert("Informe o título.");return}if(!di){alert("Informe a data.");return}
   let hi=$("m-hi").value,hf=$("m-hf").value;
-  const o={tit:t,di,df:di,hi,hf,cat:$("m-cat").value,loc:$("m-loc").value.trim(),nota:$("m-nota").value.trim(),cor:curCor};
+  const o={tit:t,di,df:di,hi,hf,cat:$("m-cat").value,loc:$("m-loc").value.trim(),nota:$("m-nota").value.trim(),cor:curCor,av:+$("m-av").value||0};
+  /* evita duplicidade: procura em TODAS as agendas o mesmo dia+hora ou o mesmo nome no dia */
+  const iguais=evs.concat(externos()).filter(x=>(!cur||x.id!==cur.id)&&x.di===di&&x.src!=="Aniversários"&&((hi&&x.hi===hi)||norm(x.tit.replace(/^\S+\s/,"")).slice(0,25)===norm(t).slice(0,25)));
+  if(iguais.length&&!confirm("⚠️ Já tem neste dia:\n\n"+iguais.map(x=>"• "+(x.hi?x.hi+" ":"")+x.tit+(x.src?" ("+x.src+")":"")).join("\n")+"\n\nSalvar mesmo assim?"))return;
   if(cur)evs=evs.map(e=>e.id===cur.id?{...o,id:e.id}:e);else evs.push({...o,id:String(Date.now())});
   save();sel=di;const d=pd(di);ref=new Date(d.getFullYear(),d.getMonth(),1);fechar();render();
 }
 function excluir(){if(cur&&confirm("Excluir este evento?")){evs=evs.filter(e=>e.id!==cur.id);save();fechar();render()}}
 render();
 </script>
+<script src="avisos-som.js?v=84"></script>
 <!-- fc-voltar-painel -->
 <style>#fc-voltar-painel{position:fixed!important;left:12px!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;z-index:2147483000!important;display:inline-flex!important;align-items:center!important;gap:8px!important;min-height:46px!important;padding:0 20px!important;border-radius:999px!important;background:#22d3ee!important;color:#06101c!important;border:2px solid #06101c!important;font:800 16px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!important;text-decoration:none!important;box-shadow:0 6px 20px rgba(0,0,0,.45)!important;-webkit-tap-highlight-color:transparent}#fc-voltar-painel:active{transform:scale(.96)}@media print{#fc-voltar-painel{display:none!important}}</style>
 <a id="fc-voltar-painel" href="index.html" aria-label="Voltar para o painel">&#8592; Voltar ao painel</a>
