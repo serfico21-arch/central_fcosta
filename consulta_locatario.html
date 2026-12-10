@@ -193,6 +193,7 @@ dialog::backdrop{background:rgba(10,20,40,.5)}
  <div class="row no-print">
   <button class="btn" id="print">🖨️ Imprimir / Salvar em PDF</button>
   <button class="btn" id="guardar" style="background:var(--ok)">💾 Guardar esta ficha</button>
+  <button class="btn sec" id="zap">📲 Mandar resultado no WhatsApp</button>
   <button class="btn sec" id="clear">Nova ficha</button>
  </div>
 </section>
@@ -208,6 +209,7 @@ dialog::backdrop{background:rgba(10,20,40,.5)}
  <p class="note" id="cjDica" style="margin-top:10px"></p>
  <div class="note" id="cjProg"></div>
  <div id="cjLista"></div>
+ <p class="note" style="margin-top:10px">📂 Lista completa de documentos por tipo de negócio: <a href="documentacao-imoveis.html">Documentação Imobiliária</a> · <a href="documentos-compra-imovel.html">Documentos para Comprar Imóvel</a></p>
  <div style="margin-top:10px"><label for="cj_obs">Anotações sobre esta pessoa / imóvel</label><textarea id="cj_obs" rows="3" placeholder="Ex.: consta 1 protesto de R$ 800 — pedir carta de anuência"></textarea></div>
 </section>
 
@@ -564,6 +566,13 @@ $("cnpj").addEventListener("input",e=>{e.target.value=maskCNPJ(e.target.value);s
 $("f_renda").addEventListener("input",e=>{maskMoney(e.target);renderAll();save()});
 ["tel","f_nome","f_civil"].forEach(id=>{$(id).addEventListener("input",()=>{renderAll();save()});$(id).addEventListener("change",()=>{renderAll();save()})});
 $("guardar").onclick=()=>guardar(false);
+$("zap").onclick=()=>{const r=renderResult();const t="*Análise de locatário*\nCandidato: "+($("nome").value||"-")+"\nResultado: "+r.title+"\nRenda: "+($("renda").value||"-")+" | Aluguel: "+($("aluguel").value||"-")+"\n"+$("pct").textContent+(temF()?"\nFiador: "+$("f_nome").value:"")+"\n\nSérgio Costa – CRECI-SP 294791-F";window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank","noopener")};
+/* Traz as fichas da antiga "Análise de Cadastro" (fc_fichas) para a lista — não apaga nada */
+(function(){try{const V=JSON.parse(localStorage.getItem("fc_fichas")||"[]");if(!V.length)return;
+ const J=JSON.parse(localStorage.getItem("cl_import_fc_fichas_ids")||"[]");
+ const L=lista();V.forEach(f=>{const id=String(f.id||f.nome);if(!f.nome||J.includes(id))return;J.push(id);
+  L.push({nome:f.nome,cpf:f.cpf||"",tel:f.tel||"",renda:f.renda||"",aluguel:f.alug||"",obs:["Profissão: "+(f.prof||"-"),"Imóvel: "+(f.imov||"-"),"Condomínio: "+(f.cond||"-"),"Garantia: "+(f.gar||"-"),"Análise antiga: "+(f.tit||"")+" "+(f.pts||"")+"/100"].join("\n"),aval:"Sérgio Costa – CRECI-SP 294791-F",st:{res:{},docs:{}},quando:f.data||"",res:"(veio da Análise de Cadastro)"})});
+ localStorage.setItem(KL,JSON.stringify(L));localStorage.setItem("cl_import_fc_fichas_ids",JSON.stringify(J));renderSalvas()}catch(e){}})();
 $("cpf").addEventListener("input",e=>{e.target.value=maskCPF(e.target.value);const v=e.target.value.replace(/\D/g,"");
  $("cpfErr").textContent=v.length===11&&!validCPF(v)?"CPF inválido (dígitos verificadores não conferem)":"";renderAll();save()});
 ["renda","aluguel"].forEach(id=>$(id).addEventListener("input",e=>{maskMoney(e.target);calc();renderAll();save()}));
