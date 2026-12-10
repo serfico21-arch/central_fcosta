@@ -544,5 +544,6 @@ function listaDocs(q){
 function certidoes(){var t=get(cur);document.getElementById("cern").textContent=t.nome;document.getElementById("cerc").textContent=t.cpf?"CPF "+t.cpf:"CPF não cadastrado (use Editar)";cerdlg.showModal()}
 function copiarCpf(){var t=get(cur);if(!t.cpf){alert("Cadastre o CPF do locatário em Editar.");return}try{navigator.clipboard.writeText(t.cpf).then(function(){alert("CPF copiado.")},function(){alert("Não consegui copiar. Selecione o CPF na tela e copie.")})}catch(e){alert("Não consegui copiar. Selecione o CPF na tela e copie.")}}
 </script>
+<script src="juntar.js" defer></script>
 </body>
 </html>

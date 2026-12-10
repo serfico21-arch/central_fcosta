@@ -15,4 +15,5 @@ var p='Você é redator de um corretor de imóveis brasileiro (Sérgio Costa, CR
 modelo().then(function(m){return J('https://generativelanguage.googleapis.com/v1beta/'+m+':generateContent?key='+K,{method:'POST',body:JSON.stringify({contents:[{parts:[{text:p}]}]})})}).then(function(j){var x=j.candidates&&j.candidates[0]&&j.candidates[0].content.parts.map(function(a){return a.text}).join('');if(!x)throw new Error((j.error&&j.error.message)||'sem resposta');
 $('m').textContent='';$('b').hidden=false;$('o').textContent=x;$('wa').href='https://wa.me/?text='+encodeURIComponent(x)}).catch(function(e){$('m').textContent='Não gerou: '+e.message})};
 $('cp').onclick=function(){navigator.clipboard.writeText($('o').textContent);this.textContent='Copiado ✔'};
-</script></body></html>
+</script><script src="juntar.js" defer></script>
+</body></html>

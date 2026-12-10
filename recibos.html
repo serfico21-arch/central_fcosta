@@ -249,4 +249,5 @@ if(!i){i={id:"i"+Date.now(),nome:o.nome||"(sem nome)",cpf:o.cpf||"",tel:"",end:o
 var r={id:"r"+Date.now()+"_lk",inq:i.id,num:String(o.num||prox()),ref:o.ref||"",data:o.data||hojeISO(),aluguel:+o.aluguel||0,cond:+o.cond||0,iptu:+o.iptu||0,agua:+o.agua||0,outros:+o.outros||0,multa:0,juros:0,corr:0,total:+tt.toFixed(2),forma:o.forma||"",obs:o.obs||""};
 D.rec.push(r);sv();lst();ab(i.id);ver(r.id);alert("Recibo guardado! ✅")}
 setTimeout(recLink,300);window.addEventListener("hashchange",recLink);
-</script></body></html>
+</script><script src="juntar.js" defer></script>
+</body></html>
