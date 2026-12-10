@@ -9,7 +9,7 @@
 (function () {
   var GRUPOS = [
     { n: 'Locação', p: [['recibos.html', '🧾 Recibos e Inquilinos'], ['alugueis.html', '🏠 Controle de Aluguéis']] },
-    { n: 'Clientes', p: [['followup-leads.html', '📋 Follow-up'], ['gestor-leads.html', '👥 Leads'], ['agenda-visitas.html', '📅 Visitas'], ['central-fcosta.html', '🗂️ Clientes e Imóveis']] },
+    { n: 'Clientes', p: [['followup-leads.html', '📋 Follow-up'], ['gestor-leads.html', '👥 Leads'], ['central-fcosta.html', '🗂️ Clientes e Imóveis']] },
     { n: 'Financiamento', p: [['simulador-financiamento-fcosta.html', '🏦 Simulador MCMV x SBPE'], ['financiamento-sac.html', '📉 SAC rápido']] },
     { n: 'Voz', p: [['texto-em-voz.html', '🔊 Texto em Voz'], ['narrador-google.html', '🎙️ Narrador Google']] },
     { n: 'Anúncio', p: [['descricao-imovel.html', '📝 Descrição do Imóvel'], ['anuncio-ia.html', '✨ Anúncio com IA']] },

@@ -51,7 +51,7 @@
 <script src="aniversarios-igreja.js"></script>
 <script>try{document.documentElement.setAttribute('data-theme',JSON.parse(localStorage.getItem('painel_tema2'))||'light')}catch(e){}</script>
 <script>/* VERSÃO DA CENTRAL: a cada atualização do arquivo, aumente SÓ este número (ex.: 10 → 11). Ele aparece grande na tela inicial e também dispara a limpeza de cache nos aparelhos. */
-window.VERSAO_CENTRAL={n:86,d:'10/12/2026'};</script>
+window.VERSAO_CENTRAL={n:87,d:'10/12/2026'};</script>
 <style>
 :root{--bg:#1f2a3d;--card:#283550;--card2:#2e3c5b;--line:rgba(255,255,255,.13);--tx:#eef2fa;--texto-muted:#b3bfd6;--tx2:#d3dcef;--in:#1d283b;--inb:rgba(255,255,255,.2);--okbg:rgba(111,216,174,.12);--brand:#8ab4ff;--onbrand:#10203f;--cy:#6fd6e8;--em:#6fd8ae;--am:#f4cd7a;--vi:#bba8f5;--ro:#f5949f;--sk:#86b8f7;--or:#f6aa6c;--ac:var(--brand);--dock:92px;--hh:64px}
 [data-theme=light]{--bg:#f2f5fa;--card:#fff;--card2:#fff;--line:rgba(30,41,59,.1);--tx:#1e293b;--texto-muted:#64748b;--tx2:#334155;--in:#f3f6fb;--inb:rgba(30,41,59,.16);--okbg:#ecf8f2;--brand:#4c7ef3;--onbrand:#fff;--cy:#2aa6bd;--em:#2fa37a;--am:#d99a1c;--vi:#8b6fe0;--ro:#e0607a;--sk:#4c8df0;--or:#e8863a}
@@ -1127,7 +1127,7 @@ var FERRAMENTAS = [
   {m:"contratos", g:"apoio", t:"Modelos CRECI-SP", s:"Modelos de documentos — área restrita", i:"ti-file-text", h:"https://www.crecisp.gov.br/arearestrita/modelodedocumentos", k:"contratos modelo creci sp modelo de documentos"},
 
   {m:"pessoal", g:"agenda", t:"Desfazer e cópias", s:"Trazer de volta o que sumiu: dados das telas e versões antigas das páginas", i:"ti-lifebuoy", h:"copias.html", k:"desfazer cópias copia backup voltar recuperar sumiu perdi perdeu apagou lixeira versão antiga histórico restaurar", d:1, b:"Novo"},
-  {m:"pessoal", g:"agenda", t:"Agenda FCosta", s:"Tudo num lugar só: compromissos, visitas, retornos, aniversários e lembretes, com aviso no sino", i:"ti-calendar", h:"agenda_p.html", k:"agenda fcosta pessoal compromissos eventos lembretes notas lembrar visitas retornos aniversarios", d:1, b:"Principal"},
+  {m:"pessoal", g:"agenda", t:"Agenda FCosta", s:"Agenda única no Google Agenda: você e o Claude agendam e mudam", i:"ti-calendar", h:"agenda-fcosta.html", k:"agenda fcosta pessoal compromissos eventos lembretes notas lembrar visitas retornos aniversarios", d:1, b:"Principal"},
   {m:"pessoal", g:"agenda", t:"Bloco de Notas", s:"Anotações rápidas", i:"ti-notes", h:"notas.html", k:"bloco de notas anotações rápidas"},
   {m:"pessoal", g:"carro", t:"Manutenção do Idea", s:"Plano de manutenção — Fiat Idea Adventure 2012", i:"ti-engine", h:"manutencao-idea-adventure.html", k:"manutenção fiat idea adventure carro revisão óleo"},
   {m:"pessoal", g:"carro", t:"Manual do Proprietário", s:"Fiat Idea Adventure 1.8 16V (2012)", i:"ti-book", h:"manual-fiat-idea-2012.html", k:"manual fiat idea adventure 2012 proprietário"},
@@ -1616,7 +1616,7 @@ var FERRAMENTAS = [
     "Contrato de Garagem": ["Contrato de vaga de garagem e estacionamento.", ["Preencha os dados da vaga e das partes.", "Leia as cláusulas.", "Gere o contrato."]],
     "Contratos CRECI (editor único)": ["Um editor só para locação, venda, autorizações e acordo particular.", ["Escolha o tipo de contrato.", "Preencha os dados.", "Revise e gere o documento."]],
     "Modelos CRECI-SP": ["Abre a área do CRECI-SP com modelos oficiais de documentos.", ["Toque para abrir o site.", "Entre com seu login.", "Escolha o modelo e baixe."]],
-    "Agenda FCosta": ["Uma agenda só: seus compromissos e lembretes, e também as visitas, retornos de clientes e aniversários das outras páginas. O sino 🔔 avisa com som.", ["Toque no + e escreva o compromisso ou lembrete, com dia e hora.", "Escolha quando o sino avisa (padrão: 1 hora antes).", "Se já tiver algo igual no dia, a agenda avisa ⚠️ para não repetir."]],
+    "Agenda FCosta": ["Agenda única no Google Agenda. Você vê e muda; o Claude agenda e muda pelo chat. O Google avisa 1 hora antes.", ["Toque em ➕ Novo compromisso, ou peça ao Claude no chat.", "Para mudar, toque no compromisso e no lápis.", "O aviso chega no celular e no computador."]],
     "Bloco de Notas": ["Para anotações rápidas.", ["Escreva a anotação.", "Salve.", "Volte quando precisar ler."]],
     "Manutenção do Idea": ["Plano de manutenção do Fiat Idea Adventure 2012.", ["Digite os quilômetros atuais do carro.", "Veja o que está perto de trocar.", "Marque quando fizer."]],
     "Manual do Proprietário": ["Manual do Fiat Idea Adventure 1.8 16V (2012) para consulta.", ["Procure o assunto.", "Leia a orientação.", "Se tiver dúvida, fale com a oficina."]],
@@ -1710,7 +1710,7 @@ var FERRAMENTAS = [
     var mobWa0 = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
     var PRINCIPAIS = [
       ['ti-lifebuoy', 'Desfazer e cópias', 'Trazer de volta o que sumiu', '--cy', 'link', 'copias.html'],
-      ['ti-calendar-event', 'Agenda FCosta', 'Compromissos e lembretes, com aviso', '--sk', 'link', 'agenda_p.html'],
+      ['ti-calendar-event', 'Agenda FCosta', 'Compromissos e lembretes', '--sk', 'link', 'agenda-fcosta.html'],
       ['ti-receipt', 'Recibos e Locação', 'Recibos, inquilinos e aluguéis', '--em', 'link', 'recibos.html'],
       ['ti-home-dollar', 'Controle de Aluguéis', 'Locatários e vencimentos', '--em', 'link', 'alugueis.html'],
       ['ti-report-money', 'Controle Financeiro', 'Receitas e despesas', '--or', 'link', 'controle_fin.html'],
@@ -1727,12 +1727,8 @@ var FERRAMENTAS = [
     homeCats().forEach(function (k) { var g = GRP.filter(function (x) { return x.mo + '|' + x.id === k; })[0]; if (g) PRINCIPAIS.push([g.i, g.n, g.s ? (g.s.length > 44 ? g.s.slice(0, 44).replace(/[\s,(]+\S*$/, '') + '…' : g.s) : 'Abrir a categoria', g.c, 'cat', k]); });
     /* (10/12/2026, v86) AGENDA FCOSTA em destaque no alto da Início: mostra o que tem hoje */
     function agendaDestaqueHtml() {
-      var h = new Date().toLocaleDateString('sv'), n = 0, prox = '';
-      try { (JSON.parse(localStorage.getItem('fcosta-ag2') || '[]') || []).forEach(function (e) { if (e && e.di === h) { n++; if (!prox && e.hi) prox = e.hi + ' ' + (e.tit || ''); } }); } catch (e) {}
-      try { (JSON.parse(localStorage.getItem('fcosta_visitas') || '[]') || []).forEach(function (v) { if (v && v.data === h) { n++; if (!prox && v.hora) prox = v.hora + ' ' + (v.cliente || ''); } }); } catch (e) {}
-      return '<a class="destaque" href="agenda_p.html" style="margin-top:10px"><span class="dz-ic"><i class="ti ti-calendar-event"></i></span><span class="dz-tx"><span class="dz-tag">Compromissos e lembretes</span><h2>Agenda FCosta</h2>' +
-        '<p>' + (n ? 'Hoje: ' + n + (n === 1 ? ' compromisso' : ' compromissos') + (prox ? ' · ' + esc(prox) : '') : 'Tudo num lugar só, com aviso no sino 🔔') + '</p></span>' +
-        '<span class="dz-go"><span>Abrir</span><i class="ti ti-arrow-right"></i></span></a>';
+      return '<a class="destaque" href="agenda-fcosta.html" style="margin-top:10px"><span class="dz-ic"><i class="ti ti-calendar-event"></i></span><span class="dz-tx"><span class="dz-tag">Compromissos e lembretes</span><h2>Agenda FCosta</h2>' +
+        '<p>Agenda única: você e o Claude agendam e mudam</p></span><span class="dz-go"><span>Abrir</span><i class="ti ti-arrow-right"></i></span></a>';
     }
     var topo = html + desfazerHtml() + agendaDestaqueHtml() + anivHojeHtml() + mktRenovarHtml() + mktMsgHtml() + '<h2 class="sec simples-tit">O que você quer fazer?</h2><div class="simples">' + PRINCIPAIS.map(function (b) {
       var miolo = '<i class="ti ' + b[0] + '"></i><b>' + esc(b[1]) + '</b><small>' + esc(b[2]) + '</small>', st = ' style="--c:var(' + b[3] + ')"';
@@ -3788,6 +3784,6 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 <button type="button" id="fc-sair" data-sair="1" aria-label="Sair do painel" title="Sair do painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9"/><path d="M6.6 6.6a8 8 0 1 0 10.8 0"/></svg><span>Sair</span></button>
 <script src="busca-indice.js?v=74"></script>
 <script src="meus-atalhos.js?v=74"></script>
-<script src="avisos-som.js?v=85"></script>
+<script src="avisos-som.js?v=87"></script>
 </body>
 </html>

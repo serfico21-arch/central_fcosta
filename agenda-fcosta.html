@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<!--
+  AGENDA FCOSTA (10/12/2026, Central v87)
+  Uma agenda só, guardada no GOOGLE AGENDA do Sérgio (conta sergiofcostacorretor@gmail.com).
+  - O Sérgio vê e edita aqui ou no app Google Agenda do celular.
+  - O Claude agenda e muda pelo chat (conector Google Agenda).
+  - O aviso vem do Google Agenda (celular e computador), 1 hora antes.
+  Esta página não guarda nada no navegador: só mostra o Google Agenda.
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>Agenda FCosta</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:17px/1.45 system-ui,sans-serif;background:#F4F6FA;color:#14213D}
+.top{background:#14213D;color:#fff;padding:16px 16px 14px}
+.top h1{margin:0;font-size:24px}.top p{margin:4px 0 0;color:#cbd5e1;font-size:15px}
+.wrap{max-width:1100px;margin:0 auto;padding:14px}
+.bts{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.bt{display:inline-flex;align-items:center;gap:8px;padding:14px 18px;border-radius:14px;font-weight:800;font-size:17px;text-decoration:none;border:0;cursor:pointer;color:#fff;background:#2563EB}
+.bt.v{background:#047857}.bt.c{background:#fff;color:#14213D;border:1.5px solid #cbd5e1}
+.vis{display:flex;gap:6px;margin:0 0 10px}.vis button{padding:10px 14px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;font-weight:700;font-size:15px;cursor:pointer}.vis button.on{background:#14213D;color:#fff;border-color:#14213D}
+.cal{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.08)}
+.cal iframe{display:block;width:100%;height:72vh;min-height:520px;border:0}
+.ajuda{background:#fff;border-radius:16px;padding:14px 16px;margin-top:14px;box-shadow:0 4px 16px rgba(0,0,0,.06)}
+.ajuda h2{font-size:19px;margin:0 0 8px}.ajuda li{margin:6px 0}
+</style>
+</head>
+<body>
+<div class="top"><h1>🗓️ Agenda FCosta</h1><p>Seus compromissos ficam no Google Agenda. Você vê e muda aqui, e o Claude também agenda e muda pelo chat.</p></div>
+<div class="wrap">
+  <div class="bts">
+    <a class="bt v" href="https://calendar.google.com/calendar/r/eventedit" target="_blank" rel="noopener">➕ Novo compromisso</a>
+    <a class="bt" href="https://calendar.google.com/calendar/r/agenda" target="_blank" rel="noopener">✏️ Ver e mudar no Google Agenda</a>
+    <a class="bt c" href="index.html">← Voltar à Central</a>
+  </div>
+  <div class="vis"><button data-m="AGENDA" class="on">Lista</button><button data-m="WEEK">Semana</button><button data-m="MONTH">Mês</button></div>
+  <div class="cal"><iframe id="cal" title="Agenda FCosta" loading="lazy"></iframe></div>
+  <div class="ajuda">
+    <h2>Como usar</h2>
+    <ol>
+      <li><b>Pedir ao Claude:</b> escreva no chat, por exemplo "agenda visita sábado às 10h". Aparece aqui sozinho.</li>
+      <li><b>Mudar você mesmo:</b> toque no compromisso aqui (ou em ✏️ Ver e mudar) e depois no lápis.</li>
+      <li><b>Aviso:</b> o Google Agenda avisa 1 hora antes, no celular (app Google Agenda) e no computador.</li>
+      <li>Se a agenda aparecer vazia ou pedir para entrar, entre no Google com <b>sergiofcostacorretor@gmail.com</b> neste navegador.</li>
+    </ol>
+  </div>
+</div>
+<script>
+(function(){
+  var CAL='sergiofcostacorretor@gmail.com', f=document.getElementById('cal'), K='agfc_modo';
+  function ver(m){
+    try{localStorage.setItem(K,m)}catch(e){}
+    f.src='https://calendar.google.com/calendar/embed?src='+encodeURIComponent(CAL)+'&ctz=America%2FSao_Paulo&mode='+m+'&hl=pt_BR&showTitle=0&showPrint=0&showCalendars=0&showTz=0&wkst=1';
+    [].forEach.call(document.querySelectorAll('.vis button'),function(b){b.classList.toggle('on',b.getAttribute('data-m')===m)});
+  }
+  [].forEach.call(document.querySelectorAll('.vis button'),function(b){b.onclick=function(){ver(b.getAttribute('data-m'))}});
+  var m='AGENDA';try{m=localStorage.getItem(K)||'AGENDA'}catch(e){}
+  ver(m);
+})();
+</script>
+</body>
+</html>

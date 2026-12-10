@@ -24,12 +24,12 @@
   /* Tipos de aviso: ícone, nome (de onde veio), página para abrir, som (notas em Hz) */
   var TIPOS = {
     aniv: { i: '🎂', n: 'Aniversário', p: 'aniversarios.html', s: [523, 659, 784, 1047] },
-    visita: { i: '📅', n: 'Visita marcada', p: 'agenda-visitas.html', s: [880, 0, 880, 0, 880] },
+    visita: { i: '📅', n: 'Visita marcada', p: 'agenda-fcosta.html', s: [880, 0, 880, 0, 880] },
     cliente: { i: '📞', n: 'Cliente para retornar', p: 'followup-leads.html', s: [660, 990] },
     mkt: { i: '🔁', n: 'Renovar no Marketplace', p: 'marketplace.html', s: [440, 660, 440] },
     tarefa: { i: '📝', n: 'Pendência aberta', p: '', s: [600] },
-    agenda: { i: '🗓️', n: 'Agenda FCosta', p: 'agenda_p.html', s: [784, 0, 988, 0, 784] },
-    lembrete: { i: '📌', n: 'Lembrete', p: 'agenda_p.html', s: [988, 784, 988] }
+    agenda: { i: '🗓️', n: 'Agenda FCosta', p: 'agenda-fcosta.html', s: [784, 0, 988, 0, 784] },
+    lembrete: { i: '📌', n: 'Lembrete', p: 'agenda-fcosta.html', s: [988, 784, 988] }
   };
 
   /* Junta tudo o que merece aviso hoje. id = chave única (toca uma vez por dia). */
@@ -278,7 +278,7 @@
     var r = visitasDaFaixa(), f = document.getElementById('fc-faixa-vis');
     if (!r.length) { if (f) f.remove(); return; }
     if (!f) {
-      f = document.createElement('a'); f.id = 'fc-faixa-vis'; f.href = 'agenda_p.html';
+      f = document.createElement('a'); f.id = 'fc-faixa-vis'; f.href = 'agenda-fcosta.html';
       f.style.cssText = 'position:sticky;top:0;z-index:2147482998;display:block;padding:14px 16px;background:#dc2626;color:#fff;text-decoration:none;font:800 20px/1.35 system-ui,sans-serif;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.35)';
       document.body.insertBefore(f, document.body.firstChild);
     }
