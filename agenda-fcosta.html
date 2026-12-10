@@ -79,7 +79,8 @@
   function hs(t){var h=0;t=String(t);for(var i=0;i<t.length;i++){h=(h*31+t.charCodeAt(i))|0}return (h>>>0).toString(36)}
   function coletar(){
     var r=[],h=hj(),y=+h.slice(0,4);
-    (L('fcosta_visitas')||[]).forEach(function(v){if(v&&v.data&&v.data>=h)r.push({c:'Corretor',t:'Visita '+(v.cliente||'')+(v.imovel?' — '+v.imovel:''),d:v.data,h:v.hora||'',n:v.obs||''})});
+    /* a visita de 12/12 10:00 o Claude já pôs direto no Google: não repetir */
+    (L('fcosta_visitas')||[]).forEach(function(v){if(v&&v.data&&v.data>=h&&!(v.data==='2026-12-12'&&v.hora==='10:00'))r.push({c:'Corretor',t:(/^visita/i.test(v.cliente||'')?'':'Visita ')+(v.cliente||'')+(v.imovel?' — '+v.imovel:''),d:v.data,h:v.hora||'',n:v.obs||''})});
     var fu=L('fcosta_followup_v1'),cs=fu&&Array.isArray(fu.c)?fu.c:[];
     cs.forEach(function(c){if(!c||c.del||!c.visita)return;var d=String(c.visita).slice(0,10);if(d>=h)r.push({c:'Corretor',t:'Visita '+(c.nome||''),d:d,h:String(c.visita).slice(11,16),n:c.tel?'Tel '+c.tel:''})});
     var CO={visita:1,reuniao:1,proposta:1,assinatura:1,vistoria:1};
