@@ -1350,7 +1350,7 @@ var FERRAMENTAS = [
      Senhas, chaves e cofre ficam de fora. Mês por nome ("dezembro") também acha datas 12/2026 e 2026-12-05. */
   var MESES = ['janeiro', 'fevereiro', 'marco', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
   var DADO_FORA = /^(_fc_|firebase:|painel_|controle-v|sb-)|senha|cofre|chave|key|token|api|segredo|secret|pass|auth|cred|backup|_antes_link/i;
-  function procurarDados(q, todos, idx, arq) {
+  function procurarDados(q, todos, idx, arq, extras) {
     var partes = norm(q).replace(/[^a-z0-9]+/g, ' ').trim().split(/\s+/).filter(Boolean);
     if (!partes.length || norm(q).replace(/[^a-z0-9]/g, '').length < 3) return [];
     var testes = partes.map(function (p) {
@@ -1393,14 +1393,17 @@ var FERRAMENTAS = [
     }
     var ligados = null, ligNome = function () { return ''; };
     var res = [], LIM = 60;
-    for (var i = 0; i < localStorage.length && res.length < LIM; i++) {
-      try { (function (i) {
-      var k = localStorage.key(i); if (!k || DADO_FORA.test(k)) return;
-      var v = localStorage.getItem(k); if (!v) return;
+    /* fontes: todas as chaves do localStorage (de TODAS as ferramentas) ou, quando vier "extras", os registros do IndexedDB */
+    var fontes = extras || [];
+    if (!extras) for (var j = 0; j < localStorage.length; j++) { var kj = localStorage.key(j); if (kj) fontes.push({ k: kj }); }
+    for (var i = 0; i < fontes.length && res.length < LIM; i++) {
+      try { (function (fo) {
+      var k = fo.k; if (!k || (!extras && DADO_FORA.test(k))) return;
+      var v = extras ? fo.v : localStorage.getItem(k); if (!v) return;
       var vl = v.length > 20000 ? v.replace(/data:[a-z]+\/[a-z0-9.+-]+;base64,[A-Za-z0-9+\/=]{50,}/g, '') : v; /* fotos e PDFs guardados não entram */
       if (!bate(norm(vl))) return;
-      var h = paginaDe(k), nome = nomeDe(h) || ('Dado guardado: ' + k), d;
-      try { d = JSON.parse(v); } catch (e) { d = v; }
+      var h = extras ? fo.h : paginaDe(k), nome = nomeDe(h) || fo.nome || ('Dado guardado: ' + k), d;
+      if (extras) d = fo.d; else { try { d = JSON.parse(v); } catch (e) { d = v; } }
       var achou = [], ids = Object.create(null);
       /* ligações: um recibo guarda só o id do inquilino; aqui o texto do inquilino entra junto na busca */
       (function juntar(x, fundo) {
@@ -1434,10 +1437,55 @@ var FERRAMENTAS = [
         var rs = resumo(o);
         res.push({ t: nome, s: rs, i: 'ti-database-search', c: '--am', k: k, h: h ? (h + (h.indexOf('?') > -1 ? '&' : '?') + 'achar=' + encodeURIComponent(q) + '&onde=' + encodeURIComponent(rs.slice(0, 160))) : '' });
       });
-          })(i); } catch (e) { if (window.console) console.warn('[busca dados]', e); } /* um dado com defeito não estraga a busca */
+          })(fontes[i]); } catch (e) { if (window.console) console.warn('[busca dados]', e); } /* um dado com defeito não estraga a busca */
     }
     return res;
   }
+  /* (v74) BUSCA NO INDEXEDDB: as ferramentas que guardam em "banco" (tabelões das construtoras, PDV, fotos da OVM...).
+     Abre só os bancos que já existem neste aparelho (indexedDB.databases), lê tudo, ignora fotos/vídeos/PDF. Só leitura. */
+  var BANCO_FORA = /cofre|firebase|_fc_|senha|chave|key|token/i;
+  function semBinario(x, fundo) {
+    if (x === null || x === undefined) return x;
+    if (typeof x === 'string') return /^data:[^,]{0,60};base64,/.test(x) || x.length > 50000 ? '' : x;
+    if (typeof x !== 'object') return x;
+    if (fundo > 12 || (typeof Blob !== 'undefined' && x instanceof Blob) || x instanceof ArrayBuffer || ArrayBuffer.isView(x) || x instanceof Date) return x instanceof Date ? x.toISOString() : '';
+    if (Array.isArray(x)) return x.map(function (y) { return semBinario(y, (fundo || 0) + 1); });
+    var o = {}; Object.keys(x).forEach(function (k) { o[k] = semBinario(x[k], (fundo || 0) + 1); }); return o;
+  }
+  function procurarBancos(q) {
+    if (!window.indexedDB || !indexedDB.databases || norm(q).replace(/[^a-z0-9]/g, '').length < 3) return Promise.resolve([]);
+    var onde = {}; try { onde = JSON.parse(localStorage.getItem('_fc_onde') || '{}') || {}; } catch (e) { }
+    var BB = window.BUSCA_BANCOS || {};
+    return indexedDB.databases().then(function (dbs) {
+      return Promise.all((dbs || []).filter(function (x) { return x && x.name && !BANCO_FORA.test(x.name); }).map(function (info) {
+        return new Promise(function (ok) {
+          var regs = [], fim = function () { ok(regs); };
+          var rq; try { rq = indexedDB.open(info.name); } catch (e) { return fim(); }
+          rq.onupgradeneeded = function () { try { rq.transaction.abort(); } catch (e) { } }; /* nunca cria banco novo */
+          rq.onerror = fim; rq.onblocked = fim;
+          rq.onsuccess = function () {
+            var db = rq.result, nomes = [].slice.call(db.objectStoreNames), falta = nomes.length;
+            var h = onde['idb:' + info.name] || (BB[info.name] || [])[0] || '';
+            if (!falta) { db.close(); return fim(); }
+            nomes.forEach(function (st) {
+              try {
+                var g = db.transaction(st, 'readonly').objectStore(st).getAll(null, 3000);
+                g.onsuccess = function () { (g.result || []).forEach(function (r, n) { var d = semBinario(r, 0); regs.push({ k: info.name + ' › ' + st + ' #' + n, d: d, v: JSON.stringify(d), h: h, nome: 'Banco ' + info.name }); }); if (!--falta) { db.close(); fim(); } };
+                g.onerror = function () { if (!--falta) { db.close(); fim(); } };
+              } catch (e) { if (!--falta) { db.close(); fim(); } }
+            });
+          };
+          setTimeout(fim, 4000);
+        });
+      }));
+    }).then(function (listas) {
+      var todos = todosItens(true), idx = Array.isArray(window.BUSCA_INDICE) ? window.BUSCA_INDICE : [];
+      function arq(h) { return String(h || '').split(/[?#]/)[0].replace(/^(https?:\/\/serfico21-arch\.github\.io\/(pessoal|central_fcosta)\/|\.\/|\/(pessoal|central_fcosta)\/)/i, '').toLowerCase(); }
+      var extras = [].concat.apply([], listas);
+      return extras.length ? procurarDados(q, todos, idx, arq, extras) : [];
+    }).catch(function () { return []; });
+  }
+  window.__painel.procurarBancos = procurarBancos;
   var vistaEl = document.getElementById('vista');
   var modo = lerStorage('painel_vista', 'inicio');
   if (modo !== 'inicio' && modo !== 'favoritos' && modo !== 'mapa' && modo !== 'sumario' && modo !== 'controle' && modo !== 'redes' && modo !== 'paineis' && !MUNDOS[modo]) modo = 'inicio';
@@ -2316,6 +2364,11 @@ var FERRAMENTAS = [
       return it.h ? linkBusca({ t: '📌 ' + it.t, h: it.h, i: it.i, c: it.c, s: it.s }) : '<div class="item-link" style="--c:var(--am)"><span class="ic"><i class="ti ti-database"></i></span><span class="tx"><b class="t">' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></span></div>';
     }).join('');
     buscaRes.innerHTML = html;
+    var qAgora = q;
+    procurarBancos(q).then(function (b) {
+      if (!b.length || buscaIn.value.trim() !== qAgora) return;
+      buscaRes.insertAdjacentHTML('beforeend', tit('Nos bancos das ferramentas') + b.map(function (it) { return it.h ? linkBusca({ t: '📌 ' + it.t, h: it.h, i: it.i, c: it.c, s: it.s }) : '<div class="item-link" style="--c:var(--am)"><span class="ic"><i class="ti ti-database"></i></span><span class="tx"><b class="t">' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></span></div>'; }).join(''));
+    });
   }
   function linkBusca(it) {
     var ext = /^https?:\/\//i.test(it.h);
@@ -3687,8 +3740,8 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 @media print{#fc-sair{display:none!important}}
 </style>
 <button type="button" id="fc-sair" data-sair="1" aria-label="Sair do painel" title="Sair do painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9"/><path d="M6.6 6.6a8 8 0 1 0 10.8 0"/></svg><span>Sair</span></button>
-<script src="busca-indice.js?v=73"></script>
-<script src="meus-atalhos.js?v=73"></script>
+<script src="busca-indice.js?v=74"></script>
+<script src="meus-atalhos.js?v=74"></script>
 <script src="avisos-som.js?v=51"></script>
 </body>
 </html>

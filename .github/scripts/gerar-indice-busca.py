@@ -38,7 +38,7 @@ class Leitor(html.parser.HTMLParser):
 
 def main():
     arqs = sorted(set(glob.glob('*.html') + glob.glob('*/index.html') + glob.glob('*/*.html')))
-    lista, chaves, prefixos = [], {}, {}
+    lista, chaves, prefixos, bancos = [], {}, {}, {}
     for f in arqs:
         f = f.replace(os.sep, '/')
         if f in PULAR or f.startswith(PASTAS_FORA) or re.match(r'v-[a-z0-9]+\.html$', f): continue
@@ -52,6 +52,8 @@ def main():
                 if len(k) <= 40: chaves.setdefault(k, []).append(f)
             for k in set(re.findall(r'''['"`]([a-z][a-z0-9]*_)['"`]\s*\+''', js)):
                 prefixos.setdefault(k, []).append(f)
+        for b in set(re.findall(r'''indexedDB\.open\(\s*['"]([^'"]+)['"]''', txt) + re.findall(r'''DB_N(?:AME|OME)\s*=\s*['"]([^'"]+)['"]''', txt)):
+            bancos.setdefault(b, []).append(f)
         p = Leitor()
         try: p.feed(txt)
         except Exception: pass
@@ -67,6 +69,7 @@ def main():
                 '   Palavras de dentro de cada página, para a busca da Central. */\n')
         o.write('window.BUSCA_INDICE=' + json.dumps(lista, ensure_ascii=False, separators=(',', ':')) + ';\n')
         o.write('window.BUSCA_CHAVES=' + json.dumps(chaves, ensure_ascii=False, separators=(',', ':')) + ';\n')
+        o.write('window.BUSCA_BANCOS=' + json.dumps(bancos, ensure_ascii=False, separators=(',', ':')) + ';\n')
         o.write('window.BUSCA_PREFIXOS=' + json.dumps(prefixos, ensure_ascii=False, separators=(',', ':')) + ';\n')
     print(len(lista), 'páginas,', os.path.getsize('busca-indice.js') // 1024, 'KB')
 
