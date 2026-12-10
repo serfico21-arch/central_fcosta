@@ -13,6 +13,11 @@
   function hoje() { return new Date().toLocaleDateString('sv'); }
   function dm(s) { var p = String(s || '').slice(0, 10).split('-'); return p.length === 3 ? p[2] + '/' + p[1] : ''; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
+  /* minutos do dia de "HH:MM" (ou null) */
+  function mins(hm) { var m = /^(\d{1,2}):(\d{2})/.exec(String(hm || '')); return m ? (+m[1]) * 60 + (+m[2]) : null; }
+  function agoraMin() { var d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+  /* da 1 hora antes até a hora da visita */
+  function perto(hm) { var m = mins(hm), n = agoraMin(); return m != null && n >= m - 60 && n <= m; }
   function cfg() { var c = ler(CFG_K, {}); return { som: c.som !== false, voz: c.voz !== false }; }
 
   /* Tipos de aviso: ícone, nome (de onde veio), página para abrir, som (notas em Hz) */
@@ -31,12 +36,18 @@
       if (o && o.nasc && String(o.nasc).slice(5, 10) === md) a.push({ t: 'aniv', id: 'aniv|' + o.nome, txt: o.nome });
     });
     lista('fcosta_visitas').forEach(function (v) {
-      if (v && v.data === h) a.push({ t: 'visita', id: 'vis|' + v.cliente + '|' + (v.hora || ''), txt: v.cliente + (v.hora ? ' às ' + v.hora : '') + (v.imovel ? ' — ' + v.imovel : '') });
+      if (v && v.data === h) {
+        var tx = v.cliente + (v.hora ? ' às ' + v.hora : '') + (v.imovel ? ' — ' + v.imovel : '');
+        a.push({ t: 'visita', id: 'vis|' + v.cliente + '|' + (v.hora || ''), txt: tx });
+        /* (10/12/2026) 1 hora antes: avisa de novo com som (ex.: visita 10:00 → aviso às 09:00) */
+        if (perto(v.hora)) a.push({ t: 'visita', id: 'vis1h|' + v.cliente + '|' + v.hora, txt: 'Daqui a pouco: ' + tx });
+      }
     });
     var fu = ler('fcosta_followup_v1', null), cs = fu && Array.isArray(fu.c) ? fu.c : [];
     cs.forEach(function (c) {
       if (!c || c.del || c.etapa === 'Fechado' || c.etapa === 'Desistiu') return;
       if (c.visita && String(c.visita).slice(0, 10) === h) a.push({ t: 'visita', id: 'fuv|' + c.id, txt: c.nome + (String(c.visita).length > 10 ? ' às ' + String(c.visita).slice(11, 16) : '') });
+      if (c.visita && String(c.visita).slice(0, 10) === h && perto(String(c.visita).slice(11, 16))) a.push({ t: 'visita', id: 'fuv1h|' + c.id, txt: 'Daqui a pouco: ' + c.nome + ' às ' + String(c.visita).slice(11, 16) });
       if (c.ret && c.ret <= h) a.push({ t: 'cliente', id: 'fur|' + c.id, txt: c.nome + (c.ret < h ? ' (atrasado desde ' + dm(c.ret) + ')' : ' (hoje)') });
     });
     var f = ler('mkt_fcosta', {}), nm = ler('mkt_nomes', {});
@@ -228,9 +239,39 @@
     document.body.appendChild(w);
   }
 
-  function iniciar() { montar(); montarLig(); checar(); setInterval(checar, 5 * 60 * 1000); }
-  window.addEventListener('storage', function (e) { if (e.key && /^(fc_aniv|fcosta_visitas|fcosta_followup_v1|mkt_fcosta|painel_tarefas)$/.test(e.key)) checar(); });
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) checar(); });
+  /* ═══ FAIXA FIXA NA TELA (10/12/2026): visita de hoje fica no alto da Central
+     desde 1 hora antes até 30 min depois do horário. Não tem X: some sozinha depois. ═══ */
+  function visitasDaFaixa() {
+    var h = hoje(), n = agoraMin(), r = [];
+    function ok(hm) { var m = mins(hm); return m != null && n >= m - 60 && n <= m + 30; }
+    lista('fcosta_visitas').forEach(function (v) {
+      if (v && v.data === h && ok(v.hora)) r.push({ h: v.hora, txt: v.cliente + (v.imovel ? ' — ' + v.imovel : ''), obs: v.obs || '' });
+    });
+    var fu = ler('fcosta_followup_v1', null), cs = fu && Array.isArray(fu.c) ? fu.c : [];
+    cs.forEach(function (c) {
+      if (!c || c.del || !c.visita) return; var vs = String(c.visita);
+      if (vs.slice(0, 10) === h && ok(vs.slice(11, 16))) r.push({ h: vs.slice(11, 16), txt: c.nome, obs: '' });
+    });
+    return r.sort(function (a, b) { return a.h.localeCompare(b.h); });
+  }
+  function faixa() {
+    var r = visitasDaFaixa(), f = document.getElementById('fc-faixa-vis');
+    if (!r.length) { if (f) f.remove(); return; }
+    if (!f) {
+      f = document.createElement('a'); f.id = 'fc-faixa-vis'; f.href = 'agenda-visitas.html';
+      f.style.cssText = 'position:sticky;top:0;z-index:2147482998;display:block;padding:14px 16px;background:#dc2626;color:#fff;text-decoration:none;font:800 20px/1.35 system-ui,sans-serif;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.35)';
+      document.body.insertBefore(f, document.body.firstChild);
+    }
+    var n = agoraMin();
+    f.innerHTML = r.map(function (x) {
+      var falta = mins(x.h) - n;
+      return '📅 VISITA HOJE às ' + esc(x.h) + ' — ' + esc(x.txt) + ' <span style="font-weight:600;font-size:17px">(' + (falta > 0 ? 'faltam ' + falta + ' min' : falta === 0 ? 'é agora' : 'começou') + ')</span>' + (x.obs ? '<br><span style="font-weight:500;font-size:16px">' + esc(x.obs) + '</span>' : '');
+    }).join('<hr style="border:0;border-top:1px solid rgba(255,255,255,.4);margin:8px 0">');
+  }
+
+  function iniciar() { montar(); montarLig(); checar(); faixa(); setInterval(function () { checar(); faixa(); }, 60 * 1000); }
+  window.addEventListener('storage', function (e) { if (e.key && /^(fc_aniv|fcosta_visitas|fcosta_followup_v1|mkt_fcosta|painel_tarefas)$/.test(e.key)) { checar(); faixa(); } });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { checar(); faixa(); } });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
   window.fcAvisos = { checar: checar, abrir: abrir, ligacoes: janelaLig };
 })();
