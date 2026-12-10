@@ -17,7 +17,8 @@
   function mins(hm) { var m = /^(\d{1,2}):(\d{2})/.exec(String(hm || '')); return m ? (+m[1]) * 60 + (+m[2]) : null; }
   function agoraMin() { var d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
   /* da 1 hora antes até a hora da visita */
-  function perto(hm) { var m = mins(hm), n = agoraMin(); return m != null && n >= m - 60 && n <= m; }
+  function perto(hm, antes) { var m = mins(hm), n = agoraMin(), a = antes == null ? 60 : antes; return m != null && n >= m - a && n <= m; }
+  function amanha() { var d = new Date(); d.setDate(d.getDate() + 1); return d.toLocaleDateString('sv'); }
   function cfg() { var c = ler(CFG_K, {}); return { som: c.som !== false, voz: c.voz !== false }; }
 
   /* Tipos de aviso: ícone, nome (de onde veio), página para abrir, som (notas em Hz) */
@@ -26,7 +27,9 @@
     visita: { i: '📅', n: 'Visita marcada', p: 'agenda-visitas.html', s: [880, 0, 880, 0, 880] },
     cliente: { i: '📞', n: 'Cliente para retornar', p: 'followup-leads.html', s: [660, 990] },
     mkt: { i: '🔁', n: 'Renovar no Marketplace', p: 'marketplace.html', s: [440, 660, 440] },
-    tarefa: { i: '📝', n: 'Pendência aberta', p: '', s: [600] }
+    tarefa: { i: '📝', n: 'Pendência aberta', p: '', s: [600] },
+    agenda: { i: '🗓️', n: 'Agenda FCosta', p: 'agenda_p.html', s: [784, 0, 988, 0, 784] },
+    lembrete: { i: '📌', n: 'Lembrete', p: 'agenda_p.html', s: [988, 784, 988] }
   };
 
   /* Junta tudo o que merece aviso hoje. id = chave única (toca uma vez por dia). */
@@ -49,6 +52,19 @@
       if (c.visita && String(c.visita).slice(0, 10) === h) a.push({ t: 'visita', id: 'fuv|' + c.id, txt: c.nome + (String(c.visita).length > 10 ? ' às ' + String(c.visita).slice(11, 16) : '') });
       if (c.visita && String(c.visita).slice(0, 10) === h && perto(String(c.visita).slice(11, 16))) a.push({ t: 'visita', id: 'fuv1h|' + c.id, txt: 'Daqui a pouco: ' + c.nome + ' às ' + String(c.visita).slice(11, 16) });
       if (c.ret && c.ret <= h) a.push({ t: 'cliente', id: 'fur|' + c.id, txt: c.nome + (c.ret < h ? ' (atrasado desde ' + dm(c.ret) + ')' : ' (hoje)') });
+    });
+    /* (10/12/2026, v84) Agenda FCosta (fcosta-ag2): compromissos e lembretes. Avisa no dia e de novo antes da hora
+       (o "Avisar" de cada um; padrão 1 hora). Se já tem visita igual (mesmo dia e hora) em outra agenda, não toca 2 vezes. */
+    var jaVis = {}; a.forEach(function (x) { if (x.t === 'visita') { var m = /às (\d{1,2}:\d{2})/.exec(x.txt); if (m) jaVis[m[1]] = 1; } });
+    var am = amanha();
+    lista('fcosta-ag2').forEach(function (e) {
+      if (!e || !e.di) return;
+      var t = e.cat === 'lembrete' ? 'lembrete' : 'agenda', av = e.av == null ? 60 : +e.av || 0;
+      var tx = (e.tit || '') + (e.hi ? ' às ' + e.hi : '') + (e.loc ? ' — ' + e.loc : '');
+      if (e.di === h) {
+        if (!(e.hi && jaVis[e.hi])) a.push({ t: t, id: 'ag|' + e.id, txt: tx });
+        if (e.hi && av > 0 && av < 1440 && perto(e.hi, av)) a.push({ t: t, id: 'agp|' + e.id, txt: 'Daqui a pouco: ' + tx });
+      } else if (e.di === am && av >= 1440) a.push({ t: t, id: 'agd|' + e.id, txt: 'Amanhã: ' + tx });
     });
     var f = ler('mkt_fcosta', {}), nm = ler('mkt_nomes', {});
     var vel = Object.keys(f || {}).filter(function (k) { return typeof f[k] === 'number' && Date.now() - f[k] >= 7 * 864e5; });
@@ -247,6 +263,10 @@
     lista('fcosta_visitas').forEach(function (v) {
       if (v && v.data === h && ok(v.hora)) r.push({ h: v.hora, txt: v.cliente + (v.imovel ? ' — ' + v.imovel : ''), obs: v.obs || '' });
     });
+    lista('fcosta-ag2').forEach(function (e) {
+      if (!e || e.di !== h || !e.hi) return; var m = mins(e.hi), av = e.av == null ? 60 : Math.min(+e.av || 0, 240);
+      if (m != null && n >= m - Math.max(av, 30) && n <= m + 30 && !r.some(function (x) { return x.h === e.hi; })) r.push({ h: e.hi, txt: (e.cat === 'lembrete' ? '📌 ' : '') + (e.tit || '') + (e.loc ? ' — ' + e.loc : ''), obs: e.nota || '' });
+    });
     var fu = ler('fcosta_followup_v1', null), cs = fu && Array.isArray(fu.c) ? fu.c : [];
     cs.forEach(function (c) {
       if (!c || c.del || !c.visita) return; var vs = String(c.visita);
@@ -258,19 +278,19 @@
     var r = visitasDaFaixa(), f = document.getElementById('fc-faixa-vis');
     if (!r.length) { if (f) f.remove(); return; }
     if (!f) {
-      f = document.createElement('a'); f.id = 'fc-faixa-vis'; f.href = 'agenda-visitas.html';
+      f = document.createElement('a'); f.id = 'fc-faixa-vis'; f.href = 'agenda_p.html';
       f.style.cssText = 'position:sticky;top:0;z-index:2147482998;display:block;padding:14px 16px;background:#dc2626;color:#fff;text-decoration:none;font:800 20px/1.35 system-ui,sans-serif;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.35)';
       document.body.insertBefore(f, document.body.firstChild);
     }
     var n = agoraMin();
     f.innerHTML = r.map(function (x) {
       var falta = mins(x.h) - n;
-      return '📅 VISITA HOJE às ' + esc(x.h) + ' — ' + esc(x.txt) + ' <span style="font-weight:600;font-size:17px">(' + (falta > 0 ? 'faltam ' + falta + ' min' : falta === 0 ? 'é agora' : 'começou') + ')</span>' + (x.obs ? '<br><span style="font-weight:500;font-size:16px">' + esc(x.obs) + '</span>' : '');
+      return '📅 HOJE às ' + esc(x.h) + ' — ' + esc(x.txt) + ' <span style="font-weight:600;font-size:17px">(' + (falta > 0 ? 'faltam ' + falta + ' min' : falta === 0 ? 'é agora' : 'começou') + ')</span>' + (x.obs ? '<br><span style="font-weight:500;font-size:16px">' + esc(x.obs) + '</span>' : '');
     }).join('<hr style="border:0;border-top:1px solid rgba(255,255,255,.4);margin:8px 0">');
   }
 
   function iniciar() { montar(); montarLig(); checar(); faixa(); setInterval(function () { checar(); faixa(); }, 60 * 1000); }
-  window.addEventListener('storage', function (e) { if (e.key && /^(fc_aniv|fcosta_visitas|fcosta_followup_v1|mkt_fcosta|painel_tarefas)$/.test(e.key)) { checar(); faixa(); } });
+  window.addEventListener('storage', function (e) { if (e.key && /^(fc_aniv|fcosta_visitas|fcosta_followup_v1|mkt_fcosta|painel_tarefas|fcosta-ag2)$/.test(e.key)) { checar(); faixa(); } });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { checar(); faixa(); } });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
   window.fcAvisos = { checar: checar, abrir: abrir, ligacoes: janelaLig };
