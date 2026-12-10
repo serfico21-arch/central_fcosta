@@ -664,5 +664,6 @@ m.style.color='#1b2635';m.textContent='Gerando voz…';
 Promise.all(parts(t).map(function(p){return fetch('https://texttospeech.googleapis.com/v1/text:synthesize?key='+k,{method:'POST',body:JSON.stringify({input:{text:p},voice:{languageCode:'pt-BR',name:$('gv-voz').value},audioConfig:{audioEncoding:'MP3',speakingRate:+($('voz-velocidade')&&$('voz-velocidade').value||1)}})}).then(function(r){return r.json()}).then(function(j){if(!j.audioContent)throw new Error(j.error&&j.error.message||'erro');return b64(j.audioContent)})})).then(function(a){
 var u=URL.createObjectURL(new Blob(a,{type:'audio/mpeg'}));$('gv-au').src=u;$('gv-au').hidden=false;$('gv-dl').href=u;$('gv-dl').hidden=false;m.textContent='';$('gv-au').play()}).catch(function(e){m.style.color='#dc2626';m.textContent='Não gerou: '+e.message+' (valide a chave de Voz no Cofre)'})};})();
 </script>
+<script src="juntar.js" defer></script>
 </body>
 </html>
