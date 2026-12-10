@@ -63,7 +63,7 @@
 
   var caixa = el('section'); caixa.id = 'ma';
   var campo = el('input'); campo.type = 'search';
-  campo.placeholder = 'Procurar em tudo com 1 palavra (ex.: cdhu, recibo)';
+  campo.placeholder = 'Procurar em tudo com 1 palavra (ex.: cdhu, wilder, dezembro)';
   campo.setAttribute('aria-label', 'Procurar ferramenta');
   var achados = el('div', 'ma-g'), fixos = el('div', 'ma-g ma-fix');
   caixa.appendChild(campo); caixa.appendChild(achados); caixa.appendChild(fixos);
@@ -144,6 +144,17 @@
     }
     itens(r.itens, 'Botões e ferramentas');
     itens(r.paginas, 'Dentro das páginas');
+    /* (v73) nos dados salvos: mostra a ferramenta e o que achou; tocando, abre lá já marcando */
+    if (r.dados && r.dados.length) {
+      achados.appendChild(titulo('Nos seus dados (onde está)'));
+      r.dados.forEach(function (it) {
+        var c = el('div', 'ma-c'), a = el(it.h ? 'a' : 'div', 'ma-link');
+        if (it.h) a.href = it.h;
+        a.appendChild(el('b', '', '📌 ' + it.t));
+        var sm = el('small', '', it.s); sm.style.cssText = 'display:block;font-weight:400;font-size:14px;opacity:.85;margin-top:4px';
+        a.appendChild(sm); c.appendChild(a); c.style.gridColumn = 'span 2'; achados.appendChild(c);
+      });
+    }
   }
 
   function pintar() {
