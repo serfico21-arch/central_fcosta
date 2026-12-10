@@ -1,0 +1,33 @@
+# GUARDA DO CÓDIGO (10/12/2026, Central v75)
+# Toda vez que um arquivo é subido à mão no GitHub ("Add files via upload"),
+# o robô confere se ele apagou linhas que tinham sido feitas nos últimos 21 dias
+# (ex.: você mexeu numa cópia velha do computador). Se apagou, escreve um aviso
+# em avisos-codigo.json. A Central mostra o aviso vermelho e o botão
+# "Baixar a versão de antes" (página copias.html#codigo). Não muda nenhuma página.
+name: Guarda do código
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+concurrency:
+  group: guarda-codigo
+  cancel-in-progress: false
+jobs:
+  conferir:
+    if: startsWith(github.event.head_commit.message, 'Add files via upload')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 300
+      - name: Conferir se a subida apagou trabalho anterior
+        env:
+          ANTES: ${{ github.event.before }}
+        run: python3 .github/scripts/guarda_codigo.py
+      - name: Gravar aviso
+        run: |
+          git config user.name "robo-fcosta"
+          git config user.email "robo-fcosta@users.noreply.github.com"
+          git add avisos-codigo.json 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "Guarda do código: aviso de linhas apagadas" && git pull --rebase origin main && git push origin HEAD:main)

@@ -23,6 +23,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
+<script src="copias-seguranca.js"></script>
 <script src="nuvem-sync.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Central FCosta — Sérgio Costa, Corretor de Imóveis</title>
@@ -50,7 +51,7 @@
 <script src="aniversarios-igreja.js"></script>
 <script>try{document.documentElement.setAttribute('data-theme',JSON.parse(localStorage.getItem('painel_tema2'))||'light')}catch(e){}</script>
 <script>/* VERSÃO DA CENTRAL: a cada atualização do arquivo, aumente SÓ este número (ex.: 10 → 11). Ele aparece grande na tela inicial e também dispara a limpeza de cache nos aparelhos. */
-window.VERSAO_CENTRAL={n:74,d:'10/12/2026'};</script>
+window.VERSAO_CENTRAL={n:75,d:'10/12/2026'};</script>
 <style>
 :root{--bg:#1f2a3d;--card:#283550;--card2:#2e3c5b;--line:rgba(255,255,255,.13);--tx:#eef2fa;--texto-muted:#b3bfd6;--tx2:#d3dcef;--in:#1d283b;--inb:rgba(255,255,255,.2);--okbg:rgba(111,216,174,.12);--brand:#8ab4ff;--onbrand:#10203f;--cy:#6fd6e8;--em:#6fd8ae;--am:#f4cd7a;--vi:#bba8f5;--ro:#f5949f;--sk:#86b8f7;--or:#f6aa6c;--ac:var(--brand);--dock:92px;--hh:64px}
 [data-theme=light]{--bg:#f2f5fa;--card:#fff;--card2:#fff;--line:rgba(30,41,59,.1);--tx:#1e293b;--texto-muted:#64748b;--tx2:#334155;--in:#f3f6fb;--inb:rgba(30,41,59,.16);--okbg:#ecf8f2;--brand:#4c7ef3;--onbrand:#fff;--cy:#2aa6bd;--em:#2fa37a;--am:#d99a1c;--vi:#8b6fe0;--ro:#e0607a;--sk:#4c8df0;--or:#e8863a}
@@ -1116,6 +1117,7 @@ var FERRAMENTAS = [
   {m:"contratos", g:"apoio", t:"Valor por Extenso", s:"Para escrever o aluguel e a multa nos contratos", i:"ti-cash", h:"valor-por-extenso.html", k:"valor por extenso contratos aluguel"},
   {m:"contratos", g:"apoio", t:"Modelos CRECI-SP", s:"Modelos de documentos — área restrita", i:"ti-file-text", h:"https://www.crecisp.gov.br/arearestrita/modelodedocumentos", k:"contratos modelo creci sp modelo de documentos"},
 
+  {m:"pessoal", g:"agenda", t:"Desfazer e cópias", s:"Trazer de volta o que sumiu: dados das telas e versões antigas das páginas", i:"ti-lifebuoy", h:"copias.html", k:"desfazer cópias copia backup voltar recuperar sumiu perdi perdeu apagou lixeira versão antiga histórico restaurar", d:1, b:"Novo"},
   {m:"pessoal", g:"agenda", t:"Agenda Pessoal", s:"Compromissos e eventos", i:"ti-calendar", h:"agenda_p.html", k:"agenda pessoal compromissos eventos", d:1, b:"Principal"},
   {m:"pessoal", g:"agenda", t:"Bloco de Notas", s:"Anotações rápidas", i:"ti-notes", h:"notas.html", k:"bloco de notas anotações rápidas"},
   {m:"pessoal", g:"carro", t:"Manutenção do Idea", s:"Plano de manutenção — Fiat Idea Adventure 2012", i:"ti-engine", h:"manutencao-idea-adventure.html", k:"manutenção fiat idea adventure carro revisão óleo"},
@@ -1443,7 +1445,7 @@ var FERRAMENTAS = [
   }
   /* (v74) BUSCA NO INDEXEDDB: as ferramentas que guardam em "banco" (tabelões das construtoras, PDV, fotos da OVM...).
      Abre só os bancos que já existem neste aparelho (indexedDB.databases), lê tudo, ignora fotos/vídeos/PDF. Só leitura. */
-  var BANCO_FORA = /cofre|firebase|_fc_|senha|chave|key|token/i;
+  var BANCO_FORA = /cofre|firebase|_fc_|fc_copias|senha|chave|key|token/i;
   function semBinario(x, fundo) {
     if (x === null || x === undefined) return x;
     if (typeof x === 'string') return /^data:[^,]{0,60};base64,/.test(x) || x.length > 50000 ? '' : x;
@@ -1694,7 +1696,8 @@ var FERRAMENTAS = [
       ['ti-message-bolt', 'Respostas prontas', 'WhatsApp com o texto já escrito', '--em', 'link', 'whatsapp-respostas.html'],
       ['ti-calendar-event', 'Agenda de Visitas', 'Visitas marcadas', '--sk', 'link', 'agenda-visitas.html'],
       ['ti-book-2', 'Pastor', 'Sermões, Bíblia e igreja', '--pk', 'go', 'pastor'],
-      ['ti-search', 'Procurar', 'Achar qualquer ferramenta', '--sl', 'open', 'busca']
+      ['ti-search', 'Procurar', 'Achar qualquer ferramenta', '--sl', 'open', 'busca'],
+      ['ti-lifebuoy', 'Desfazer e cópias', 'Trazer de volta o que sumiu', '--cy', 'link', 'copias.html']
     ];
     /* (08/12/2026) Categorias que o Sérgio marcou com "Pôr na Início" viram botão grande aqui */
     resolverGrupos(itens);
@@ -3727,6 +3730,15 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   var t=[];try{if('serviceWorker' in navigator)t.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.filter(function(r){return !/\/mercado\//.test(r.scope)}).map(function(r){return r.unregister()}))}));
   if(window.caches)t.push(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return !/^(pinheiro-costa-|central-pc-)/.test(k)}).map(function(k){return caches.delete(k)}))}));}catch(x){}
   Promise.all(t).then(function(){location.reload()},function(){location.reload()});});
+</script>
+<script>
+/* (10/12/2026, v75) GUARDA DO CÓDIGO: se um arquivo subido no GitHub apagou o que o Claude tinha feito, mostra faixa vermelha no topo */
+(function(){try{fetch('avisos-codigo.json?t='+Date.now()).then(function(r){return r.ok?r.json():[]}).then(function(l){
+  if(!Array.isArray(l)||!l.length)return;var u=l[l.length-1],visto=localStorage.getItem('_fc_copia_aviso_cod');if(visto===u.commit)return;
+  var d=document.createElement('div');d.style.cssText='position:relative;z-index:50;background:#fee2e2;border:2px solid #dc2626;color:#7f1d1d;border-radius:14px;margin:10px;padding:12px 14px;font:600 17px/1.4 system-ui,Arial,sans-serif';
+  d.innerHTML='⚠️ O arquivo <b>'+String(u.arquivo).replace(/[<>&]/g,'')+'</b> subido em '+String(u.quando).replace(/[<>&]/g,'')+' apagou '+(+u.linhas||0)+' linhas feitas antes. <a href="copias.html#codigo" style="color:#b91c1c;font-weight:800">Ver e recuperar</a> · <button type="button" style="font:600 15px system-ui;border:0;background:none;color:#7f1d1d;text-decoration:underline;cursor:pointer">Já vi</button>';
+  d.querySelector('button').onclick=function(){try{localStorage.setItem('_fc_copia_aviso_cod',u.commit)}catch(e){}d.remove()};
+  document.body.insertBefore(d,document.body.firstChild)}).catch(function(){})}catch(e){}})();
 </script>
 <script src="protecao-dados.js" defer></script>
 <!-- BOTÃO SAIR FIXO EM DESTAQUE (02/12/2026): sempre visível no topo, em todas as telas -->

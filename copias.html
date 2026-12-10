@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<!--
+  ============================================================
+  AJUDA — copias.html (Desfazer e cópias) — 10/12/2026, Central v75
+  O que faz: traz de volta o que sumiu.
+   1) "O que sumiu" (lixeira): cada vez que uma tela apaga um dado ou troca
+      por um bem menor, o antigo fica guardado aqui. Botão "Trazer de volta".
+   2) "Fotos de tudo": cópia de todos os dados deste navegador (a cada 3 horas
+      e antes de cada versão nova). Botão "Voltar tudo como estava".
+   3) "Páginas (código)": todas as versões antigas de cada página do GitHub,
+      e aviso quando um arquivo subido apagou o que tinha sido feito antes.
+  Quem guarda as cópias: copias-seguranca.js (fica antes do nuvem-sync.js).
+  Os avisos de código vêm de avisos-codigo.json (feito pelo robô guarda-codigo.yml).
+  ============================================================
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<script src="copias-seguranca.js"></script>
+<script src="nuvem-sync.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Desfazer e cópias — Central FCosta</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css" />
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:18px/1.5 system-ui,Arial,sans-serif;background:#f4f6f8;color:#14202b}
+header{background:#0f2a3d;color:#fff;padding:16px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:24px;flex:1}
+header a{color:#fff;text-decoration:none;background:rgba(255,255,255,.15);padding:10px 16px;border-radius:12px;font-weight:700}
+main{max-width:900px;margin:0 auto;padding:16px}
+.abas{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.abas button{flex:1;min-width:150px;font:700 18px system-ui;padding:14px;border-radius:14px;border:2px solid #0f2a3d;background:#fff;color:#0f2a3d;cursor:pointer}
+.abas button.on{background:#0f2a3d;color:#fff}
+.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.card h2{margin:0 0 6px;font-size:21px}
+.dica{color:#4b5b68;font-size:16px;margin:4px 0 10px}
+.item{border-top:1px solid #e3e8ec;padding:12px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.item .tx{flex:1;min-width:220px}
+.item b{font-size:18px}
+.item small{display:block;color:#5b6b78;font-size:15px}
+button.g{font:700 17px system-ui;padding:12px 16px;border-radius:12px;border:0;background:#16a34a;color:#fff;cursor:pointer}
+button.a{background:#1d4ed8}
+button.c{background:#e5e9ee;color:#14202b}
+.ok{background:#dcfce7;border:2px solid #16a34a;border-radius:14px;padding:12px 14px;margin-bottom:12px;font-weight:700}
+.alerta{background:#fee2e2;border:2px solid #dc2626;border-radius:14px;padding:12px 14px;margin-bottom:12px}
+select,input[type=text]{font:18px system-ui;padding:12px;border-radius:12px;border:2px solid #c9d3db;width:100%}
+pre{white-space:pre-wrap;word-break:break-word;background:#f1f5f9;border-radius:10px;padding:10px;font-size:14px;max-height:240px;overflow:auto}
+.vazio{color:#5b6b78;padding:10px 0}
+</style>
+</head>
+<body>
+<header><h1><i class="ti ti-lifebuoy"></i> Desfazer e cópias</h1><a href="index.html"><i class="ti ti-arrow-left"></i> Central</a></header>
+<main>
+  <div id="msg"></div>
+  <div class="abas">
+    <button data-a="lix" class="on"><i class="ti ti-trash-x"></i> O que sumiu</button>
+    <button data-a="fotos"><i class="ti ti-camera"></i> Fotos de tudo</button>
+    <button data-a="cod"><i class="ti ti-code"></i> Páginas (código)</button>
+  </div>
+
+  <section id="s-lix">
+    <div class="card"><h2>O que sumiu das telas</h2>
+      <p class="dica">Quando uma tela apaga um dado, ou troca por um bem menor, o antigo fica aqui. Toque em <b>Trazer de volta</b>.</p>
+      <div id="lista-lix"><p class="vazio">Procurando…</p></div>
+    </div>
+  </section>
+
+  <section id="s-fotos" hidden>
+    <div class="card"><h2>Fotos de tudo</h2>
+      <p class="dica">Cópia de todos os dados deste navegador. Sai sozinha a cada 3 horas e antes de cada versão nova da Central.</p>
+      <p><button class="g a" id="b-foto"><i class="ti ti-camera-plus"></i> Tirar uma foto agora</button>
+         <button class="g c" id="b-baixar"><i class="ti ti-download"></i> Guardar cópia no computador</button>
+         <label class="g c" style="display:inline-block;font:700 17px system-ui;padding:12px 16px;border-radius:12px;background:#e5e9ee;cursor:pointer"><i class="ti ti-upload"></i> Trazer cópia do computador<input type="file" id="arq" accept=".json" hidden></label></p>
+      <div id="lista-fotos"><p class="vazio">Procurando…</p></div>
+    </div>
+  </section>
+
+  <section id="s-cod" hidden>
+    <div id="avisos-cod"></div>
+    <div class="card"><h2>Versões antigas das páginas</h2>
+      <p class="dica">Toda mudança no GitHub fica guardada. Escolha a página e baixe a versão de antes. Depois é só subir esse arquivo no GitHub (ou pedir ao Claude: "volte a página X para a versão de tal dia").</p>
+      <p class="dica"><b>Para não perder:</b> antes de mexer numa página no seu computador, baixe a versão mais nova daqui (a primeira da lista). Se mexer numa cópia velha, o que foi feito depois some.</p>
+      <input type="text" id="arq-cod" list="lista-arqs" placeholder="Nome da página, ex.: tour-aereo.html">
+      <datalist id="lista-arqs"></datalist>
+      <p><button class="g a" id="b-hist"><i class="ti ti-history"></i> Ver versões</button></p>
+      <div id="lista-cod"></div>
+    </div>
+  </section>
+</main>
+<script>
+(function () {
+  var REPO = 'serfico21-arch/central_fcosta';
+  var C = window.__fcCopias;
+  function $(s) { return document.querySelector(s); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function quando(t) { var d = new Date(t); return d.toLocaleDateString('pt-BR') + ' às ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
+  function aviso(t, ruim) { $('#msg').innerHTML = '<div class="' + (ruim ? 'alerta' : 'ok') + '">' + t + '</div>'; scrollTo(0, 0); }
+  var onde = {}; try { onde = JSON.parse(localStorage.getItem('_fc_onde') || '{}') || {}; } catch (e) {}
+  function nomePag(p) { return String(p || '').replace(/\.html$/, '').replace(/[-_]/g, ' '); }
+  function resumo(v) {
+    try { var o = JSON.parse(v); if (Array.isArray(o)) return o.length + ' itens'; if (o && typeof o === 'object') return Object.keys(o).length + ' campos'; } catch (e) {}
+    var s = String(v); return s.length > 90 ? s.slice(0, 90) + '…' : s;
+  }
+
+  /* abas */
+  document.querySelectorAll('.abas button').forEach(function (b) {
+    b.onclick = function () {
+      document.querySelectorAll('.abas button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      ['lix', 'fotos', 'cod'].forEach(function (a) { $('#s-' + a).hidden = a !== b.dataset.a; });
+      if (b.dataset.a === 'cod') carregarAvisos();
+    };
+  });
+  if (location.hash === '#codigo') document.querySelector('[data-a=cod]').click();
+
+  if (!C) { $('#lista-lix').innerHTML = $('#lista-fotos').innerHTML = '<p class="vazio">Este navegador não deixa guardar cópias.</p>'; }
+
+  function ler(loja) {
+    return C.abrir().then(function (d) {
+      return new Promise(function (ok) {
+        var r = d.transaction(loja).objectStore(loja).getAll();
+        r.onsuccess = function () { ok((r.result || []).reverse()); };
+        r.onerror = function () { ok([]); };
+      });
+    });
+  }
+  function pegar(loja, id) {
+    return C.abrir().then(function (d) {
+      return new Promise(function (ok) { var r = d.transaction(loja).objectStore(loja).get(id); r.onsuccess = function () { ok(r.result); }; r.onerror = function () { ok(null); }; });
+    });
+  }
+
+  /* ---------- O QUE SUMIU ---------- */
+  function mostrarLixeira() {
+    if (!C) return;
+    ler('lixeira').then(function (l) {
+      if (!l.length) { $('#lista-lix').innerHTML = '<p class="vazio">Nada sumiu até agora. 👍</p>'; return; }
+      $('#lista-lix').innerHTML = l.map(function (x) {
+        var pg = x.pag || onde[x.k];
+        return '<div class="item"><div class="tx"><b>' + esc(nomePag(pg)) + '</b><small>' + (x.como === 'apagado' ? 'Apagado' : 'Diminuiu') + ' em ' + quando(x.t) + ' · antes: ' + esc(resumo(x.v)) + '</small><small>Nome do dado: ' + esc(x.k) + '</small></div>' +
+          '<button class="g" data-volta="' + x.id + '"><i class="ti ti-arrow-back-up"></i> Trazer de volta</button>' +
+          '<button class="g c" data-ver="' + x.id + '">Ver</button></div><pre id="ver-' + x.id + '" hidden></pre>';
+      }).join('');
+    });
+  }
+  $('#lista-lix').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.ver) { var p = $('#ver-' + b.dataset.ver); pegar('lixeira', +b.dataset.ver).then(function (x) { p.textContent = x ? x.v : ''; p.hidden = !p.hidden; }); return; }
+    if (b.dataset.volta) pegar('lixeira', +b.dataset.volta).then(function (x) {
+      if (!x) return;
+      if (!confirm('Trazer de volta "' + nomePag(x.pag || onde[x.k]) + '" como estava em ' + quando(x.t) + '?\n\nO que está lá agora também fica guardado aqui, por segurança.')) return;
+      try { localStorage.setItem(x.k, x.v); aviso('✅ Pronto! Voltou como estava em ' + quando(x.t) + '. Abra a página de novo para ver.'); }
+      catch (err) { aviso('Não consegui: o navegador está sem espaço.', true); }
+      mostrarLixeira();
+    });
+  });
+
+  /* ---------- FOTOS DE TUDO ---------- */
+  function mostrarFotos() {
+    if (!C) return;
+    ler('fotos').then(function (l) {
+      if (!l.length) { $('#lista-fotos').innerHTML = '<p class="vazio">Ainda não tem foto. Toque em "Tirar uma foto agora".</p>'; return; }
+      $('#lista-fotos').innerHTML = l.map(function (x) {
+        return '<div class="item"><div class="tx"><b>' + quando(x.t) + '</b><small>' + x.n + ' dados · ' + esc(x.motivo) + '</small></div>' +
+          '<button class="g" data-tudo="' + x.id + '"><i class="ti ti-arrow-back-up"></i> Voltar tudo como estava</button></div>';
+      }).join('');
+    });
+  }
+  $('#b-foto').onclick = function () { C && C.foto('feita por você').then(function () { aviso('✅ Foto tirada. Tudo guardado.'); mostrarFotos(); }); };
+  $('#lista-fotos').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-tudo]'); if (!b) return;
+    pegar('fotos', +b.dataset.tudo).then(function (x) {
+      if (!x) return;
+      if (!confirm('Voltar TODOS os dados como estavam em ' + quando(x.t) + '?\n\nAntes, eu tiro uma foto de como está agora (se precisar, dá para desfazer).')) return;
+      C.foto('antes de voltar a foto de ' + quando(x.t)).then(function () {
+        var n = 0;
+        Object.keys(x.dados).forEach(function (k) { if (localStorage.getItem(k) !== x.dados[k]) { try { localStorage.setItem(k, x.dados[k]); n++; } catch (err) {} } });
+        aviso('✅ Pronto! ' + n + ' dados voltaram como estavam em ' + quando(x.t) + '.');
+        mostrarFotos(); mostrarLixeira();
+      });
+    });
+  });
+  $('#b-baixar').onclick = function () {
+    var d = C ? C.tudo() : {}, hoje = new Date().toISOString().slice(0, 10);
+    var blob = new Blob([JSON.stringify({ tipo: 'copia-central-fcosta', data: new Date().toISOString(), dados: d }, null, 1)], { type: 'application/json' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'copia-central-' + hoje + '.json'; a.click();
+    try { localStorage.setItem('painel_ultimo_backup', JSON.stringify(Date.now())); } catch (e) {}
+    aviso('✅ Cópia baixada (pasta Downloads): copia-central-' + hoje + '.json');
+  };
+  $('#arq').onchange = function () {
+    var f = this.files[0]; if (!f) return;
+    f.text().then(function (t) {
+      var o = JSON.parse(t), d = o && o.dados; if (!d || typeof d !== 'object') throw 0;
+      if (!confirm('Trazer ' + Object.keys(d).length + ' dados deste arquivo?\n\nAntes, eu tiro uma foto de como está agora.')) return;
+      return C.foto('antes de trazer o arquivo ' + f.name).then(function () {
+        Object.keys(d).forEach(function (k) { try { localStorage.setItem(k, d[k]); } catch (e) {} });
+        aviso('✅ Pronto! Dados do arquivo trazidos.'); mostrarFotos();
+      });
+    }).catch(function () { aviso('Esse arquivo não é uma cópia da Central.', true); });
+  };
+
+  /* ---------- PÁGINAS (CÓDIGO) ---------- */
+  var avisosCarregados = false;
+  function carregarAvisos() {
+    if (avisosCarregados) return; avisosCarregados = true;
+    fetch('avisos-codigo.json?t=' + Date.now()).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }).then(function (l) {
+      l = (Array.isArray(l) ? l : []).slice(-10).reverse();
+      $('#avisos-cod').innerHTML = l.map(function (a) {
+        return '<div class="alerta"><b>⚠️ ' + esc(a.arquivo) + '</b> — subido em ' + esc(a.quando) + ' apagou ' + a.linhas + ' linhas que o Claude tinha feito antes (' + esc(a.de) + '). Se foi sem querer, baixe a versão de antes e suba de novo.<br>' +
+          '<button class="g" data-baixa="' + esc(a.arquivo) + '|' + esc(a.antes) + '" style="margin-top:8px"><i class="ti ti-download"></i> Baixar a versão de antes</button></div>';
+      }).join('');
+    });
+    fetch('https://api.github.com/repos/' + REPO + '/contents/').then(function (r) { return r.json(); }).then(function (l) {
+      $('#lista-arqs').innerHTML = (l || []).filter(function (x) { return x.type === 'file' && /\.(html|js|json|css|yml)$/.test(x.name); }).map(function (x) { return '<option value="' + esc(x.name) + '">'; }).join('');
+    }).catch(function () {});
+  }
+  function baixar(arq, sha) {
+    fetch('https://raw.githubusercontent.com/' + REPO + '/' + sha + '/' + encodeURI(arq)).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) {
+      var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = arq; a.click();
+      aviso('✅ Baixado: ' + esc(arq) + ' (pasta Downloads). Para voltar no site, suba este arquivo no GitHub.');
+    }).catch(function () { aviso('Não consegui baixar agora. Tente de novo em 1 minuto.', true); });
+  }
+  $('#b-hist').onclick = function () {
+    var arq = $('#arq-cod').value.trim(); if (!arq) return;
+    $('#lista-cod').innerHTML = '<p class="vazio">Procurando…</p>';
+    fetch('https://api.github.com/repos/' + REPO + '/commits?per_page=40&path=' + encodeURIComponent(arq)).then(function (r) { return r.json(); }).then(function (l) {
+      if (!Array.isArray(l) || !l.length) { $('#lista-cod').innerHTML = '<p class="vazio">Não achei essa página. Confira o nome.</p>'; return; }
+      $('#lista-cod').innerHTML = l.map(function (c, i) {
+        var m = c.commit.message.split('\n')[0];
+        if (/^Add files via upload/.test(m)) m = 'Você subiu o arquivo';
+        return '<div class="item"><div class="tx"><b>' + quando(c.commit.author.date) + (i === 0 ? ' · a mais nova' : '') + '</b><small>' + esc(m) + '</small></div>' +
+          '<button class="g ' + (i === 0 ? 'a' : '') + '" data-baixa="' + esc(arq) + '|' + c.sha + '"><i class="ti ti-download"></i> Baixar esta</button></div>';
+      }).join('');
+    }).catch(function () { $('#lista-cod').innerHTML = '<p class="vazio">Sem internet ou o GitHub não respondeu. Tente de novo.</p>'; });
+  };
+  document.addEventListener('click', function (e) { var b = e.target.closest('[data-baixa]'); if (!b) return; var p = b.dataset.baixa.split('|'); baixar(p[0], p[1]); });
+
+  mostrarLixeira(); mostrarFotos();
+})();
+</script>
+</body>
+</html>
