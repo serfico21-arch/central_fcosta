@@ -36,7 +36,11 @@
   function coletar() {
     var a = [], h = hoje(), md = h.slice(5);
     lista('fc_aniv').forEach(function (o) {
-      if (o && o.nasc && String(o.nasc).slice(5, 10) === md) a.push({ t: 'aniv', id: 'aniv|' + o.nome, txt: o.nome });
+      if (o && o.nasc && String(o.nasc).slice(5, 10) === md) {
+        /* (v88) membro da igreja: o aviso abre o painel da igreja, onde tem "Mandar o banner" para o grupo do WhatsApp (o site já mostra o banner sozinho) */
+        var igr = o.rel === 'Membro da igreja';
+        a.push({ t: 'aniv', id: 'aniv|' + o.nome, txt: o.nome + (igr ? ' (igreja: toque para mandar o banner no grupo)' : ''), p: igr ? 'https://obpcsaofernando199-sudo.github.io/Obpc/painel.html' : '' });
+      }
     });
     lista('fcosta_visitas').forEach(function (v) {
       if (v && v.data === h && !a.some(function (x) { return x.id === 'vis|' + v.cliente + '|' + (v.hora || ''); })) {
@@ -172,7 +176,7 @@
     var w = document.createElement('div'); w.id = 'fc-av';
     w.innerHTML = '<div class="cx"><h2>🔔 Avisos com som</h2>' +
       '<p class="mu">A Central toca um som e fala de onde veio o aviso. Funciona com a Central aberta (pode ficar minimizada).</p>' +
-      '<h3>Agora</h3>' + (ag.length ? ag.map(function (x) { var T = TIPOS[x.t]; return '<a class="it" href="' + (T.p || '#') + '"' + (T.p ? '' : ' data-fechar="1"') + '><span>' + T.i + '</span><span><b>' + esc(T.n) + '</b><small>' + esc(x.txt) + '</small></span></a>'; }).join('') : '<p>Tudo em dia. 🙌</p>') +
+      '<h3>Agora</h3>' + (ag.length ? ag.map(function (x) { var T = TIPOS[x.t], P = x.p || T.p; return '<a class="it" href="' + (P || '#') + '"' + (P ? '' : ' data-fechar="1"') + '><span>' + T.i + '</span><span><b>' + esc(T.n) + '</b><small>' + esc(x.txt) + '</small></span></a>'; }).join('') : '<p>Tudo em dia. 🙌</p>') +
       '<h3>Ligar e desligar</h3>' +
       '<button type="button" class="bt' + (c.som ? ' ok' : '') + '" data-a="som">' + (c.som ? '🔊 Som LIGADO' : '🔇 Som DESLIGADO') + '</button>' +
       '<button type="button" class="bt' + (c.voz ? ' ok' : '') + '" data-a="voz">' + (c.voz ? '🗣️ Voz LIGADA' : '🤐 Voz DESLIGADA') + '</button>' +
