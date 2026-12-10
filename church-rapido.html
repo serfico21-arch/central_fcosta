@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  ⛪ Church Rápido — Central FCosta (v91)
+  ⛪ Church Rápido — Central FCosta (v92: importar PDF do comprovante)
   Anotar rápido as ENTRADAS e SAÍDAS que vão para o Church Software (separado do
   Financeiro OBPC, que é só dos Pix da conta da igreja sede).
   Depois "Copiar para o Church" e, no Church, o favorito "⛪ Preencher Church"
@@ -12,6 +12,7 @@
 <meta charset="UTF-8">
 <script src="copias-seguranca.js"></script>
 <script src="nuvem-sync.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>⛪ Church Rápido — OBPC</title>
 <style>
@@ -71,6 +72,13 @@ label{display:block;font-weight:bold;font-size:15px;margin:8px 0 4px}
     <label>Histórico (opcional)</label>
     <input type="text" id="f-hist" placeholder="">
     <div style="margin-top:12px"><button class="btn verde" onclick="adicionar()">➕ Anotar</button></div>
+  </div>
+
+  <div class="card" style="border:3px dashed #1d4ed8">
+    <button class="btn azul" style="font-size:19px" onclick="document.getElementById('f-pdf').click()">📄 Importar comprovante (PDF) da saída</button>
+    <input type="file" id="f-pdf" accept="application/pdf" multiple style="display:none" onchange="importarPDF(this)">
+    <div style="font-size:14px;color:#475569;margin-top:6px">Pode escolher vários PDFs de uma vez. Eu leio a data, o valor e quem recebeu, e anoto a saída sozinho.</div>
+    <div id="pdf-res" style="margin-top:8px"></div>
   </div>
 
   <div class="card">
@@ -205,6 +213,57 @@ window.copiar=function(){
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,function(){velho();ok();});else{velho();ok();}
 };
 
+
+// ---------- 📄 importar comprovante PDF (v92) ----------
+function adivinha(t){t=t.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase();
+  if(/SABESP/.test(t))return {cat:'Água',forn:'SABESP'};
+  if(/\bEDP\b|ENERGIA|ELETROPAULO|ENEL/.test(t))return {cat:'Luz',forn:'EDP'};
+  if(/BALKE|CONTABILIDADE/.test(t))return {cat:'Contabilidade',forn:'Balke Contabilidade'};
+  if(/SONIC|PROVEDOR|INTERNET/.test(t))return {cat:'Internet',forn:'CK Sonic Provedores'};
+  if(/CONVENCAO|CONVEN[CÇ]/.test(t))return {cat:'Dízimo dos dízimos',forn:'Convenção I E P Brasil Para Cristo'};
+  if(/CONS NAC|MISSION|MISSOES/.test(t))return {cat:'Oferta missionária',forn:'Cons. Nac. Igrejas Ev. Pentecostais'};
+  return null;}
+function lerComprovante(linhas){
+  var txt=linhas.join('\n'),i,n=linhas.length,r={};
+  function depois(re){for(var k=0;k<n-1;k++)if(re.test(linhas[k]))return linhas[k+1];return '';}
+  function valorDe(s){var m=/R?\$?\s*([\d.]+,\d{2})/.exec(s||'');return m?moeda(m[1]):0;}
+  r.valor=valorDe(depois(/^valor pago$/i))||valorDe(depois(/^valor:?$/i))||valorDe(depois(/^valor do documento$/i));
+  if(!r.valor){var mv=/R\$\s*([\d.]+,\d{2})/.exec(txt);if(mv)r.valor=moeda(mv[1]);}
+  var d=depois(/^pagamento$/i)||depois(/^data de pagamento:?$/i)||depois(/^data da transa[cç][aã]o:?$/i)||depois(/^data e hora da transa[cç][aã]o$/i);
+  var md=/(\d{2})\/(\d{2})\/(\d{4})/.exec(d)||/(\d{2})\/(\d{2})\/(\d{4})/.exec(txt);
+  if(md){r.dia=+md[1];r.mes=md[2];r.ano=md[3];}
+  r.nome=depois(/^nome do benefici[aá]rio$/i)||depois(/^para$/i)||depois(/^empresa:?$/i)||depois(/^benefici[aá]rio$/i)||'';
+  r.forma=/comprovante do pix/i.test(txt)?'Pix':(/c[oó]digo de barras/i.test(txt)?'Boleto':'Pix');
+  r.boleto=/recibo do pagador|local de pagamento|autentica[cç][aã]o mec[aâ]nica/i.test(txt)&&!/comprovante de pagamento|comprovante do pix/i.test(txt);
+  var g=adivinha(r.nome+' '+txt);r.cat=g?g.cat:'Outros';r.forn=g?g.forn:(r.nome||'');
+  return r;}
+async function linhasPDF(file){
+  var buf=await file.arrayBuffer(),pdf=await pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise,out=[];
+  for(var p=1;p<=Math.min(pdf.numPages,3);p++){var tc=await (await pdf.getPage(p)).getTextContent();
+    var linha='',lastY=null;
+    tc.items.forEach(function(it){var y=Math.round(it.transform[5]);if(lastY!==null&&Math.abs(y-lastY)>2){if(linha.trim())out.push(linha.trim());linha='';}linha+=(linha&&!/\s$/.test(linha)?' ':'')+it.str;lastY=y;if(it.hasEOL){if(linha.trim())out.push(linha.trim());linha='';lastY=null;}});
+    if(linha.trim())out.push(linha.trim());}
+  return out;}
+window.importarPDF=async function(inp){
+  var files=[].slice.call(inp.files||[]);inp.value='';if(!files.length)return;
+  var res=document.getElementById('pdf-res');res.innerHTML='⏳ Lendo '+files.length+' PDF...';
+  if(!window.pdfjsLib){res.innerHTML='⚠️ Sem internet para ler o PDF. Tente de novo.';return;}
+  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  var msgs=[],n=0,base=Date.now();
+  for(var i=0;i<files.length;i++){
+    try{
+      var r=lerComprovante(await linhasPDF(files[i]));
+      if(!r.valor){msgs.push('⚠️ '+esc(files[i].name)+': não achei o valor.');continue;}
+      if(r.boleto){msgs.push('ℹ️ '+esc(files[i].name)+': é o boleto, não o comprovante. Pulei.');continue;}
+      if(r.mes&&r.ano){document.getElementById('sel-m').value=r.mes;document.getElementById('sel-a').value=r.ano;}
+      var dup=lista().some(function(x){return x.tipo==='saida'&&Math.abs(x.valor-r.valor)<0.005&&x.cat===r.cat;});
+      if(dup){msgs.push('ℹ️ '+esc(r.cat)+' '+fmt(r.valor)+': já estava anotado.');continue;}
+      lista().push({id:base+i,tipo:'saida',dia:r.dia||new Date().getDate(),valor:r.valor,cat:r.cat,forma:r.forma,nome:r.forn,hist:r.cat==='Outros'?(r.nome||files[i].name.replace(/\.pdf$/i,'')):r.cat});
+      n++;msgs.push('✅ Dia '+(r.dia||'?')+' · '+esc(r.cat)+' · '+esc(r.forn)+' · <b>'+fmt(r.valor)+'</b>');
+    }catch(e){msgs.push('⚠️ '+esc(files[i].name)+': não consegui ler.');}
+  }
+  save();render();res.innerHTML=msgs.join('<br>');toast('✅ '+n+' saída(s) anotada(s) pelo PDF!');
+};
 // início
 var hoje=new Date(),y=hoje.getFullYear();
 document.getElementById('sel-m').innerHTML=MESES.map(function(n,i){var v=('0'+(i+1)).slice(-2);return '<option value="'+v+'"'+(i===hoje.getMonth()?' selected':'')+'>'+n+'</option>';}).join('');
