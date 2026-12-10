@@ -138,6 +138,10 @@ const cor=e=>e.cor||(CATS[e.cat]||{}).c||"#6B7280";
 const hoje=new Date();hoje.setHours(0,0,0,0);
 let evs=[],ref=new Date(hoje.getFullYear(),hoje.getMonth(),1),sel=ds(hoje),view="mes",filt=new Set(Object.keys(CATS)),cur=null,curCor=null;
 try{evs=JSON.parse(localStorage.getItem("fcosta-ag2")||"[]")}catch(e){}
+/* (v85) cópias IGUAIS (mesmo título, dia e hora) ficam só 1 */
+(function(){const vi={},f=[];evs.forEach(e=>{if(!e)return;const k=String(e.tit||"").trim().toLowerCase()+"|"+e.di+"|"+(e.hi||"");if(vi[k])return;vi[k]=1;f.push(e)});if(f.length<evs.length){evs=f;try{localStorage.setItem("fcosta-ag2",JSON.stringify(evs))}catch(e){}}})();
+/* (v85) visitas iguais (cliente+dia+hora) só aparecem 1 vez aqui */
+(function(){try{const vs=JSON.parse(localStorage.getItem("fcosta_visitas")||"[]"),vi={},f=[];vs.forEach(v=>{if(!v)return;const k=[String(v.cliente||"").trim().toLowerCase(),v.data,v.hora||"",String(v.imovel||"").trim().toLowerCase()].join("|");if(vi[k])return;vi[k]=1;f.push(v)});if(f.length<vs.length)localStorage.setItem("fcosta_visitas",JSON.stringify(f))}catch(e){}})();
 function save(){try{localStorage.setItem("fcosta-ag2",JSON.stringify(evs))}catch(e){}}
 /* (10/12/2026, v84) AGENDA FCOSTA: junta aqui o que está nas outras agendas da Central (só mostra, não mexe nelas).
    Tocar num item de outra agenda abre a página de onde ele veio. */
@@ -158,7 +162,7 @@ const norm=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u03
 /* repetido = mesmo dia e mesma hora, ou mesmo dia e mesmo nome */
 function repetidos(lst){const m={},rep=new Set();lst.forEach(e=>{if(e.src==="Aniversários")return;[e.hi?e.di+"|h"+e.hi:"",e.di+"|t"+norm(e.tit.replace(/^\S+\s/,"")).slice(0,25)].filter(Boolean).forEach(k=>{(m[k]=m[k]||[]).push(e.id)})});Object.values(m).forEach(a=>{if(a.length>1)a.forEach(i=>rep.add(i))});return rep}
 let REP=new Set();
-function vis(){const t=evs.concat(externos());REP=repetidos(t);return t.filter(e=>filt.has(e.cat)||!CATS[e.cat])}
+function vis(){const ex=externos().filter(x=>!(x.hi&&evs.some(e=>e.di===x.di&&e.hi===x.hi))),t=evs.concat(ex);REP=repetidos(t);return t.filter(e=>filt.has(e.cat)||!CATS[e.cat])}
 function ordena(a){return a.sort((x,y)=>x.di.localeCompare(y.di)||(x.hi||"").localeCompare(y.hi||""))}
 function render(){
   $("tt").firstChild.nodeValue=view==="mes"?"Agenda FCosta · "+MES[ref.getMonth()]:"Agenda FCosta · Próximos";
@@ -225,7 +229,7 @@ function salvar(){
 function excluir(){if(cur&&confirm("Excluir este evento?")){evs=evs.filter(e=>e.id!==cur.id);save();fechar();render()}}
 render();
 </script>
-<script src="avisos-som.js?v=84"></script>
+<script src="avisos-som.js?v=85"></script>
 <!-- fc-voltar-painel -->
 <style>#fc-voltar-painel{position:fixed!important;left:12px!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;z-index:2147483000!important;display:inline-flex!important;align-items:center!important;gap:8px!important;min-height:46px!important;padding:0 20px!important;border-radius:999px!important;background:#22d3ee!important;color:#06101c!important;border:2px solid #06101c!important;font:800 16px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!important;text-decoration:none!important;box-shadow:0 6px 20px rgba(0,0,0,.45)!important;-webkit-tap-highlight-color:transparent}#fc-voltar-painel:active{transform:scale(.96)}@media print{#fc-voltar-painel{display:none!important}}</style>
 <a id="fc-voltar-painel" href="index.html" aria-label="Voltar para o painel">&#8592; Voltar ao painel</a>

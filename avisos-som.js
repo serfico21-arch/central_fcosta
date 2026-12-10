@@ -39,7 +39,7 @@
       if (o && o.nasc && String(o.nasc).slice(5, 10) === md) a.push({ t: 'aniv', id: 'aniv|' + o.nome, txt: o.nome });
     });
     lista('fcosta_visitas').forEach(function (v) {
-      if (v && v.data === h) {
+      if (v && v.data === h && !a.some(function (x) { return x.id === 'vis|' + v.cliente + '|' + (v.hora || ''); })) {
         var tx = v.cliente + (v.hora ? ' às ' + v.hora : '') + (v.imovel ? ' — ' + v.imovel : '');
         a.push({ t: 'visita', id: 'vis|' + v.cliente + '|' + (v.hora || ''), txt: tx });
         /* (10/12/2026) 1 hora antes: avisa de novo com som (ex.: visita 10:00 → aviso às 09:00) */
@@ -108,7 +108,7 @@
     if (!tocarNotas(TIPOS[itens[0].t].s)) return false;
     if (c.voz) {
       var frase = itens.length === 1 ? 'Aviso da Central. ' + TIPOS[itens[0].t].n + ': ' + itens[0].txt
-        : 'Você tem ' + itens.length + ' avisos na Central. ' + itens.slice(0, 3).map(function (x) { return TIPOS[x.t].n; }).join(', ') + '.';
+        : 'Avisos da Central. ' + itens.slice(0, 4).map(function (x) { return TIPOS[x.t].n + ': ' + x.txt; }).join('. ') + '.';
       setTimeout(function () { falar(frase); }, 900);
     }
     return true;
