@@ -50,7 +50,7 @@
 <script src="aniversarios-igreja.js"></script>
 <script>try{document.documentElement.setAttribute('data-theme',JSON.parse(localStorage.getItem('painel_tema2'))||'light')}catch(e){}</script>
 <script>/* VERSÃO DA CENTRAL: a cada atualização do arquivo, aumente SÓ este número (ex.: 10 → 11). Ele aparece grande na tela inicial e também dispara a limpeza de cache nos aparelhos. */
-window.VERSAO_CENTRAL={n:72,d:'10/12/2026'};</script>
+window.VERSAO_CENTRAL={n:73,d:'10/12/2026'};</script>
 <style>
 :root{--bg:#1f2a3d;--card:#283550;--card2:#2e3c5b;--line:rgba(255,255,255,.13);--tx:#eef2fa;--texto-muted:#b3bfd6;--tx2:#d3dcef;--in:#1d283b;--inb:rgba(255,255,255,.2);--okbg:rgba(111,216,174,.12);--brand:#8ab4ff;--onbrand:#10203f;--cy:#6fd6e8;--em:#6fd8ae;--am:#f4cd7a;--vi:#bba8f5;--ro:#f5949f;--sk:#86b8f7;--or:#f6aa6c;--ac:var(--brand);--dock:92px;--hh:64px}
 [data-theme=light]{--bg:#f2f5fa;--card:#fff;--card2:#fff;--line:rgba(30,41,59,.1);--tx:#1e293b;--texto-muted:#64748b;--tx2:#334155;--in:#f3f6fb;--inb:rgba(30,41,59,.16);--okbg:#ecf8f2;--brand:#4c7ef3;--onbrand:#fff;--cy:#2aa6bd;--em:#2fa37a;--am:#d99a1c;--vi:#8b6fe0;--ro:#e0607a;--sk:#4c8df0;--or:#e8863a}
@@ -1315,7 +1315,7 @@ var FERRAMENTAS = [
   };
   function procurarTudo(q) {
     var partes = norm(q).replace(/[^a-z0-9]+/g, ' ').trim().split(/\s+/).filter(Boolean);
-    var vazio = { abas: [], cats: [], itens: [], paginas: [], total: 0 };
+    var vazio = { abas: [], cats: [], itens: [], paginas: [], dados: [], total: 0 };
     if (!partes.length) return vazio;
     function tem(txt) { txt = norm(txt); return partes.every(function (p) { return txt.indexOf(p) > -1; }); }
     function arq(h) { return String(h || '').split(/[?#]/)[0].replace(/^(https?:\/\/serfico21-arch\.github\.io\/(pessoal|central_fcosta)\/|\.\/|\/(pessoal|central_fcosta)\/)/i, '').toLowerCase(); }
@@ -1341,8 +1341,98 @@ var FERRAMENTAS = [
       r.paginas.push({ t: bt ? bt.t : pg.t, s: 'A palavra está escrita dentro desta página', i: bt && bt.i || 'ti-file-search', h: bt ? bt.h : pg.h, c: '--sl' });
     });
     r.paginas.sort(function (a, b) { return a.t.localeCompare(b.t, 'pt-BR', { sensitivity: 'base' }); });
-    r.total = r.abas.length + r.cats.length + r.itens.length + r.paginas.length;
+    r.dados = procurarDados(q, todos, idx, arq);
+    r.total = r.abas.length + r.cats.length + r.itens.length + r.paginas.length + r.dados.length;
     return r;
+  }
+  /* (10/12/2026, v73) BUSCA NOS SEUS DADOS (o que você salvou nas ferramentas: recibos, aluguéis, fichas,
+     clientes, aniversários...). Só LÊ o localStorage, não muda nada. Diz em qual ferramenta está e o que achou.
+     Senhas, chaves e cofre ficam de fora. Mês por nome ("dezembro") também acha datas 12/2026 e 2026-12-05. */
+  var MESES = ['janeiro', 'fevereiro', 'marco', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  var DADO_FORA = /^(_fc_|firebase:|painel_|controle-v|sb-)|senha|cofre|chave|key|token|api|segredo|secret|pass|auth|cred|backup|_antes_link/i;
+  function procurarDados(q, todos, idx, arq) {
+    var partes = norm(q).replace(/[^a-z0-9]+/g, ' ').trim().split(/\s+/).filter(Boolean);
+    if (!partes.length || norm(q).replace(/[^a-z0-9]/g, '').length < 3) return [];
+    var testes = partes.map(function (p) {
+      var mi = MESES.indexOf(p); if (mi < 0 && p.length >= 3) MESES.forEach(function (m, i) { if (mi < 0 && m.indexOf(p) === 0 && p.length >= 3 && /^(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)/.test(p)) mi = i; });
+      if (mi < 0) return function (t) { return t.indexOf(p) > -1; };
+      var mm = ('0' + (mi + 1)).slice(-2), re = new RegExp('(^|[^0-9])(' + mm + '[/.-](19|20)?[0-9]{2}([^0-9]|$)|(19|20)[0-9]{2}-' + mm + '([^0-9]|$))');
+      return function (t) { return t.indexOf(p) > -1 || t.indexOf(MESES[mi]) > -1 || re.test(t); };
+    });
+    function bate(t) { return testes.every(function (f) { return f(t); }); }
+    var onde = {}; try { onde = JSON.parse(localStorage.getItem('_fc_onde') || '{}') || {}; } catch (e) { }
+    var CH = window.BUSCA_CHAVES || {}, PR = window.BUSCA_PREFIXOS || {};
+    function paginaDe(k) {
+      if (onde[k]) return onde[k];
+      if (CH[k]) return CH[k][0];
+      var melhor = null;
+      Object.keys(PR).forEach(function (p) {
+        if (k.indexOf(p) !== 0 || (melhor && melhor.p.length >= p.length)) return;
+        var resto = k.slice(p.length).replace(/_/g, '-'), lista = PR[p];
+        melhor = { p: p, h: lista.filter(function (h) { return h.replace(/\.html$/, '').indexOf(resto) > -1 || resto.indexOf(h.replace(/\.html$/, '')) > -1; })[0] || (lista.length === 1 ? lista[0] : null) };
+      });
+      return melhor && melhor.h;
+    }
+    function nomeDe(h) {
+      if (!h) return null;
+      var a = arq(h), bt = todos.filter(function (x) { return arq(x.h) === a; })[0];
+      if (bt) return bt.t;
+      var pg = idx.filter(function (x) { return arq(x.h) === a; })[0];
+      return pg ? pg.t : h;
+    }
+    function curto(v) { v = String(v).replace(/\s+/g, ' ').trim(); return v.length > 60 ? v.slice(0, 58) + '…' : v; }
+    function resumo(o) {
+      if (o === null || typeof o !== 'object') return curto(o);
+      var ks = Object.keys(o).filter(function (k) { var v = o[k]; return v !== null && v !== '' && typeof v !== 'object' && String(v).length < 400 && !/^data:|^https?:/.test(String(v)) && !DADO_FORA.test(k) && !/^(id|_id|uid|lid)$/i.test(k); });
+      ks.sort(function (a, b) { return (bate(norm(String(o[b]))) ? 1 : 0) - (bate(norm(String(o[a]))) ? 1 : 0); });
+      var bons = ks.filter(function (k) { return /nome|name|cliente|inq|locat|titulo|tit|assunto|valor|mes|data|venc|ref|num|tel|bairro|end|obs/i.test(k); });
+      var usa = ks.filter(function (k) { return testes.some(function (f) { return f(norm(String(o[k]))); }); });
+      bons.forEach(function (k) { if (usa.indexOf(k) < 0) usa.push(k); });
+      ks.forEach(function (k) { if (usa.indexOf(k) < 0) usa.push(k); });
+      return usa.slice(0, 5).map(function (k) { var l = ligados && ligados[String(o[k])], n = l && l !== o ? ligNome(l) : ''; return k + ': ' + (n ? curto(n) : curto(o[k])); }).join(' · ');
+    }
+    var ligados = null, ligNome = function () { return ''; };
+    var res = [], LIM = 60;
+    for (var i = 0; i < localStorage.length && res.length < LIM; i++) {
+      var k = localStorage.key(i); if (!k || DADO_FORA.test(k)) continue;
+      var v = localStorage.getItem(k); if (!v || v.length > 3000000 || !bate(norm(v))) continue;
+      var h = paginaDe(k), nome = nomeDe(h) || ('Dado guardado: ' + k), d;
+      try { d = JSON.parse(v); } catch (e) { d = v; }
+      var achou = [], ids = {};
+      /* ligações: um recibo guarda só o id do inquilino; aqui o texto do inquilino entra junto na busca */
+      (function juntar(x, fundo) {
+        if (!x || typeof x !== 'object' || fundo > 12) return;
+        if (!Array.isArray(x) && (typeof x.id === 'string' || typeof x.id === 'number') && String(x.id).length > 1) ids[String(x.id)] = x;
+        (Array.isArray(x) ? x : Object.keys(x).map(function (kk) { return x[kk]; })).forEach(function (f) { juntar(f, fundo + 1); });
+      })(d, 0);
+      function prims(o) { return Object.keys(o).filter(function (kk) { return !DADO_FORA.test(kk) && o[kk] !== null && typeof o[kk] !== 'object'; }).map(function (kk) { return o[kk]; }); }
+      function nomeLigado(o) { var n = o.nome || o.name || o.n || o.titulo || o.t || o.cliente || ''; return typeof n === 'string' ? n : ''; }
+      function textoCom(o) {
+        var p = prims(o), extra = [];
+        p.forEach(function (v) { var l = ids[String(v)]; if (l && l !== o) extra.push(prims(l).join(' ')); });
+        return norm(p.concat(extra).join(' '));
+      }
+      (function andar(x, fundo) {
+        if (achou.length >= 15 || fundo > 12) return false;
+        if (x === null || typeof x !== 'object') return bate(norm(String(x)));
+        var filhos = Array.isArray(x) ? x : Object.keys(x).filter(function (kk) { return !DADO_FORA.test(kk); }).map(function (kk) { return x[kk]; });
+        var algumFilho = false;
+        filhos.forEach(function (f) { if (f && typeof f === 'object' && andar(f, fundo + 1)) algumFilho = true; });
+        if (algumFilho) return true;
+        var txt = Array.isArray(x) ? '' : textoCom(x);
+        if (!Array.isArray(x) && bate(txt)) { achou.push(x); return true; }
+        if (Array.isArray(x)) { filhos.forEach(function (f) { if ((f === null || typeof f !== 'object') && bate(norm(String(f))) && achou.length < 15) achou.push(f); }); return achou.length > 0; }
+        return false;
+      })(d, 0);
+      if (!achou.length) achou.push(typeof d === 'object' ? '(a palavra está nos dados desta ferramenta)' : d);
+      achou.forEach(function (o) {
+        if (res.length >= LIM) return;
+        ligados = ids; ligNome = nomeLigado;
+        var rs = resumo(o);
+        res.push({ t: nome, s: rs, i: 'ti-database-search', c: '--am', k: k, h: h ? (h + (h.indexOf('?') > -1 ? '&' : '?') + 'achar=' + encodeURIComponent(q) + '&onde=' + encodeURIComponent(rs.slice(0, 160))) : '' });
+      });
+    }
+    return res;
   }
   var vistaEl = document.getElementById('vista');
   var modo = lerStorage('painel_vista', 'inicio');
@@ -2205,7 +2295,7 @@ var FERRAMENTAS = [
     var q = buscaIn.value.trim();
     if (!norm(q)) {
       var itens = ligar(todosItens()), lista = favs.map(function (k) { return itens.filter(function (i) { return chave(i) === k; })[0]; }).filter(Boolean);
-      buscaRes.innerHTML = '<p class="vazio">Digite uma palavra (ex.: cdhu, recibo). Acho em todo lugar. Seus favoritos:</p>' + lista.map(function (it) {
+      buscaRes.innerHTML = '<p class="vazio">Digite uma palavra (ex.: cdhu, wilder, dezembro). Acho em todo lugar, até nos seus dados. Seus favoritos:</p>' + lista.map(function (it) {
         return linkBusca({ t: it.t, h: it.h, i: it.i, c: it._g.c, s: MUNDOS[it.m].n + ' · ' + it._g.n });
       }).join('');
       return;
@@ -2218,6 +2308,9 @@ var FERRAMENTAS = [
     if (r.cats.length) html += tit('Categorias') + r.cats.map(function (g) { return bt('data-gocat="' + esc(g.k) + '"', g.c, g.i, '📂 ' + esc(g.n), 'Categoria · ' + esc(g.aba) + ' · ' + g.q + ' ferramenta' + (g.q > 1 ? 's' : '')); }).join('');
     if (r.itens.length) html += tit('Botões e ferramentas') + r.itens.map(function (it) { return linkBusca({ t: it.t, h: it.h, i: it.i, c: it.c, s: it.aba + ' · ' + it.g }); }).join('');
     if (r.paginas.length) html += tit('Dentro das páginas') + r.paginas.map(function (it) { return linkBusca(it); }).join('');
+    if (r.dados.length) html += tit('Nos seus dados (onde está)') + r.dados.map(function (it) {
+      return it.h ? linkBusca({ t: '📌 ' + it.t, h: it.h, i: it.i, c: it.c, s: it.s }) : '<div class="item-link" style="--c:var(--am)"><span class="ic"><i class="ti ti-database"></i></span><span class="tx"><b class="t">' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></span></div>';
+    }).join('');
     buscaRes.innerHTML = html;
   }
   function linkBusca(it) {
@@ -3590,8 +3683,8 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 @media print{#fc-sair{display:none!important}}
 </style>
 <button type="button" id="fc-sair" data-sair="1" aria-label="Sair do painel" title="Sair do painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9"/><path d="M6.6 6.6a8 8 0 1 0 10.8 0"/></svg><span>Sair</span></button>
-<script src="busca-indice.js?v=72"></script>
-<script src="meus-atalhos.js?v=72"></script>
+<script src="busca-indice.js?v=73"></script>
+<script src="meus-atalhos.js?v=73"></script>
 <script src="avisos-som.js?v=51"></script>
 </body>
 </html>

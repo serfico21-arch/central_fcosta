@@ -22,15 +22,40 @@
   var SDK = 'https://www.gstatic.com/firebasejs/9.23.0/';
   var META = '_fc_nuvem_t';            // horários de cada chave neste aparelho
   // chaves que são só deste aparelho (não sobem)
-  var SO_AQUI = /^(_fc_nuvem|_fc_nuvem_chave|firebase:|painel_versao_arquivo|painel_faixa_init|controle-v)/;
+  var SO_AQUI = /^(_fc_nuvem|_fc_onde|_fc_nuvem_chave|firebase:|painel_versao_arquivo|painel_faixa_init|controle-v)/;
 
   var LS = window.localStorage;
   if (!LS) return;
   var setOrig = Storage.prototype.setItem;
   var remOrig = Storage.prototype.removeItem;
   var clrOrig = Storage.prototype.clear;
+  var getOrig = Storage.prototype.getItem;
+  function lerLS(k) { return getOrig.call(LS, k); }
 
-  function lerMeta() { try { return JSON.parse(LS.getItem(META)) || {}; } catch (e) { return {}; } }
+  /* (10/12/2026, v73) ONDE ESTÁ CADA DADO: anota qual página usa cada chave (_fc_onde, só deste aparelho).
+     A busca da Central usa isso para dizer "está em Recibos" e abrir lá. Só anota, não muda nada. */
+  var PAG = (function () {
+    var p = location.pathname.replace(/^.*?\/central_fcosta\//i, '').replace(/^\/+/, '');
+    if (!p || /\/$/.test(p)) p += 'index.html';
+    return decodeURIComponent(p);
+  })();
+  var ondeMem = null, ondeTimer = null;
+  function anotar(k, escrita) {
+    if (!k || /^(_fc_|firebase:)/.test(k) || /(^|\/)index\.html$/.test(PAG)) return;
+    try {
+      if (!ondeMem) { ondeMem = JSON.parse(lerLS('_fc_onde') || '{}'); if (!ondeMem || typeof ondeMem !== 'object') ondeMem = {}; }
+      if (ondeMem[k] === PAG || (ondeMem[k] && !escrita)) return; // quem grava manda; quem só lê não troca
+      ondeMem[k] = PAG;
+      clearTimeout(ondeTimer);
+      ondeTimer = setTimeout(function () { try { setOrig.call(LS, '_fc_onde', JSON.stringify(ondeMem)); } catch (e) {} }, 800);
+    } catch (e) {}
+  }
+  Storage.prototype.getItem = function (k) {
+    if (this === LS) anotar(String(k), false);
+    return getOrig.call(this, k);
+  };
+
+  function lerMeta() { try { return JSON.parse(lerLS(META)) || {}; } catch (e) { return {}; } }
   function gravarMeta(m) { try { setOrig.call(LS, META, JSON.stringify(m)); } catch (e) {} }
   function agora() { return Date.now(); }
   function cod(k) { return encodeURIComponent(k).replace(/\./g, '%2E'); }
@@ -47,16 +72,16 @@
   }
   Storage.prototype.setItem = function (k, v) {
     setOrig.call(this, k, v);
-    if (this === LS) marcar(String(k), String(v));
+    if (this === LS) { marcar(String(k), String(v)); anotar(String(k), true); }
   };
   Storage.prototype.removeItem = function (k) {
-    var tinha = this.getItem(k) !== null;
+    var tinha = getOrig.call(this, k) !== null;
     remOrig.call(this, k);
     if (this === LS && tinha) marcar(String(k), null);
   };
   Storage.prototype.clear = function () {
     if (this === LS) { // nunca limpar a nuvem por causa de um clear(): só limpa o aparelho
-      var meta = LS.getItem(META), ch = LS.getItem('_fc_nuvem_chave');
+      var meta = lerLS(META), ch = lerLS('_fc_nuvem_chave');
       clrOrig.call(this);
       if (meta) setOrig.call(LS, META, meta);
       if (ch) setOrig.call(LS, '_fc_nuvem_chave', ch);
@@ -81,7 +106,7 @@
       return importar(u);
     });
   }
-  function carregarChave() { var s = LS.getItem(CHAVE); return s ? importar(ub64(s)) : Promise.resolve(null); }
+  function carregarChave() { var s = lerLS(CHAVE); return s ? importar(ub64(s)) : Promise.resolve(null); }
   function cifrar(txt) {
     var iv = crypto.getRandomValues(new Uint8Array(12));
     return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, chave, TE.encode(txt)).then(function (c) { return b64(iv) + '.' + b64(new Uint8Array(c)); });
@@ -146,7 +171,7 @@
         cks.forEach(function (ck, i) {
           var k = dec(ck), r = nuvem[ck] || {}, x = vals[i];
           if (x.erro) { erros++; return; } // não consegui abrir: não mexe em nada
-          var atual = LS.getItem(k);
+          var atual = lerLS(k);
           if (x.apagado) { if (atual !== null) { remOrig.call(LS, k); mudou = true; } }
           else if (atual !== x.v) { try { setOrig.call(LS, k, x.v); mudou = true; } catch (e) {} }
           m[k] = r.t;
@@ -160,7 +185,7 @@
         var rn = nuvem[cod(kk)];
         if (rn && rn.e && cks.indexOf(cod(kk)) >= 0) continue; // acabou de vir da nuvem (ou não abriu)
         var tAqui = m[kk] || 1; // dado antigo sem horário: sobe, mas perde para qualquer edição datada
-        if (!rn || tAqui > (rn.t || 0)) { m[kk] = tAqui; sobe[kk] = { v: LS.getItem(kk), t: tAqui }; }
+        if (!rn || tAqui > (rn.t || 0)) { m[kk] = tAqui; sobe[kk] = { v: lerLS(kk), t: tAqui }; }
       }
       gravarMeta(m);
       if (erros && !avisouSenha) { avisouSenha = true; status('⚠️ Senha mudou? Toque para entrar de novo'); precisaSenha = true; }
@@ -345,4 +370,69 @@
   else iniciar();
   // depois de 10 s a página pode recarregar de novo numa próxima mudança
   setTimeout(function () { try { sessionStorage.removeItem('_fc_nuvem_rl'); } catch (e) {} }, 10000);
+  /* (10/12/2026, v73) ABRIR JÁ NO ACHADO: a busca da Central abre a página com ?achar=palavra.
+     Aqui a página procura a palavra (sem ligar para acento/maiúscula), marca e rola até ela.
+     Uma barrinha embaixo deixa ir para o próximo ▶ / anterior ◀. Não muda nenhum dado. */
+  (function () {
+    var m = location.search.match(/[?&]achar=([^&#]*)/); if (!m) return;
+    function dc(x) { try { return decodeURIComponent(String(x || '').replace(/\+/g, ' ')); } catch (e) { return x; } }
+    var q = dc(m[1]).trim(), onde = dc((location.search.match(/[?&]onde=([^&#]*)/) || [])[1] || '');
+    if (!q) return;
+    function nz(t) { return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+    var palavras = nz(q).split(/[^a-z0-9]+/).filter(Boolean).sort(function (a, b) { return b.length - a.length; });
+    var alvo = palavras[0]; if (!alvo) return;
+    var bar, info, achados = [], pos = -1;
+    function montar() {
+      bar = document.createElement('div');
+      bar.id = 'fc-achar';
+      bar.setAttribute('role', 'status');
+      bar.style.cssText = 'position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:2147483646;background:#1d3a6e;color:#fff;border-radius:16px;padding:10px 12px;box-shadow:0 6px 24px rgba(0,0,0,.35);font:600 16px system-ui,sans-serif;max-width:94vw;display:flex;flex-wrap:wrap;align-items:center;gap:8px';
+      function b(t, l, f) { var x = document.createElement('button'); x.type = 'button'; x.textContent = t; x.setAttribute('aria-label', l); x.title = l; x.style.cssText = 'border:0;border-radius:10px;background:#fff;color:#1d3a6e;font:800 18px system-ui;min-width:44px;min-height:40px;cursor:pointer'; x.onclick = f; return x; }
+      var t = document.createElement('span'); t.textContent = '🔎 “' + q + '”'; bar.appendChild(t);
+      info = document.createElement('span'); info.style.cssText = 'font-weight:400;font-size:14px;opacity:.9'; bar.appendChild(info);
+      bar.appendChild(b('◀', 'Achado anterior', function () { ir(-1); }));
+      bar.appendChild(b('▶', 'Próximo achado', function () { ir(1); }));
+      bar.appendChild(b('✕', 'Fechar a procura', function () { limpar(); bar.remove(); }));
+      if (onde) { var o = document.createElement('div'); o.style.cssText = 'flex-basis:100%;font-weight:400;font-size:14px;opacity:.9'; o.textContent = 'O que achei: ' + onde; bar.appendChild(o); }
+      document.body.appendChild(bar);
+    }
+    function limpar() { [].forEach.call(document.querySelectorAll('mark.fc-achar'), function (mk) { var p = mk.parentNode; p.replaceChild(document.createTextNode(mk.textContent), mk); p.normalize(); }); }
+    function varrer() {
+      limpar(); achados = []; pos = -1;
+      var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: function (n) {
+        var p = n.parentNode; if (!p || /^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA|OPTION)$/.test(p.nodeName) || p.closest('#fc-achar') || p.isContentEditable) return NodeFilter.FILTER_REJECT;
+        return nz(n.nodeValue).indexOf(alvo) > -1 ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT; } });
+      var nos = [], n; while ((n = w.nextNode())) nos.push(n);
+      nos.forEach(function (no) {
+        var txt = no.nodeValue, mapa = [], norm = '';
+        for (var i = 0; i < txt.length; i++) { var c = nz(txt[i]); for (var j = 0; j < c.length; j++) { norm += c[j]; mapa.push(i); } }
+        var i0 = norm.indexOf(alvo); if (i0 < 0) return;
+        var ini = mapa[i0], fim = mapa[i0 + alvo.length - 1] + 1;
+        var r = document.createRange(); r.setStart(no, ini); r.setEnd(no, fim);
+        var mk = document.createElement('mark'); mk.className = 'fc-achar'; mk.style.cssText = 'background:#ffe14d;color:#000;border-radius:3px;outline:2px solid #ffb300';
+        try { r.surroundContents(mk); achados.push(mk); } catch (e) {}
+      });
+      [].forEach.call(document.querySelectorAll('input,textarea'), function (el) {
+        if (el.type === 'password' || el.type === 'hidden' || el.closest('#fc-achar')) return;
+        if (nz(el.value).indexOf(alvo) > -1) achados.push(el);
+      });
+      achados.sort(function (a, b) { return a.compareDocumentPosition(b) & 2 ? 1 : -1; });
+    }
+    function visivel(el) { return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length); }
+    function ir(d) {
+      varrer();
+      var vis = achados.filter(visivel);
+      if (!vis.length) { info.textContent = 'Não aparece na tela agora. Abra a lista ou a aba certa e toque ▶.'; return; }
+      pos = window.__fcAcharPos;
+      pos = pos == null ? (d > 0 ? 0 : vis.length - 1) : (pos + d + vis.length) % vis.length;
+      window.__fcAcharPos = pos;
+      var el = vis[pos];
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') { try { el.focus({ preventScroll: true }); el.select(); } catch (e) {} }
+      else el.style.outline = '3px solid #ff6d00';
+      info.textContent = (pos + 1) + ' de ' + vis.length;
+    }
+    function comecar() { montar(); setTimeout(function () { window.__fcAcharPos = null; ir(1); }, 1200); }
+    if (document.readyState === 'complete') comecar(); else window.addEventListener('load', comecar);
+  })();
 })();

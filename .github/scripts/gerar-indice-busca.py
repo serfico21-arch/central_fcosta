@@ -38,13 +38,20 @@ class Leitor(html.parser.HTMLParser):
 
 def main():
     arqs = sorted(set(glob.glob('*.html') + glob.glob('*/index.html') + glob.glob('*/*.html')))
-    lista = []
+    lista, chaves, prefixos = [], {}, {}
     for f in arqs:
         f = f.replace(os.sep, '/')
         if f in PULAR or f.startswith(PASTAS_FORA) or re.match(r'v-[a-z0-9]+\.html$', f): continue
         try: txt = open(f, encoding='utf-8', errors='ignore').read()
         except OSError: continue
         if 'http-equiv="refresh"' in txt.lower(): continue  # página que só redireciona
+        # chaves do localStorage que a página usa (para a busca nos DADOS dizer em qual ferramenta está)
+        if 'localStorage' in txt or 'nuvem-sync' in txt:
+            js = ' '.join(re.findall(r'<script[^>]*>(.*?)</script>', txt, re.S))
+            for k in set(re.findall(r'''['"`]([a-z][a-z0-9]*(?:_[a-z0-9]+)+_?)['"`]''', js)):
+                if len(k) <= 40: chaves.setdefault(k, []).append(f)
+            for k in set(re.findall(r'''['"`]([a-z][a-z0-9]*_)['"`]\s*\+''', js)):
+                prefixos.setdefault(k, []).append(f)
         p = Leitor()
         try: p.feed(txt)
         except Exception: pass
@@ -59,6 +66,8 @@ def main():
         o.write('/* GERADO AUTOMATICAMENTE por .github/scripts/gerar-indice-busca.py — não editar à mão.\n'
                 '   Palavras de dentro de cada página, para a busca da Central. */\n')
         o.write('window.BUSCA_INDICE=' + json.dumps(lista, ensure_ascii=False, separators=(',', ':')) + ';\n')
+        o.write('window.BUSCA_CHAVES=' + json.dumps(chaves, ensure_ascii=False, separators=(',', ':')) + ';\n')
+        o.write('window.BUSCA_PREFIXOS=' + json.dumps(prefixos, ensure_ascii=False, separators=(',', ':')) + ';\n')
     print(len(lista), 'páginas,', os.path.getsize('busca-indice.js') // 1024, 'KB')
 
 main()
