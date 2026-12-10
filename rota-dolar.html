@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<!--
+  ============================================================
+  AJUDA — rota-dolar.html  (Central v80, 10/12/2026)
+  Seção: Pessoal > Cursos e Renda Extra
+  O que faz: o curso "Rota do Dólar" (Escola da Nova Economia) explicado
+  de forma simples, com: passo a passo com ✔ (guarda o progresso),
+  lista de clientes (negócios sem site), mensagens prontas e calculadora.
+  Textos escritos com palavras próprias (não copia o curso pago).
+  Dados: localStorage "fcosta_rota_dolar_v1" (vai para a nuvem pelo nuvem-sync.js).
+  ============================================================
+-->
+<html lang="pt-BR"><head><meta charset="UTF-8">
+<script src="copias-seguranca.js"></script>
+<script src="nuvem-sync.js"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rota do Dólar fácil — FCosta</title>
+<style>
+:root{--bg:#f2f5fa;--card:#fff;--line:rgba(30,41,59,.12);--tx:#1e293b;--mu:#5b6b82;--in:#f3f6fb;--br:#1f7a4d;--on:#fff;--ok:#1f9d6b;--ruim:#d6455f;--am:#b7791f;--amf:#fff6e0}
+@media(prefers-color-scheme:dark){:root{--bg:#1f2a3d;--card:#283550;--line:rgba(255,255,255,.14);--tx:#eef2fa;--mu:#b3bfd6;--in:#1d283b;--br:#5fd39a;--on:#0d2a1c;--ok:#6fd8ae;--ruim:#f5949f;--am:#f4cd7a;--amf:#3a3220}}
+*{box-sizing:border-box;margin:0}body{font:17px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--tx)}
+.w{max-width:860px;margin:0 auto;padding:14px}a{color:var(--br)}
+header{display:flex;align-items:center;gap:10px;margin-bottom:12px}header h1{font-size:22px;flex:1}header small{display:block;color:var(--mu);font-size:14px;font-weight:400}
+.b{border:0;border-radius:10px;padding:11px 16px;font:700 16px system-ui,sans-serif;background:var(--br);color:var(--on);cursor:pointer;text-decoration:none;display:inline-block}
+.b.s{background:var(--in);color:var(--tx);border:1px solid var(--line)}.b.p{padding:7px 12px;font-size:14px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.abas{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.abas button{flex:1;min-width:140px}
+.abas button.on{outline:3px solid var(--br)}
+.alerta{background:var(--amf);border:2px solid var(--am);border-radius:14px;padding:14px;margin-bottom:12px}
+.barra{height:16px;background:var(--in);border-radius:99px;overflow:hidden;border:1px solid var(--line)}.barra i{display:block;height:100%;background:var(--ok);width:0}
+h2{font-size:19px;margin:6px 0 10px}h3{font-size:17px}
+[hidden]{display:none!important}
+.passo{font-weight:400;font-size:inherit;color:inherit;cursor:pointer;display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+.passo input{width:28px;height:28px;flex:none;margin-top:2px;accent-color:var(--ok)}
+.passo.feito h3{text-decoration:line-through;color:var(--mu)}
+.passo p{font-size:15px;color:var(--mu);margin-top:3px}.passo em{display:block;font-size:14px;margin-top:4px;color:var(--am);font-style:normal}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.f .l{grid-column:1/-1}
+label{font-size:13px;color:var(--mu);font-weight:700;display:block;margin-bottom:3px}
+input[type=text],input[type=tel],select,textarea{width:100%;padding:11px;border-radius:9px;border:1px solid var(--line);background:var(--in);color:var(--tx);font:inherit}textarea{min-height:70px}
+.ac{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.t{white-space:nowrap;align-self:flex-start;font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;border:1px solid var(--line)}
+.msg{white-space:pre-wrap;background:var(--in);border-radius:10px;padding:12px;font-size:15px;border:1px solid var(--line)}
+.total{font-size:26px;font-weight:800;color:var(--ok)}
+.v{text-align:center;color:var(--mu);padding:20px}
+</style></head><body><div class="w">
+<header><a class="b s p" href="index.html">← Central</a><h1>🧭 Rota do Dólar fácil<small>O curso explicado simples, passo a passo, com ✔ para marcar</small></h1></header>
+
+<div class="abas">
+ <button class="b s" data-a="passos">✅ Passo a passo</button>
+ <button class="b s" data-a="clientes">👥 Meus clientes</button>
+ <button class="b s" data-a="msgs">💬 Mensagens prontas</button>
+ <button class="b s" data-a="conta">🧮 Quanto posso ganhar</button>
+</div>
+
+<!-- ============ PASSO A PASSO ============ -->
+<section id="passos">
+ <div class="c">
+  <h2>📌 A ideia em 1 frase</h2>
+  <p>Você faz <b>sites no Wix</b> para pequenos negócios que ainda não têm site. O cliente assina o Wix pelo <b>seu link de afiliado</b> e o Wix te paga <b>comissão em dólar</b>. Você também pode cobrar do cliente pelo trabalho de montar o site.</p>
+  <p style="margin-top:8px">🏠 <b>Igual corretor:</b> você acha o dono (cliente), mostra o valor, faz o "anúncio" (o site) e ganha comissão quando fecha.</p>
+ </div>
+ <div class="alerta">
+  ⚠️ <b>Antes de gastar:</b> o plano do Wix aparece no curso por uns <b>R$ 384</b>. <b>Não pague</b> antes de ter pelo menos <b>1 cliente interessado</b>. Não é dinheiro automático: precisa achar clientes e fazer os sites.
+ </div>
+ <div class="c">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="margin:0">Seu progresso</h2><b id="pct">0%</b></div>
+  <div class="barra" style="margin-top:8px"><i id="barra"></i></div>
+ </div>
+ <div class="c" id="lista-passos"></div>
+ <div class="c">
+  <h2>📚 Outros módulos do curso</h2>
+  <p style="font-size:15px;color:var(--mu)">Ainda vamos estudar juntos. Mande o print da aula para o Claude, que ele explica e põe aqui.</p>
+  <ul style="margin:8px 0 0 20px;font-size:16px">
+   <li>Mercado Digital Brasil x EUA — <b>visto</b>: vender para os EUA paga em dólar (1 dólar ≈ 5 reais).</li>
+   <li>Código do Dólar — falta</li>
+   <li>Fábrica de Dólares — falta</li>
+   <li>Dólar com Vídeo Review (YouTube) — falta</li>
+   <li>Copywriting com I.A., Facebook Ads, Google Ads — falta (você já usa parecido nos imóveis!)</li>
+  </ul>
+ </div>
+</section>
+
+<!-- ============ CLIENTES ============ -->
+<section id="clientes" hidden>
+ <div class="c">
+  <h2>➕ Anotar um negócio sem site</h2>
+  <p style="font-size:15px;color:var(--mu);margin-bottom:10px">💡 Onde achar: no Google Maps, procure "psicóloga", "dentista", "salão", "pet shop" perto de você. Quem não tem botão "Site" é um possível cliente.</p>
+  <div class="f">
+   <div><label for="c_nome">Nome do negócio</label><input type="text" id="c_nome" placeholder="Ex.: Pet Shop Amigo"></div>
+   <div><label for="c_ramo">Ramo</label><input type="text" id="c_ramo" placeholder="Ex.: pet shop"></div>
+   <div><label for="c_tel">WhatsApp</label><input type="tel" id="c_tel" placeholder="11 99999-9999"></div>
+   <div><label for="c_sit">Situação</label><select id="c_sit"><option>Novo</option><option>Já falei</option><option>Interessado</option><option>Fechou</option><option>Não quer</option></select></div>
+   <div class="l"><label for="c_obs">Anotações</label><textarea id="c_obs" placeholder="O que ele falou, valor combinado..."></textarea></div>
+  </div>
+  <div class="ac"><button class="b" id="c_salvar">Salvar</button><button class="b s" id="c_cancel" hidden>Cancelar edição</button></div>
+ </div>
+ <div id="c_resumo" class="c" style="display:flex;gap:16px;flex-wrap:wrap"></div>
+ <div id="c_lista"></div>
+</section>
+
+<!-- ============ MENSAGENS ============ -->
+<section id="msgs" hidden>
+ <div class="c">
+  <label for="m_nome">Nome da pessoa (para pôr na mensagem)</label>
+  <input type="text" id="m_nome" placeholder="Ex.: Dra. Ana">
+  <p style="font-size:14px;color:var(--mu);margin-top:6px">Toque em <b>Copiar</b> e cole no WhatsApp ou no e-mail.</p>
+ </div>
+ <div id="m_lista"></div>
+</section>
+
+<!-- ============ CALCULADORA ============ -->
+<section id="conta" hidden>
+ <div class="c">
+  <h2>🧮 Quanto posso ganhar por mês</h2>
+  <div class="f">
+   <div><label for="k_cli">Sites fechados no mês</label><input type="text" inputmode="decimal" id="k_cli" value="2"></div>
+   <div><label for="k_cob">Quanto cobro de cada cliente (R$)</label><input type="text" inputmode="decimal" id="k_cob" value="500"></div>
+   <div><label for="k_com">Comissão do Wix por cliente (US$)</label><input type="text" inputmode="decimal" id="k_com" value="25"></div>
+   <div><label for="k_dol">Valor do dólar hoje (R$)</label><input type="text" inputmode="decimal" id="k_dol" value="5,40"></div>
+   <div><label for="k_gas">Gastos do mês (plano, etc.) (R$)</label><input type="text" inputmode="decimal" id="k_gas" value="0"></div>
+  </div>
+  <p style="font-size:13px;color:var(--mu);margin-top:8px">Os números já preenchidos são só exemplo. Troque pelos seus. A comissão real aparece no painel de afiliados do Wix.</p>
+ </div>
+ <div class="c" id="k_res"></div>
+</section>
+
+<p class="v" style="font-size:13px">Seu progresso e seus clientes ficam salvos e vão para a nuvem da Central.</p>
+</div>
+<script>
+var K='fcosta_rota_dolar_v1';
+var S={feitos:{},clientes:[],aba:'passos'};
+try{var x=JSON.parse(localStorage.getItem(K)||'{}');if(x&&typeof x==='object'){S.feitos=x.feitos||{};S.clientes=Array.isArray(x.clientes)?x.clientes:[];S.aba=x.aba||'passos'}}catch(e){}
+function gr(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){alert('Não foi possível salvar neste navegador.')}}
+function E(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function N(v){v=parseFloat(String(v).replace(/\./g,'').replace(',','.'));return isNaN(v)?0:v}
+function R(n){return n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
+function $(i){return document.getElementById(i)}
+
+/* ---------- PASSOS (palavras próprias, resumo do método) ---------- */
+var PASSOS=[
+ {p:'Parte 1 — Montar a estrutura'},
+ {id:'p1',t:'Entender a ideia',d:'Assistir as primeiras aulas. Você vai fazer sites para pequenos negócios e ganhar comissão do Wix.'},
+ {id:'p2',t:'Entrar no grupo de avisos do curso',d:'Lá eles mandam novidades e mudanças. Só entrar e ler.'},
+ {id:'p3',t:'Criar a conta de agência no Wix',d:'É o "escritório" onde você monta os sites dos clientes.',a:'⚠️ Tem custo (uns R$ 384). Só pague quando tiver cliente interessado.'},
+ {id:'p4',t:'Entrar no painel de afiliados do Wix',d:'É onde aparece o seu link e as comissões. Pode levar até 24 horas para liberar.'},
+ {id:'p5',t:'Pegar o bônus de boas-vindas',d:'O curso mostra um bônus que o Wix dá no começo. Confira no painel se apareceu.'},
+ {id:'p6',t:'Montar sua "agência" com ajuda da I.A.',d:'Dar nome, logo e uma página simples para mostrar seu serviço.'},
+ {p:'Parte 2 — Primeiros clientes'},
+ {id:'q1',t:'Achar negócios sem site',d:'Google Maps: psicóloga, dentista, salão, pet shop. Anote na aba "Meus clientes".'},
+ {id:'q2',t:'Falar com eles',d:'Use a aba "Mensagens prontas". Comece com 5 por dia, sem pressa.'},
+ {id:'q3',t:'Organizar quem respondeu',d:'Mude a situação do cliente: Já falei, Interessado, Fechou.'},
+ {id:'q4',t:'Mandar e-mail também (grátis)',d:'Quem não respondeu no WhatsApp pode receber um e-mail. Tem mensagem pronta.'},
+ {id:'q5',t:'Conferir o link de afiliado',d:'O cliente precisa assinar o Wix pelo SEU link. Senão a comissão não vem para você.',a:'⚠️ Esse é o passo mais importante para não perder o dinheiro.'},
+ {id:'q6',t:'Fazer o site e mandar para o cliente',d:'Monta no Wix (a I.A. ajuda) e manda o link para ele aprovar.'},
+ {id:'q7',t:'Ligar o endereço (domínio) do cliente',d:'É colocar o "www.nomedocliente.com.br" no site. O Wix tem um passo a passo.'},
+ {id:'q8',t:'Receber 🎉',d:'Cobre o seu trabalho do cliente e acompanhe a comissão em dólar no painel do Wix.'}
+];
+function pintaPassos(){
+ var tot=0,ok=0,h='';
+ PASSOS.forEach(function(s){
+  if(s.p){h+='<h2 style="margin-top:12px">'+E(s.p)+'</h2>';return}
+  tot++;var f=!!S.feitos[s.id];if(f)ok++;
+  h+='<label class="passo'+(f?' feito':'')+'"><input type="checkbox" data-p="'+s.id+'"'+(f?' checked':'')+'><span><h3>'+tot+'. '+E(s.t)+'</h3><p>'+E(s.d)+'</p>'+(s.a?'<em>'+E(s.a)+'</em>':'')+'</span></label>';
+ });
+ $('lista-passos').innerHTML=h;
+ var pc=tot?Math.round(ok*100/tot):0;$('pct').textContent=ok+' de '+tot+' ('+pc+'%)';$('barra').style.width=pc+'%';
+}
+$('lista-passos').addEventListener('change',function(e){var id=e.target.getAttribute('data-p');if(!id)return;if(e.target.checked)S.feitos[id]=new Date().toISOString().slice(0,10);else delete S.feitos[id];gr();pintaPassos()});
+
+/* ---------- CLIENTES ---------- */
+var ed=null,CORES={'Novo':'var(--mu)','Já falei':'var(--am)','Interessado':'#3b82f6','Fechou':'var(--ok)','Não quer':'var(--ruim)'};
+function limpa(){['c_nome','c_ramo','c_tel','c_obs'].forEach(function(i){$(i).value=''});$('c_sit').value='Novo';ed=null;$('c_cancel').hidden=true;$('c_salvar').textContent='Salvar'}
+$('c_salvar').onclick=function(){
+ var o={nome:$('c_nome').value.trim(),ramo:$('c_ramo').value.trim(),tel:$('c_tel').value.trim(),sit:$('c_sit').value,obs:$('c_obs').value.trim()};
+ if(!o.nome){alert('Escreva o nome do negócio.');return}
+ if(ed==null){o.id=Date.now();S.clientes.unshift(o)}else{o.id=S.clientes[ed].id;S.clientes[ed]=o}
+ gr();limpa();pintaCli()};
+$('c_cancel').onclick=limpa;
+function wa(t){var n=String(t||'').replace(/\D/g,'');if(n.length<10)return'';return'https://wa.me/'+(n.length<=11?'55'+n:n)}
+function pintaCli(){
+ var cont={};S.clientes.forEach(function(c){cont[c.sit]=(cont[c.sit]||0)+1});
+ $('c_resumo').innerHTML=['Novo','Já falei','Interessado','Fechou'].map(function(k){return'<div><b style="font-size:22px">'+(cont[k]||0)+'</b><br><span style="font-size:14px;color:var(--mu)">'+k+'</span></div>'}).join('');
+ $('c_lista').innerHTML=S.clientes.length?S.clientes.map(function(c,i){var w=wa(c.tel);
+  return'<div class="c"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><h3>'+E(c.nome)+'</h3><p style="font-size:14px;color:var(--mu)">'+E([c.ramo,c.tel].filter(Boolean).join(' · '))+(c.obs?'<br>'+E(c.obs):'')+'</p></div><span class="t" style="color:'+(CORES[c.sit]||'')+';border-color:'+(CORES[c.sit]||'')+'">'+E(c.sit)+'</span></div>'
+  +'<div class="ac">'+(w?'<a class="b p" target="_blank" rel="noopener" href="'+w+'?text='+encodeURIComponent(MSGS[0].txt(c.nome))+'">WhatsApp</a>':'')
+  +'<button class="b s p" data-e="'+i+'">Editar</button><button class="b s p" data-x="'+i+'">Excluir</button></div></div>'}).join(''):'<p class="v">Nenhum cliente anotado ainda.</p>'}
+$('c_lista').addEventListener('click',function(e){var t=e.target,i;
+ if((i=t.getAttribute('data-e'))!=null){i=+i;ed=i;var c=S.clientes[i];$('c_nome').value=c.nome||'';$('c_ramo').value=c.ramo||'';$('c_tel').value=c.tel||'';$('c_sit').value=c.sit||'Novo';$('c_obs').value=c.obs||'';$('c_cancel').hidden=false;$('c_salvar').textContent='Salvar alteração';scrollTo(0,0)}
+ if((i=t.getAttribute('data-x'))!=null){i=+i;if(confirm('Excluir "'+S.clientes[i].nome+'"?')){S.clientes.splice(i,1);gr();pintaCli()}}});
+
+/* ---------- MENSAGENS ---------- */
+function nm(n){return n?n:'tudo bem'}
+var MSGS=[
+ {t:'1ª mensagem (WhatsApp)',txt:function(n){return'Olá, '+nm(n)+'! Meu nome é Sérgio. Vi o seu negócio no Google e reparei que ainda não tem um site. Eu monto sites simples e bonitos, que ajudam o cliente a achar você e chamar no WhatsApp. Posso te mostrar um exemplo, sem compromisso?'}},
+ {t:'Se a pessoa perguntar o preço',txt:function(n){return'Ótimo, '+nm(n)+'! Eu monto o site completo, com suas fotos, endereço, horários e botão do WhatsApp. O valor fica em R$ ____ pela montagem, e o plano do site é pago direto na plataforma (Wix). Quer que eu faça um rascunho para você ver antes?'}},
+ {t:'Lembrete (quem não respondeu)',txt:function(n){return'Oi, '+nm(n)+', tudo bem? Passando só para lembrar do site para o seu negócio. Se quiser, te mando um modelo pronto para você ver como ficaria. Abraço!'}},
+ {t:'E-mail de apresentação',txt:function(n){return'Assunto: Um site para o seu negócio\n\nOlá, '+nm(n)+'.\n\nMeu nome é Sérgio Costa. Vi que o seu negócio ainda não tem um site. Hoje muita gente procura no Google antes de escolher onde comprar ou ser atendido.\n\nEu monto um site simples, com suas fotos, endereço, horário e botão do WhatsApp.\n\nPosso te mandar um exemplo, sem compromisso?\n\nAbraço,\nSérgio Costa\nWhatsApp: (11) 99350-9109'}},
+ {t:'Site pronto (mandar para aprovar)',txt:function(n){return'Pronto, '+nm(n)+'! O seu site está feito. Dá uma olhada neste link: ________ \nSe quiser mudar alguma foto ou texto, é só me falar que eu ajusto.'}}
+];
+function pintaMsgs(){var n=$('m_nome').value.trim();
+ $('m_lista').innerHTML=MSGS.map(function(m,i){return'<div class="c"><h3>'+E(m.t)+'</h3><div class="msg" style="margin-top:8px">'+E(m.txt(n))+'</div><div class="ac"><button class="b p" data-c="'+i+'">📋 Copiar</button><a class="b s p" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(m.txt(n))+'">Abrir no WhatsApp</a></div></div>'}).join('')}
+$('m_nome').oninput=pintaMsgs;
+$('m_lista').addEventListener('click',function(e){var i=e.target.getAttribute('data-c');if(i==null)return;var t=MSGS[+i].txt($('m_nome').value.trim());
+ function ok(){e.target.textContent='✅ Copiado!';setTimeout(function(){e.target.textContent='📋 Copiar'},1800)}
+ if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,function(){prompt('Copie o texto:',t)});else prompt('Copie o texto:',t)});
+
+/* ---------- CALCULADORA ---------- */
+function conta(){
+ var cli=N($('k_cli').value),cob=N($('k_cob').value),com=N($('k_com').value),dol=N($('k_dol').value),gas=N($('k_gas').value);
+ var trab=cli*cob,comR=cli*com*dol,tot=trab+comR-gas;
+ $('k_res').innerHTML='<p>Pelo seu trabalho: <b>'+R(trab)+'</b></p><p>Comissão do Wix: <b>US$ '+(cli*com).toLocaleString('pt-BR')+'</b> ≈ <b>'+R(comR)+'</b></p><p>Gastos: <b>– '+R(gas)+'</b></p><hr style="border:0;border-top:1px solid var(--line);margin:10px 0"><p>Sobra no mês:</p><p class="total">'+R(tot)+'</p>';
+}
+['k_cli','k_cob','k_com','k_dol','k_gas'].forEach(function(i){$(i).oninput=conta});
+
+/* ---------- ABAS ---------- */
+function aba(a){['passos','clientes','msgs','conta'].forEach(function(s){$(s).hidden=s!==a});
+ document.querySelectorAll('.abas button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-a')===a)});S.aba=a;gr()}
+document.querySelector('.abas').addEventListener('click',function(e){var a=e.target.getAttribute('data-a');if(a)aba(a)});
+
+pintaPassos();pintaCli();pintaMsgs();conta();aba(S.aba||'passos');
+</script>
+</body></html>
