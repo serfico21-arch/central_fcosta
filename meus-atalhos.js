@@ -63,7 +63,7 @@
 
   var caixa = el('section'); caixa.id = 'ma';
   var campo = el('input'); campo.type = 'search';
-  campo.placeholder = 'Procurar ferramenta (ex.: recibo, contrato)';
+  campo.placeholder = 'Procurar em tudo com 1 palavra (ex.: cdhu, recibo)';
   campo.setAttribute('aria-label', 'Procurar ferramenta');
   var achados = el('div', 'ma-g'), fixos = el('div', 'ma-g ma-fix');
   caixa.appendChild(campo); caixa.appendChild(achados); caixa.appendChild(fixos);
@@ -99,38 +99,51 @@
   }
   function mesmo(a, b) { return a.cat ? a.cat === b.cat : (!b.cat && a.h === b.h); }
 
+  /* (10/12/2026, v72) uma palavra só acha TUDO (abas, categorias, botões e o que está dentro das páginas).
+     Usa o motor de busca do próprio painel: window.__painel.procurar */
+  function titulo(t) { var p = el('div', '', t); p.style.cssText = 'grid-column:1/-1;font-weight:800;margin-top:6px'; return p; }
   function buscar() {
     achados.textContent = '';
-    var q = limpo(campo.value).trim();
-    if (!q) return;
-    var todos = catalogo();
-    if (!todos) { achados.textContent = 'Não encontrei a lista de ferramentas do painel.'; return; }
-    var partes = q.split(/\s+/), vistos = {};
-    /* primeiro as CATEGORIAS com esse nome: tocando em + a categoria vira 1 botão (aqui e na Início) */
-    var cats = (window.__painel && window.__painel.cats ? window.__painel.cats() : []).filter(function (g) {
-      var t = limpo(g.n); return partes.every(function (p) { return t.indexOf(p) > -1; });
-    }).slice(0, 4);
-    cats.forEach(function (g) {
-      var it = { t: '📂 ' + g.n + ' (' + g.q + ')', cat: g.k, h: '#cat:' + g.k }, c = cartao(it), ja = ler().some(function (x) { return mesmo(x, it); });
-      c.appendChild(botao(ja ? '✓' : '+', (ja ? 'Já está nos atalhos: ' : 'Fixar a categoria inteira: ') + g.n, function () {
-        if (!ler().some(function (x) { return mesmo(x, it); })) gravar(ler().concat(it));
-        if (window.__painel && window.__painel.fixarCat) window.__painel.fixarCat(g.k, true);
-      }));
-      achados.appendChild(c);
-    });
-    var res = todos.filter(function (it) {
-      var texto = limpo(it.t + ' ' + it.s + ' ' + it.g);
-      if (vistos[it.h] || !partes.every(function (p) { return texto.indexOf(p) > -1; })) return false;
-      return (vistos[it.h] = true);
-    }).slice(0, 12);
-    if (!res.length && !cats.length) achados.textContent = 'Nada encontrado. Tente outra palavra.';
-    res.forEach(function (it) {
-      var c = cartao(it), ja = ler().some(function (x) { return !x.cat && x.h === it.h; });
-      c.appendChild(botao(ja ? '✓' : '+', (ja ? 'Já está nos atalhos: ' : 'Fixar nos atalhos: ') + it.t, function () {
-        if (!ler().some(function (x) { return !x.cat && x.h === it.h; })) gravar(ler().concat({ t: it.t, h: it.h }));
-      }));
-      achados.appendChild(c);
-    });
+    var q = campo.value.trim();
+    if (!limpo(q).trim()) return;
+    var P = window.__painel;
+    if (!P || !P.procurar) { achados.textContent = 'Não encontrei a lista de ferramentas do painel.'; return; }
+    var r = P.procurar(q);
+    achados.appendChild(titulo(r.total ? 'Achei ' + r.total + ' lugar' + (r.total > 1 ? 'es' : '') + ' com “' + q + '”. Toque no que quer:' : 'Nada encontrado com “' + q + '”. Tente outra palavra.'));
+    if (r.abas.length) {
+      achados.appendChild(titulo('Abas'));
+      r.abas.forEach(function (m) {
+        var c = el('div', 'ma-c'), b = el('button', 'ma-link', '🗂️ ' + m.n); b.type = 'button';
+        b.style.cssText = 'border:0;background:transparent;text-align:left;font:inherit;font-weight:700;cursor:pointer';
+        b.onclick = function () { if (P.ir) P.ir(m.id); campo.value = ''; buscar(); };
+        c.appendChild(b); c.style.borderWidth = '2px'; achados.appendChild(c);
+      });
+    }
+    if (r.cats.length) {
+      achados.appendChild(titulo('Categorias'));
+      r.cats.forEach(function (g) {
+        var it = { t: '📂 ' + g.n + ' (' + g.q + ')', cat: g.k, h: '#cat:' + g.k }, c = cartao(it), ja = ler().some(function (x) { return mesmo(x, it); });
+        c.appendChild(botao(ja ? '✓' : '+', (ja ? 'Já está nos atalhos: ' : 'Fixar a categoria inteira: ') + g.n, function () {
+          if (!ler().some(function (x) { return mesmo(x, it); })) gravar(ler().concat(it));
+          if (P.fixarCat) P.fixarCat(g.k, true);
+        }));
+        achados.appendChild(c);
+      });
+    }
+    function itens(lista, nome) {
+      if (!lista.length) return;
+      achados.appendChild(titulo(nome));
+      lista.forEach(function (it) {
+        var c = cartao(it), ja = ler().some(function (x) { return !x.cat && x.h === it.h; });
+        c.title = it.s || '';
+        c.appendChild(botao(ja ? '✓' : '+', (ja ? 'Já está nos atalhos: ' : 'Fixar nos atalhos: ') + it.t, function () {
+          if (!ler().some(function (x) { return !x.cat && x.h === it.h; })) gravar(ler().concat({ t: it.t, h: it.h }));
+        }));
+        achados.appendChild(c);
+      });
+    }
+    itens(r.itens, 'Botões e ferramentas');
+    itens(r.paginas, 'Dentro das páginas');
   }
 
   function pintar() {
