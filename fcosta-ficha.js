@@ -13,6 +13,7 @@
     imovel_valor: 'Valor', imovel_condominio: 'Condomínio', imovel_iptu: 'IPTU'
   };
   var MAPA = {
+    'consulta_locatario.html': { nome: 'cliente_nome', cpf: 'cliente_cpf', tel: 'cliente_tel', renda: 'cliente_renda' },
     'analise-cadastro.html': { nome: 'cliente_nome', cpf: 'cliente_cpf', tel: 'cliente_tel', renda: 'cliente_renda', imov: 'imovel_endereco' },
     'opiniao-valor-ovm.html': { cliente: 'cliente_nome', cliente_tel: 'cliente_tel', endereco: 'imovel_endereco', area: 'imovel_area', dorm: 'imovel_quartos', vagas: 'imovel_vagas', condominio: 'imovel_condominio', iptu: 'imovel_iptu' },
     'vistoria_pro.html': { 'f-cliente': 'cliente_nome', 'f-endereco': 'imovel_endereco' },
