@@ -25,7 +25,7 @@
 <meta charset="UTF-8">
 <script src="nuvem-sync.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Consulta de Locatário</title>
+<title>Consultas e Cobertura Jurídica</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f4f6fb;--card:#fff;--ink:#1c2433;--mut:#64708a;--line:#e1e6f0;--pri:#2457d6;--pri2:#1b44aa;--ok:#12805c;--warn:#b7791f;--bad:#c0392b;--r:14px}
@@ -86,6 +86,20 @@ dialog::backdrop{background:rgba(10,20,40,.5)}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1c2433;color:#fff;padding:10px 16px;border-radius:10px;font-size:.85rem;opacity:0;pointer-events:none;transition:.25s;z-index:9;max-width:90%;text-align:center}
 .toast.show{opacity:1}
 .print-head{display:none}
+.quem{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.quem button{padding:10px 14px;border:2px solid var(--line);background:#fff;border-radius:10px;font:inherit;font-weight:600;cursor:pointer}
+.quem button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.salvas .item{cursor:default}
+.cjtab{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.cjtab button{padding:10px 14px;border:2px solid var(--line);background:#fff;border-radius:10px;font:inherit;font-weight:600;cursor:pointer}
+.cjtab button.on{background:#1b2f6b;border-color:#1b2f6b;color:#fff}
+.cji{display:flex;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid var(--line);font-size:.9rem}
+.cji input{width:20px;height:20px;flex:none}
+.cji span{flex:1}.cji small{display:block;color:var(--mut);font-size:.74rem}
+.cji .go{padding:7px 12px;border:1px solid var(--pri);color:var(--pri);background:#fff;border-radius:8px;font:inherit;font-size:.8rem;font-weight:600;cursor:pointer;white-space:nowrap}
+.cji.done span{color:var(--mut);text-decoration:line-through}
+.pago{background:#fdf6e3;color:var(--warn);font-size:.7rem;font-weight:700;padding:1px 6px;border-radius:6px;margin-left:4px}
+.salvas .item .btn{padding:8px 12px;font-size:.82rem}
 @media(max-width:760px){main{grid-template-columns:1fr}.grid{grid-template-columns:1fr}}
 @media print{
  body{background:#fff;font-size:10.5pt}
@@ -103,7 +117,7 @@ dialog::backdrop{background:rgba(10,20,40,.5)}
 </style>
 </head>
 <body>
-<header><div class="w"><h1>🏠 Consulta e Triagem de Locatário</h1><p>Verificação cadastral, certidões e resultado final para a locação</p></div></header>
+<header><div class="w"><h1>⚖️ Consultas e Cobertura Jurídica</h1><p>Locatário, fiador, locador, comprador, vendedor e imóvel — tudo em um lugar</p><p style="margin-top:8px"><a href="#cj" style="color:#fff;font-weight:700">↓ Ir para Compra e Venda / Locador / Imóvel</a></p></div></header>
 
 <main>
 <div class="print-head full"><h1>Ficha de Análise de Locatário</h1><div id="ph"></div></div>
@@ -117,6 +131,8 @@ dialog::backdrop{background:rgba(10,20,40,.5)}
   <div><label for="civil">Estado civil</label><select id="civil"><option value="">Selecione</option><option>Solteiro(a)</option><option>Casado(a)</option><option>União estável</option><option>Divorciado(a)</option><option>Viúvo(a)</option></select></div>
   <div><label for="renda">Renda mensal informada</label><input id="renda" inputmode="numeric" placeholder="R$ 0,00"></div>
   <div><label for="aluguel">Valor do aluguel pretendido</label><input id="aluguel" inputmode="numeric" placeholder="R$ 0,00"></div>
+  <div><label for="tel">Telefone / WhatsApp</label><input id="tel" inputmode="tel" placeholder="(11) 90000-0000"></div>
+  <div><label for="cnpj">CNPJ (só se for empresa)</label><input id="cnpj" inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00"></div>
  </div>
  <div class="calc">
   <div class="note" style="margin:0">Regra de mercado: renda ≥ 3× o aluguel</div>
@@ -126,9 +142,23 @@ dialog::backdrop{background:rgba(10,20,40,.5)}
  </div>
 </section>
 
+<section class="card full">
+ <h2>🤝 Fiador (se tiver)</h2>
+ <p class="note">Deixe em branco se não tiver fiador. Regra comum: fiador com renda ≥ 3× o aluguel ou com imóvel quitado em SP (matrícula sem ônus).</p>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+  <div><label for="f_nome">Nome do fiador</label><input id="f_nome" autocomplete="off"></div>
+  <div><label for="f_cpf">CPF do fiador</label><input id="f_cpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00"><div class="err" id="fcpfErr"></div></div>
+  <div><label for="f_renda">Renda do fiador</label><input id="f_renda" inputmode="numeric" placeholder="R$ 0,00"></div>
+  <div><label for="f_civil">Estado civil do fiador</label><select id="f_civil"><option value="">Selecione</option><option>Solteiro(a)</option><option>Casado(a)</option><option>União estável</option><option>Divorciado(a)</option><option>Viúvo(a)</option></select></div>
+ </div>
+ <p id="fCalc" class="note" style="margin-top:10px"></p>
+</section>
+
 <section class="card full hub-card">
  <h2>2. Onde consultar</h2>
- <p class="note">Cada botão copia o CPF ou nome e abre o site oficial em nova aba. Cole o dado no site. Peça ao candidato a autorização por escrito para consultar os dados (LGPD). Os endereços podem mudar; se algum falhar, busque o nome do órgão.</p>
+ <p class="note"><b>Primeiro escolha de quem são os dados:</b></p>
+ <div class="quem" id="quem"><button data-q="loc">👤 Locatário</button><button data-q="fia">🤝 Fiador</button><button data-q="emp">🏢 Empresa (CNPJ)</button></div>
+ <p class="note">Cada botão copia o CPF, CNPJ ou nome e abre o site oficial em nova aba. Cole o dado no site. Peça ao candidato a autorização por escrito para consultar os dados (LGPD). Os endereços podem mudar; se algum falhar, busque o nome do órgão.</p>
  <h3><span class="tag t-ok">GRATUITAS</span> Sem custo</h3>
  <div class="hub" id="hubFree"></div>
  <h3><span class="tag t-warn">PAGAS</span> Com taxa ou assinatura</h3>
@@ -143,6 +173,10 @@ dialog::backdrop{background:rgba(10,20,40,.5)}
  <div id="listC"></div>
  <h3>Documentos recebidos</h3>
  <div id="listD"></div>
+ <div id="boxF"><h3>🤝 Consultas do fiador</h3>
+ <div id="listCF"></div>
+ <h3>🤝 Documentos do fiador</h3>
+ <div id="listDF"></div></div>
 </section>
 
 <section class="card full">
@@ -158,8 +192,29 @@ dialog::backdrop{background:rgba(10,20,40,.5)}
  <p class="note" style="margin-top:10px">Regras: reprova se houver restrição em qualquer consulta, CPF irregular ou menor de 18 anos; renda abaixo de 3× só passa com garantia (fiador, seguro-fiança ou caução). Aprova só com todas as consultas e documentos obrigatórios concluídos. A decisão final é do proprietário.</p>
  <div class="row no-print">
   <button class="btn" id="print">🖨️ Imprimir / Salvar em PDF</button>
+  <button class="btn" id="guardar" style="background:var(--ok)">💾 Guardar esta ficha</button>
   <button class="btn sec" id="clear">Nova ficha</button>
  </div>
+</section>
+
+<section class="card full" id="cj">
+ <h2>6. Cobertura jurídica — compra, venda e locação</h2>
+ <p class="note">Escolha a pessoa (ou o imóvel), escreva o nome e o CPF/CNPJ. O botão <b>Abrir</b> copia o dado e abre o site. Marque ☑ quando a certidão chegar "nada consta" (ou anote o problema embaixo).</p>
+ <div class="cjtab" id="cjtab"></div>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+  <div><label for="cj_nome" id="cjLNome">Nome</label><input id="cj_nome" autocomplete="off"></div>
+  <div><label for="cj_doc" id="cjLDoc">CPF ou CNPJ</label><input id="cj_doc" autocomplete="off"></div>
+ </div>
+ <p class="note" id="cjDica" style="margin-top:10px"></p>
+ <div class="note" id="cjProg"></div>
+ <div id="cjLista"></div>
+ <div style="margin-top:10px"><label for="cj_obs">Anotações sobre esta pessoa / imóvel</label><textarea id="cj_obs" rows="3" placeholder="Ex.: consta 1 protesto de R$ 800 — pedir carta de anuência"></textarea></div>
+</section>
+
+<section class="card full no-print salvas">
+ <h2>5. Fichas guardadas</h2>
+ <p class="note">Cada locatário fica guardado neste aparelho. Toque em Abrir para ver de novo.</p>
+ <div id="listaSalvas"></div>
 </section>
 </main>
 
@@ -174,6 +229,54 @@ dialog::backdrop{background:rgba(10,20,40,.5)}
  <div class="row"><button class="btn" id="sera">Abrir Serasa</button><button class="btn sec" id="bv">Abrir Boa Vista</button><button class="btn sec" id="cls">Fechar</button></div>
 </dialog>
 <div class="toast" id="toast"></div>
+<script>
+/* Cobertura jurídica por papel. c = o que copia: cpf (campo CPF/CNPJ) | nome | ambos */
+window.CJ_PAPEIS={
+ vendedor:{n:"🏷️ Vendedor",dica:"Certidões do vendedor protegem o comprador contra fraude e penhora do imóvel. Se for casado, consultar o cônjuge também. Se for empresa, use o CNPJ.",itens:[
+  {t:"CPF – situação (Receita)",u:"https://servicos.receita.fazenda.gov.br/servicos/cpf/consultasituacao/consultapublica.asp",c:"cpf"},
+  {t:"Certidão de débitos federais (Receita/PGFN)",d:"CND federal – grátis",u:"https://solucoes.receita.fazenda.gov.br/Servicos/certidaointernet/PF/Emitir",c:"cpf"},
+  {t:"Distribuição cível TJSP (ações, execuções, falência)",d:"Pedido no e-SAJ",u:"https://esaj.tjsp.jus.br/sco/abrirCadastro.do",c:"ambos"},
+  {t:"Interdição, tutela e curatela (TJSP)",d:"Mesmo site, escolha o modelo Interdição",u:"https://esaj.tjsp.jus.br/sco/abrirCadastro.do",c:"ambos"},
+  {t:"Processos TJSP (consulta rápida)",u:"https://esaj.tjsp.jus.br/cpopg/open.do",c:"nome"},
+  {t:"Justiça Federal – certidão (CJF)",u:"https://www.cjf.jus.br/cjf/certidao-negativa",c:"ambos"},
+  {t:"Débitos trabalhistas – CNDT (TST)",u:"https://cndt-certidao.tst.jus.br/inicio.faces",c:"cpf"},
+  {t:"Processos trabalhistas TRT-2",u:"https://pje.trt2.jus.br/consultaprocessual/",c:"nome"},
+  {t:"Protestos (CENPROT)",u:"https://www.cenprotnacional.org.br/",c:"cpf"},
+  {t:"Dívida ativa do Estado de SP (PGE)",u:"https://www.dividaativa.pge.sp.gov.br/",c:"cpf"},
+  {t:"Se empresa: Cartão CNPJ (Receita)",u:"https://solucoes.receita.fazenda.gov.br/servicos/cnpjreva/cnpjreva_solicitacao.asp",c:"cpf"},
+  {t:"Se empresa: FGTS – CRF (Caixa)",u:"https://consulta-crf.caixa.gov.br/consultacrf/pages/consultaEmpregador.jsf",c:"cpf"},
+  {t:"RG, CPF e certidão de casamento/nascimento atualizada",d:"Documento – pedir ao vendedor"}]},
+ comprador:{n:"🛒 Comprador",dica:"Confere se o comprador é quem diz ser e se consegue pagar (ou financiar). Se for casado, ver regime de bens.",itens:[
+  {t:"CPF – situação (Receita)",u:"https://servicos.receita.fazenda.gov.br/servicos/cpf/consultasituacao/consultapublica.asp",c:"cpf"},
+  {t:"Protestos (CENPROT)",u:"https://www.cenprotnacional.org.br/",c:"cpf"},
+  {t:"Processos TJSP",u:"https://esaj.tjsp.jus.br/cpopg/open.do",c:"nome"},
+  {t:"Serasa – o comprador consulta o próprio CPF",u:"https://www.serasa.com.br/",c:"cpf"},
+  {t:"Registrato (Banco Central) – dívidas bancárias",d:"O comprador entra com a conta gov.br",u:"https://www.bcb.gov.br/meubc/registrato",c:"cpf"},
+  {t:"Simulação / carta de crédito do banco",d:"Se for financiar"},
+  {t:"RG, CPF, comprovante de renda e residência",d:"Documento"},
+  {t:"Certidão de casamento (regime de bens) ou nascimento",d:"Documento"},
+  {t:"Procuração (se alguém assinar por ele)",d:"Documento – conferir no cartório"}]},
+ locador:{n:"🔑 Locador (dono)",dica:"Confere se quem aluga é mesmo o dono e se o imóvel não está penhorado ou em leilão.",itens:[
+  {t:"Matrícula atualizada (prova de que é o dono)",d:"RI Digital – tem taxa",u:"https://ridigital.org.br/Acesso.aspx",c:"nome"},
+  {t:"CPF – situação (Receita)",u:"https://servicos.receita.fazenda.gov.br/servicos/cpf/consultasituacao/consultapublica.asp",c:"cpf"},
+  {t:"Processos TJSP (execução, penhora)",u:"https://esaj.tjsp.jus.br/cpopg/open.do",c:"nome"},
+  {t:"Protestos (CENPROT)",u:"https://www.cenprotnacional.org.br/",c:"cpf"},
+  {t:"IPTU em dia",u:"https://prefeitura.sp.gov.br/fazenda/",c:"nome"},
+  {t:"Condomínio em dia (declaração do síndico)",d:"Documento"},
+  {t:"RG, CPF e conta para receber o aluguel",d:"Documento"},
+  {t:"Procuração (se for administrado por outra pessoa)",d:"Documento"}]},
+ imovel:{n:"🏠 Imóvel",nome:"Endereço do imóvel",doc:"Nº da matrícula / Cartório",dica:"Tudo o que se consulta sobre o próprio imóvel antes de vender ou alugar.",itens:[
+  {t:"Matrícula atualizada (até 30 dias)",d:"RI Digital – tem taxa",u:"https://ridigital.org.br/Acesso.aspx",c:"cpf"},
+  {t:"Certidão de ônus reais e ações reipersecutórias",d:"Pedir junto com a matrícula",u:"https://ridigital.org.br/Acesso.aspx",c:"cpf"},
+  {t:"Certidão negativa de IPTU / débitos do imóvel",u:"https://prefeitura.sp.gov.br/fazenda/",c:"nome"},
+  {t:"Valor venal / base do ITBI",u:"https://prefeitura.sp.gov.br/fazenda/",c:"nome"},
+  {t:"Zoneamento, área de risco, mananciais (Geo Sampa)",u:"https://novogeosampa.prefeitura.sp.gov.br/",c:"nome"},
+  {t:"Declaração de quitação do condomínio",d:"Documento – síndico ou administradora"},
+  {t:"Habite-se / planta aprovada / área conferida",d:"Documento"},
+  {t:"Se financiado ou CDHU: termo de quitação",d:"Documento"},
+  {t:"Contas de água e luz sem débito",d:"Documento"}]}
+};
+</script>
 
 <script>
 (function(){
@@ -191,7 +294,11 @@ const FREE=[
  {t:"BNMP – CNJ",d:"Mandados de prisão",u:"https://portalbnmp.cnj.jus.br/",c:"nome"},
  {t:"Serasa (autochecagem)",d:"Orientar o inquilino",k:"serasa"},
  {t:"Boa Vista / Consumidor Positivo",d:"Relatório do próprio CPF",u:"https://www.consumidorpositivo.com.br/",c:"cpf"},
- {t:"Registrato – Banco Central",d:"Dívidas bancárias (SCR) – pelo inquilino",u:"https://www.bcb.gov.br/meubc/registrato",c:"cpf"}
+ {t:"Registrato – Banco Central",d:"Dívidas bancárias (SCR) – pelo inquilino",u:"https://www.bcb.gov.br/meubc/registrato",c:"cpf"},
+ {t:"Receita – Cartão CNPJ",d:"Situação da empresa (se for empresa)",u:"https://solucoes.receita.fazenda.gov.br/servicos/cnpjreva/cnpjreva_solicitacao.asp",c:"cnpj"},
+ {t:"Casa dos Dados – CNPJ",d:"Sócios, endereço e atividade da empresa",u:"https://casadosdados.com.br/solucao/cnpj/pesquisa-avancada",c:"cnpj"},
+ {t:"Protesto SP (IEPTB) – consulta",d:"Consulta grátis de protesto em SP",u:"https://www.protestosp.com.br/",c:"cpf"},
+ {t:"RI Digital – Matrícula do fiador",d:"Imóvel do fiador (certidão tem taxa)",u:"https://ridigital.org.br/Acesso.aspx",c:"nome"}
 ];
 const PAID=[
  {t:"Serasa Experian",d:"Relatório de crédito e score (corretor/empresa)",u:"https://www.serasaexperian.com.br/",c:"cpf"},
@@ -200,7 +307,24 @@ const PAID=[
  {t:"Quod",d:"Score e cadastro positivo",u:"https://www.quod.com.br/",c:"cpf"},
  {t:"TJSP – Certidão de distribuição cível",d:"Certidão oficial (taxa)",u:"https://esaj.tjsp.jus.br/sco/abrirCadastro.do",c:"ambos"},
  {t:"Certidão de protesto (IEPTB-SP)",d:"Certidão oficial dos cartórios (taxa)",u:"https://www.protestosp.com.br/",c:"cpf"},
- {t:"Escavador",d:"Busca ampliada de processos (planos pagos)",u:"https://www.escavador.com/",c:"nome"}
+ {t:"Escavador",d:"Busca ampliada de processos (planos pagos)",u:"https://www.escavador.com/",c:"nome"},
+ {t:"Assertiva",d:"Localização e crédito (PAGO)",u:"https://www.assertivasolucoes.com.br/",c:"cpf"},
+ {t:"Procob",d:"Consulta cadastral completa (PAGO)",u:"https://www.procob.com/",c:"cpf"}
+];
+const CONS_F=[
+ {id:"cf_cpf",t:"CPF do fiador (Receita)",ok:"Regular",bad:"Irregular",crit:"CPF do fiador irregular"},
+ {id:"cf_prot",t:"Protestos do fiador",ok:"Nada consta",bad:"Consta",crit:"Fiador com protesto"},
+ {id:"cf_tj",t:"Processos do fiador (TJSP)",ok:"Nada consta",bad:"Consta",crit:"Fiador com ação/execução"},
+ {id:"cf_neg",t:"Negativação do fiador (Serasa/SPC)",ok:"Limpo",bad:"Negativado",crit:"Fiador negativado"},
+ {id:"cf_mat",t:"Matrícula do imóvel do fiador",ok:"Sem ônus",bad:"Com ônus",crit:"Imóvel do fiador com ônus/penhora"}
+];
+const DOCS_F=[
+ {id:"df_id",t:"RG/CNH e CPF do fiador"},
+ {id:"df_renda",t:"Comprovante de renda do fiador"},
+ {id:"df_res",t:"Comprovante de residência do fiador"},
+ {id:"df_mat",t:"Matrícula atualizada do imóvel (até 30 dias)"},
+ {id:"df_iptu",t:"IPTU do imóvel do fiador"},
+ {id:"df_cas",t:"Certidão de casamento + cônjuge assina junto (se casado)"}
 ];
 /* consultas: req = obrigatória; ok/bad = rótulos */
 const CONS=[
@@ -224,10 +348,14 @@ const DOCS=[
  {id:"d_gar",t:"Garantia locatícia definida (fiador, seguro-fiança ou caução)",req:0,gar:1}
 ];
 const KEY="consulta_locatario_v2";
-const F=["nome","cpf","nasc","civil","renda","aluguel","obs","aval","over"];
-let st={res:{},docs:{}};
+const F=["nome","cpf","nasc","civil","renda","aluguel","tel","cnpj","f_nome","f_cpf","f_renda","f_civil","obs","aval","over"];
+const KL="consulta_locatario_lista";
+let st={res:{},docs:{},resF:{},docsF:{},quem:"loc"};
+function fix(){st.res=st.res||{};st.docs=st.docs||{};st.resF=st.resF||{};st.docsF=st.docsF||{};st.quem=st.quem||"loc"}
+const temF=()=>$("f_nome").value.trim().length>0||$("f_cpf").value.replace(/\D/g,"").length>0;
+function maskCNPJ(v){v=v.replace(/\D/g,"").slice(0,14);return v.replace(/^(\d{2})(\d)/,"$1.$2").replace(/^(\d{2})\.(\d{3})(\d)/,"$1.$2.$3").replace(/\.(\d{3})(\d)/,".$1/$2").replace(/(\d{4})(\d)/,"$1-$2")}
 function save(){try{const d={st};F.forEach(f=>d[f]=$(f).value);localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(d){F.forEach(f=>{if(d[f]!=null)$(f).value=d[f]});if(d.st)st=d.st}}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(d){F.forEach(f=>{if(d[f]!=null)$(f).value=d[f]});if(d.st)st=d.st}}catch(e){}fix()}
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),3000)}
 const brl=n=>n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 function maskMoney(el){const v=el.value.replace(/\D/g,"");el.value=v?brl(parseInt(v,10)/100):""}
@@ -247,6 +375,14 @@ function calc(){
  $("calcTxt").innerHTML=(ok?'<span class="tag t-ok">Atende a regra 3×</span> ':'<span class="tag t-bad">Abaixo da regra 3×</span> ')+"Renda = <b>"+ratio.toFixed(2).replace(".",",")+"×</b> o aluguel. Mínima: <b>"+brl(min)+"</b>"+(ok?"":" (faltam "+brl(min-r)+")");
 }
 
+function calcF(){
+ const r=money($("f_renda").value),a=money($("aluguel").value),el=$("fCalc");
+ if(!temF()){el.textContent="";return}
+ if(!r||!a){el.textContent="Preencha a renda do fiador e o aluguel.";return}
+ const ok=r/a>=3;
+ el.innerHTML=(ok?'<span class="tag t-ok">Fiador atende 3×</span> ':'<span class="tag t-bad">Fiador abaixo de 3×</span> ')+"Renda do fiador = <b>"+(r/a).toFixed(2).replace(".",",")+"×</b> o aluguel.";
+}
+
 function hubBtn(it){
  const b=document.createElement("button");
  b.innerHTML="<b>"+it.t+"</b><span>"+it.d+"</span>";
@@ -254,10 +390,13 @@ function hubBtn(it){
  return b;
 }
 function openLink(it){
- const cpf=$("cpf").value.trim(),nome=$("nome").value.trim();
- let txt=it.c==="cpf"?cpf:it.c==="nome"?nome:[nome,cpf].filter(Boolean).join(" – CPF ");
+ const q=st.quem,fia=q==="fia";
+ const cpf=(fia?$("f_cpf"):$("cpf")).value.trim(),nome=(fia?$("f_nome"):$("nome")).value.trim(),cnpj=$("cnpj").value.trim();
+ let txt;
+ if(it.c==="cnpj"||q==="emp")txt=cnpj;
+ else txt=it.c==="cpf"?cpf:it.c==="nome"?nome:[nome,cpf].filter(Boolean).join(" – CPF ");
  if(txt){try{navigator.clipboard.writeText(txt)}catch(e){}toast("Copiado: "+txt+" — cole no site.")}
- else toast("Preencha nome e CPF para copiar automaticamente.");
+ else toast(q==="emp"||it.c==="cnpj"?"Preencha o CNPJ para copiar automaticamente.":"Preencha nome e CPF "+(fia?"do fiador ":"")+"para copiar automaticamente.");
  window.open(it.u,"_blank","noopener");
 }
 
@@ -279,6 +418,25 @@ function renderLists(){
   lb.innerHTML='<input type="checkbox"'+(on?" checked":"")+'><span>'+(on?"☑ ":"☐ ")+c.t+(c.req?"":" (opcional)")+'</span>';
   lb.querySelector("input").onchange=e=>{st.docs[c.id]=e.target.checked;renderAll();save()};
   D.appendChild(lb)});
+ $("boxF").style.display=temF()?"":"none";
+ const CF=$("listCF");CF.innerHTML="";
+ CONS_F.forEach(c=>{
+  const v=st.resF[c.id]||"";
+  const d=document.createElement("div");d.className="item";
+  d.innerHTML='<div class="lb">'+c.t+'</div><span class="stt">'+(v==="ok"?c.ok:v==="bad"?c.bad:"Pendente")+'</span><div class="seg"></div>';
+  const seg=d.querySelector(".seg");
+  [["","Pendente","pen"],["ok","✔ "+c.ok,"ok"],["bad","✖ "+c.bad,"bad"]].forEach(([val,lab,cl])=>{
+   const b=document.createElement("button");b.textContent=lab;b.className=cl+(v===val?" on":"");
+   b.onclick=()=>{st.resF[c.id]=val;renderAll();save()};seg.appendChild(b)});
+  CF.appendChild(d)});
+ const DF=$("listDF");DF.innerHTML="";
+ DOCS_F.forEach(c=>{
+  const on=!!st.docsF[c.id];
+  const lb=document.createElement("label");lb.className="chk"+(on?" done":"");
+  lb.innerHTML='<input type="checkbox"'+(on?" checked":"")+'><span>'+(on?"☑ ":"☐ ")+c.t+'</span>';
+  lb.querySelector("input").onchange=e=>{st.docsF[c.id]=e.target.checked;renderAll();save()};
+  DF.appendChild(lb)});
+ document.querySelectorAll("#quem button").forEach(b=>b.classList.toggle("on",b.dataset.q===st.quem));
 }
 
 function evaluate(){
@@ -291,7 +449,7 @@ function evaluate(){
  else if(ag<18)B.push("Candidato menor de 18 anos");
  if(!r)P.push("Informar a renda mensal");
  if(!a)P.push("Informar o valor do aluguel");
- const gar=!!st.docs.d_gar;
+ const gar=!!st.docs.d_gar||temF();
  if(r&&a){
   if(r/a<3){gar?N.push("Renda abaixo de 3× o aluguel, compensada por garantia locatícia"):B.push("Renda abaixo de 3× o aluguel e sem garantia definida")}
  }
@@ -301,6 +459,12 @@ function evaluate(){
   else if(v!=="ok"&&c.req)P.push("Concluir: "+c.t);
  });
  DOCS.forEach(c=>{if(c.req&&!st.docs[c.id])P.push("Receber: "+c.t)});
+ if(temF()){
+  const fc=$("f_cpf").value;
+  if(fc.replace(/\D/g,"").length===11&&!validCPF(fc))B.push("CPF do fiador inválido");
+  CONS_F.forEach(c=>{const v=st.resF[c.id]||"";if(v==="bad")B.push(c.crit);else if(v!=="ok")P.push("Fiador: "+c.t)});
+  DOCS_F.forEach(c=>{if(c.id!=="df_cas"&&!st.docsF[c.id])P.push("Fiador: receber "+c.t)});
+ }
  let k,title,sub;
  if(B.length){k="bad";title="⛔ REPROVADO PARA LOCAÇÃO";sub="Há restrições que impedem a aprovação."}
  else if(P.length){k="pen";title="⏳ ANÁLISE INCOMPLETA";sub="Faltam "+P.length+" item(ns) para concluir o resultado."}
@@ -327,7 +491,59 @@ function renderAll(){
  const p=Math.round(n/tot*100);
  $("prog").style.width=p+"%";$("prog").style.background=p==100?"var(--ok)":"var(--pri)";
  $("progTxt").textContent=p+"% concluído ("+n+" de "+tot+")";
- renderResult();
+ renderResult();calcF();
+}
+
+function lista(){try{return JSON.parse(localStorage.getItem(KL)||"[]")}catch(e){return[]}}
+function guardar(silencio){
+ cjFix();
+ const nome=$("nome").value.trim()||["vendedor","comprador","locador"].map(r=>st.cj[r].nome.trim()).find(Boolean)||st.cj.imovel.nome.trim();
+ if(!nome){if(!silencio)toast("Escreva um nome (locatário, vendedor, comprador ou locador) antes de guardar.");return false}
+ const d={st:JSON.parse(JSON.stringify(st)),quando:new Date().toLocaleString("pt-BR"),res:renderResult().title};F.forEach(f=>d[f]=$(f).value);
+ const L=lista(),cpf=$("cpf").value.replace(/\D/g,"");
+ const i=L.findIndex(x=>(cpf&&(x.cpf||"").replace(/\D/g,"")===cpf)||(!cpf&&x.nome===nome));
+ d.nome=nome;if(i>=0)L[i]=d;else L.unshift(d);
+ try{localStorage.setItem(KL,JSON.stringify(L))}catch(e){}
+ if(!silencio)toast("💾 Ficha de "+nome+" guardada.");
+ renderSalvas();return true;
+}
+function renderSalvas(){
+ const L=lista(),box=$("listaSalvas");box.innerHTML="";
+ if(!L.length){box.innerHTML='<p class="note">Nenhuma ficha guardada ainda.</p>';return}
+ L.forEach((x,i)=>{
+  const d=document.createElement("div");d.className="item";
+  d.innerHTML='<div class="lb"><b></b><small></small></div><div class="seg"><button class="btn">Abrir</button><button class="btn sec">Apagar</button></div>';
+  d.querySelector("b").textContent=x.nome+(x.cpf?" – "+x.cpf:"");
+  d.querySelector("small").textContent=(x.res||"")+" · guardada em "+(x.quando||"");
+  const [ab,ap]=d.querySelectorAll("button");
+  ab.onclick=()=>{guardar(true);F.forEach(f=>{$(f).value=x[f]!=null?x[f]:""});st=JSON.parse(JSON.stringify(x.st||{}));fix();calc();renderAll();cjRender();save();window.scrollTo(0,0);toast("Ficha de "+x.nome+" aberta.")};
+  ap.onclick=()=>{if(confirm("Apagar a ficha de "+x.nome+"?")){const M=lista();M.splice(i,1);localStorage.setItem(KL,JSON.stringify(M));renderSalvas()}};
+  box.appendChild(d)});
+}
+
+function cjFix(){st.cj=st.cj||{};st.cjp=st.cjp||"vendedor";Object.keys(CJ_PAPEIS).forEach(k=>{st.cj[k]=st.cj[k]||{nome:"",doc:"",obs:"",ok:{}}})}
+function cjRender(){
+ cjFix();const P=CJ_PAPEIS,k=st.cjp,p=P[k],d=st.cj[k];
+ const tab=$("cjtab");tab.innerHTML="";
+ Object.keys(P).forEach(r=>{const b=document.createElement("button");b.textContent=P[r].n;b.className=r===k?"on":"";b.onclick=()=>{st.cjp=r;cjRender();save()};tab.appendChild(b)});
+ $("cjLNome").textContent=p.nome||("Nome do "+p.n.replace(/^\S+\s/,"").toLowerCase());
+ $("cjLDoc").textContent=p.doc||"CPF ou CNPJ";
+ $("cj_nome").value=d.nome;$("cj_doc").value=d.doc;$("cj_obs").value=d.obs||"";$("cjDica").textContent=p.dica;
+ const L=$("cjLista");L.innerHTML="";let n=0;
+ p.itens.forEach((it,i)=>{
+  const on=!!d.ok[i];if(on)n++;
+  const r=document.createElement("div");r.className="cji"+(on?" done":"");
+  r.innerHTML='<input type="checkbox"'+(on?" checked":"")+'><span></span>';
+  const sp=r.querySelector("span");sp.textContent=it.t;
+  if(/tem taxa|PAGO/.test(it.d||"")){const t=document.createElement("b");t.className="pago";t.textContent="PAGO";sp.appendChild(t)}
+  if(it.d){const sm=document.createElement("small");sm.textContent=it.d;sp.appendChild(sm)}
+  r.querySelector("input").onchange=e=>{d.ok[i]=e.target.checked;cjRender();save()};
+  if(it.u){const g=document.createElement("button");g.className="go";g.textContent="Abrir ↗";g.onclick=()=>{
+   const nm=d.nome.trim(),dc=d.doc.trim();const txt=it.c==="cpf"?dc:it.c==="nome"?nm:[nm,dc].filter(Boolean).join(" – ");
+   if(txt){try{navigator.clipboard.writeText(txt)}catch(e){}toast("Copiado: "+txt+" — cole no site.")}else toast("Escreva o nome e o CPF/CNPJ para copiar automaticamente.");
+   window.open(it.u,"_blank","noopener")};r.appendChild(g)}
+  L.appendChild(r)});
+ $("cjProg").textContent=n+" de "+p.itens.length+" conferidos";
 }
 
 function printHead(){
@@ -339,7 +555,15 @@ function printHead(){
 
 FREE.forEach(i=>$("hubFree").appendChild(hubBtn(i)));
 PAID.forEach(i=>$("hubPaid").appendChild(hubBtn(i)));
-load();$("cpf").value=maskCPF($("cpf").value);calc();renderAll();
+load();$("cpf").value=maskCPF($("cpf").value);calc();renderAll();renderSalvas();cjRender();
+[["cj_nome","nome"],["cj_doc","doc"],["cj_obs","obs"]].forEach(([id,f])=>$(id).addEventListener("input",e=>{cjFix();st.cj[st.cjp][f]=e.target.value;save()}));
+document.querySelectorAll("#quem button").forEach(b=>b.onclick=()=>{st.quem=b.dataset.q;renderAll();save();toast(b.dataset.q==="fia"?"Agora os botões copiam os dados do FIADOR.":b.dataset.q==="emp"?"Agora os botões copiam o CNPJ.":"Agora os botões copiam os dados do LOCATÁRIO.")});
+$("f_cpf").addEventListener("input",e=>{e.target.value=maskCPF(e.target.value);const v=e.target.value.replace(/\D/g,"");
+ $("fcpfErr").textContent=v.length===11&&!validCPF(v)?"CPF inválido":"";renderAll();save()});
+$("cnpj").addEventListener("input",e=>{e.target.value=maskCNPJ(e.target.value);save()});
+$("f_renda").addEventListener("input",e=>{maskMoney(e.target);renderAll();save()});
+["tel","f_nome","f_civil"].forEach(id=>{$(id).addEventListener("input",()=>{renderAll();save()});$(id).addEventListener("change",()=>{renderAll();save()})});
+$("guardar").onclick=()=>guardar(false);
 $("cpf").addEventListener("input",e=>{e.target.value=maskCPF(e.target.value);const v=e.target.value.replace(/\D/g,"");
  $("cpfErr").textContent=v.length===11&&!validCPF(v)?"CPF inválido (dígitos verificadores não conferem)":"";renderAll();save()});
 ["renda","aluguel"].forEach(id=>$(id).addEventListener("input",e=>{maskMoney(e.target);calc();renderAll();save()}));
@@ -348,9 +572,10 @@ $("sera").onclick=()=>window.open("https://www.serasa.com.br/","_blank","noopene
 $("bv").onclick=()=>window.open("https://www.consumidorpositivo.com.br/","_blank","noopener");
 $("cls").onclick=()=>$("dlg").close();
 $("print").onclick=()=>{printHead();window.print()};
-$("clear").onclick=()=>{if(confirm("Limpar todos os dados e iniciar nova ficha?")){F.filter(f=>f!=="aval").forEach(f=>$(f).value="");st={res:{},docs:{}};$("cpfErr").textContent="";calc();renderAll();save()}};
+$("clear").onclick=()=>{if(confirm("Começar nova ficha? A ficha atual fica guardada na lista.")){guardar(true);F.filter(f=>f!=="aval").forEach(f=>$(f).value="");st={res:{},docs:{},resF:{},docsF:{},quem:"loc"};cjRender();$("cpfErr").textContent="";$("fcpfErr").textContent="";calc();renderAll();save()}};
 })();
 </script>
 <script src="protecao-dados.js" defer></script>
+<script src="fcosta-ficha.js" defer></script>
 </body>
 </html>
