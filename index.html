@@ -51,7 +51,7 @@
 <script src="aniversarios-igreja.js"></script>
 <script>try{document.documentElement.setAttribute('data-theme',JSON.parse(localStorage.getItem('painel_tema2'))||'light')}catch(e){}</script>
 <script>/* VERSÃO DA CENTRAL: a cada atualização do arquivo, aumente SÓ este número (ex.: 10 → 11). Ele aparece grande na tela inicial e também dispara a limpeza de cache nos aparelhos. */
-window.VERSAO_CENTRAL={n:76,d:'10/12/2026'};</script>
+window.VERSAO_CENTRAL={n:77,d:'10/12/2026'};</script>
 <style>
 :root{--bg:#1f2a3d;--card:#283550;--card2:#2e3c5b;--line:rgba(255,255,255,.13);--tx:#eef2fa;--texto-muted:#b3bfd6;--tx2:#d3dcef;--in:#1d283b;--inb:rgba(255,255,255,.2);--okbg:rgba(111,216,174,.12);--brand:#8ab4ff;--onbrand:#10203f;--cy:#6fd6e8;--em:#6fd8ae;--am:#f4cd7a;--vi:#bba8f5;--ro:#f5949f;--sk:#86b8f7;--or:#f6aa6c;--ac:var(--brand);--dock:92px;--hh:64px}
 [data-theme=light]{--bg:#f2f5fa;--card:#fff;--card2:#fff;--line:rgba(30,41,59,.1);--tx:#1e293b;--texto-muted:#64748b;--tx2:#334155;--in:#f3f6fb;--inb:rgba(30,41,59,.16);--okbg:#ecf8f2;--brand:#4c7ef3;--onbrand:#fff;--cy:#2aa6bd;--em:#2fa37a;--am:#d99a1c;--vi:#8b6fe0;--ro:#e0607a;--sk:#4c8df0;--or:#e8863a}
@@ -1509,7 +1509,9 @@ var FERRAMENTAS = [
   function chave(it) { return (it._mo || it.m) + '|' + it.t; }
   /* nov/2026: itens repetidos saíram; o favorito passa para o item igual que ficou */
   (function () {
-    var MIG = { 'corretor|Contratos CRECI': 'contratos|Contratos CRECI (editor único)', 'corretor|Contratos Modelo CRECI-SP': 'contratos|Modelos CRECI-SP', 'corretor|Correspondente Bancário': 'corretor|Central do Correspondente' }, mudou = false;
+    var MIG = { 'corretor|Contratos CRECI': 'contratos|Contratos CRECI (editor único)', 'corretor|Contratos Modelo CRECI-SP': 'contratos|Modelos CRECI-SP', 'corretor|Correspondente Bancário': 'corretor|Central do Correspondente',
+      /* v77: botões juntados na v71 — o favorito vai para o botão que ficou */
+      'corretor|Controle de Aluguéis': 'corretor|Recibos e Inquilinos', 'contratos|Controle de Aluguéis': 'corretor|Recibos e Inquilinos', 'corretor|Gestor de Leads': 'corretor|Follow-up de Clientes', 'corretor|Agenda de Visitas': 'corretor|Follow-up de Clientes', 'corretor|Central FCosta': 'corretor|Follow-up de Clientes', 'corretor|Checklist de Vistoria': 'corretor|Vistoria', 'corretor|Financiamento SAC': 'corretor|Simulador de Financiamento', 'corretor|Documentos para Comprar Imóvel': 'corretor|Documentação Imobiliária', 'corretor|Anúncio com IA': 'corretor|Descrição de Imóvel', 'corretor|Narrador Google': 'corretor|Texto em Voz' }, mudou = false;
     favs = favs.map(function (k) { if (MIG[k]) { mudou = true; return MIG[k]; } return k; }).filter(function (k, i, a) { return a.indexOf(k) === i; });
     if (mudou) gravarStorage('painel_favs', favs);
   })();
@@ -1706,7 +1708,9 @@ var FERRAMENTAS = [
     var mobWa0 = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
     var PRINCIPAIS = [
       ['ti-lifebuoy', 'Desfazer e cópias', 'Trazer de volta o que sumiu', '--cy', 'link', 'copias.html'],
-      ['ti-receipt', 'Recibos e Inquilinos', 'Fazer o recibo do mês', '--em', 'link', 'recibos.html'],
+      ['ti-receipt', 'Recibos e Locação', 'Recibos, inquilinos e aluguéis', '--em', 'link', 'recibos.html'],
+      ['ti-home-dollar', 'Controle de Aluguéis', 'Locatários e vencimentos', '--em', 'link', 'alugueis.html'],
+      ['ti-report-money', 'Controle Financeiro', 'Receitas e despesas', '--or', 'link', 'controle_fin.html'],
       ['ti-file-certificate', 'Contratos', 'Locação, venda e autorizações', '--vi', 'go', 'contratos'],
       ['ti-home-plus', 'Captar imóvel', 'Mandar o link para o cliente', '--or', 'open', 'compartilhar'],
       ['ti-speakerphone', 'Publicar imóveis', 'Anunciar nas redes e grupos', '--am', 'link', 'publicacao.html'],
