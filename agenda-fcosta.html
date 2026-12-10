@@ -39,16 +39,6 @@
   </div>
   <div class="vis"><button data-m="AGENDA" class="on">Lista</button><button data-m="WEEK">Semana</button><button data-m="MONTH">Mês</button></div>
   <div class="cal"><iframe id="cal" title="Agenda FCosta" loading="lazy"></iframe></div>
-  <div class="ajuda" id="passar">
-    <h2>📥 Passar as agendas antigas e os aniversários para cá (uma vez só)</h2>
-    <p id="pas-info">Procurando o que tem nas agendas antigas deste aparelho…</p>
-    <ol>
-      <li>Toque em <b>1️⃣ Baixar arquivo</b>.</li>
-      <li>Toque em <b>2️⃣ Abrir o Google</b>, depois em <b>Selecionar arquivo do computador</b>, escolha <b>agenda-fcosta.ics</b> (pasta Downloads) e toque em <b>Importar</b>.</li>
-    </ol>
-    <div class="bts"><button class="bt v" id="pas-baixar" type="button">1️⃣ Baixar arquivo</button><a class="bt" href="https://calendar.google.com/calendar/r/settings/export" target="_blank" rel="noopener">2️⃣ Abrir o Google</a></div>
-    <p style="font-size:15px;color:#555">Nada é apagado das agendas antigas. Se fizer de novo, o Google não repete o que já tem.</p>
-  </div>
   <div class="ajuda">
     <h2>Como usar</h2>
     <ol>
@@ -72,43 +62,6 @@
   var m='AGENDA';try{m=localStorage.getItem(K)||'AGENDA'}catch(e){}
   ver(m);
 
-  /* ── Passar as agendas antigas (deste navegador) para o Google, por arquivo .ics ── */
-  function L(k){try{var v=JSON.parse(localStorage.getItem(k));return v||null}catch(e){return null}}
-  function hj(){return new Date().toLocaleDateString('sv')}
-  function pf(cat){return cat==='Corretor'?'🏠 Corretor: ':cat==='Pastor'?'⛪ Pastor: ':'👤 Pessoal: '}
-  function hs(t){var h=0;t=String(t);for(var i=0;i<t.length;i++){h=(h*31+t.charCodeAt(i))|0}return (h>>>0).toString(36)}
-  function coletar(){
-    var r=[],h=hj(),y=+h.slice(0,4);
-    /* a visita de 12/12 10:00 o Claude já pôs direto no Google: não repetir */
-    (L('fcosta_visitas')||[]).forEach(function(v){if(v&&v.data&&v.data>=h&&!(v.data==='2026-12-12'&&v.hora==='10:00'))r.push({c:'Corretor',t:(/^visita/i.test(v.cliente||'')?'':'Visita ')+(v.cliente||'')+(v.imovel?' — '+v.imovel:''),d:v.data,h:v.hora||'',n:v.obs||''})});
-    var fu=L('fcosta_followup_v1'),cs=fu&&Array.isArray(fu.c)?fu.c:[];
-    cs.forEach(function(c){if(!c||c.del||!c.visita)return;var d=String(c.visita).slice(0,10);if(d>=h)r.push({c:'Corretor',t:'Visita '+(c.nome||''),d:d,h:String(c.visita).slice(11,16),n:c.tel?'Tel '+c.tel:''})});
-    var CO={visita:1,reuniao:1,proposta:1,assinatura:1,vistoria:1};
-    (L('fcosta-ag2')||[]).forEach(function(e){if(e&&e.di&&e.di>=h)r.push({c:CO[e.cat]?'Corretor':'Pessoal',t:e.tit||'',d:e.di,h:e.hi||'',f:e.hf||'',n:[e.loc,e.nota].filter(Boolean).join(' — ')})});
-    var na=0;(L('fc_aniv')||[]).forEach(function(o){if(!o||!o.nasc||String(o.nasc).length<10)return;var md=String(o.nasc).slice(5,10);if(!/^\d\d-\d\d$/.test(md))return;
-      var d=y+'-'+md;if(d<h)d=(y+1)+'-'+md;na++;
-      r.push({c:o.rel==='Membro da igreja'?'Pastor':o.rel==='Cliente'?'Corretor':'Pessoal',t:'🎂 Aniversário de '+o.nome,d:d,h:'',ano:1,n:o.tel?'Tel '+o.tel:''})});
-    r.na=na;return r;
-  }
-  function esc(t){return String(t||'').replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/([,;])/g,'\\$1')}
-  function ics(r){
-    var o=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Central FCosta//Agenda//PT','CALSCALE:GREGORIAN'];
-    r.forEach(function(e){var dd=e.d.replace(/-/g,''),uid='fc-'+hs(e.c+e.t+(e.ano?e.d.slice(5):e.d+e.h))+'@central-fcosta';
-      o.push('BEGIN:VEVENT','UID:'+uid,'DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','SUMMARY:'+esc(pf(e.c)+e.t));
-      if(e.h){var hh=e.h.replace(':','')+'00',fim=e.f?e.f.replace(':','')+'00':String(Math.min(23,+e.h.slice(0,2)+1)).padStart(2,'0')+e.h.slice(3,5)+'00';
-        o.push('DTSTART;TZID=America/Sao_Paulo:'+dd+'T'+hh,'DTEND;TZID=America/Sao_Paulo:'+dd+'T'+fim,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Lembrete','TRIGGER:-PT60M','END:VALARM');}
-      else{var dn=new Date(e.d+'T12:00:00');dn.setDate(dn.getDate()+1);o.push('DTSTART;VALUE=DATE:'+dd,'DTEND;VALUE=DATE:'+dn.toLocaleDateString('sv').replace(/-/g,''));}
-      if(e.ano)o.push('RRULE:FREQ=YEARLY');
-      if(e.n)o.push('DESCRIPTION:'+esc(e.n));
-      o.push('END:VEVENT')});
-    o.push('END:VCALENDAR');return o.join('\r\n');
-  }
-  var R0=coletar(),inf=document.getElementById('pas-info');
-  inf.innerHTML=R0.length?'Achei <b>'+(R0.length-R0.na)+'</b> compromisso(s) e <b>'+R0.na+'</b> aniversário(s) neste aparelho.':'Não achei nada nas agendas antigas deste aparelho.';
-  document.getElementById('pas-baixar').onclick=function(){
-    var r=coletar();if(!r.length){alert('Não achei nada para passar neste aparelho.');return}
-    var b=new Blob([ics(r)],{type:'text/calendar'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='agenda-fcosta.ics';document.body.appendChild(a);a.click();a.remove();
-  };
 })();
 </script>
 </body>
