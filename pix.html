@@ -346,7 +346,6 @@ tfoot td{padding:9px 10px;font-size:.88rem;font-weight:600;}
   <button class="btn-nm" onclick="pedirExcluirPeriodoAtual()" style="background:#7f1d1d;color:#fff;border:1px solid #991b1b">🗑 Excluir</button>
   <div class="sv"></div>
   <button class="btn-nm" onclick="baixarPDFPeriodo()" style="background:#0d2a4a;color:#fff;border:1px solid #1a4a7a">📄 PDF</button>
-  <button class="btn-nm" onclick="abrirChurch()" style="background:#1d4ed8;color:#fff;border:1px solid #1e40af;font-size:.8rem;padding:6px 14px">⛪ Passar para o Church</button>
   <button onclick="exportarJSON()" style="background:#1a4a7a;color:#e0b84a;border:1.5px solid #c49a1e;border-radius:5px;padding:5px 13px;font-size:.72rem;font-weight:700;cursor:pointer;">💾 Salvar JSON</button>
   <button onclick="document.getElementById('inp-json-mbar').click()" style="background:#166534;color:#bbf7d0;border:1.5px solid #16a34a;border-radius:5px;padding:5px 13px;font-size:.72rem;font-weight:700;cursor:pointer;">📂 Importar JSON</button>
   <input type="file" id="inp-json-mbar" accept=".json" style="display:none" onchange="importarJSON(this)">
@@ -496,7 +495,6 @@ tfoot td{padding:9px 10px;font-size:.88rem;font-weight:600;}
               <option value="Aluguel">🏠 Aluguel</option><option value="Contabilidade">📊 Contabilidade</option>
               <option value="Internet">🌐 Internet</option><option value="Manutenção">🔧 Manutenção</option>
               <option value="Material">📦 Material</option><option value="Diversos">📌 Diversos</option>
-              <option value="Dízimo dos dízimos">⛪ Dízimo dos dízimos</option><option value="Oferta missionária">🌍 Oferta missionária</option>
             </select>
           </div>
           <div class="fg"><label>Descrição / Fornecedor</label><input type="text" id="df-desc" placeholder="Ex: SABESP — Conta de março"></div>
@@ -520,7 +518,6 @@ tfoot td{padding:9px 10px;font-size:.88rem;font-weight:600;}
         <div class="fr" style="align-items:flex-end">
           <button class="btn blj" style="padding:8px 18px" onclick="adicionarDespesa()">➕ Adicionar Despesa</button>
           <button class="btn bcz" style="padding:8px 14px" onclick="limparFormDesp()">✕ Limpar</button>
-          <button class="btn" style="padding:8px 14px;background:#1d4ed8;color:#fff" onclick="abrirFixas()">📌 Saídas fixas do mês</button>
         </div>
       </div>
       <div id="desp-lista-wrap"><div class="vazio"><span>🧾</span>Nenhuma despesa cadastrada.</div></div>
@@ -1549,112 +1546,7 @@ function init(){
   else{var now=new Date(),y=now.getFullYear(),m=now.getMonth(),key=y+'-'+String(m+1).padStart(2,'0');dados[key]={_nome:MESES[m]+'/'+y,_inicio:new Date(y,m,1).toISOString().slice(0,10),_fim:new Date(y,m+1,0).toISOString().slice(0,10),_key:key,saldoAnterior:0,lancamentos:[],despesas:[],fechado:false};save(dados);popularSelect();carregarMes(key);}
 }
 document.addEventListener('DOMContentLoaded',init);
-// ⛪ Church + saídas fixas (v90)
-(function(){
-  var FIXAS_PADRAO=[
-    {cat:'Dízimo dos dízimos',desc:'Dízimo dos dízimos — Convenção',emissora:'Convenção I E P Brasil Para Cristo',valor:120},
-    {cat:'Oferta missionária',desc:'Oferta missionária',emissora:'Cons. Nac. Igrejas Ev. Pentecostais',valor:30},
-    {cat:'Contabilidade',desc:'Contabilidade — mensalidade',emissora:'Balke Contabilidade',valor:500},
-    {cat:'Internet',desc:'Internet',emissora:'CK Sonic Provedores',valor:59.90},
-    {cat:'Água',desc:'Conta de água',emissora:'SABESP',valor:163.96},
-    {cat:'Luz',desc:'Conta de luz',emissora:'EDP',valor:109.76}
-  ];
-  var KF='obpc_fixas_v1';
-  function fixas(){try{var f=JSON.parse(localStorage.getItem(KF)||'null');if(f&&f.length)return f;}catch(e){}return JSON.parse(JSON.stringify(FIXAS_PADRAO));}
-  function e2(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-  window.abrirFixas=function(){
-    if(!mes){notif('Selecione um período.');return;}
-    document.getElementById('fx-dia').value=new Date().getDate();
-    var ma=mesAno();
-    document.getElementById('fixas-lista').innerHTML=fixas().map(function(f,i){
-      if(f.cat==='Contabilidade'&&ma.a==='2026'&&ma.m==='12')f.valor=750; // dez/2026: + adicional fim de ano
-      return '<label style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #eee"><input type="checkbox" checked data-i="'+i+'" style="width:22px;height:22px"><span style="flex:1">'+e2(f.desc)+'</span>R$ <input type="text" inputmode="decimal" data-v="'+i+'" value="'+(Number(f.valor)||0).toFixed(2).replace('.',',')+'" style="width:95px;font-size:16px;padding:4px"></label>';
-    }).join('');
-    document.getElementById('fixas-ov').style.display='flex';
-  };
-  window.lancarFixas=function(){
-    if(!mes){return;}if(dados[mes]&&dados[mes].fechado){notif('⚠️ Período fechado.');return;}
-    var lista=fixas(),dia=parseInt(document.getElementById('fx-dia').value)||1,n=0,base=Date.now();
-    garantir(mes);
-    [].forEach.call(document.querySelectorAll('#fixas-lista input[data-v]'),function(inp){
-      var i=+inp.getAttribute('data-v');var v=parseMoeda(inp.value);
-      var ck=document.querySelector('#fixas-lista input[data-i="'+i+'"]');
-      if(ck&&ck.checked&&v>0){var f=lista[i];dados[mes].despesas.push({id:base+i,dia:dia,cat:f.cat,desc:f.desc,valor:v,nf:'',serie:'',emissora:f.emissora,anexos:[]});n++;}
-    });
-    save(dados);renderDespesas();renderCards();
-    document.getElementById('fixas-ov').style.display='none';
-    notif('✅ '+n+' saídas fixas lançadas!',4000);
-  };
-  function mesAno(){
-    var m=/^(\d{4})-(\d{2})$/.exec(mes||'');if(m)return {a:m[1],m:m[2]};
-    var ini=dados[mes]&&dados[mes]._inicio;if(ini&&/^\d{4}-\d{2}/.test(ini))return {a:ini.slice(0,4),m:ini.slice(5,7)};
-    var d=new Date();return {a:String(d.getFullYear()),m:('0'+(d.getMonth()+1)).slice(-2)};
-  }
-  function adivinhaCat(t){t=String(t||'').toUpperCase();
-    if(/SABESP|AGUA|ÁGUA/.test(t))return 'Água';if(/EDP|LUZ|ENERGIA/.test(t))return 'Luz';if(/BALKE|CONTAB/.test(t))return 'Contabilidade';
-    if(/INTERNET|SONIC|PROVEDOR/.test(t))return 'Internet';if(/CONVEN|DIZIMO DOS|DÍZIMO DOS/.test(t))return 'Dízimo dos dízimos';if(/MISS/.test(t))return 'Oferta missionária';return '';}
-  function listaChurch(){
-    if(!mes||!dados[mes])return [];
-    var ma=mesAno(),out=[];
-    function dt(d){return ('0'+(parseInt(d)||1)).slice(-2)+'/'+ma.m+'/'+ma.a;}
-    (dados[mes].lancamentos||[]).forEach(function(l){
-      if(l.tipo==='entrada'){
-        if(l.tipoDep==='Devolução')return;
-        out.push({id:'L'+l.id,tipo:'entrada',data:dt(l.dia),nome:l.nome||'',cat:l.tipoDep||'',valor:Number(l.valor)||0,hist:l.motivo||l.tipoDep||'Contribuição',ref:ma.m+'/'+ma.a});
-      }else{
-        var c=adivinhaCat((l.nome||'')+' '+(l.motivo||''));
-        out.push({id:'L'+l.id,tipo:'saida',data:dt(l.dia),cat:c,forn:l.nome||'',valor:Number(l.valor)||0,hist:l.motivo||l.nome||'',formaTxt:'PIX'});
-      }
-    });
-    (dados[mes].despesas||[]).forEach(function(d){
-      out.push({id:'D'+d.id,tipo:'saida',data:dt(d.dia),cat:d.cat||'',forn:d.emissora||'',valor:Number(d.valor)||0,hist:d.desc||d.cat||'',doc:d.nf||'',formaTxt:(d.cat==='Luz'||d.cat==='Internet')?'PIX':'BOLETO'});
-    });
-    return out;
-  }
-  window.abrirChurch=function(){
-    if(!mes){notif('Selecione um período.');return;}
-    var l=listaChurch(),ne=0,ns=0,te=0,ts=0;
-    l.forEach(function(x){if(x.tipo==='entrada'){ne++;te+=x.valor;}else{ns++;ts+=x.valor;}});
-    document.getElementById('church-resumo').innerHTML='<b>'+e2(periodoLabel(mes))+'</b><br>💚 '+ne+' entradas: <b>'+fmt(te)+'</b><br>🧾 '+ns+' saídas: <b>'+fmt(ts)+'</b>';
-    var src='https://serfico21-arch.github.io/central_fcosta/church-preencher.js';
-    document.getElementById('church-bm').setAttribute('href',"javascript:(function(){var s=document.createElement('script');s.charset='utf-8';s.src='"+src+"?t='+Date.now();document.body.appendChild(s);})();");
-    document.getElementById('church-ov').style.display='flex';
-  };
-  window.fecharChurch=function(){document.getElementById('church-ov').style.display='none';};
-  window.copiarChurch=function(){
-    var l=listaChurch();if(!l.length){notif('⚠️ Nada lançado neste período.');return;}
-    var t='CHURCH-OBPC:'+JSON.stringify(l);
-    function ok(){notif('✅ Lista copiada! Agora vá ao Church e clique em ⛪ Preencher Church.',6000);}
-    function velho(x){var ta=document.createElement('textarea');ta.value=x;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e){}ta.remove();}
-    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,function(){velho(t);ok();});}else{velho(t);ok();}
-  };
-})();
 })();
 </script>
-
-<!-- ⛪ Church: passar lançamentos + saídas fixas (v90) -->
-<div id="church-ov" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:flex-start;justify-content:center;overflow:auto;padding:18px 10px">
- <div style="background:#fff;color:#111;max-width:560px;width:100%;border-radius:14px;padding:18px;font-size:16px;line-height:1.45;box-shadow:0 10px 40px rgba(0,0,0,.4)">
-  <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><b style="font-size:19px;flex:1">⛪ Passar para o Church</b><button onclick="fecharChurch()" style="border:0;background:#e5e7eb;border-radius:8px;padding:6px 12px;font-size:16px;cursor:pointer">✕</button></div>
-  <div id="church-resumo" style="background:#eff6ff;border-radius:10px;padding:10px;margin-bottom:12px"></div>
-  <button onclick="copiarChurch()" style="width:100%;border:0;background:#16a34a;color:#fff;border-radius:10px;padding:14px;font-size:18px;font-weight:bold;cursor:pointer">📋 1. Copiar a lista</button>
-  <div style="margin:14px 0 6px"><b>2.</b> Abra o Church (Financeiro) no Chrome e clique no favorito <b>⛪ Preencher Church</b>.</div>
-  <div style="margin:0 0 6px"><b>3.</b> No quadro azul, toque <b>Preencher</b> em cada linha. Confira e clique <b>Incluir</b> no Church.</div>
-  <details style="margin-top:12px;background:#fef9c3;border-radius:10px;padding:10px">
-   <summary style="cursor:pointer;font-weight:bold">⭐ Primeira vez: pôr o favorito no Chrome</summary>
-   <div style="margin-top:8px">Segure o botão azul abaixo com o mouse e <b>arraste</b> até a barra de favoritos do Chrome (embaixo do endereço). Só precisa fazer 1 vez.</div>
-   <div style="text-align:center;margin:12px 0"><a id="church-bm" href="#" onclick="alert('Não clique aqui: ARRASTE este botão para a barra de favoritos.');return false;" style="display:inline-block;background:#1d4ed8;color:#fff;border-radius:10px;padding:12px 18px;font-weight:bold;text-decoration:none">⛪ Preencher Church</a></div>
-  </details>
- </div>
-</div>
-<div id="fixas-ov" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:flex-start;justify-content:center;overflow:auto;padding:18px 10px">
- <div style="background:#fff;color:#111;max-width:520px;width:100%;border-radius:14px;padding:18px;font-size:16px;line-height:1.45">
-  <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><b style="font-size:19px;flex:1">📌 Saídas fixas do mês</b><button onclick="document.getElementById('fixas-ov').style.display='none'" style="border:0;background:#e5e7eb;border-radius:8px;padding:6px 12px;font-size:16px;cursor:pointer">✕</button></div>
-  <div style="font-size:14px;margin-bottom:8px">Confira os valores (água e luz mudam todo mês) e o dia. Desmarque o que não pagou.</div>
-  <div style="margin-bottom:8px">Dia do pagamento: <input type="number" id="fx-dia" min="1" max="31" style="width:70px;font-size:16px;padding:4px"></div>
-  <div id="fixas-lista"></div>
-  <button onclick="lancarFixas()" style="width:100%;margin-top:12px;border:0;background:#1d4ed8;color:#fff;border-radius:10px;padding:14px;font-size:18px;font-weight:bold;cursor:pointer">✅ Lançar as marcadas</button>
- </div>
-</div>
 </body>
 </html>

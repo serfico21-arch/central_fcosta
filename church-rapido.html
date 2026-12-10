@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<!--
+  ⛪ Church Rápido — Central FCosta (v91)
+  Anotar rápido as ENTRADAS e SAÍDAS que vão para o Church Software (separado do
+  Financeiro OBPC, que é só dos Pix da conta da igreja sede).
+  Depois "Copiar para o Church" e, no Church, o favorito "⛪ Preencher Church"
+  (church-preencher.js) preenche o formulário. O Pastor confere e clica Incluir.
+  Dados ficam neste navegador (localStorage 'church_rapido_v1') e sobem para a nuvem da Central.
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<script src="copias-seguranca.js"></script>
+<script src="nuvem-sync.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⛪ Church Rápido — OBPC</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.4 Arial,sans-serif;background:#eef2ff;color:#111}
+.top{background:#1d4ed8;color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top h1{font-size:21px;margin:0;flex:1}
+.top a{color:#fff;text-decoration:none;background:rgba(255,255,255,.2);padding:6px 12px;border-radius:8px;font-size:15px}
+.wrap{max-width:720px;margin:0 auto;padding:12px}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.aviso{background:#fef9c3;border-radius:10px;padding:10px;font-size:15px;margin-bottom:12px}
+.mes{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+select,input,button{font-size:17px}
+select,input{padding:9px;border:2px solid #cbd5e1;border-radius:9px;width:100%}
+label{display:block;font-weight:bold;font-size:15px;margin:8px 0 4px}
+.lin{display:flex;gap:10px;flex-wrap:wrap}.lin>div{flex:1;min-width:140px}
+.tg{display:flex;gap:8px;margin-bottom:6px}
+.tg button{flex:1;padding:13px;border:3px solid #cbd5e1;background:#fff;border-radius:11px;font-weight:bold;cursor:pointer}
+.tg button.on.e{border-color:#16a34a;background:#dcfce7}
+.tg button.on.s{border-color:#dc2626;background:#fee2e2}
+.btn{border:0;border-radius:11px;padding:14px;font-weight:bold;cursor:pointer;width:100%;color:#fff}
+.verde{background:#16a34a}.azul{background:#1d4ed8}.cinza{background:#64748b}
+.it{display:flex;align-items:center;gap:8px;padding:10px 4px;border-bottom:1px solid #eee}
+.it .t{flex:1;min-width:0}.it small{color:#475569}
+.it b.v{white-space:nowrap}
+.del{border:0;background:#fee2e2;border-radius:8px;padding:8px 10px;cursor:pointer}
+.tot{display:flex;gap:10px;flex-wrap:wrap;font-weight:bold}.tot div{flex:1;min-width:140px;padding:10px;border-radius:10px}
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99;align-items:flex-start;justify-content:center;overflow:auto;padding:18px 10px}
+.ov>div{background:#fff;max-width:540px;width:100%;border-radius:14px;padding:18px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111;color:#fff;padding:12px 18px;border-radius:10px;display:none;z-index:200;max-width:92%}
+</style>
+</head>
+<body>
+<div class="top"><h1>⛪ Church Rápido</h1><a href="index.html">🏠 Central</a></div>
+<div class="wrap">
+  <div class="aviso">Aqui o senhor anota rápido o que vai lançar no <b>Church</b>. Separado do Financeiro OBPC (Pix da sede).</div>
+
+  <div class="card mes">
+    <b>Mês:</b>
+    <select id="sel-m" style="width:auto" onchange="trocarMes()"></select>
+    <select id="sel-a" style="width:auto" onchange="trocarMes()"></select>
+  </div>
+
+  <div class="card">
+    <div class="tg"><button id="b-e" class="e on" onclick="setTipo('entrada')">💚 Entrada</button><button id="b-s" class="s" onclick="setTipo('saida')">🧾 Saída</button></div>
+    <div class="lin">
+      <div style="max-width:110px"><label>Dia</label><input type="number" id="f-dia" min="1" max="31"></div>
+      <div><label>Valor R$</label><input type="text" id="f-val" inputmode="decimal" placeholder="0,00"></div>
+    </div>
+    <div class="lin">
+      <div><label id="l-cat">Tipo</label><select id="f-cat"></select></div>
+      <div><label>Forma</label><select id="f-forma"></select></div>
+    </div>
+    <div id="bx-culto"><label>Culto</label><select id="f-culto"><option value="">—</option><option>Domingo</option><option>Quarta</option><option>Sábado</option><option value="outro">Outro</option></select></div>
+    <label id="l-nome">Nome do contribuinte (vazio = oferta do culto)</label>
+    <input type="text" id="f-nome" placeholder="Ex: Maria da Silva">
+    <label>Histórico (opcional)</label>
+    <input type="text" id="f-hist" placeholder="">
+    <div style="margin-top:12px"><button class="btn verde" onclick="adicionar()">➕ Anotar</button></div>
+  </div>
+
+  <div class="card">
+    <div class="lin" style="margin-bottom:10px">
+      <div><button class="btn cinza" onclick="abrirFixas()">📌 Saídas fixas do mês</button></div>
+      <div><button class="btn azul" onclick="abrirChurch()">⛪ Passar para o Church</button></div>
+    </div>
+    <div class="tot"><div style="background:#dcfce7">💚 Entradas: <span id="t-e">R$ 0,00</span></div><div style="background:#fee2e2">🧾 Saídas: <span id="t-s">R$ 0,00</span></div></div>
+    <div id="lista"></div>
+  </div>
+</div>
+
+<div class="ov" id="ov-fixas"><div>
+  <div style="display:flex;align-items:center;margin-bottom:8px"><b style="font-size:19px;flex:1">📌 Saídas fixas do mês</b><button class="del" onclick="fechar('ov-fixas')">✕</button></div>
+  <div style="font-size:15px;margin-bottom:8px">Confira os valores (água e luz mudam todo mês). Desmarque o que não pagou.</div>
+  <label>Dia do pagamento</label><input type="number" id="fx-dia" min="1" max="31" style="width:100px">
+  <div id="fx-lista" style="margin-top:8px"></div>
+  <button class="btn azul" style="margin-top:12px" onclick="lancarFixas()">✅ Anotar as marcadas</button>
+</div></div>
+
+<div class="ov" id="ov-church"><div>
+  <div style="display:flex;align-items:center;margin-bottom:8px"><b style="font-size:19px;flex:1">⛪ Passar para o Church</b><button class="del" onclick="fechar('ov-church')">✕</button></div>
+  <div id="ch-resumo" style="background:#eff6ff;border-radius:10px;padding:10px;margin-bottom:12px"></div>
+  <button class="btn verde" onclick="copiar()">📋 1. Copiar a lista</button>
+  <div style="margin:14px 0 6px"><b>2.</b> Abra o Church (Financeiro) no Chrome e clique no favorito <b>⛪ Preencher Church</b>.</div>
+  <div><b>3.</b> No quadro azul, toque <b>Preencher</b> em cada linha. Confira e clique <b>Incluir</b> no Church.</div>
+  <details style="margin-top:12px;background:#fef9c3;border-radius:10px;padding:10px">
+    <summary style="cursor:pointer;font-weight:bold">⭐ Primeira vez: pôr o favorito no Chrome</summary>
+    <div style="margin-top:8px">Segure o botão azul abaixo com o mouse e <b>arraste</b> até a barra de favoritos do Chrome. Só 1 vez.</div>
+    <div style="text-align:center;margin:12px 0"><a id="bm" href="#" onclick="alert('Não clique aqui: ARRASTE este botão para a barra de favoritos.');return false;" style="display:inline-block;background:#1d4ed8;color:#fff;border-radius:10px;padding:12px 18px;font-weight:bold;text-decoration:none">⛪ Preencher Church</a></div>
+  </details>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+var LS='church_rapido_v1', KF='church_fixas_v1';
+var MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+var CAT_E=['Dízimo','Oferta','Oferta especial','Missões','Outros'];
+var CAT_S=['Dízimo dos dízimos','Oferta missionária','Contabilidade','Internet','Água','Luz','Aluguel','Manutenção','Material','Outros'];
+var FORMAS=['Dinheiro','Pix','Transferência','Boleto','Débito Automático','Cartão Débito','Depósito','Cheque'];
+var FIXAS=[
+  {cat:'Dízimo dos dízimos',forn:'Convenção I E P Brasil Para Cristo',valor:120,forma:'Boleto'},
+  {cat:'Oferta missionária',forn:'Cons. Nac. Igrejas Ev. Pentecostais',valor:30,forma:'Boleto'},
+  {cat:'Contabilidade',forn:'Balke Contabilidade',valor:500,forma:'Boleto'},
+  {cat:'Internet',forn:'CK Sonic Provedores',valor:59.90,forma:'Pix'},
+  {cat:'Água',forn:'SABESP',valor:163.96,forma:'Boleto'},
+  {cat:'Luz',forn:'EDP',valor:109.76,forma:'Pix'}
+];
+var tipo='entrada', dados={};
+try{dados=JSON.parse(localStorage.getItem(LS)||'{}')||{};}catch(e){dados={};}
+function save(){localStorage.setItem(LS,JSON.stringify(dados));}
+function chave(){return document.getElementById('sel-a').value+'-'+document.getElementById('sel-m').value;}
+function lista(){var k=chave();if(!dados[k])dados[k]=[];return dados[k];}
+function fmt(v){return 'R$ '+(Number(v)||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function moeda(s){var t=String(s||'').replace(/[R$\s]/g,'');if(t.indexOf(',')>-1)t=t.replace(/\./g,'').replace(',','.');var n=parseFloat(t);return isNaN(n)?0:n;}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(function(){t.style.display='none';},4000);}
+function opts(id,arr,sel){document.getElementById(id).innerHTML=arr.map(function(x){return '<option'+(x===sel?' selected':'')+'>'+x+'</option>';}).join('');}
+window.fechar=function(id){document.getElementById(id).style.display='none';};
+
+window.setTipo=function(t){
+  tipo=t;document.getElementById('b-e').classList.toggle('on',t==='entrada');document.getElementById('b-s').classList.toggle('on',t==='saida');
+  opts('f-cat',t==='entrada'?CAT_E:CAT_S);opts('f-forma',FORMAS,t==='entrada'?'Dinheiro':'Pix');
+  document.getElementById('bx-culto').style.display=t==='entrada'?'':'none';
+  document.getElementById('l-cat').textContent=t==='entrada'?'Tipo':'Conta';
+  document.getElementById('l-nome').textContent=t==='entrada'?'Nome do contribuinte (vazio = oferta do culto)':'Fornecedor (quem recebeu)';
+  document.getElementById('f-nome').placeholder=t==='entrada'?'Ex: Maria da Silva':'Ex: SABESP';
+};
+window.trocarMes=function(){render();};
+window.adicionar=function(){
+  var v=moeda(document.getElementById('f-val').value);if(!v){toast('⚠️ Coloque o valor.');return;}
+  var dia=parseInt(document.getElementById('f-dia').value)||new Date().getDate();
+  var it={id:Date.now(),tipo:tipo,dia:dia,valor:v,cat:document.getElementById('f-cat').value,forma:document.getElementById('f-forma').value,nome:document.getElementById('f-nome').value.trim(),hist:document.getElementById('f-hist').value.trim()};
+  if(tipo==='entrada')it.culto=document.getElementById('f-culto').value;
+  lista().push(it);save();render();
+  document.getElementById('f-val').value='';document.getElementById('f-nome').value='';document.getElementById('f-hist').value='';
+  document.getElementById('f-val').focus();toast('✅ Anotado!');
+};
+window.apagar=function(id){if(!confirm('Apagar esta linha?'))return;var k=chave();dados[k]=lista().filter(function(x){return x.id!==id;});save();render();};
+function render(){
+  var l=lista().slice().sort(function(a,b){return a.dia-b.dia||a.id-b.id;}),te=0,ts=0;
+  l.forEach(function(x){if(x.tipo==='entrada')te+=x.valor;else ts+=x.valor;});
+  document.getElementById('t-e').textContent=fmt(te);document.getElementById('t-s').textContent=fmt(ts);
+  document.getElementById('lista').innerHTML=l.length?l.map(function(x){
+    var e=x.tipo==='entrada';
+    return '<div class="it"><div class="t"><b>Dia '+x.dia+'</b> · '+(e?'💚 ':'🧾 ')+esc(x.cat)+'<br><small>'+esc(x.nome||(e?'Oferta do culto':''))+(x.forma?' · '+esc(x.forma):'')+'</small></div><b class="v" style="color:'+(e?'#15803d':'#b91c1c')+'">'+fmt(x.valor)+'</b><button class="del" onclick="apagar('+x.id+')">🗑</button></div>';
+  }).join(''):'<div style="padding:14px;color:#64748b">Nada anotado neste mês.</div>';
+}
+
+window.abrirFixas=function(){
+  var a=document.getElementById('sel-a').value,m=document.getElementById('sel-m').value;
+  document.getElementById('fx-dia').value=new Date().getDate();
+  var fx;try{fx=JSON.parse(localStorage.getItem(KF)||'null');}catch(e){}if(!fx||!fx.length)fx=FIXAS;
+  document.getElementById('fx-lista').innerHTML=fx.map(function(f,i){
+    var v=f.valor;if(f.cat==='Contabilidade'&&a==='2026'&&m==='12')v=750; // dez/2026: + adicional de fim de ano
+    return '<label style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #eee;font-weight:normal"><input type="checkbox" checked data-i="'+i+'" style="width:24px;height:24px"><span style="flex:1">'+esc(f.cat)+'<br><small>'+esc(f.forn)+'</small></span>R$ <input type="text" inputmode="decimal" data-v="'+i+'" value="'+(Number(v)||0).toFixed(2).replace('.',',')+'" style="width:100px"></label>';
+  }).join('');
+  window._fx=fx;document.getElementById('ov-fixas').style.display='flex';
+};
+window.lancarFixas=function(){
+  var fx=window._fx||FIXAS,dia=parseInt(document.getElementById('fx-dia').value)||1,n=0,base=Date.now();
+  [].forEach.call(document.querySelectorAll('#fx-lista input[data-v]'),function(inp){
+    var i=+inp.getAttribute('data-v'),v=moeda(inp.value),ck=document.querySelector('#fx-lista input[data-i="'+i+'"]');
+    if(ck&&ck.checked&&v>0){var f=fx[i];lista().push({id:base+i,tipo:'saida',dia:dia,valor:v,cat:f.cat,forma:f.forma,nome:f.forn,hist:f.cat});n++;}
+  });
+  save();render();fechar('ov-fixas');toast('✅ '+n+' saídas fixas anotadas!');
+};
+
+function paraChurch(){
+  var a=document.getElementById('sel-a').value,m=document.getElementById('sel-m').value,k=chave();
+  return lista().map(function(x){
+    var d=('0'+x.dia).slice(-2)+'/'+m+'/'+a;
+    if(x.tipo==='entrada')return {id:k+'-'+x.id,tipo:'entrada',data:d,nome:x.nome,cat:x.cat==='Oferta especial'?'Oferta Especial':x.cat,valor:x.valor,hist:x.hist||x.cat,ref:m+'/'+a,culto:x.culto||'',formaTxt:x.forma};
+    return {id:k+'-'+x.id,tipo:'saida',data:d,cat:x.cat,forn:x.nome,valor:x.valor,hist:x.hist||x.cat,formaTxt:x.forma};
+  });
+}
+window.abrirChurch=function(){
+  var l=paraChurch(),ne=0,ns=0,te=0,ts=0;
+  l.forEach(function(x){if(x.tipo==='entrada'){ne++;te+=x.valor;}else{ns++;ts+=x.valor;}});
+  document.getElementById('ch-resumo').innerHTML='<b>'+MESES[+document.getElementById('sel-m').value-1]+'/'+document.getElementById('sel-a').value+'</b><br>💚 '+ne+' entradas: <b>'+fmt(te)+'</b><br>🧾 '+ns+' saídas: <b>'+fmt(ts)+'</b>';
+  var src='https://serfico21-arch.github.io/central_fcosta/church-preencher.js';
+  document.getElementById('bm').setAttribute('href',"javascript:(function(){var s=document.createElement('script');s.charset='utf-8';s.src='"+src+"?t='+Date.now();document.body.appendChild(s);})();");
+  document.getElementById('ov-church').style.display='flex';
+};
+window.copiar=function(){
+  var l=paraChurch();if(!l.length){toast('⚠️ Nada anotado neste mês.');return;}
+  var t='CHURCH-OBPC:'+JSON.stringify(l);
+  function ok(){toast('✅ Copiado! Agora vá ao Church e clique em ⛪ Preencher Church.');}
+  function velho(){var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e){}ta.remove();}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,function(){velho();ok();});else{velho();ok();}
+};
+
+// início
+var hoje=new Date(),y=hoje.getFullYear();
+document.getElementById('sel-m').innerHTML=MESES.map(function(n,i){var v=('0'+(i+1)).slice(-2);return '<option value="'+v+'"'+(i===hoje.getMonth()?' selected':'')+'>'+n+'</option>';}).join('');
+var ha='';for(var a=y-1;a<=y+3;a++)ha+='<option'+(a===y?' selected':'')+'>'+a+'</option>';document.getElementById('sel-a').innerHTML=ha;
+setTipo('entrada');document.getElementById('f-dia').value=hoje.getDate();render();
+})();
+</script>
+</body>
+</html>
