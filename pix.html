@@ -583,6 +583,10 @@ tfoot td{padding:9px 10px;font-size:.88rem;font-weight:600;}
       <div class="fg"><label>Data Início</label><input type="date" id="modal-periodo-inicio"></div>
       <div class="fg"><label>Data Fim</label><input type="date" id="modal-periodo-fim"></div>
     </div>
+    <div class="fr" style="margin-top:5px"><!-- (10/12/2026, v78) escolher qualquer mês e ano, inclusive 2027 em diante -->
+      <div class="fg"><label>Escolher o mês</label><select id="modal-esc-mes" onchange="escolherMesAno()"></select></div>
+      <div class="fg"><label>Ano</label><select id="modal-esc-ano" onchange="escolherMesAno()"></select></div>
+    </div>
     <div class="fg" style="margin-top:5px"><label>Tipo Rápido</label>
       <select id="modal-tipo-rapido" onchange="preencherPeriodoRapido()">
         <option value="">— Personalizado —</option>
@@ -1481,7 +1485,7 @@ function salvarDatasPeriodo(){
 window.salvarDatasPeriodo=salvarDatasPeriodo;
 
 // MODAIS PERÍODO
-function abrirModal(){preencherPeriodoRapido();document.getElementById('overlay').classList.add('on');}
+function abrirModal(){montarMesAno();preencherPeriodoRapido();document.getElementById('overlay').classList.add('on');}
 window.abrirModal=abrirModal;
 function fecharModal(){document.getElementById('overlay').classList.remove('on');}
 window.fecharModal=fecharModal;
@@ -1492,6 +1496,22 @@ function preencherPeriodoRapido(){
   else if(t==='trim'){var m3=now.getMonth(),y3=now.getFullYear(),ts=Math.floor(m3/3)*3;document.getElementById('modal-periodo-nome').value=['1º Trim','2º Trim','3º Trim','4º Trim'][Math.floor(m3/3)]+'/'+y3;document.getElementById('modal-periodo-inicio').value=new Date(y3,ts,1).toISOString().slice(0,10);document.getElementById('modal-periodo-fim').value=new Date(y3,ts+3,0).toISOString().slice(0,10);}
 }
 window.preencherPeriodoRapido=preencherPeriodoRapido;
+/* (10/12/2026, v78) qualquer mês de qualquer ano (do ano passado até 6 anos para frente) */
+function montarMesAno(){
+  var sm=document.getElementById('modal-esc-mes'),sa=document.getElementById('modal-esc-ano');if(!sm||!sa)return;
+  var now=new Date(),y=now.getFullYear();
+  if(!sm.options.length){sm.innerHTML='<option value="">—</option>'+MESES.map(function(n,i){return '<option value="'+i+'">'+n+'</option>';}).join('');}
+  if(!sa.options.length){var h='';for(var a=y-1;a<=y+6;a++)h+='<option value="'+a+'"'+(a===y?' selected':'')+'>'+a+'</option>';sa.innerHTML=h;}
+}
+function escolherMesAno(){
+  var m=document.getElementById('modal-esc-mes').value,y=parseInt(document.getElementById('modal-esc-ano').value,10);if(m===''||!y)return;m=parseInt(m,10);
+  var pad=function(n){return String(n).padStart(2,'0');},ult=new Date(y,m+1,0).getDate();
+  document.getElementById('modal-periodo-nome').value=MESES[m]+'/'+y;
+  document.getElementById('modal-periodo-inicio').value=y+'-'+pad(m+1)+'-01';
+  document.getElementById('modal-periodo-fim').value=y+'-'+pad(m+1)+'-'+pad(ult);
+  document.getElementById('modal-tipo-rapido').value='';
+}
+window.escolherMesAno=escolherMesAno;
 function criarMes(){
   var nome=document.getElementById('modal-periodo-nome').value.trim(),ini=document.getElementById('modal-periodo-inicio').value,fim=document.getElementById('modal-periodo-fim').value;
   if(!nome){notif('Informe o nome.');return;}
