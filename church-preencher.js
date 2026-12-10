@@ -101,7 +101,7 @@
       escolher(w, 'congregacao', '2');
       escolher(w, 'caixa', '3');
       if (it.cat === 'Miss\u00f5es') escolher(w, 'departamento', '8');
-      escolher(w, 'formapagto', it.forma || '10', ['PIX']);
+      escolher(w, 'formapagto', it.forma || '', [it.formaTxt || 'DINHEIRO']);
       escolher(w, 'conta', CONTA_ENT[it.cat] || '', it.cat ? [it.cat] : null);
       texto(w, 'valor', valorBR(it.valor));
       texto(w, 'historico', it.hist || it.cat || 'Contribui\u00e7\u00e3o');
