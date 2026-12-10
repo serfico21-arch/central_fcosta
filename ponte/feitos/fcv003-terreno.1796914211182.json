@@ -1,0 +1,73 @@
+{
+  "arquivo": "fcv003-terreno.json",
+  "quando": "2026-12-10T14:50:10.858Z",
+  "status": "ok",
+  "ops": [
+    {
+      "tipo": "atualizar",
+      "caminho": "fcosta_imoveis/-OsY60m63S3egI2LlW3-",
+      "antes": {
+        "area": "",
+        "atualizado": "2026-12-08T17:29:11.563Z",
+        "bairro": "cidade kemel",
+        "banheiros": 0,
+        "cidade": "São Paulo — SP",
+        "codigo": "FCV003",
+        "descricao": "🏢 Imóvel Único e Versátil no Itaim Paulista – Cidade Kemel\nEste imóvel reúne em um só endereço moradia, trabalho e investimento, oferecendo praticidade e múltiplas possibilidades de uso. Com espaços amplos e bem planejados, é ideal para quem deseja unir qualidade de vida e rentabilidade.\n\n✨ Pavimento Térreo\n\nGalpão espaçoso com pé-direito elevado, perfeito para oficinas, depósitos ou pequenas indústrias.\n\nPorão estratégico, ideal para estoque de mercadorias ou organização de arquivos.\n\n🛍️ Área Comercial\n\nSalão de frente para a rua, com excelente visibilidade e acesso independente.\n\nEspaço versátil para comércio, serviços ou locação, garantindo rentabilidade imediata.\n\n🏠 Pavimento Superior\n\nDuas residências independentes, proporcionando privacidade e diversas possibilidades de uso.\n\nExcelente opção para gerar renda com aluguel ou acomodar familiares com conforto.\n\n📍 Localização Estratégica  \nSituado no Itaim Paulista – Cidade Kemel, em uma área de fácil acesso e grande circulação, este imóvel é um verdadeiro diferencial para quem busca conveniência e valorização.\n\n👉 Agende já sua visita e descubra todas as oportunidades que este espaço pode oferecer para você e sua família!",
+        "destaque": true,
+        "endereco": "",
+        "fotoDestaque": "https://res.cloudinary.com/dm0egn0ks/image/upload/v1795098447/qqynnlnnyrojtzk0yyc9.jpg",
+        "fotos": [
+          "https://res.cloudinary.com/dm0egn0ks/image/upload/v1795098447/qqynnlnnyrojtzk0yyc9.jpg",
+          "https://res.cloudinary.com/dm0egn0ks/image/upload/v1795098447/r4dfvwyyxubdnrjjt9gi.jpg",
+          "https://res.cloudinary.com/dm0egn0ks/image/upload/v1795098447/jkulmwonybhz15t9d6e1.jpg",
+          "https://res.cloudinary.com/dm0egn0ks/image/upload/v1795098447/ctuadyc8xtkweugnfozl.jpg"
+        ],
+        "numeroCodigo": "003",
+        "preco": "900.000,00",
+        "publicado": true,
+        "quartos": 0,
+        "seoDesc": "Apresentamos um imóvel único e versátil no Itaim Paulista – Cidade Kemel! Conta com amplo galpão no térreo, salão comercial de frente para a rua FCV003",
+        "seoTitle": "Galpão, salão comercial e 2 casas na Cidade Kemel, Itaim Paulista · R$ 900 mil | FCV003",
+        "slug": "/comprar-sala-comercial-cidade-kemel-fcv003",
+        "status": "venda",
+        "tipo": "Sala Comercial",
+        "titulo": "Imóvel Único e Versátil no Itaim Paulista – Cidade Kemel – FCV003",
+        "tourMp4": "https://fcostacorretor.com/videos/tour_1796750938308_salao-comercial.mp4",
+        "vagas": 0
+      },
+      "depois": {
+        "area": "terreno 15x25 (375 m²)",
+        "atualizado": "2026-12-08T17:29:11.563Z",
+        "bairro": "cidade kemel",
+        "banheiros": 0,
+        "cidade": "São Paulo — SP",
+        "codigo": "FCV003",
+        "descricao": "🏢 Imóvel Único e Versátil no Itaim Paulista – Cidade Kemel\nEste imóvel reúne em um só endereço moradia, trabalho e investimento, oferecendo praticidade e múltiplas possibilidades de uso. Com espaços amplos e bem planejados, é ideal para quem deseja unir qualidade de vida e rentabilidade.\n\n✨ Pavimento Térreo\n\nGalpão espaçoso com pé-direito elevado, perfeito para oficinas, depósitos ou pequenas indústrias.\n\nPorão estratégico, ideal para estoque de mercadorias ou organização de arquivos.\n\n🛍️ Área Comercial\n\nSalão de frente para a rua, com excelente visibilidade e acesso independente.\n\nEspaço versátil para comércio, serviços ou locação, garantindo rentabilidade imediata.\n\n🏠 Pavimento Superior\n\nDuas residências independentes, proporcionando privacidade e diversas possibilidades de uso.\n\nExcelente opção para gerar renda com aluguel ou acomodar familiares com conforto.\n\n📍 Localização Estratégica  \nSituado no Itaim Paulista – Cidade Kemel, em uma área de fácil acesso e grande circulação, este imóvel é um verdadeiro diferencial para quem busca conveniência e valorização.\n\n👉 Agende já sua visita e descubra todas as oportunidades que este espaço pode oferecer para você e sua família!",
+        "destaque": true,
+        "endereco": "",
+        "fotoDestaque": "https://res.cloudinary.com/dm0egn0ks/image/upload/v1795098447/qqynnlnnyrojtzk0yyc9.jpg",
+        "fotos": [
+          "https://res.cloudinary.com/dm0egn0ks/image/upload/v1795098447/qqynnlnnyrojtzk0yyc9.jpg",
+          "https://res.cloudinary.com/dm0egn0ks/image/upload/v1795098447/r4dfvwyyxubdnrjjt9gi.jpg",
+          "https://res.cloudinary.com/dm0egn0ks/image/upload/v1795098447/jkulmwonybhz15t9d6e1.jpg",
+          "https://res.cloudinary.com/dm0egn0ks/image/upload/v1795098447/ctuadyc8xtkweugnfozl.jpg"
+        ],
+        "numeroCodigo": "003",
+        "preco": "900.000,00",
+        "publicado": true,
+        "quartos": 0,
+        "seoDesc": "Apresentamos um imóvel único e versátil no Itaim Paulista – Cidade Kemel! Conta com amplo galpão no térreo, salão comercial de frente para a rua FCV003",
+        "seoTitle": "Galpão, salão e 2 casas em terreno 15x25 (375 m²) na Cidade Kemel · R$ 900 mil | FCV003",
+        "slug": "/comprar-sala-comercial-cidade-kemel-fcv003",
+        "status": "venda",
+        "tipo": "Sala Comercial",
+        "titulo": "Imóvel Único e Versátil no Itaim Paulista – Cidade Kemel – FCV003",
+        "tourMp4": "https://fcostacorretor.com/videos/tour_1796750938308_salao-comercial.mp4",
+        "vagas": 0
+      }
+    }
+  ],
+  "descricao": "FCV003: terreno 15x25 (informado pelo Sérgio)",
+  "teste": false
+}
