@@ -63,7 +63,7 @@
       var tx = (e.tit || '') + (e.hi ? ' às ' + e.hi : '') + (e.loc ? ' — ' + e.loc : '');
       if (e.di === h) {
         if (!(e.hi && jaVis[e.hi])) a.push({ t: t, id: 'ag|' + e.id, txt: tx });
-        if (e.hi && av > 0 && av < 1440 && perto(e.hi, av)) a.push({ t: t, id: 'agp|' + e.id, txt: 'Daqui a pouco: ' + tx });
+        if (e.hi && !jaVis[e.hi] && av > 0 && av < 1440 && perto(e.hi, av)) a.push({ t: t, id: 'agp|' + e.id, txt: 'Daqui a pouco: ' + tx });
       } else if (e.di === am && av >= 1440) a.push({ t: t, id: 'agd|' + e.id, txt: 'Amanhã: ' + tx });
     });
     var f = ler('mkt_fcosta', {}), nm = ler('mkt_nomes', {});
