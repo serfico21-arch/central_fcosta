@@ -41,7 +41,7 @@
   })();
   var ondeMem = null, ondeTimer = null;
   function anotar(k, escrita) {
-    if (!k || /^(_fc_|firebase:)/.test(k) || /(^|\/)index\.html$/.test(PAG)) return;
+    if (!k || /^(_fc_|firebase:)/.test(k) || /(^|\/)(index|copias)\.html$/.test(PAG)) return;
     try {
       if (!ondeMem) { ondeMem = JSON.parse(lerLS('_fc_onde') || '{}'); if (!ondeMem || typeof ondeMem !== 'object') ondeMem = {}; }
       if (ondeMem[k] === PAG || (ondeMem[k] && !escrita)) return; // quem grava manda; quem só lê não troca
@@ -52,7 +52,7 @@
   }
   /* (v74) também anota qual página abre cada banco IndexedDB ("idb:nome") */
   try {
-    if (window.indexedDB && !/(^|\/)index\.html$/.test(PAG)) {
+    if (window.indexedDB && !/(^|\/)(index|copias)\.html$/.test(PAG)) {
       var idbOpen = indexedDB.open.bind(indexedDB);
       indexedDB.open = function (n) { anotar('idb:' + String(n), true); return idbOpen.apply(null, arguments); };
     }
