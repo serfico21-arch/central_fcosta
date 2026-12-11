@@ -4,6 +4,7 @@
   O que faz: monta o vídeo do imóvel no formato do tour aéreo do FCV006.
   Ordem do vídeo: vista de satélite descendo bem perto do telhado (com círculo) → caminhada da câmera pela rua até o endereço (Street View) → vídeo da fachada → fotos com zoom suave → final com logo, tipo, metragem e WhatsApp piscando.
   Para chegar mais perto ou menos perto do telhado: Ctrl+F e procure ZPERTO (0 = termina no zoom máximo do satélite; 1 = mais perto, fica mais borrado).
+  Desde a v113 a parte aérea é um VOO DO GLOBO: começa no planeta (Z0) e desce até o telhado. Velocidade: A_DUR (segundos).
   O endereço serve SÓ para achar o lugar no mapa. Endereço e valor nunca aparecem no vídeo.
   Fotos: melhora só luz, cor e nitidez (não apaga nem inventa nada).
   Logo FCosta no canto com 50% de opacidade e grande no final.
@@ -69,8 +70,8 @@ a.btn{display:block;text-align:center;text-decoration:none;background:#25D366;co
 </head>
 <body>
 <div class="wrap">
-  <div class="topo"><img src="sen_fundo_logo.png" alt="FCOSTA"><div><h1>Tour Aéreo</h1><div class="h">Vídeo que desce do satélite até o telhado do imóvel, mostra a fachada e as fotos, e fecha com o seu logo e WhatsApp.</div></div></div>
-  <a href="voo-globo.html" style="display:block;text-decoration:none;background:#1d3a5c;border:2px solid #3B9BD6;color:#EEF1F6;border-radius:14px;padding:14px;margin:6px 0 14px;font-size:18px;font-weight:700">🌍 NOVO: Voo do Globo até o Imóvel <span style="display:block;font-weight:400;font-size:15px;color:#9AA7BA">Mapa 3D do Google: sai do planeta Terra e desce voando até o endereço. Abre em outra tela; este Tour Aéreo continua igual.</span></a>
+  <div class="topo"><img src="sen_fundo_logo.png" alt="FCOSTA"><div><h1>Tour Aéreo</h1><div class="h">Vídeo que voa do planeta Terra até o telhado do imóvel, mostra a fachada e as fotos, e fecha com o seu logo e WhatsApp.</div></div></div>
+  <a href="voo-globo.html" style="display:block;text-decoration:none;background:#1d3a5c;border:2px solid #3B9BD6;color:#EEF1F6;border-radius:14px;padding:14px;margin:6px 0 14px;font-size:18px;font-weight:700">🌍 NOVO: Voo do Globo até o Imóvel <span style="display:block;font-weight:400;font-size:15px;color:#9AA7BA">Mapa 3D do Google: sai do planeta Terra e desce voando até o endereço. Agora o vídeo daqui já começa no planeta. Este botão abre a versão em 3D, em outra tela.</span></a>
   <div class="grid">
     <div>
       <!-- 1 -->
@@ -187,7 +188,7 @@ a.btn{display:block;text-align:center;text-decoration:none;background:#25D366;co
 const $=s=>document.querySelector(s);
 const LS=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){}};
 const rmLS=k=>{try{localStorage.removeItem(k)}catch(e){}};
-const W=720,H=1280,X=.6,A_DUR=14,FIM_DUR=5.5;
+const W=720,H=1280,X=.6,A_DUR=11,FIM_DUR=5.5;
 const ZAP='(11) 99350-9109',ASSIN='Sérgio Costa · CRECI-SP 294791-F';
 const SERIF='"Playfair Display",Georgia,serif',SANS='Inter,system-ui,Arial,sans-serif';
 const OURO='#C9A96E',TXT='#EDE8DF';
@@ -218,7 +219,7 @@ const SAT={src:'esri',tok:'',k:'',zmax:19,cred:CRED_ESRI,pt:null,cur:'e',fb:0,ms
 const TURL=(z,x,y)=>SAT.src==='google'
   ?'https://tile.googleapis.com/v1/2dtiles/'+z+'/'+x+'/'+y+'?session='+encodeURIComponent(SAT.tok)+'&key='+encodeURIComponent(SAT.k)
   :'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+z+'/'+y+'/'+x;
-function usarEsri(msg){SAT.src='esri';SAT.zmax=19;SAT.cred=CRED_ESRI;SAT.msg=msg||'';Z1=21.6;if(SAT.cur!=='e'){TC.clear();SAT.cur='e'}MZ=Math.min(MZ,19+MZX);return SAT}
+function usarEsri(msg){SAT.src='esri';SAT.zmax=19;SAT.cred=CRED_ESRI;SAT.msg=msg||'';Z1=22.2;if(SAT.cur!=='e'){TC.clear();SAT.cur='e'}MZ=Math.min(MZ,19+MZX);return SAT}
 /* escolhe a fonte (Google ou Esri), abre a sessão do Google e descobre o zoom máximo que existe no ponto */
 async function fonteSat(){
   const k=val('gkey').replace(/\s+/g,'');
@@ -246,16 +247,19 @@ async function garantirMapa(onP){let r=await carregarMapa(onP);
   return r}
 const TC=new Map();
 function tile(z,x,y){const k=z+'/'+x+'/'+y;let t=TC.get(k);if(t)return t;
-  t={im:new Image(),ok:false,err:false};t.p=new Promise(r=>{t.im.crossOrigin='anonymous';t.im.onload=()=>{t.ok=true;r(t)};t.im.onerror=()=>{t.err=true;r(t)};t.im.src=TURL(z,x,y)});
+  const n=2**z;if(y<0||y>=n){t={im:null,ok:false,err:false,fora:true};t.p=Promise.resolve(t);TC.set(k,t);return t}
+  const xx=((x%n)+n)%n;
+  t={im:new Image(),ok:false,err:false};t.p=new Promise(r=>{t.im.crossOrigin='anonymous';t.im.onload=()=>{t.ok=true;r(t)};t.im.onerror=()=>{t.err=true;r(t)};t.im.src=TURL(z,xx,y)});
   TC.set(k,t);return t}
 function wpx(lat,lng,z){const n=256*2**z,s=Math.sin(lat*Math.PI/180);return[(lng+180)/360*n,(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n]}
 function wll(x,y,z){const n=256*2**z;return[Math.atan(Math.sinh(Math.PI*(1-2*y/n)))*180/Math.PI,x/n*360-180]}
 /* descida automática até o zoom máximo do satélite (19) e depois zoom digital sobre o telhado e a rua */
-let Z1=21.6;const Z0=11.6,ZPERTO=0,ease=x=>-(Math.cos(Math.PI*x)-1)/2;
+/* v113: voo do globo — começa no planeta (Z0=1.4) e desce rápido até bem perto do telhado */
+let Z1=22.2;const Z0=1.4,ZPERTO=.8,ease=x=>-(Math.cos(Math.PI*x)-1)/2;
 function camA(p){const e=p<.86?ease(p/.86):1;return{z:Z0+(Z1-Z0)*e+(p>.86?ease((p-.86)/.14)*.4:0),ang:(1-e)*-14*Math.PI/180}}
 function cobre(z,ang,L,fn){const s=2**(z-L),[cx,cy]=wpx(P.lat,P.lng,L),c=Math.abs(Math.cos(ang)),si=Math.abs(Math.sin(ang)),hw=(W/2*c+H/2*si)/s,hh=(W/2*si+H/2*c)/s;
   for(let x=Math.floor((cx-hw)/256);x<=Math.floor((cx+hw)/256);x++)for(let y=Math.floor((cy-hh)/256);y<=Math.floor((cy+hh)/256);y++)fn(x,y);return{s,cx,cy}}
-const nivel=z=>Math.max(2,Math.min(SAT.zmax,Math.round(z)));
+const nivel=z=>Math.max(1,Math.min(SAT.zmax,Math.round(z)));
 let mapPromise=null,mapKey='';
 function carregarMapa(onP){const k=P.lat+','+P.lng;if(mapPromise&&mapKey===k)return mapPromise;mapKey=k;
   const set=new Map(),N=A_DUR*15;
@@ -267,10 +271,10 @@ function carregarMapa(onP){const k=P.lat+','+P.lng;if(mapPromise&&mapKey===k)ret
 function nivelMapa(z,ang,L){const {s,cx,cy}=cobre(z,ang,L,()=>{});g.save();g.scale(s,s);
   cobre(z,ang,L,(x,y)=>{const t=TC.get(L+'/'+x+'/'+y);if(t&&t.ok)g.drawImage(t.im,x*256-cx,y*256-cy,256.6,256.6)});g.restore()}
 function cenaAerea(lt,a,t){const p=lt/A_DUR,{z,ang}=camA(p),L=nivel(z);
-  g.globalAlpha=a;g.fillStyle='#1b1f1b';g.fillRect(0,0,W,H);
-  g.save();g.translate(W/2,H/2);g.rotate(ang);if(L>2)nivelMapa(z,ang,L-1);nivelMapa(z,ang,L);g.restore();
+  g.globalAlpha=a;{const gr=g.createRadialGradient(W/2,H/2,50,W/2,H/2,H*.75);gr.addColorStop(0,'#123d66');gr.addColorStop(1,'#050b18');g.fillStyle=gr}g.fillRect(0,0,W,H);
+  g.save();g.translate(W/2,H/2);g.rotate(ang);if(L>1)nivelMapa(z,ang,L-1);nivelMapa(z,ang,L);g.restore();
   // círculo no telhado
-  if(p>.6){const k=Math.min(1,(p-.6)/.06),mpp=156543.03*Math.cos(P.lat*Math.PI/180)/2**z,r=Math.min(W*.4,Math.max(70,7/mpp))*(1+.05*Math.sin(t*5));
+  if(p>.7){const k=Math.min(1,(p-.7)/.06),mpp=156543.03*Math.cos(P.lat*Math.PI/180)/2**z,r=Math.min(W*.4,Math.max(70,7/mpp))*(1+.05*Math.sin(t*5));
     g.globalAlpha=a*k;g.shadowColor='#000a';g.shadowBlur=14;g.lineWidth=7;g.strokeStyle=OURO;g.beginPath();g.arc(W/2,H/2,r,0,Math.PI*2);g.stroke();
     g.shadowBlur=0;g.lineWidth=2.5;g.strokeStyle='#fff';g.beginPath();g.arc(W/2,H/2,r+7,0,Math.PI*2);g.stroke()}
   // textos
