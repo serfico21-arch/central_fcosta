@@ -407,7 +407,9 @@ function plano(){const s=[];let t=0;const add=(k,d,o)=>{const st=s.length?t-X:0;
   if(SV.im)add('sv',+$('#fachDur').value);
   if(VID&&VIDok)add('fac',Math.min(+$('#fachDur').value,VID.duration||99));
   const fd=+$('#fotoDur').value;FOTOS.forEach((f,i)=>add('foto',fd,{f,i}));
-  add('fim',FIM_DUR);return s}
+  /* v118: o final espera a narração terminar (o vídeo nunca corta a voz) */
+  let fd2=FIM_DUR;try{const nr=AI.A.nar;if(nr){const st=s.length?t-X:0;fd2=Math.max(FIM_DUR,.6+nr.duration+1.4-st)}}catch(e){}
+  add('fim',fd2);return s}
 function total(){const l=SEG[SEG.length-1];return l?l.st+l.d:0}
 function draw(t){g.globalAlpha=1;g.fillStyle='#000';g.fillRect(0,0,W,H);
   for(let n=0;n<SEG.length;n++){const s=SEG[n];if(t<s.st||t>s.st+s.d)continue;const lt=t-s.st,a=n===0?Math.min(1,lt/.8):Math.min(1,lt/X);
@@ -641,7 +643,7 @@ function playBuf(b){stop();const C=window.AudioContext||window.webkitAudioContex
 /* roteiro e interface */
 function roteiro(i){const T=S.T,v={t:T.title||'este imóvel',p:T.price||'um valor especial',f:T.facts||'espaço e conforto de sobra',z:T.zapN||'o número na tela'};
   return ROT[i][1].replace(/\{(\w)\}/g,(m,k)=>v[k])}
-function info(){const n=A.nar?A.nar.duration:0,m=A.mus?A.mus.duration:0;$('#aiDN').style.display=A.nar?'':'none';$('#aiDM').style.display=A.mus?'':'none';$('#aiX').style.display=A.nar||A.mus?'':'none';
+function info(){try{upd()}catch(e){}const n=A.nar?A.nar.duration:0,m=A.mus?A.mus.duration:0;$('#aiDN').style.display=A.nar?'':'none';$('#aiDM').style.display=A.mus?'':'none';$('#aiX').style.display=A.nar||A.mus?'':'none';
   let t='Narração: '+(n?n.toFixed(1)+' s':'—')+' · Música: '+(m?m.toFixed(0)+' s (repete se precisar)':'—')+' · Vídeo: '+total().toFixed(1)+' s.';
   if(n&&n+.6>total()+.2)t+=' A voz é maior que o vídeo: use "Ajustar tempo das fotos à voz".';msg(t)}
 let busy=false;
