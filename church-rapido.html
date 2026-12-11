@@ -181,7 +181,7 @@ function render(){
   document.getElementById('t-e').textContent=fmt(te);document.getElementById('t-s').textContent=fmt(ts);
   document.getElementById('lista').innerHTML=l.length?l.map(function(x){
     var e=x.tipo==='entrada';
-    return '<div class="it"><div class="t"><b>Dia '+x.dia+'</b> · '+(e?'💚 ':'🧾 ')+esc(x.cat)+'<br><small>'+esc(x.nome||(e?'Oferta do culto':''))+(x.forma?' · '+esc(x.forma):'')+(x.pdf?' · 📎':'')+(x.pixKey?' · 🏦 Financeiro OBPC':'')+'</small></div><b class="v" style="color:'+(e?'#15803d':'#b91c1c')+'">'+fmt(x.valor)+'</b><button class="del" onclick="apagar('+x.id+')">🗑</button></div>';
+    return '<div class="it"><div class="t"><b>Dia '+x.dia+'</b> · '+(e?'💚 ':'🧾 ')+esc(x.cat)+'<br><small>'+esc(x.nome||(e?'Oferta do culto':''))+(x.forma?' · '+esc(x.forma):'')+(x.pdf?' · 📎':'')+(x.pixKey?' · 🏦 Financeiro OBPC':'')+'</small></div><b class="v" style="color:'+(e?'#15803d':'#b91c1c')+'">'+fmt(x.valor)+'</b>'+(e&&x.nome?'<button class="del" style="background:#dcfce7" title="Agradecer no WhatsApp" onclick="agradecer('+x.id+')">💌</button>':'')+'<button class="del" onclick="apagar('+x.id+')">🗑</button></div>';
   }).join(''):'<div style="padding:14px;color:#64748b">Nada anotado neste mês.</div>';
 }
 
@@ -362,6 +362,20 @@ function membros(){var L=[];try{L=JSON.parse(localStorage.getItem('fc_aniv')||'[
   var vist={};return L.filter(function(o){return o&&o.nome&&/igreja|membro/i.test(o.rel||'');}).map(function(o){return String(o.nome).trim();})
    .filter(function(n){var k=n.toLowerCase();if(vist[k])return false;vist[k]=1;return true;}).sort(function(a,b){return a.localeCompare(b,'pt');});}
 function encherMembros(){var dl=document.getElementById('membros-dl');if(dl)dl.innerHTML=membros().map(function(n){return '<option value="'+esc(n)+'">';}).join('');}
+
+// ---------- 💌 agradecimento pelo WhatsApp (mesma mensagem da aba "Agradecer oferta" do painel do site) (v100) ----------
+window.agradecer=function(id){
+  var x=lista().filter(function(o){return o.id===id;})[0];if(!x)return;
+  var diz=x.cat==='Dízimo',comp=x.forma==='Pix'||!!x.pdf,pn=String(x.nome||'').split(' ')[0];
+  pn=pn.charAt(0).toUpperCase()+pn.slice(1).toLowerCase();
+  var c=comp?'📋 Informamos que recebemos o comprovante de depósito na conta da Igreja Sede para nosso controle local. Caso queira conferir o cadastro desta contribuição, acompanhe pelo *App da Igreja*.\n\n':'';
+  var msg='🙌 *Glória a Deus!*\n\n'+(pn?'Querido(a) *'+pn+'*, a':'A')+' *Igreja O Brasil para Cristo – Jd. São Fernando* agradece '+(diz?'a sua fidelidade no dízimo!':'sua preciosa oferta!')+'\n\n'+c+
+    (diz?'✨ _"Trazei todos os dízimos à casa do tesouro... e provai-me nisto, diz o Senhor dos Exércitos, se eu não vos abrir as janelas do céu."_ (Ml 3.10)\n\n':'✨ _"Cada um contribua segundo propôs no seu coração, não com tristeza ou por necessidade; porque Deus ama ao que dá com alegria."_ (2 Co 9.7)\n\n')+
+    'Que as bênçãos de Deus transbordem em sua vida e em sua família! 🙏'+(diz?'💛':'🌱')+'\n\n📖 *OBPC – Jd. São Fernando*\n📱 (11) 99350-9109';
+  var tel='';try{(JSON.parse(localStorage.getItem('fc_aniv')||'[]')||[]).forEach(function(o){if(o&&o.nome&&o.tel&&o.nome.trim().toLowerCase()===String(x.nome).trim().toLowerCase())tel=String(o.tel).replace(/\D/g,'');});}catch(e){}
+  if(tel&&tel.length<=11)tel='55'+tel;
+  window.open('https://wa.me/'+(tel||'')+'?text='+encodeURIComponent(msg),'_blank');
+};
 // início
 var hoje=new Date(),y=hoje.getFullYear();
 document.getElementById('sel-m').innerHTML=MESES.map(function(n,i){var v=('0'+(i+1)).slice(-2);return '<option value="'+v+'"'+(i===hoje.getMonth()?' selected':'')+'>'+n+'</option>';}).join('');
