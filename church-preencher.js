@@ -251,7 +251,17 @@
     }, 500);
   }
 
-  TOP.__churchPainel = { mostrar: function () { box.style.display = 'block'; render(); } };
+  // (v97) toda vez que abre, pega sozinho a lista nova que foi copiada na Central
+  function autoColar(fim) {
+    try {
+      TOP.navigator.clipboard.readText().then(function (t) {
+        var antes = TOP.localStorage.getItem(LS);
+        if (carregarTexto(t)) { render(); if (TOP.localStorage.getItem(LS) !== antes) aviso('\u2705 Lista nova carregada.'); }
+        else if (fim) fim();
+      }, function () { if (fim) fim(); });
+    } catch (e) { if (fim) fim(); }
+  }
+  TOP.__churchPainel = { mostrar: function () { box.style.display = 'block'; render(); autoColar(); } };
   render();
-  if (!lerFila().length) colar();
+  autoColar(function () { if (!lerFila().length) colar(); });
 })();
