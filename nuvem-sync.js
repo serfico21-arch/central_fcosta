@@ -129,7 +129,8 @@
     if (v === null || v === undefined) return Promise.resolve({ t: t });
     return cifrar(v).then(function (e) { return { e: e, t: t }; });
   }
-  function pronto() { return !!(db && uid && chave); }
+  // (v103) se a senha não abre os dados da nuvem, NÃO sobe nada (não tranca por cima com outra senha)
+  function pronto() { return !!(db && uid && chave && !precisaSenha); }
 
   function agendar() {
     if (!pronto()) return;
