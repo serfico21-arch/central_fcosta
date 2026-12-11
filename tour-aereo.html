@@ -376,7 +376,7 @@ function addFoto(f){return new Promise(ok=>{const im=new Image();im.onload=()=>{
     FOTOS.push({cv:c,th:t.toDataURL('image/jpeg',.7),leg:''});URL.revokeObjectURL(im.src);ok()};im.onerror=()=>ok();im.src=URL.createObjectURL(f)})}
 $('#bFotos').onclick=()=>$('#fFotos').click();
 const MAXF=30; /* v119: antes eram 15 fotos */
-$('#fFotos').onchange=async e=>{const all=[...e.target.files],fs=all.slice(0,Math.max(0,MAXF-FOTOS.length));e.target.value='';
+$('#fFotos').onchange=async e=>{const all=[...e.target.files].sort((x,y)=>x.name.localeCompare(y.name,'pt-BR',{numeric:true,sensitivity:'base'})) /* v122: fotos na ordem do nome (1, 2, 3… igual à pasta), não na ordem que o Windows manda */,fs=all.slice(0,Math.max(0,MAXF-FOTOS.length));e.target.value='';
   for(let i=0;i<fs.length;i++){$('#nFotos').textContent='Melhorando foto '+(i+1)+' de '+fs.length+'…';await addFoto(fs[i])}lista();upd();if(all.length>fs.length)$('#nFotos').textContent+=' (o limite é '+MAXF+' fotos; '+(all.length-fs.length)+' ficaram de fora)'};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function lista(){const L=$('#lista');L.innerHTML='';
