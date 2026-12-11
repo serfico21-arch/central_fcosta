@@ -113,6 +113,8 @@
       return importar(u);
     });
   }
+  // aparelho que JÁ estava ligado na nuvem antes da v102: não é "primeira vez"
+  try { if (lerLS(CHAVE) && !lerLS('_fc_nuvem_ja')) setOrig.call(LS, '_fc_nuvem_ja', 'antes'); } catch (e) {}
   function carregarChave() { var s = lerLS(CHAVE); return s ? importar(ub64(s)) : Promise.resolve(null); }
   function cifrar(txt) {
     var iv = crypto.getRandomValues(new Uint8Array(12));
@@ -163,8 +165,16 @@
     return corrente;
   }
   function juntarAgora(nuvem) {
+    /* (11/12/2026, v102) PRIMEIRA VEZ neste navegador: a NUVEM manda. Antes, um navegador novo
+       (quase vazio) podia ter um dado "mais novo" e escrever por cima do que estava guardado na nuvem.
+       Agora: tira uma foto do que tem aqui (Desfazer e cópias) e traz tudo da nuvem por cima. */
+    var primeiraVez = !lerLS('_fc_nuvem_ja');
+    if (primeiraVez) { try { window.__fcCopias && window.__fcCopias.foto('antes de entrar na nuvem'); } catch (e) {} }
     var m = lerMeta(), cks = Object.keys(nuvem).filter(function (ck) {
-      var k = dec(ck); return !SO_AQUI.test(k) && ((nuvem[ck] || {}).t || 0) > (m[k] || 0);
+      var k = dec(ck), r = nuvem[ck] || {};
+      if (SO_AQUI.test(k)) return false;
+      if (primeiraVez && r.e) return true;
+      return (r.t || 0) > (m[k] || 0);
     });
     return Promise.all(cks.map(function (ck) {
       var r = nuvem[ck] || {};
@@ -195,6 +205,7 @@
         if (!rn || tAqui > (rn.t || 0)) { m[kk] = tAqui; sobe[kk] = { v: lerLS(kk), t: tAqui }; }
       }
       gravarMeta(m);
+      if (primeiraVez && !erros) { try { setOrig.call(LS, '_fc_nuvem_ja', String(Date.now())); } catch (e) {} }
       if (erros && !avisouSenha) { avisouSenha = true; status('⚠️ Senha mudou? Toque para entrar de novo'); precisaSenha = true; }
       subir(sobe).then(function (ok) { if (!ok && !erros) status('☁️ Tudo em dia'); })
         .catch(function (e) { status('⚠️ Sem nuvem agora'); console.warn('[nuvem]', e && e.message); });
