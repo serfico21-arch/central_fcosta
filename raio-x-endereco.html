@@ -1,4 +1,5 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">
+<script src="fcosta-chaves.js"></script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Raio-X do Endereço — FCosta</title>
 <style>
 :root{--az:#1E3A5F;--ce:#3B9BD6}*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,sans-serif;background:#f4f7fb;color:#1b2635;padding:14px;max-width:760px;margin:auto}
@@ -18,7 +19,7 @@ button,a.b{border:0;border-radius:10px;padding:12px 16px;font:600 15px system-ui
 <div class="c"><b>Texto pronto para o anúncio</b><textarea id="tx"></textarea><div class="r"><button id="cp">Copiar texto</button><a class="b" id="wa" target="_blank" rel="noopener">Enviar por WhatsApp</a></div></div></div>
 <script>
 var $=function(i){return document.getElementById(i)},D={};try{D=JSON.parse(localStorage.getItem('fcosta_chaves_google'))||{}}catch(e){}
-var KEY=D.maps&&D.maps.k;
+var KEY=window.FCK?FCK.chave('maps'):(D.maps&&D.maps.k);
 if(!KEY)$('av').innerHTML='Falta a chave de Mapas. <a href="chaves-google.html">Abra o Cofre de Chaves</a>, cole e valide.';
 else{var s=document.createElement('script');s.src='https://maps.googleapis.com/maps/api/js?key='+KEY+'&loading=async&libraries=places&callback=ok';document.head.appendChild(s);window.gm_authFailure=function(){$('av').textContent='A chave de Mapas foi recusada. Valide de novo no Cofre.'}}
 var TP=[['school','Escolas'],['supermarket','Mercados'],['hospital','Hospitais'],['pharmacy','Farmácias'],['transit_station','Transporte (ônibus/trem/metrô)'],['park','Parques e praças']];

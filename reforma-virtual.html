@@ -1,4 +1,5 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">
+<script src="fcosta-chaves.js"></script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Reforma Virtual — FCosta</title>
 <style>
 :root{--az:#1E3A5F;--ce:#3B9BD6;--er:#dc2626}
@@ -63,7 +64,7 @@ input[type=range]{width:100%}summary{cursor:pointer;font-weight:600;color:var(--
 <script>
 var $=function(i){return document.getElementById(i)},API='https://generativelanguage.googleapis.com/v1beta/',H=[],cur='',MODS=null,busy=false;
 function msg(t,e){var m=$('msg');m.textContent=t;m.className='m'+(e?' er':'')}
-function chave(){var k=$('chave').value.trim();if(k)return k;try{var v=JSON.parse(localStorage.getItem('fcosta_chaves_google'))||{};if(v.gemini&&v.gemini.k)return v.gemini.k}catch(e){}return ''}
+function chave(){var k=$('chave').value.trim();if(k)return k;try{var v=JSON.parse(localStorage.getItem('fcosta_chaves_google'))||{};if(window.FCK)return FCK.chave('gemini');if(v.gemini&&v.gemini.k)return v.gemini.k}catch(e){}return ''}
 try{var sk=localStorage.getItem('rv_key');if(sk)$('chave').value=sk}catch(e){}
 $('chave').oninput=function(){try{localStorage.setItem('rv_key',$('chave').value.trim())}catch(e){}};
 function setImg(u){cur=u;$('im').src=u;$('im').hidden=false;$('acoes').hidden=false;$('bDes').disabled=!H.length}

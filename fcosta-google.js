@@ -9,12 +9,14 @@
   if (window.FCG) return;
   function dados() { try { return JSON.parse(localStorage.getItem('fcosta_chaves_google')) || {}; } catch (e) { return {}; } }
   function chave(s) {
+    if (window.FCK) { var c = window.FCK.chave(s); if (c) return c; }   /* mesma regra do fcosta-chaves.js (o Cofre manda) */
     var D = dados(), v = D[s], n;
     if (v && v.k && v.ok) return v.k;
-    if (s === 'gemini') { try { n = localStorage.getItem('fc-gemini-key'); if (n) return n; } catch (e) {} }
-    /* "Uma chave para tudo": usa a chave que já funcionou em outro serviço */
     for (n in D) if (D[n] && D[n].ok && D[n].k && /^AIza/.test(D[n].k)) return D[n].k;
-    return v && v.k ? v.k : '';
+    if (v && v.k) return v.k;
+    for (n in D) if (D[n] && D[n].k && /^AIza/.test(D[n].k)) return D[n].k;
+    if (s === 'gemini') { try { n = localStorage.getItem('fc-gemini-key'); if (n) return n; } catch (e) {} }
+    return '';
   }
   var MODELOS = ['gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-flash-lite-latest']; /* se um estiver cheio, tenta o próximo */
   function gemini(texto, o, i) {

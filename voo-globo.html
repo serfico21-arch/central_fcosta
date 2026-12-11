@@ -13,6 +13,7 @@
 <meta charset="UTF-8">
 <script src="copias-seguranca.js"></script>
 <script src="nuvem-sync.js"></script>
+<script src="fcosta-chaves.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Voo do Globo até o Imóvel — FCosta Corretor</title>
 <style>
@@ -115,7 +116,7 @@ const K='vg1_';
 let MAP=null,MARK=null,PT=null,PTq='',voando=false,parar=false,libP=null;
 
 /* ---- chave: a mesma da Central / do Tour Aéreo ---- */
-function chave(){let k='';try{if(window.FCG)k=FCG.chave('maps')}catch(e){}
+function chave(){let k='';try{if(window.FCK)k=FCK.chave('maps');if(!k&&window.FCG)k=FCG.chave('maps')}catch(e){}
   if(!k)k=LS('ta1_gkey')||'';if(!k)k=val('gkey')||LS(K+'gkey')||'';return (k||'').replace(/\s+/g,'')}
 
 /* ---- campos: começam com o que já está no Tour Aéreo ---- */

@@ -493,7 +493,7 @@ opts('#aiEst',EST,(v,i)=>'<option value="'+i+'">'+v[0]+'</option>');
 opts('#aiRot',ROT,(v,i)=>'<option value="'+i+'">'+(i+1)+'. '+v[0]+'</option>');
 opts('#aiMus',MUS,(v,i)=>'<option value="'+i+'">'+(i+1)+'. '+v[0]+' ('+v[2]+' bpm)</option>');
 ['aiModel','aiVoz','aiEst','aiRot','aiMus'].forEach(id=>{const e=$('#'+id),v=Lg(id);if(v!==null&&[...e.options].some(o=>o.value===v))e.value=v;e.onchange=()=>Ls(id,e.value)});
-const kk=Lg('key');if(kk){$('#aiKey').value=kk;$('#aiSave').checked=true}
+const kk=(window.FCK&&FCK.chave('gemini'))||Lg('key');if(kk){$('#aiKey').value=kk;$('#aiSave').checked=true}
 $('#aiSave').onchange=$('#aiKey').oninput=()=>{if($('#aiSave').checked)Ls('key',key());else rmLS('tv2ai_key')};
 [['aiVv','vvV',100],['aiMv','mvV',30]].forEach(([id,lb,d])=>{const e=$('#'+id),v=Lg(id);e.value=v!==null?v:d;$('#'+lb).textContent=e.value;e.oninput=()=>{$('#'+lb).textContent=e.value;Ls(id,e.value)}});
 $('#aiDuck').checked=Lg('duck')!=='0';$('#aiDuck').onchange=e=>Ls('duck',e.target.checked?'1':'0');
