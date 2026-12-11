@@ -328,6 +328,16 @@ footer span { color: var(--verde); }
   main { padding: 1.5rem 1rem 2.5rem; }
   .grid { grid-template-columns: repeat(2, 1fr); }
 }
+.pedido-box,.instalar-box{border:2px solid #047857}
+.pedido-titulo{font-family:'Sora',sans-serif;font-size:18px;font-weight:700;margin-bottom:6px}
+.pedido-site{font-size:16px;font-weight:600;color:#047857;margin-bottom:12px;word-break:break-all}
+.btn.grande{font-size:16px;padding:14px 18px;width:100%;justify-content:center;margin-top:8px}
+.passo-txt{font-size:14px;line-height:1.6;margin-bottom:8px}
+.passos{font-size:14px;line-height:1.7;margin:0 0 6px 22px}
+.bm-link{display:inline-block;background:#fbbf24;color:#1f2937;font-weight:800;font-size:17px;padding:12px 22px;border-radius:999px;text-decoration:none;border:2px solid #1f2937;cursor:grab}
+.pedido-ok{background:#ecfdf5;border:1px solid #10b981;border-radius:10px;padding:12px;font-size:15px;margin-top:10px}
+.pedido-erro{background:#fef3c7;border:1px solid #f59e0b;border-radius:10px;padding:12px;font-size:14px;margin-top:10px;line-height:1.5}
+.item-cofre .host{font-size:11px;color:#047857}
 </style>
 <style id="padrao-fcosta">
 /* padrão FCOSTA — tema suave (claro) */
@@ -352,6 +362,28 @@ header{box-shadow:0 2px 14px -8px rgba(23,51,43,.25)}
 </header>
 
 <main>
+  <section id="sec-pedido" style="display:none">
+    <div class="painel aberto pedido-box">
+      <div class="pedido-titulo">🔑 Senha para o site</div>
+      <div class="pedido-site" id="pedido-site"></div>
+      <div id="pedido-corpo"></div>
+    </div>
+  </section>
+
+  <section id="sec-instalar">
+    <div class="painel aberto instalar-box">
+      <div class="pedido-titulo">⭐ Botão "Senha FCosta" no Chrome</div>
+      <p class="passo-txt">Com ele a Central <b>cria, guarda e coloca a senha</b> em qualquer site. Instale <b>1 vez só</b> no computador:</p>
+      <ol class="passos">
+        <li>No Chrome, aperte <b>Ctrl + Shift + B</b> (aparece a barra de favoritos).</li>
+        <li>Segure o botão amarelo abaixo e <b>arraste até a barra de favoritos</b>.</li>
+      </ol>
+      <div style="text-align:center;margin:10px 0 14px"><a id="bm-link" class="bm-link" href="#" onclick="event.preventDefault();alert('Não clique aqui. Segure e ARRASTE este botão para a barra de favoritos.')">🔑 Senha FCosta</a></div>
+      <p class="passo-txt"><b>Como usar:</b> abra o site onde pede senha e toque em <b>🔑 Senha FCosta</b> na barra.<br>• Site novo: toque em <b>Criar senha</b> — a Central cria, guarda e coloca.<br>• Site já guardado: a senha entra sozinha.</p>
+      <p class="aviso"><i class="ti ti-lock"></i>As senhas ficam neste navegador e, na nuvem da Central, vão <b>trancadas</b> (ninguém lê). Cada senha só é mandada para o site dela.</p>
+    </div>
+  </section>
+
   <section>
     <div class="painel aberto" id="painel-senha">
       <div class="seg-toggle" role="group" aria-label="Modo de criação de senha">
@@ -401,7 +433,7 @@ header{box-shadow:0 2px 14px -8px rgba(23,51,43,.25)}
           <div class="campo"><label>Usuário (opcional)</label><input type="text" id="cofre-user" placeholder="ex: sergio@email.com" /></div>
         </div>
         <button class="btn secundario" onclick="salvarNoCofre()"><i class="ti ti-device-floppy"></i>Salvar no cofre</button>
-        <p class="aviso"><i class="ti ti-info-circle"></i>O cofre fica salvo só neste navegador/aparelho (armazenamento local), não é enviado para nenhum servidor.</p>
+        <p class="aviso"><i class="ti ti-info-circle"></i>O cofre fica neste navegador. Na nuvem da Central ele vai trancado (só abre com a sua senha da nuvem).</p>
         <div class="lista-cofre" id="lista-cofre"></div>
       </div>
     </div>
@@ -515,7 +547,7 @@ function salvarNoCofre() {
   const user = document.getElementById('cofre-user').value.trim();
 
   const cofre = JSON.parse(localStorage.getItem('fcosta_cofre_senhas') || '[]');
-  cofre.unshift({ site, user, senha, data: new Date().toLocaleDateString('pt-BR') });
+  cofre.unshift({ site, host: hostDe(site), user, senha, data: new Date().toLocaleDateString('pt-BR') });
   localStorage.setItem('fcosta_cofre_senhas', JSON.stringify(cofre));
 
   document.getElementById('cofre-site').value = '';
@@ -523,39 +555,157 @@ function salvarNoCofre() {
   renderizarCofre();
 }
 
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function lerCofre(){try{return JSON.parse(localStorage.getItem('fcosta_cofre_senhas')||'[]')||[]}catch(e){return[]}}
+function gravarCofre(c){localStorage.setItem('fcosta_cofre_senhas',JSON.stringify(c))}
+/* endereço do site (ex.: "https://www.banco.com.br/login" -> "banco.com.br") */
+function hostDe(t){t=String(t||'').trim().toLowerCase().replace(/^[a-z]+:\/\//,'').split(/[\/?#\s]/)[0].replace(/:\d+$/,'').replace(/^www\./,'');return /\.[a-z]{2,}$|^\d+\.\d+\.\d+\.\d+$|^localhost$/.test(t)?t:''}
+function hostDoItem(it){return it.host||hostDe(it.site)}
+function mesmoSite(a,b){if(!a||!b)return false;return a===b||a.endsWith('.'+b)||b.endsWith('.'+a)}
+
 function renderizarCofre() {
-  const cofre = JSON.parse(localStorage.getItem('fcosta_cofre_senhas') || '[]');
+  const cofre = lerCofre();
   const lista = document.getElementById('lista-cofre');
   if (cofre.length === 0) { lista.innerHTML = '<div class="vazio">Nenhuma senha salva ainda.</div>'; return; }
 
-  lista.innerHTML = cofre.map((item, i) => `
+  lista.innerHTML = cofre.map((item, i) => {
+    const h = hostDoItem(item);
+    return `
     <div class="item-cofre">
       <div class="info">
-        <div class="site">${item.site}</div>
-        ${item.user ? `<div class="user">${item.user}</div>` : ''}
+        <div class="site">${esc(item.site)}</div>
+        ${h && h !== String(item.site).toLowerCase() ? `<div class="host">🌐 ${esc(h)}</div>` : ''}
+        ${item.user ? `<div class="user">${esc(item.user)}</div>` : ''}
         <div class="senha" id="senha-${i}">••••••••</div>
       </div>
-      <button class="btn secundario" onclick="mostrarSenha(${i})"><i class="ti ti-eye"></i></button>
-      <button class="btn secundario" onclick="copiar('${item.senha.replace(/'/g, "\\'")}', this)"><i class="ti ti-copy"></i></button>
-      <button class="btn perigo" onclick="excluirDoCofre(${i})"><i class="ti ti-trash"></i></button>
-    </div>
-  `).join('');
+      ${h ? `<button class="btn" title="Copia a senha e abre o site" onclick="abrirSite(${i}, this)"><i class="ti ti-external-link"></i>Abrir site</button>` : ''}
+      <button class="btn secundario" title="Ver senha" onclick="mostrarSenha(${i})"><i class="ti ti-eye"></i></button>
+      <button class="btn secundario" title="Copiar senha" onclick="copiar(lerCofre()[${i}].senha, this)"><i class="ti ti-copy"></i></button>
+      <button class="btn perigo" title="Apagar" onclick="excluirDoCofre(${i})"><i class="ti ti-trash"></i></button>
+    </div>`;
+  }).join('');
+}
+
+function abrirSite(i, btn) {
+  const it = lerCofre()[i]; if (!it) return;
+  try { navigator.clipboard.writeText(it.senha); } catch (e) {}
+  window.open('https://' + hostDoItem(it), '_blank');
+  btn.innerHTML = '<i class="ti ti-check"></i>Senha copiada';
 }
 
 function mostrarSenha(i) {
-  const cofre = JSON.parse(localStorage.getItem('fcosta_cofre_senhas') || '[]');
+  const cofre = lerCofre();
   document.getElementById('senha-' + i).textContent = cofre[i].senha;
 }
 
 function excluirDoCofre(i) {
-  const cofre = JSON.parse(localStorage.getItem('fcosta_cofre_senhas') || '[]');
+  if (!confirm('Apagar esta senha do cofre?')) return;
+  const cofre = lerCofre();
   cofre.splice(i, 1);
   localStorage.setItem('fcosta_cofre_senhas', JSON.stringify(cofre));
   renderizarCofre();
 }
 
+/* ── BOTÃO "SENHA FCOSTA" (favorito do Chrome) ──────────────
+   Roda no site da senha: abre esta página numa janelinha e recebe a senha
+   só se a mensagem vier da Central. A Central só manda a senha para o
+   site dono dela (o navegador garante isso). */
+function bmFonte(){
+  var C='__C__',U='__U__';
+  window.open(U+'?t='+Date.now()+'#pedido='+encodeURIComponent(location.origin),'fcsenha','width=480,height=700');
+  function vis(e){return e.offsetParent!==null&&!e.disabled&&!e.readOnly}
+  function ins(q){return [].filter.call(document.querySelectorAll(q),vis)}
+  function put(e,v){var s=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;e.focus();s.call(e,v);e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}
+  function usr(){var c=ins('input[type=email],input[type=text],input[type=tel],input:not([type])');for(var i=0;i<c.length;i++){var e=c[i];if(/user|mail|login|cpf|conta|usuario/i.test((e.name||'')+(e.id||'')+(e.autocomplete||'')+(e.placeholder||'')))return e}return c[0]}
+  function h(ev){
+    if(ev.origin!==C||!ev.data||!ev.data.fc)return;var d=ev.data;
+    if(d.fc==='pronto'){var p=ins('input[type=password]')[0],u=usr();ev.source.postMessage({fc:'atual',senha:p?p.value:'',user:u?u.value:''},C)}
+    else if(d.fc==='senha'){var ps=ins('input[type=password]'),u=usr();ps.forEach(function(p){put(p,d.senha)});if(u&&d.user&&!u.value)put(u,d.user);removeEventListener('message',h)}
+  }
+  addEventListener('message',h);
+}
+function montarFavorito(){
+  const a=document.getElementById('bm-link'); if(!a) return;
+  const u=location.href.split('#')[0].split('?')[0];
+  const src='('+bmFonte.toString().replace('__C__',location.origin).replace('__U__',u)+')()';
+  a.setAttribute('href','javascript:'+encodeURIComponent(src));
+}
 
-document.addEventListener("DOMContentLoaded",function(){renderizarCofre();});
+/* ── MODO PEDIDO: a janelinha aberta pelo botão no outro site ── */
+let PED=null; // {o: origem do site, h: endereço, atual:{senha,user}}
+function iniciarPedido(){
+  const m=location.hash.match(/pedido=([^&]+)/); if(!m) return;
+  let o=''; try{o=decodeURIComponent(m[1])}catch(e){}
+  if(!/^https?:\/\/[^\/\s]+$/.test(o)) return;
+  PED={o:o,h:hostDe(o),atual:null};
+  document.getElementById('sec-pedido').style.display='block';
+  document.getElementById('sec-instalar').style.display='none';
+  document.getElementById('pedido-site').textContent='🌐 '+(PED.h||o);
+  window.addEventListener('message',function(ev){
+    if(ev.origin!==PED.o||!ev.data||ev.data.fc!=='atual')return;
+    PED.atual={senha:String(ev.data.senha||''),user:String(ev.data.user||'')};
+    desenharPedido();
+  });
+  if(window.opener){try{window.opener.postMessage({fc:'pronto'},PED.o)}catch(e){}}
+  desenharPedido();
+}
+function achadosDoPedido(){return lerCofre().map((it,i)=>({it,i})).filter(x=>mesmoSite(hostDoItem(x.it),PED.h))}
+function desenharPedido(msg){
+  const box=document.getElementById('pedido-corpo');
+  const ach=achadosDoPedido();
+  let h='';
+  if(!window.opener) h+='<div class="pedido-erro">⚠️ Este site não deixa a Central colocar a senha sozinha. Toque em <b>Copiar</b>, volte ao site e cole com <b>Ctrl + V</b>.</div>';
+  if(ach.length){
+    h+='<p class="passo-txt">Senha guardada para este site:</p>';
+    ach.forEach(x=>{h+=`<button class="btn grande" onclick="mandarSenha(${x.i})"><i class="ti ti-send"></i>Colocar senha${x.it.user?' de '+esc(x.it.user):''}</button>
+      <button class="btn secundario grande" onclick="copiar(lerCofre()[${x.i}].senha,this)"><i class="ti ti-copy"></i>Copiar</button>`});
+    h+='<p class="passo-txt" style="margin-top:14px">É uma conta nova neste site?</p>';
+  } else {
+    h+='<p class="passo-txt">Ainda não tem senha guardada para este site.</p>';
+  }
+  h+='<button class="btn grande" onclick="criarParaSite()"><i class="ti ti-wand"></i>Criar senha nova, guardar e colocar</button>';
+  if(PED.atual&&PED.atual.senha&&!ach.some(x=>x.it.senha===PED.atual.senha))
+    h+='<button class="btn secundario grande" onclick="guardarAtual()"><i class="ti ti-device-floppy"></i>Guardar a senha que já escrevi no site</button>';
+  if(msg) h+=msg;
+  box.innerHTML=h;
+}
+function enviar(senha,user){
+  try{navigator.clipboard.writeText(senha)}catch(e){}
+  if(window.opener){try{window.opener.postMessage({fc:'senha',senha:senha,user:user||''},PED.o);return true}catch(e){}}
+  return false;
+}
+function mandarSenha(i){
+  const it=lerCofre()[i]; if(!it) return;
+  const ok=enviar(it.senha,it.user);
+  desenharPedido(ok?'<div class="pedido-ok">✅ Senha colocada no site. Pode fechar esta janela.</div>':'<div class="pedido-erro">Senha copiada. Volte ao site e cole com <b>Ctrl + V</b>.</div>');
+  if(ok) setTimeout(()=>{try{window.close()}catch(e){}},2500);
+}
+function novaSenhaForte(){
+  const c='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%&*-_+=?';
+  const v=new Uint32Array(16); crypto.getRandomValues(v);
+  let s=''; for(let i=0;i<16;i++) s+=c[v[i]%c.length];
+  if(!/[0-9]/.test(s)||!/[!@#$%&*\-_+=?]/.test(s)||!/[A-Z]/.test(s)||!/[a-z]/.test(s)) return novaSenhaForte();
+  return s;
+}
+function criarParaSite(){
+  const senha=novaSenhaForte();
+  const user=(PED.atual&&PED.atual.user)||'';
+  const cofre=lerCofre();
+  cofre.unshift({site:PED.h||PED.o,host:PED.h,user,senha,data:new Date().toLocaleDateString('pt-BR')});
+  gravarCofre(cofre); renderizarCofre();
+  const ok=enviar(senha,user);
+  desenharPedido('<div class="pedido-ok">✅ Senha criada e <b>guardada</b>.'+(ok?' Já coloquei no site. Agora termine o cadastro lá.':' Volte ao site e cole com <b>Ctrl + V</b>.')+'</div>');
+  if(ok) setTimeout(()=>{try{window.close()}catch(e){}},4000);
+}
+function guardarAtual(){
+  if(!PED.atual||!PED.atual.senha) return;
+  const cofre=lerCofre();
+  cofre.unshift({site:PED.h||PED.o,host:PED.h,user:PED.atual.user,senha:PED.atual.senha,data:new Date().toLocaleDateString('pt-BR')});
+  gravarCofre(cofre); renderizarCofre();
+  desenharPedido('<div class="pedido-ok">✅ Senha guardada. Da próxima vez é só tocar no 🔑 Senha FCosta.</div>');
+}
+
+document.addEventListener("DOMContentLoaded",function(){renderizarCofre();montarFavorito();iniciarPedido();});
 </script>
 
 <!-- fc-voltar-painel -->
