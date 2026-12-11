@@ -157,11 +157,16 @@ a.btn{display:block;text-align:center;text-decoration:none;background:#25D366;co
         <select id="aiModel"><option value="auto">Automático (tenta o mais novo primeiro)</option><option value="gemini-3.8-flash-tts">Gemini 3.8 Flash TTS</option><option value="gemini-3.1-flash-tts-preview">Gemini 3.1 Flash TTS</option><option value="gemini-2.5-flash-preview-tts">Gemini 2.5 Flash TTS</option></select>
         <label>Voz <span class="h">(30 vozes)</span></label><select id="aiVoz"></select>
         <label>Estilo da locução <span class="h">(8 estilos)</span></label><select id="aiEst"></select>
-        <label>Roteiro pronto de marketing <span class="h">(usam o tipo, o bairro e os dados do passo 2)</span></label>
-        <div class="line"><select id="aiRot" style="flex:1"></select><button id="aiFill">Aplicar</button></div>
-        <label>Texto da narração (você pode editar)</label>
-        <textarea id="aiTxt" rows="5" maxlength="1500" placeholder="Escolha um roteiro pronto ou escreva aqui."></textarea>
-        <div class="line" style="margin-top:8px"><button id="aiSinc" style="flex-basis:100%;background:#E0AA47;color:#1a1205;font-size:18px">🎬 Narração no tempo do vídeo (a IA fala de cada parte enquanto ela aparece)</button><button id="aiVer" style="flex-basis:100%;background:#1d3a5c;border:2px solid #3B9BD6">👀 Narração olhando as fotos (a IA vê as fotos e a fachada)</button><button id="aiIA">✨ Escrever roteiro com IA</button><button id="aiAmo">🎙 Ouvir amostra da voz</button></div>
+        <button class="big" id="aiSinc" style="font-size:20px">🎬 Fazer a narração<br><span style="font-weight:400;font-size:15px">a IA olha o vídeo e fala de cada parte enquanto ela aparece</span></button>
+        <p id="aiSt" style="color:var(--gold);font-weight:700;font-size:16px;margin:8px 0 0;min-height:20px"></p>
+        <details id="aiMais" style="margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:8px 12px">
+          <summary style="cursor:pointer;font-weight:700;color:var(--soft)">⚙️ Mais opções da narração (escrever o texto, roteiros prontos, amostra da voz)</summary>
+          <label>Roteiro pronto de marketing <span class="h">(usam o tipo, o bairro e os dados do passo 2)</span></label>
+          <div class="line"><select id="aiRot" style="flex:1"></select><button id="aiFill">Aplicar</button></div>
+          <label>Texto da narração (você pode editar; depois toque em "Só narração")</label>
+          <textarea id="aiTxt" rows="5" maxlength="1500" placeholder="Escolha um roteiro pronto ou escreva aqui."></textarea>
+          <div class="line" style="margin-top:8px"><button id="aiVer">👀 Texto olhando as fotos</button><button id="aiIA">✨ Escrever roteiro com IA</button><button id="aiAmo">🎙 Ouvir amostra da voz</button></div>
+        </details>
         <label>Trilha de fundo <span class="h">(24 estilos, música gerada pelo Lyria; cada vez sai uma diferente)</span></label><select id="aiMus"></select>
         <button id="aiMyB" style="width:100%;margin-top:8px;background:#1d3a5c;border:2px solid #3B9BD6">🎵 Usar minha música (MP3 do celular ou do PC)</button><input type="file" id="aiFile" accept="audio/*" style="display:none"><p class="h" id="aiMyN" style="margin:4px 0 0"></p>
         <label>Volume da voz: <b id="vvV"></b>%</label><input type="range" id="aiVv" min="20" max="150">
@@ -382,9 +387,20 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 function lista(){const L=$('#lista');L.innerHTML='';
   FOTOS.forEach((f,i)=>{const d=document.createElement('div');d.className='ft';
     d.innerHTML='<img src="'+f.th+'" alt=""><input type="text" maxlength="40" placeholder="Legenda (opcional)" value="'+esc(f.leg)+'"><button title="Subir">↑</button><button title="Descer">↓</button><button title="Tirar">✕</button>';
-    const [inp,b1,b2,b3]=d.querySelectorAll('input,button');inp.oninput=()=>{f.leg=inp.value;redraw()};
+    const [inp,b1,b2,b3]=d.querySelectorAll('input,button');inp.oninput=()=>{f.leg=inp.value;redraw();fotosSalvar()};
     b1.onclick=()=>mover(i,-1);b2.onclick=()=>mover(i,1);b3.onclick=()=>{FOTOS.splice(i,1);lista();upd()};L.appendChild(d)});
-  $('#nFotos').textContent=FOTOS.length?FOTOS.length+' foto(s). A ordem aqui é a ordem do vídeo.':'Nenhuma foto ainda.'}
+  $('#nFotos').textContent=FOTOS.length?FOTOS.length+' foto(s). A ordem aqui é a ordem do vídeo.':'Nenhuma foto ainda.';fotosSalvar()}
+/* v123: as fotos ficam GUARDADAS neste aparelho (IndexedDB "_fc_tour_fotos"), na ordem escolhida. Atualizar a página não apaga. */
+let FOTOS_OK=false,fotosT=null;
+function fotosDB(){return new Promise((ok,no)=>{const r=indexedDB.open('_fc_tour_fotos',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+function fotosSalvar(){if(!FOTOS_OK)return;clearTimeout(fotosT);fotosT=setTimeout(async()=>{try{
+  for(const f of FOTOS)if(!f.blob)f.blob=await new Promise(r=>f.cv.toBlob(r,'image/jpeg',.92));
+  const db=await fotosDB(),tx=db.transaction('f','readwrite');tx.objectStore('f').put(FOTOS.map(f=>({b:f.blob,th:f.th,leg:f.leg||''})),'lista');tx.oncomplete=()=>db.close()}catch(e){}},600)}
+async function fotosVoltar(){try{const db=await fotosDB(),L=await new Promise(r=>{const q=db.transaction('f').objectStore('f').get('lista');q.onsuccess=()=>r(q.result||[]);q.onerror=()=>r([])});db.close();
+    if(L.length&&!FOTOS.length){$('#nFotos').textContent='Trazendo as suas fotos de volta…';
+      for(const it of L){try{const bm=await createImageBitmap(it.b),c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;c.getContext('2d').drawImage(bm,0,0);FOTOS.push({cv:c,th:it.th,leg:it.leg||'',blob:it.b})}catch(e){}}}}catch(e){}
+  FOTOS_OK=true;lista();upd()}
+setTimeout(fotosVoltar,0);
 function mover(i,dd){const j=i+dd;if(j<0||j>=FOTOS.length)return;[FOTOS[i],FOTOS[j]]=[FOTOS[j],FOTOS[i]];lista();upd()}
 function cenaFoto(f,i,lt,d,a){const im=f.cv,iw=im.width,ih=im.height,p=lt/d;g.globalAlpha=a;
   if(iw/ih>.8){const sc=H/ih*1.04,dw=iw*sc,ex=dw-W,ini=i%2?.72:.28,fim=i%2?.28:.72,dx=-ex*(ini+(fim-ini)*ease(p));g.drawImage(im,dx,(H-ih*sc)/2,dw,ih*sc)}
@@ -575,7 +591,7 @@ const MUS=[['Luxo cinematográfico','Orchestral Score+Piano Ballad+Ethereal Ambi
 const MODELOS=['gemini-3.8-flash-tts','gemini-3.1-flash-tts-preview','gemini-2.5-flash-preview-tts'];
 const A={nar:null,mus:null,nodes:[],pc:null,dst:null};
 const Lg=k=>LS('tv2ai_'+k),Ls=(k,v)=>LS('tv2ai_'+k,v);
-const msg=t=>{$('#aiMsg').textContent=t};
+const msg=t=>{$('#aiMsg').textContent=t;const st=$('#aiSt');if(st)st.textContent=t};
 const key=()=>$('#aiKey').value.trim();
 const opts=(el,arr,f)=>{$(el).innerHTML=arr.map(f).join('')};
 
@@ -648,8 +664,8 @@ function info(){try{upd()}catch(e){}const n=A.nar?A.nar.duration:0,m=A.mus?A.mus
   let t='Narração: '+(n?n.toFixed(1)+' s':'—')+' · Música: '+(m?m.toFixed(0)+' s (repete se precisar)':'—')+' · Vídeo: '+total().toFixed(1)+' s.';
   if(n&&n+.6>total()+.2)t+=' A voz é maior que o vídeo: use "Ajustar tempo das fotos à voz".';msg(t)}
 let busy=false;
-async function run(fn){if(busy)return;if(!key())return msg('Cole sua chave do Google AI Studio acima.');busy=true;document.querySelectorAll('#aiCard button').forEach(b=>b.disabled=true);
-  try{await fn()}catch(e){msg('⚠ '+(e.message||e))}busy=false;document.querySelectorAll('#aiCard button').forEach(b=>b.disabled=false)}
+async function run(fn){if(busy)return msg('⏳ Espere: ainda estou trabalhando no pedido anterior.');if(!key())return msg('⚠️ Falta a chave do Google AI Studio (campo "Chave da API" logo acima). Cole a chave e toque de novo.');busy=true;document.querySelectorAll('#aiCard button').forEach(b=>b.disabled=true);const bs=$('#aiSinc'),bsH=bs.innerHTML;bs.innerHTML='⏳ Trabalhando… espere<br><span style="font-weight:400;font-size:15px">veja o aviso logo abaixo</span>';
+  try{await fn()}catch(e){msg('⚠ '+(e.message||e))}bs.innerHTML=bsH;busy=false;document.querySelectorAll('#aiCard button').forEach(b=>b.disabled=false)}
 const estilo=()=>EST[+$('#aiEst').value][1],voz=()=>VOZ[+$('#aiVoz').value][0];
 const gerarN=async()=>{const tx=$('#aiTxt').value.trim();if(!tx)throw new Error('Escreva ou escolha o texto da narração.');msg('Gerando a voz…');A.nar=await tts(tx,voz(),estilo());info()};
 const gerarM=async()=>{const secs=Math.max(15,Math.min(60,Math.ceil(total())+2));msg('Conectando ao gerador de música…');A.mus=await musica(secs,+$('#aiMus').value);info()};
