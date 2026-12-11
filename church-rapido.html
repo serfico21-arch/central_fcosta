@@ -13,6 +13,7 @@
 <script src="copias-seguranca.js"></script>
 <script src="nuvem-sync.js"></script>
 <script src="fcosta-chaves.js"></script>
+<script src="aniversarios-igreja.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>⛪ Church Rápido — OBPC</title>
@@ -83,7 +84,9 @@ label{display:block;font-weight:bold;font-size:15px;margin:8px 0 4px}
     </div>
     <div id="bx-culto"><label>Culto</label><select id="f-culto"><option value="">—</option><option>Domingo</option><option>Quarta</option><option>Sábado</option><option value="outro">Outro</option></select></div>
     <label id="l-nome">Nome do contribuinte (vazio = oferta do culto)</label>
-    <input type="text" id="f-nome" placeholder="Ex: Maria da Silva">
+    <input type="text" id="f-nome" placeholder="Ex: Maria da Silva" list="membros-dl" autocomplete="off">
+    <datalist id="membros-dl"></datalist>
+    <div id="dica-nome" style="font-size:13px;color:#475569;margin-top:4px">Comece a digitar e escolha o membro da lista.</div>
     <label>Histórico (opcional)</label>
     <input type="text" id="f-hist" placeholder="">
     <div style="margin-top:12px"><button class="btn verde" onclick="adicionar()">➕ Anotar</button></div>
@@ -162,6 +165,7 @@ window.setTipo=function(t){
 window.trocarMes=function(){render();};
 window.adicionar=function(){
   var v=moeda(document.getElementById('f-val').value);if(!v){toast('⚠️ Coloque o valor.');return;}
+  if(tipo==='entrada'&&document.getElementById('f-cat').value==='Dízimo'&&!document.getElementById('f-nome').value.trim()){toast('⚠️ Dízimo é nominal: escolha o nome do membro.');document.getElementById('f-nome').focus();return;}
   var dia=parseInt(document.getElementById('f-dia').value)||new Date().getDate();
   var it={id:Date.now(),tipo:tipo,dia:dia,valor:v,cat:document.getElementById('f-cat').value,forma:document.getElementById('f-forma').value,nome:document.getElementById('f-nome').value.trim(),hist:document.getElementById('f-hist').value.trim()};
   if(tipo==='entrada')it.culto=document.getElementById('f-culto').value;
@@ -352,11 +356,17 @@ window.importarEnvelope=async function(inp){
   }
   save();render();res.innerHTML=msgs.join('<br>')+(n?'<br><small>Confira o valor. Se estiver errado, apague (🗑) e anote à mão.</small>':'');if(n)toast('✅ '+n+' envelope(s) anotado(s)!');
 };
+
+// ---------- 👥 lista de membros (fc_aniv, "Membro da igreja") para o dízimo nominal (v99) ----------
+function membros(){var L=[];try{L=JSON.parse(localStorage.getItem('fc_aniv')||'[]')||[];}catch(e){}
+  var vist={};return L.filter(function(o){return o&&o.nome&&/igreja|membro/i.test(o.rel||'');}).map(function(o){return String(o.nome).trim();})
+   .filter(function(n){var k=n.toLowerCase();if(vist[k])return false;vist[k]=1;return true;}).sort(function(a,b){return a.localeCompare(b,'pt');});}
+function encherMembros(){var dl=document.getElementById('membros-dl');if(dl)dl.innerHTML=membros().map(function(n){return '<option value="'+esc(n)+'">';}).join('');}
 // início
 var hoje=new Date(),y=hoje.getFullYear();
 document.getElementById('sel-m').innerHTML=MESES.map(function(n,i){var v=('0'+(i+1)).slice(-2);return '<option value="'+v+'"'+(i===hoje.getMonth()?' selected':'')+'>'+n+'</option>';}).join('');
 var ha='';for(var a=y-1;a<=y+3;a++)ha+='<option'+(a===y?' selected':'')+'>'+a+'</option>';document.getElementById('sel-a').innerHTML=ha;
-setTipo('entrada');document.getElementById('f-dia').value=hoje.getDate();render();
+setTipo('entrada');encherMembros();document.getElementById('f-dia').value=hoje.getDate();render();
 })();
 </script>
 </body>
