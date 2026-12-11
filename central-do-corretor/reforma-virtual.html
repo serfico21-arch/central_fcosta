@@ -1,0 +1,152 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+<script src="config.js"></script><script src="meus-dados.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reforma Virtual — Sua Imobiliária</title>
+<style>
+:root{--az:#1E3A5F;--ce:#3B9BD6;--er:#dc2626}
+*{box-sizing:border-box}body{margin:0 auto;font:16px/1.45 system-ui,sans-serif;background:#f4f7fb;color:#1b2635;padding:12px;max-width:820px}
+h1{font-size:22px;color:var(--az);margin:6px 0}p.s{margin:0 0 8px;color:#4b5b70;font-size:14px}
+.tabs{display:flex;gap:8px;margin:10px 0}.tabs button{flex:1}
+.c{background:#fff;border-radius:14px;padding:12px;margin:10px 0;box-shadow:0 1px 6px #0001}
+button{border:0;border-radius:10px;padding:11px 14px;font:600 14px system-ui;cursor:pointer;background:var(--ce);color:#fff}
+button.g{background:#e6eef7;color:var(--az)}button.on{background:var(--az);color:#fff}button:disabled{opacity:.5}
+.r{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+select,input[type=password]{padding:10px;border:2px solid #cbd5e1;border-radius:10px;font:15px system-ui;flex:1;min-width:140px;background:#fff}
+label{font-size:13px;color:#4b5b70;display:block;margin-top:6px}
+.m{font-weight:600;font-size:14px;min-height:20px}.m.er{color:var(--er)}
+#im{width:100%;border-radius:10px;display:block;margin-top:8px}
+#stage{position:relative;width:100%;background:#ddd center/100% 100% no-repeat;border-radius:10px;overflow:hidden;touch-action:none}
+#stage canvas{display:block;width:100%;height:100%}
+input[type=range]{width:100%}summary{cursor:pointer;font-weight:600;color:var(--az);margin:6px 0}
+</style></head><body>
+<h1>🏠 Reforma Virtual</h1>
+<p class="s">Esvazie o ambiente, troque parede, teto e piso com a IA do Google e depois coloque móveis em 3D.</p>
+<div class="tabs"><button id="t1" class="on">1 · Reforma da foto</button><button id="t2" class="g">2 · Mobiliar</button></div>
+
+<section id="p1">
+<div class="c">
+<label for="foto">Foto do imóvel (galeria ou câmera)</label>
+<input type="file" id="foto" accept="image/*">
+<details><summary>Chave do Gemini</summary>
+<input type="password" id="chave" placeholder="Vazio = usa a chave validada no Cofre de Chaves" autocomplete="off"></details>
+<div class="r"><button id="bVaz">Esvaziar ambiente</button></div>
+<div class="r">
+<div style="flex:1;min-width:140px"><label>Parede</label><select id="pa"><option value="">Manter</option><option value="white">Branco</option><option value="light grey">Cinza claro</option><option value="beige">Bege</option><option value="sand">Areia</option><option value="soft sage green">Verde-sálvia</option><option value="light blue">Azul claro</option></select></div>
+<div style="flex:1;min-width:140px"><label>Teto</label><select id="te"><option value="">Manter</option><option value="white">Branco</option><option value="off-white">Branco gelo</option></select></div>
+<div style="flex:1;min-width:140px"><label>Piso</label><select id="pi"><option value="">Manter</option><option value="light polished porcelain tiles">Porcelanato claro</option><option value="grey porcelain tiles">Porcelanato cinza</option><option value="light wood laminate planks">Madeira clara</option><option value="dark wood planks">Madeira escura</option><option value="polished concrete">Cimento queimado</option></select></div>
+</div>
+<div class="r"><button id="bRef">Aplicar reforma</button></div>
+<div class="m" id="msg">Escolha uma foto para começar.</div>
+<img id="im" alt="" hidden>
+<div class="r" id="acoes" hidden><button id="bDes" class="g" disabled>Desfazer</button><button id="bBai" class="g">Baixar foto</button><button id="bMob">Mobiliar esta foto →</button></div>
+</div>
+</section>
+
+<section id="p2" hidden>
+<div class="c">
+<div id="stage"></div>
+<div class="m" id="m2">Adicione um móvel e arraste para o lugar certo.</div>
+<div class="r"><select id="mo"><option value="sofa">Sofá</option><option value="mesa">Mesa de jantar</option><option value="cadeira">Cadeira</option><option value="cama">Cama de casal</option><option value="estante">Estante</option></select><button id="bAdd">＋ Adicionar</button><button id="bRm" class="g">Remover</button></div>
+<div class="r"><button id="bMv" class="on">Mover</button><button id="bGi" class="g">Girar (arrastar)</button></div>
+<div id="ctl" style="opacity:.4">
+<label>Girar o móvel (0–360°)</label><input type="range" id="rg" min="0" max="360" value="0">
+<label>Tamanho</label><input type="range" id="tm" min="0.5" max="2" step="0.05" value="1">
+<label>Cor do móvel</label><input type="color" id="co" value="#9aa5b1">
+</div>
+<details><summary>Ajustar câmera (para o chão combinar com a foto)</summary>
+<label>Altura da câmera</label><input type="range" id="ch" min="0.4" max="3" step="0.05" value="1.5">
+<label>Distância</label><input type="range" id="cz" min="2" max="12" step="0.1" value="5">
+<label>Olhar para cima / baixo</label><input type="range" id="ct" min="0" max="2" step="0.05" value="0.6"></details>
+<div class="r"><button id="bPng">Baixar foto decorada</button><button id="bVol" class="g">← Voltar à reforma</button></div>
+</div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+var $=function(i){return document.getElementById(i)},API='https://generativelanguage.googleapis.com/v1beta/',H=[],cur='',MODS=null,busy=false;
+function msg(t,e){var m=$('msg');m.textContent=t;m.className='m'+(e?' er':'')}
+function chave(){var k=$('chave').value.trim();if(k)return k;try{var v=JSON.parse(localStorage.getItem('corretor_chaves_google'))||{};if(v.gemini&&v.gemini.k)return v.gemini.k}catch(e){}return ''}
+try{var sk=localStorage.getItem('rv_key');if(sk)$('chave').value=sk}catch(e){}
+$('chave').oninput=function(){try{localStorage.setItem('rv_key',$('chave').value.trim())}catch(e){}};
+function setImg(u){cur=u;$('im').src=u;$('im').hidden=false;$('acoes').hidden=false;$('bDes').disabled=!H.length}
+$('foto').onchange=function(e){var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){var s=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);H=[];setImg(c.toDataURL('image/jpeg',.9));msg('Foto pronta. Escolha o que fazer.')};im.src=rd.result};rd.readAsDataURL(f)};
+function erro(j,s){return (j&&j.error&&j.error.message)||('erro '+s)}
+async function modelos(k){if(MODS)return MODS;var r=await fetch(API+'models?pageSize=200&key='+k),j=await r.json().catch(function(){return {}});
+if(!r.ok)throw new Error('Chave recusada pelo Google: '+erro(j,r.status).slice(0,110));
+MODS=(j.models||[]).filter(function(m){return /image/i.test(m.name)&&!/imagen/i.test(m.name)&&(m.supportedGenerationMethods||[]).indexOf('generateContent')>=0}).map(function(m){return m.name.replace('models/','')}).sort(function(a,b){return (/flash/.test(b)?1:0)-(/flash/.test(a)?1:0)});return MODS}
+async function editar(p){var k=chave();if(!k)throw new Error('Cole a chave do Gemini (ou valide no Cofre de Chaves).');
+var ms=await modelos(k),d=cur.match(/^data:([^;]+);base64,(.+)$/),ult='';
+if(!ms.length)throw new Error('Sua chave não tem nenhum modelo de imagem. Confira o crédito/faturamento no AI Studio.');
+for(var i=0;i<ms.length;i++){
+var r=await fetch(API+'models/'+ms[i]+':generateContent?key='+k,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:p},{inline_data:{mime_type:d[1],data:d[2]}}]}],generationConfig:{responseModalities:['IMAGE','TEXT']}})});
+var j=await r.json().catch(function(){return {}});
+if(r.ok){var c=((j.candidates||[])[0]||{}).content,ps=(c&&c.parts)||[];for(var n=0;n<ps.length;n++){var x=ps[n].inlineData||ps[n].inline_data;if(x&&x.data)return 'data:'+(x.mimeType||x.mime_type||'image/png')+';base64,'+x.data}
+ult='A IA respondeu sem imagem. Tente de novo.';continue}
+ult=erro(j,r.status);
+if(r.status==429)throw new Error('Limite de uso do Google atingido. Espere um pouco ou confira o crédito no AI Studio.');
+if(/API key/i.test(ult))throw new Error('Chave recusada pelo Google: '+ult.slice(0,110))}
+throw new Error('Não deu certo: '+ult.slice(0,160))}
+async function run(p){if(!cur)return msg('Escolha uma foto primeiro.',1);if(busy)return;busy=true;var bs=document.querySelectorAll('#p1 button');bs.forEach(function(b){b.disabled=true});
+msg('Trabalhando na foto… pode levar até 1 minuto.');
+try{var u=await editar(p);H.push(cur);setImg(u);msg('Pronto! Gostou? Siga em frente. Não gostou? Clique em Desfazer.')}catch(e){msg(e.message,1)}
+bs.forEach(function(b){b.disabled=false});$('bDes').disabled=!H.length;busy=false}
+var KEEP=' Keep the room geometry, windows, doors, camera angle, perspective and lighting exactly the same. Photorealistic result, no text, no watermark.';
+$('bVaz').onclick=function(){run('Edit this real estate photo: remove ALL furniture, appliances, rugs, curtains, decorations and loose objects so the room is completely empty. Realistically fill in the walls and floor where objects were.'+KEEP)};
+$('bRef').onclick=function(){var a=[];if($('pa').value)a.push('paint the walls '+$('pa').value);if($('te').value)a.push('paint the ceiling '+$('te').value);if($('pi').value)a.push('replace the floor with '+$('pi').value);
+if(!a.length)return msg('Escolha pelo menos uma mudança (parede, teto ou piso).',1);run('Edit this real estate photo as a renovation: '+a.join(', ')+'. Do not add any furniture.'+KEEP)};
+$('bDes').onclick=function(){if(H.length){setImg(H.pop());msg('Desfeito.')}};
+function baixar(u,n){var a=document.createElement('a');a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove()}
+$('bBai').onclick=function(){baixar(cur,'reforma.'+(cur.indexOf('image/png')>0?'png':'jpg'))};
+
+/* ---------- abas ---------- */
+function tab(n){$('p1').hidden=n!=1;$('p2').hidden=n!=2;$('t1').className=n==1?'on':'g';$('t2').className=n==2?'on':'g';if(n==2)abrir3d()}
+$('t1').onclick=function(){tab(1)};$('t2').onclick=function(){tab(2)};$('bVol').onclick=function(){tab(1)};
+$('bMob').onclick=function(){tab(2)};
+
+/* ---------- 3D ---------- */
+var R,S,C,RC,PL,sel=null,selBox=null,items=[],drag=null,modo='mover';
+var COR={sofa:0x9aa5b1,mesa:0xb07a4f,cadeira:0x6b7f99,cama:0xe8e2d8,estante:0xd9d2c5};
+function mat(c){return new THREE.MeshStandardMaterial({color:c,roughness:.7,metalness:.05})}
+function bx(g,w,h,d,x,y,z,m){var o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;g.add(o)}
+var MOD={
+sofa:function(g,m,w){bx(g,2,.35,.9,0,.3,0,m);bx(g,2,.55,.22,0,.72,-.34,m);bx(g,.22,.5,.9,-.89,.5,0,m);bx(g,.22,.5,.9,.89,.5,0,m);
+[-.55,0,.55].forEach(function(x){bx(g,.58,.14,.62,x,.52,.1,m)});[[-.9,-.35],[.9,-.35],[-.9,.35],[.9,.35]].forEach(function(p){bx(g,.06,.12,.06,p[0],.06,p[1],w)})},
+mesa:function(g,m,w){bx(g,1.6,.06,.9,0,.75,0,m);[[-.72,-.38],[.72,-.38],[-.72,.38],[.72,.38]].forEach(function(p){bx(g,.08,.72,.08,p[0],.36,p[1],w)})},
+cadeira:function(g,m,w){bx(g,.45,.05,.45,0,.45,0,m);bx(g,.45,.5,.05,0,.72,-.2,m);[[-.19,-.19],[.19,-.19],[-.19,.19],[.19,.19]].forEach(function(p){bx(g,.04,.45,.04,p[0],.22,p[1],w)})},
+cama:function(g,m,w){bx(g,1.6,.3,2,0,.25,0,w);bx(g,1.5,.22,1.9,0,.5,.03,m);bx(g,1.7,.9,.08,0,.6,-1.02,w);var b=mat(0xffffff);bx(g,.6,.12,.35,-.4,.67,-.7,b);bx(g,.6,.12,.35,.4,.67,-.7,b)},
+estante:function(g,m,w){bx(g,.04,1.8,.35,-.48,.9,0,w);bx(g,.04,1.8,.35,.48,.9,0,w);bx(g,.96,1.8,.02,0,.9,-.16,m);[.02,.45,.9,1.35,1.78].forEach(function(y){bx(g,.96,.04,.35,0,y,0,w)})}};
+function draw(){if(selBox)selBox.update();R.render(S,C)}
+function fit(){var st=$('stage'),w=st.clientWidth,h=st.clientHeight||Math.round(w*.75);R.setSize(w,h);C.aspect=w/h;C.updateProjectionMatrix();draw()}
+function cam(){C.position.set(0,+$('ch').value,+$('cz').value);C.lookAt(0,+$('ct').value,0);draw()}
+function pt(e){var b=R.domElement.getBoundingClientRect();return new THREE.Vector2((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1)}
+function chao(e){RC.setFromCamera(pt(e),C);var v=new THREE.Vector3();return RC.ray.intersectPlane(PL,v)?v:null}
+function escolher(o){sel=o;if(selBox){S.remove(selBox);selBox=null}
+if(o){selBox=new THREE.BoxHelper(o,0xffc400);S.add(selBox);$('rg').value=((o.rotation.y*180/Math.PI)%360+360)%360;$('tm').value=o.scale.x;$('co').value='#'+o.userData.m.color.getHexString()}
+$('ctl').style.opacity=o?1:.4;draw()}
+function init3d(){var st=$('stage');R=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));R.shadowMap.enabled=true;st.appendChild(R.domElement);
+S=new THREE.Scene();C=new THREE.PerspectiveCamera(50,1,.1,60);RC=new THREE.Raycaster();PL=new THREE.Plane(new THREE.Vector3(0,1,0),0);
+S.add(new THREE.HemisphereLight(0xffffff,0x888888,.95));var L=new THREE.DirectionalLight(0xffffff,.7);L.position.set(2,5,3);L.castShadow=true;S.add(L);
+var fl=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.ShadowMaterial({opacity:.3}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;S.add(fl);
+var cv=R.domElement;
+cv.onpointerdown=function(e){RC.setFromCamera(pt(e),C);var h=RC.intersectObjects(items,true)[0];if(!h){escolher(null);return}
+var o=h.object;while(o.parent&&items.indexOf(o)<0)o=o.parent;escolher(o);var f=chao(e);drag={x:e.clientX,off:f?new THREE.Vector3().subVectors(o.position,f):new THREE.Vector3()};cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=function(e){if(!drag||!sel)return;
+if(modo=='mover'){var f=chao(e);if(f){sel.position.x=f.x+drag.off.x;sel.position.z=f.z+drag.off.z}}
+else{sel.rotation.y+=(e.clientX-drag.x)*.02;drag.x=e.clientX;$('rg').value=((sel.rotation.y*180/Math.PI)%360+360)%360}draw()};
+cv.onpointerup=function(){drag=null}}
+function abrir3d(){var st=$('stage'),im=$('im');
+if(!window.THREE){$('m2').textContent='O 3D não carregou (sem internet?). Recarregue a página.';return}
+if(cur){st.style.aspectRatio=(im.naturalWidth||4)+'/'+(im.naturalHeight||3);st.style.backgroundImage='url('+cur+')'}else{st.style.aspectRatio='4/3'}
+if(!R)init3d();fit();cam()}
+window.onresize=function(){if(R&&!$('p2').hidden)fit()};
+$('bAdd').onclick=function(){if(!R)return;var k=$('mo').value,g=new THREE.Group(),m=mat(COR[k]);MOD[k](g,m,mat(0x8a5a3c));g.userData.m=m;S.add(g);items.push(g);escolher(g)};
+$('bRm').onclick=function(){if(!sel)return;S.remove(sel);items.splice(items.indexOf(sel),1);escolher(null)};
+$('bMv').onclick=function(){modo='mover';$('bMv').className='on';$('bGi').className='g'};
+$('bGi').onclick=function(){modo='girar';$('bGi').className='on';$('bMv').className='g'};
+$('rg').oninput=function(){if(sel){sel.rotation.y=this.value*Math.PI/180;draw()}};
+$('tm').oninput=function(){if(sel){sel.scale.setScalar(+this.value);draw()}};
+$('co').oninput=function(){if(sel){sel.userData.m.color.set(this.value);draw()}};
+['ch','cz','ct'].forEach(function(i){$(i).oninput=function(){if(R)cam()}});
+$('bPng').onclick=function(){if(!R)return;var im=new Image();im.onload=function(){var W=R.domElement.width,Hh=R.domElement.height,c=document.createElement('canvas');c.width=W;c.height=Hh;var x=c.getContext('2d');
+if(cur)x.drawImage(im,0,0,W,Hh);if(selBox)selBox.visible=false;R.render(S,C);x.drawImage(R.domElement,0,0);if(selBox)selBox.visible=true;draw();baixar(c.toDataURL('image/jpeg',.92),'decorado.jpg')};
+if(cur)im.src=cur;else im.onload()};
+</script></body></html>

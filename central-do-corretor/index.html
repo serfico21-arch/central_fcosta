@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<script src="config.js"></script><script src="meus-dados.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Central do Corretor</title>
+<meta name="description" content="Central do Corretor: mais de 60 ferramentas para corretor de imóveis em um só lugar.">
+<meta name="theme-color" content="#0C0C0C">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="central.css">
+</head>
+<body>
+<main class="pag">
+  <header class="topo">
+    <img src="logo-padrao.png" alt="Logo">
+    <div class="nm">
+      <h1 id="ola">Central do Corretor</h1>
+      <p>Suas ferramentas de trabalho em um só lugar</p>
+    </div>
+    <a class="icone-btn" href="configurar.html"><i class="ti ti-user-cog"></i><span>Meus dados</span></a>
+  </header>
+
+  <a class="aviso" id="aviso" href="configurar.html" hidden>
+    <i class="ti ti-sparkles"></i>
+    <div><b>Comece aqui: coloque seus dados</b><span>Nome, CRECI, WhatsApp, logo e assinatura aparecem sozinhos em tudo.</span></div>
+  </a>
+
+  <div class="busca"><i class="ti ti-search"></i><input id="q" type="search" placeholder="O que você quer fazer? Ex.: recibo, ITBI, contrato" aria-label="Procurar ferramenta"></div>
+
+  <div class="rapidos" id="rapidos">
+    <a class="rapido zap" href="whatsapp-respostas.html"><i class="ti ti-brand-whatsapp"></i><b>Respostas prontas no WhatsApp</b></a>
+    <a class="rapido" href="followup-leads.html"><i class="ti ti-users"></i><b>Meus clientes</b></a>
+    <a class="rapido" href="simulador-financiamento.html"><i class="ti ti-building-bank"></i><b>Simular financiamento</b></a>
+    <a class="rapido" href="recibos.html"><i class="ti ti-receipt"></i><b>Recibos de aluguel</b></a>
+  </div>
+
+  <div id="lista"></div>
+
+  <p class="rodape">Central do Corretor · os dados ficam guardados no seu aparelho. Faça cópias em "Meus dados" e em "Desfazer e cópias".</p>
+</main>
+
+<script>
+(function () {
+  var CATS = [
+    ['Clientes e atendimento', 'ti-users', [
+      ['followup-leads.html', 'Follow-up de Clientes', 'Clientes, leads, visitas e funil de vendas', 'ti-users', 'lead funil retorno visita'],
+      ['gestor-leads.html', 'Gestor de Leads', 'Contatos interessados e o andamento de cada um', 'ti-address-book', 'lead contato'],
+      ['clientes-imoveis.html', 'Clientes e Imóveis', 'Controle de clientes, imóveis e compatibilidade', 'ti-layout-dashboard', 'cadastro carteira'],
+      ['whatsapp-respostas.html', 'Respostas prontas no WhatsApp', 'Toque e o WhatsApp abre com o texto pronto', 'ti-brand-whatsapp', 'mensagem zap'],
+      ['link-whatsapp.html', 'Link de WhatsApp', 'Crie link com mensagem pronta para o cliente', 'ti-link', 'zap link'],
+      ['atendimento-corretor.html', 'Agentes de Atendimento (IA)', 'Mensagens, follow-up, roteiros e listas com inteligência artificial', 'ti-robot', 'ia agente inteligencia artificial'],
+      ['analise-cadastro.html', 'Análise de Cadastro', 'Renda, comprometimento e aprovação do cliente', 'ti-id-badge-2', 'locatario fiador renda'],
+      ['consulta_locatario.html', 'Consultas e Cobertura Jurídica', 'O que pedir e consultar de locatário, fiador, comprador e vendedor', 'ti-gavel', 'consulta certidao']
+    ]],
+    ['Avaliação e vistoria', 'ti-home-search', [
+      ['precificacao-imovel.html', 'Precificação de Imóvel', 'Estimativa de preço por comparação, com laudo em PDF', 'ti-tag', 'preco avaliacao laudo comparativo'],
+      ['opiniao-valor-ovm.html', 'Opinião de Valor (OVM)', 'Documento de opinião de valor mercadológico', 'ti-file-certificate', 'avaliacao valor'],
+      ['vistoria_pro.html', 'Vistoria com Fotos', 'Vistoria com fotos e laudo em PDF', 'ti-camera-check', 'vistoria laudo entrada saida'],
+      ['checklist-vistoria.html', 'Checklist de Vistoria', 'O que conferir antes de fechar negócio', 'ti-clipboard-check', 'vistoria'],
+      ['conversor-area.html', 'Conversor de Área', 'm², hectare, alqueire e outras medidas', 'ti-ruler-2', 'medida hectare alqueire'],
+      ['areas-imoveis.html', 'Guia de Áreas do Imóvel', 'Área útil, construída, privativa e fração ideal', 'ti-ruler-measure', 'area util'],
+      ['raio-x-endereco.html', 'Raio-X do Endereço', 'O que tem perto do imóvel', 'ti-map-pin', 'mapa bairro endereco']
+    ]],
+    ['Cálculos e financiamento', 'ti-calculator', [
+      ['simulador-financiamento.html', 'Simulador de Financiamento', 'MCMV x SBPE, Price e SAC', 'ti-building-bank', 'financiamento parcela juros mcmv sbpe price sac'],
+      ['financiamento-sac.html', 'Simulador SAC Rápido', 'Parcelas pela tabela SAC', 'ti-chart-line', 'sac'],
+      ['calculadora-comissao.html', 'Comissão', 'Calcule a corretagem e a divisão', 'ti-percentage', 'comissao corretagem'],
+      ['calculadora-itbi.html', 'ITBI', 'Imposto de transmissão do imóvel', 'ti-receipt-tax', 'imposto itbi'],
+      ['custo-total-aquisicao.html', 'Custo Total da Compra', 'ITBI, escritura e registro somados', 'ti-report-money', 'escritura registro cartorio'],
+      ['alugar-ou-financiar.html', 'Alugar ou Financiar?', 'Compare as duas opções', 'ti-scale', 'comparar aluguel'],
+      ['honorarios.html', 'Tabela de Honorários', 'Corretagem, avaliação e outros serviços', 'ti-receipt-2', 'honorarios tabela'],
+      ['valor-por-extenso.html', 'Valor por Extenso', 'Escreve o valor em palavras para contratos', 'ti-cash', 'extenso']
+    ]],
+    ['Contratos e autorizações', 'ti-file-certificate', [
+      ['autorizacao-exclusiva.html', 'Autorização de Venda com Exclusividade', 'O dono preenche e assina pelo celular', 'ti-file-certificate', 'autorizacao exclusividade intermediacao'],
+      ['autorizacao-sem-exclusividade.html', 'Autorização de Venda sem Exclusividade', 'O dono preenche e assina pelo celular', 'ti-file-text', 'autorizacao'],
+      ['contrato-locacao-residencial.html', 'Locação Residencial', 'Contrato de casa, apartamento e kitnet', 'ti-home', 'contrato aluguel'],
+      ['contrato-locacao-comercial.html', 'Locação Comercial', 'Contrato de loja, sala e galpão', 'ti-building-store', 'contrato aluguel comercial'],
+      ['contrato-locacao-temporada.html', 'Locação por Temporada', 'Contrato de até 90 dias', 'ti-beach', 'temporada'],
+      ['contrato-locacao-garagem.html', 'Vaga de Garagem', 'Contrato de locação de vaga', 'ti-parking', 'garagem vaga'],
+      ['contratos-editor.html', 'Editor de Contratos', 'Edite, assine e gere PDF de contratos', 'ti-writing-sign', 'editor contrato pdf'],
+      ['modelo-cessao-direitos-editavel.html', 'Cessão de Direitos (CDHU)', 'Modelo editável de cessão de direitos', 'ti-file-text', 'cessao cdhu'],
+      ['carne-parcelamento.html', 'Termo de Parcelamento e Carnê', 'Confissão de dívida, parcelas e carnê', 'ti-receipt', 'carne parcelamento']
+    ]],
+    ['Locação', 'ti-key', [
+      ['recibos.html', 'Recibos e Inquilinos', 'Recibos, multa, juros e envio por WhatsApp', 'ti-receipt', 'recibo aluguel inquilino'],
+      ['alugueis.html', 'Controle de Aluguéis', 'Inquilinos, pagamentos e vencimentos', 'ti-key', 'aluguel vencimento']
+    ]],
+    ['Documentação', 'ti-folders', [
+      ['documentacao-imoveis.html', 'Documentação Imobiliária', 'Checklists de documentos por tipo de negócio', 'ti-file-certificate', 'documentos checklist'],
+      ['documentos-compra-imovel.html', 'Documentos para Comprar Imóvel', 'Os documentos e onde tirar cada um', 'ti-checklist', 'documentos compra'],
+      ['orcamento-documentos.html', 'Orçamento de Documentos', 'Calcule a taxa de levantamento documental', 'ti-calculator', 'orcamento certidoes'],
+      ['cdhu-corretor.html', 'CDHU: Painel do Corretor', 'Requisitos, checklist e passo a passo (SP)', 'ti-building-community', 'cdhu'],
+      ['guia-venda-imovel-cdhu.html', 'CDHU: Guia de Venda', 'Imóvel quitado, financiado e documentos (SP)', 'ti-route', 'cdhu'],
+      ['regras-cdhu-sp.html', 'CDHU: Regras', 'Venda, quitação, contatos e links oficiais (SP)', 'ti-book-2', 'cdhu regras']
+    ]],
+    ['Divulgação', 'ti-speakerphone', [
+      ['descricao-imovel.html', 'Descrição de Imóvel', 'Texto pronto para portais e redes', 'ti-file-text', 'anuncio texto descricao'],
+      ['anuncio-ia.html', 'Anúncio com IA', 'A inteligência artificial escreve o anúncio', 'ti-sparkles', 'ia anuncio'],
+      ['banner-imovel.html', 'Banner de Imóvel', 'Arte com foto, preço e sua logo', 'ti-photo', 'banner arte stories'],
+      ['gerador-qrcode.html', 'QR Code', 'QR Code para placas e anúncios', 'ti-qrcode', 'qr code placa'],
+      ['contador-caracteres.html', 'Contador de Caracteres', 'Para textos de portais e redes', 'ti-text-size', 'contador'],
+      ['assinatura-profissional.html', 'Assinatura Profissional', 'Assinatura para e-mail e documentos', 'ti-signature', 'assinatura email']
+    ]],
+    ['Fotos, vídeos e voz', 'ti-movie', [
+      ['foto-editor.html', 'Fotos e Book', 'Edite fotos e coloque sua logo', 'ti-photo-edit', 'foto logo marca dagua book'],
+      ['tour-imoveis.html', 'Tour em Vídeo', 'Vídeo do imóvel a partir das fotos', 'ti-movie', 'video tour reels'],
+      ['video-em-fotos.html', 'Vídeo em Fotos', 'Tire boas fotos de um vídeo', 'ti-photo-video', 'video foto'],
+      ['reforma-virtual.html', 'Reforma Virtual', 'Mostre como o ambiente pode ficar', 'ti-paint', 'reforma decoracao ia'],
+      ['gravador-teleprompter.html', 'Gravador com Teleprompter', 'Grave vídeo lendo o roteiro na tela', 'ti-video', 'gravar teleprompter'],
+      ['texto-em-voz.html', 'Texto em Voz', 'Ouça e baixe narrações', 'ti-microphone', 'voz narracao audio'],
+      ['narrador-google.html', 'Narrador Google', 'Narração com voz natural em MP3', 'ti-microphone-2', 'voz mp3']
+    ]],
+    ['Metas e finanças', 'ti-target-arrow', [
+      ['metas.html', 'Metas do Mês', 'Leads, visitas e fechamentos', 'ti-target-arrow', 'metas'],
+      ['comissoes-receber.html', 'Comissões a Receber', 'Controle do que falta receber', 'ti-coin', 'comissao receber financeiro']
+    ]],
+    ['Utilidades', 'ti-tool', [
+      ['configurar.html', 'Meus Dados', 'Nome, CRECI, WhatsApp, logo e assinatura', 'ti-user-cog', 'configurar dados logo'],
+      ['chaves-google.html', 'Chaves de IA (Google)', 'Ligue a inteligência artificial com a sua chave', 'ti-key', 'chave gemini api'],
+      ['notas.html', 'Bloco de Notas', 'Anotações rápidas', 'ti-notes', 'notas'],
+      ['gerador-senhas.html', 'Gerador de Senhas', 'Senhas fortes em um toque', 'ti-lock', 'senha'],
+      ['academy-corretor.html', 'Academy', 'Dicas para corretores', 'ti-school', 'dicas curso'],
+      ['copias.html', 'Desfazer e Cópias', 'Volte dados apagados sem querer', 'ti-history', 'backup copia desfazer'],
+      ['guia-instalacao.html', 'Guia de Instalação', 'Como colocar no ar, usar e fazer cópias', 'ti-book', 'ajuda guia instalar'],
+      ['licenca.html', 'Licença de Uso', 'O que pode e o que não pode', 'ti-license', 'licenca termos']
+    ]]
+  ];
+  var D = window.CC_DADOS || {};
+  if (D.nome) document.getElementById('ola').textContent = 'Olá, ' + D.nome.split(' ')[0];
+  if (!D.nome && !D.creci) document.getElementById('aviso').hidden = false;
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var sem = function (s) { return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); };
+  function monta(q) {
+    var h = '', n = 0, t = sem(q || '');
+    CATS.forEach(function (c) {
+      var l = c[2].filter(function (it) { return !t || sem(it[1] + ' ' + it[2] + ' ' + it[4]).indexOf(t) > -1; });
+      if (!l.length) return;
+      n += l.length;
+      h += '<div class="sec"><i class="ti ' + c[1] + '"></i><h2>' + esc(c[0]) + '</h2><small>' + l.length + '</small></div><div class="lista">' +
+        l.map(function (it) {
+          return '<a class="item" href="' + it[0] + '"><i class="ti ' + it[3] + '"></i><div><b>' + esc(it[1]) + '</b><span>' + esc(it[2]) + '</span></div></a>';
+        }).join('') + '</div>';
+    });
+    document.getElementById('lista').innerHTML = h || '<p class="vazio">Nada encontrado. Tente outra palavra.</p>';
+    document.getElementById('rapidos').hidden = !!t;
+  }
+  monta('');
+  document.getElementById('q').addEventListener('input', function () { monta(this.value); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+<script src="config.js"></script><script src="meus-dados.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Raio-X do Endereço — Sua Imobiliária</title>
+<style>
+:root{--az:#1E3A5F;--ce:#3B9BD6}*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,sans-serif;background:#f4f7fb;color:#1b2635;padding:14px;max-width:760px;margin:auto}
+h1{font-size:22px;color:var(--az);margin:6px 0}.r{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+input{flex:1;min-width:220px;padding:12px;border:2px solid #cbd5e1;border-radius:10px;font-size:16px}
+button,a.b{border:0;border-radius:10px;padding:12px 16px;font:600 15px system-ui;background:var(--ce);color:#fff;cursor:pointer;text-decoration:none}
+.c{background:#fff;border-radius:14px;padding:14px;margin:12px 0;box-shadow:0 1px 6px #0001}
+#mp{height:300px;border-radius:12px}img{width:100%;border-radius:12px}textarea{width:100%;height:170px;padding:10px;border-radius:10px;border:2px solid #cbd5e1;font:14px system-ui}
+.e{color:#dc2626;font-weight:600}li{margin:3px 0}
+</style></head><body>
+<h1>📍 Raio-X do Endereço</h1>
+<div class="r"><input id="q" placeholder="Digite o endereço ou CEP (ex.: 08674-000)"><button id="go">Analisar</button></div>
+<div id="av" class="e"></div><div id="out" hidden>
+<div class="c"><b id="ad"></b><div id="mp"></div></div>
+<div class="c"><b>Fachada (Street View)</b><br><img id="sv" alt="Fachada"></div>
+<div class="c"><b>O que tem por perto (1 km)</b><ul id="pt"></ul></div>
+<div class="c"><b>Texto pronto para o anúncio</b><textarea id="tx"></textarea><div class="r"><button id="cp">Copiar texto</button><a class="b" id="wa" target="_blank" rel="noopener">Enviar por WhatsApp</a></div></div></div>
+<script>
+var $=function(i){return document.getElementById(i)},D={};try{D=JSON.parse(localStorage.getItem('corretor_chaves_google'))||{}}catch(e){}
+var KEY=D.maps&&D.maps.k;
+if(!KEY)$('av').innerHTML='Falta a chave de Mapas. <a href="chaves-google.html">Abra o Cofre de Chaves</a>, cole e valide.';
+else{var s=document.createElement('script');s.src='https://maps.googleapis.com/maps/api/js?key='+KEY+'&loading=async&libraries=places&callback=ok';document.head.appendChild(s);window.gm_authFailure=function(){$('av').textContent='A chave de Mapas foi recusada. Valide de novo no Cofre.'}}
+var TP=[['school','Escolas'],['supermarket','Mercados'],['hospital','Hospitais'],['pharmacy','Farmácias'],['transit_station','Transporte (ônibus/trem/metrô)'],['park','Parques e praças']];
+window.ok=function(){$('go').onclick=go;$('q').onkeydown=function(e){if(e.key=='Enter')go()}};
+function go(){var q=$('q').value.trim();if(!q)return;$('av').textContent='Buscando…';
+new google.maps.Geocoder().geocode({address:q,region:'BR'},function(r,st){
+if(st!='OK'){$('av').textContent='Não achei esse endereço ('+st+'). Se for REQUEST_DENIED, ative Geocoding no Cofre.';return}
+$('av').textContent='';var g=r[0],p=g.geometry.location;$('out').hidden=false;$('ad').textContent=g.formatted_address;
+var m=new google.maps.Map($('mp'),{center:p,zoom:19,mapTypeId:'hybrid'});new google.maps.Marker({map:m,position:p});
+$('sv').src='https://maps.googleapis.com/maps/api/streetview?size=640x360&location='+p.lat()+','+p.lng()+'&key='+KEY;
+$('pt').innerHTML='Buscando…';
+google.maps.importLibrary('places').then(function(L){return Promise.all(TP.map(function(t){return L.Place.searchNearby({fields:['displayName'],locationRestriction:{center:p,radius:1000},includedPrimaryTypes:[t[0]],maxResultCount:5}).then(function(x){return [t[1],x.places.map(function(o){return o.displayName})]}).catch(function(){return [t[1],[]]})}))}).then(function(a){
+$('pt').innerHTML=a.map(function(x){return '<li><b>'+x[0]+':</b> '+(x[1].length?x[1].join(', '):'nenhum encontrado')+'</li>'}).join('');
+var t='📍 Localização: '+g.formatted_address+'\n\nPERTO DE TUDO:\n'+a.filter(function(x){return x[1].length}).map(function(x){return '• '+x[0]+': '+x[1].slice(0,3).join(', ')}).join('\n')+'\n\nSeu Nome — Corretor de Imóveis\nCRECI 000000-F\nWhatsApp: (00) 00000-0000';
+$('tx').value=t;$('wa').href='https://wa.me/?text='+encodeURIComponent(t)})})}
+$('cp').onclick=function(){navigator.clipboard.writeText($('tx').value);this.textContent='Copiado ✔'};
+</script><script src="corretor-google.js" defer></script><script src="corretor-ficha.js" defer></script>
+</body></html>
