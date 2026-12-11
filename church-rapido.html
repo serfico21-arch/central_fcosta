@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  ⛪ Church Rápido — Central FCosta (v96: PDF do comprovante vai junto para o Anexo do Church)
+  ⛪ Church Rápido — Central FCosta (v98: envelope da oferta lido pela I.A.; entrada em Pix vai também ao Financeiro OBPC)
   Anotar rápido as ENTRADAS e SAÍDAS que vão para o Church Software (separado do
   Financeiro OBPC, que é só dos Pix da conta da igreja sede).
   Depois "Copiar para o Church" e, no Church, o favorito "⛪ Preencher Church"
@@ -12,6 +12,7 @@
 <meta charset="UTF-8">
 <script src="copias-seguranca.js"></script>
 <script src="nuvem-sync.js"></script>
+<script src="fcosta-chaves.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>⛪ Church Rápido — OBPC</title>
@@ -54,6 +55,13 @@ label{display:block;font-weight:bold;font-size:15px;margin:8px 0 4px}
     <b>Mês:</b>
     <select id="sel-m" style="width:auto" onchange="trocarMes()"></select>
     <select id="sel-a" style="width:auto" onchange="trocarMes()"></select>
+  </div>
+
+  <div class="card" style="border:3px dashed #16a34a">
+    <button class="btn verde" style="font-size:19px" onclick="document.getElementById('f-env').click()">📷 Importar envelope da oferta (foto ou PDF)</button>
+    <input type="file" id="f-env" accept="image/*,application/pdf" multiple style="display:none" onchange="importarEnvelope(this)">
+    <div style="font-size:14px;color:#475569;margin-top:6px">Eu leio a data, o valor e os nomes dos obreiros que conferiram, e anoto a entrada. O envelope vai junto para o Anexo do Church.</div>
+    <div id="env-res" style="margin-top:8px"></div>
   </div>
 
   <div class="card" style="border:3px dashed #1d4ed8">
@@ -157,18 +165,19 @@ window.adicionar=function(){
   var dia=parseInt(document.getElementById('f-dia').value)||new Date().getDate();
   var it={id:Date.now(),tipo:tipo,dia:dia,valor:v,cat:document.getElementById('f-cat').value,forma:document.getElementById('f-forma').value,nome:document.getElementById('f-nome').value.trim(),hist:document.getElementById('f-hist').value.trim()};
   if(tipo==='entrada')it.culto=document.getElementById('f-culto').value;
+  if(tipo==='entrada'&&it.forma==='Pix'){var ps=pixSede(it,true);if(ps)toast(ps);}
   lista().push(it);save();render();
   document.getElementById('f-val').value='';document.getElementById('f-nome').value='';document.getElementById('f-hist').value='';
   document.getElementById('f-val').focus();toast('✅ Anotado!');
 };
-window.apagar=function(id){if(!confirm('Apagar esta linha?'))return;var k=chave();dados[k]=lista().filter(function(x){return x.id!==id;});save();render();};
+window.apagar=function(id){if(!confirm('Apagar esta linha?'))return;var k=chave();lista().forEach(function(x){if(x.id===id&&x.pixKey)pixSede(x,false);});dados[k]=lista().filter(function(x){return x.id!==id;});save();render();};
 function render(){
   var l=lista().slice().sort(function(a,b){return a.dia-b.dia||a.id-b.id;}),te=0,ts=0;
   l.forEach(function(x){if(x.tipo==='entrada')te+=x.valor;else ts+=x.valor;});
   document.getElementById('t-e').textContent=fmt(te);document.getElementById('t-s').textContent=fmt(ts);
   document.getElementById('lista').innerHTML=l.length?l.map(function(x){
     var e=x.tipo==='entrada';
-    return '<div class="it"><div class="t"><b>Dia '+x.dia+'</b> · '+(e?'💚 ':'🧾 ')+esc(x.cat)+'<br><small>'+esc(x.nome||(e?'Oferta do culto':''))+(x.forma?' · '+esc(x.forma):'')+(x.pdf?' · 📎':'')+'</small></div><b class="v" style="color:'+(e?'#15803d':'#b91c1c')+'">'+fmt(x.valor)+'</b><button class="del" onclick="apagar('+x.id+')">🗑</button></div>';
+    return '<div class="it"><div class="t"><b>Dia '+x.dia+'</b> · '+(e?'💚 ':'🧾 ')+esc(x.cat)+'<br><small>'+esc(x.nome||(e?'Oferta do culto':''))+(x.forma?' · '+esc(x.forma):'')+(x.pdf?' · 📎':'')+(x.pixKey?' · 🏦 Financeiro OBPC':'')+'</small></div><b class="v" style="color:'+(e?'#15803d':'#b91c1c')+'">'+fmt(x.valor)+'</b><button class="del" onclick="apagar('+x.id+')">🗑</button></div>';
   }).join(''):'<div style="padding:14px;color:#64748b">Nada anotado neste mês.</div>';
 }
 
@@ -202,7 +211,7 @@ function paraChurch(){
   var a=document.getElementById('sel-a').value,m=document.getElementById('sel-m').value,k=chave();
   return lista().map(function(x){
     var d=('0'+x.dia).slice(-2)+'/'+m+'/'+a;
-    if(x.tipo==='entrada')return {id:k+'-'+x.id,tipo:'entrada',data:d,nome:x.nome,cat:x.cat==='Oferta especial'?'Oferta Especial':x.cat,valor:x.valor,hist:x.hist||x.cat,ref:m+'/'+a,culto:x.culto||'',formaTxt:x.forma};
+    if(x.tipo==='entrada'){var oe={id:k+'-'+x.id,tipo:'entrada',data:d,nome:x.nome,cat:x.cat==='Oferta especial'?'Oferta Especial':x.cat,valor:x.valor,hist:x.hist||x.cat,ref:m+'/'+a,culto:x.culto||'',formaTxt:x.forma};if(x.pdf&&_pdfs[x.id])oe.pdf=_pdfs[x.id];return oe;}
     var o={id:k+'-'+x.id,tipo:'saida',data:d,cat:x.cat,forn:x.nome,valor:x.valor,hist:x.hist||x.cat,formaTxt:x.forma};
     if(x.pdf&&_pdfs[x.id])o.pdf=_pdfs[x.id];
     return o;
@@ -281,6 +290,67 @@ window.importarPDF=async function(inp){
     }catch(e){msgs.push('⚠️ '+esc(files[i].name)+': não consegui ler.');}
   }
   save();render();res.innerHTML=msgs.join('<br>');toast('✅ '+n+' saída(s) anotada(s) pelo PDF!');
+};
+
+// ---------- 🏦 entrada em PIX vai também para o Financeiro OBPC (pix.html, obpc_v6) (v98) ----------
+function pixSede(it,por){
+  var PK='obpc_v6',d;try{d=JSON.parse(localStorage.getItem(PK)||'{}')||{};}catch(e){return '⚠️ Não consegui abrir o Financeiro OBPC.';}
+  var a=document.getElementById('sel-a').value,m=document.getElementById('sel-m').value,iso=a+'-'+m+'-'+('0'+it.dia).slice(-2),idp=Number(it.id);
+  if(!por){var k0=it.pixKey;if(d[k0]&&d[k0].lancamentos){d[k0].lancamentos=d[k0].lancamentos.filter(function(l){return l.id!==idp;});localStorage.setItem(PK,JSON.stringify(d));}return '';}
+  var key=null;
+  Object.keys(d).forEach(function(k){if(key||k.charAt(0)==='_'||!d[k])return;var i=d[k]._inicio,f=d[k]._fim;if(i&&f&&iso>=i&&iso<=f)key=k;});
+  if(!key&&d[a+'-'+m])key=a+'-'+m;
+  if(!key){key=a+'-'+m;var ult=new Date(+a,+m,0).getDate();d[key]={_nome:MESES[+m-1]+'/'+a,_inicio:a+'-'+m+'-01',_fim:a+'-'+m+'-'+ult,_key:key,saldoAnterior:0,lancamentos:[],despesas:[],fechado:false};}
+  if(d[key].fechado)return '⚠️ O período do Financeiro OBPC está fechado. Lance lá à mão.';
+  if(!d[key].lancamentos)d[key].lancamentos=[];
+  if(d[key].lancamentos.some(function(l){return l.id===idp;}))return '';
+  var cat=it.cat==='Oferta especial'?'Oferta Especial':it.cat;
+  d[key].lancamentos.push({id:idp,dia:it.dia,nome:it.nome||'Oferta',valor:it.valor,motivo:it.hist||cat,nrec:'',tipoDep:cat,tipo:'entrada',itensSaida:[],anexos:[],depVinculo:'',origem:'Church Rápido'});
+  localStorage.setItem(PK,JSON.stringify(d));it.pixKey=key;
+  return '🏦 Também lançado no Financeiro OBPC ('+(d[key]._nome||key)+').';
+}
+
+// ---------- 📷 envelope da oferta lido pela I.A. (Gemini) (v98) ----------
+function chaveIA(){var n=['fc-gemini-key','ak','esb_chave'];for(var i=0;i<n.length;i++){var v=localStorage.getItem(n[i]);if(v&&v.length>20)return v;}return '';}
+async function lerEnvelopeIA(b64,mime){
+  var key=chaveIA();if(!key)throw new Error('semchave');
+  var prompt='Esta é a foto ou PDF de um ENVELOPE de oferta de uma igreja (OBPC). Leia o que está escrito (pode ser à mão) e responda SÓ um JSON assim: {"data":"dd/mm/aaaa","valor":123.45,"obreiros":["Nome 1","Nome 2"],"culto":"Domingo|Quarta|Sábado|","tipo":"Oferta|Dízimo|Oferta especial","ofertante":""}. "obreiros" = nomes de quem conferiu/assinou. "valor" = total do envelope em reais (número). Se não achar algo, deixe vazio.';
+  var body={contents:[{parts:[{text:prompt},{inline_data:{mime_type:mime,data:b64}}]}],generationConfig:{responseMimeType:'application/json',temperature:0}};
+  var modelos=['gemini-flash-latest','gemini-2.5-flash'],erro=null;
+  for(var i=0;i<modelos.length;i++){
+    try{
+      var r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+modelos[i]+':generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      var j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||r.status);
+      var t=((((j.candidates||[])[0]||{}).content||{}).parts||[]).map(function(p){return p.text||'';}).join('');
+      var m=/\{[\s\S]*\}/.exec(t);if(m)return JSON.parse(m[0]);
+    }catch(e){erro=e;}
+  }
+  throw erro||new Error('IA');
+}
+window.importarEnvelope=async function(inp){
+  var files=[].slice.call(inp.files||[]);inp.value='';if(!files.length)return;
+  var res=document.getElementById('env-res'),msgs=[],n=0,base=Date.now();
+  if(!chaveIA()){res.innerHTML='⚠️ Falta a chave Google (Gemini). Abra na Central <b>🔑 Chaves Google</b> e confira a chave. Depois tente de novo.';return;}
+  for(var i=0;i<files.length;i++){
+    res.innerHTML='⏳ Lendo o envelope '+(i+1)+' de '+files.length+'... (uns segundos)';
+    try{
+      var f=files[i],mime=f.type||(/\.pdf$/i.test(f.name)?'application/pdf':'image/jpeg'),b64=await b64De(f);
+      var r=await lerEnvelopeIA(b64,mime);
+      var v=typeof r.valor==='number'?r.valor:moeda(r.valor);
+      if(!v){msgs.push('⚠️ '+esc(f.name)+': não achei o valor. Anote à mão.');continue;}
+      var md=/(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(r.data||''),dia=new Date().getDate();
+      if(md){dia=+md[1];document.getElementById('sel-m').value=('0'+md[2]).slice(-2);document.getElementById('sel-a').value=md[3];}
+      var dataTxt=md?('0'+md[1]).slice(-2)+'/'+('0'+md[2]).slice(-2)+'/'+md[3]:'';
+      var obr=(r.obreiros||[]).filter(Boolean).join(', ');
+      var tp=/especial/i.test(r.tipo||'')?'Oferta especial':(/d[ií]zimo/i.test(r.tipo||'')?'Dízimo':'Oferta');
+      var hist=(tp==='Oferta especial'?'Oferta especial':'Oferta')+(obr?' conferida por: '+obr:'')+(dataTxt?' — '+dataTxt:'')+' — '+fmt(v);
+      var cul=/dom/i.test(r.culto||'')?'Domingo':(/qua/i.test(r.culto||'')?'Quarta':(/s[aá]b/i.test(r.culto||'')?'Sábado':''));
+      var nid=base+i;await pdfGuardar(nid,{nome:f.name,b64:b64,type:mime});
+      lista().push({id:nid,tipo:'entrada',dia:dia,valor:v,cat:tp,forma:'Dinheiro',nome:r.ofertante||'',hist:hist,culto:cul,pdf:f.name});
+      n++;msgs.push('✅ Dia '+dia+' · '+esc(tp)+' · <b>'+fmt(v)+'</b>'+(obr?'<br><small>Obreiros: '+esc(obr)+'</small>':''));
+    }catch(e){msgs.push(e&&e.message==='semchave'?'⚠️ Falta a chave Google.':'⚠️ '+esc(files[i].name)+': não consegui ler. Tente uma foto mais nítida ou anote à mão.');}
+  }
+  save();render();res.innerHTML=msgs.join('<br>')+(n?'<br><small>Confira o valor. Se estiver errado, apague (🗑) e anote à mão.</small>':'');if(n)toast('✅ '+n+' envelope(s) anotado(s)!');
 };
 // início
 var hoje=new Date(),y=hoje.getFullYear();
