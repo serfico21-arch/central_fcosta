@@ -162,7 +162,8 @@ a.btn{display:block;text-align:center;text-decoration:none;background:#25D366;co
         <label>Texto da narração (você pode editar)</label>
         <textarea id="aiTxt" rows="5" maxlength="1500" placeholder="Escolha um roteiro pronto ou escreva aqui."></textarea>
         <div class="line" style="margin-top:8px"><button id="aiIA">✨ Escrever roteiro com IA</button><button id="aiAmo">🎙 Ouvir amostra da voz</button></div>
-        <label>Trilha de fundo <span class="h">(24 estilos, música gerada pelo Lyria)</span></label><select id="aiMus"></select>
+        <label>Trilha de fundo <span class="h">(24 estilos, música gerada pelo Lyria; cada vez sai uma diferente)</span></label><select id="aiMus"></select>
+        <button id="aiMyB" style="width:100%;margin-top:8px;background:#1d3a5c;border:2px solid #3B9BD6">🎵 Usar minha música (MP3 do celular ou do PC)</button><input type="file" id="aiFile" accept="audio/*" style="display:none"><p class="h" id="aiMyN" style="margin:4px 0 0"></p>
         <label>Volume da voz: <b id="vvV"></b>%</label><input type="range" id="aiVv" min="20" max="150">
         <label>Volume da música: <b id="mvV"></b>%</label><input type="range" id="aiMv" min="0" max="100">
         <div class="ck"><input type="checkbox" id="aiDuck"><label for="aiDuck" style="margin:0;color:var(--ink)">Baixar a música enquanto a voz fala</label></div>
@@ -485,17 +486,33 @@ function upd(){SEG=plano();const T=total();$('#scr').max=T.toFixed(2);if(tcur>T)
 $('#scr').oninput=e=>{if(playing)parar();tcur=+e.target.value;redraw()};
 
 /* ---------- música calma feita no aparelho (quando não há música da IA) ---------- */
-let LM=null,LMs=0;
-async function musicaLocal(secs){secs=Math.ceil(secs)+1;if(LM&&LMs>=secs)return LM;
+let LM=null,LMs=0,LMk='';
+/* v117: a música feita no aparelho muda conforme o estilo escolhido (andamento, acordes, instrumento, bateria) */
+async function musicaLocal(secs){secs=Math.ceil(secs)+1;const idx=+(($('#aiMus')||{}).value||0),k=idx+'';if(LM&&LMs>=secs&&LMk===k)return LM;
+  const est=(AI.MUS&&AI.MUS[idx])||['','',80],bpm=est[2]||80,bt=60/bpm,tags=(est[1]||'').toLowerCase();
   const sr=44100,oc=new OfflineAudioContext(2,secs*sr,sr),hz=m=>440*2**((m-69)/12);
   const mst=oc.createGain();mst.gain.setValueAtTime(0,0);mst.gain.linearRampToValueAtTime(.9,2);mst.gain.setValueAtTime(.9,Math.max(2.1,secs-3.5));mst.gain.linearRampToValueAtTime(0,secs-.5);
   const rev=oc.createConvolver(),ir=oc.createBuffer(2,sr*3,sr);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3)}rev.buffer=ir;
-  const bus=oc.createGain(),dry=oc.createGain(),wet=oc.createGain();dry.gain.value=.8;wet.gain.value=.3;bus.connect(dry);bus.connect(rev);rev.connect(wet);dry.connect(mst);wet.connect(mst);mst.connect(oc.destination);
-  const CH=[[48,55,60,64,67],[45,52,57,60,64],[41,48,57,60,65],[43,50,55,59,62]],PAT=[1,2,3,4,3,2,3,4];
-  const piano=(m,t,v)=>[1,2,3].forEach((h,i)=>{const o=oc.createOscillator(),gg=oc.createGain();o.frequency.value=hz(m)*h;gg.gain.setValueAtTime(0,t);gg.gain.linearRampToValueAtTime(v*[1,.35,.12][i],t+.01);gg.gain.exponentialRampToValueAtTime(.0001,t+2.6/h);o.connect(gg);gg.connect(bus);o.start(t);o.stop(t+2.7)});
+  const bus=oc.createGain(),dry=oc.createGain(),wet=oc.createGain();dry.gain.value=.8;wet.gain.value=bpm<90?.35:.18;bus.connect(dry);bus.connect(rev);rev.connect(wet);dry.connect(mst);wet.connect(mst);mst.connect(oc.destination);
+  const PROG=[[[48,55,60,64,67],[45,52,57,60,64],[41,48,57,60,65],[43,50,55,59,62]],[[50,57,62,65,69],[43,50,55,59,62],[48,55,60,64,67],[45,52,57,61,64]],
+    [[45,52,57,60,64],[41,48,53,57,60],[48,55,60,64,67],[43,50,55,59,62]],[[41,48,53,57,64],[43,50,55,59,65],[45,52,57,60,67],[40,47,52,55,62]],
+    [[50,57,60,65,69],[43,50,53,59,62],[48,55,59,64,67],[48,55,60,64,67]],[[52,59,64,67,71],[48,55,60,64,67],[43,50,55,59,62],[50,57,62,66,69]]];
+  const CH=PROG[idx%PROG.length],onda=['sine','triangle','sine','sawtooth','triangle','square'][idx%6],
+    PAT=[[1,2,3,4,3,2,3,4],[1,3,2,4,1,3,2,4],[4,3,2,1,2,3,4,3],[1,1,3,3,2,2,4,4],[1,2,4,2,3,2,4,2],[2,3,4,3,1,3,4,3]][(idx*5)%6];
+  const bateria=bpm>=96&&!/ambient|piano ballad|peaceful|ethereal/.test(tags),baixo=bpm>=88;
+  const nota=(m,t,v,dur,tp)=>[1,2,3].forEach((h,i)=>{const o=oc.createOscillator(),gg=oc.createGain(),lp=oc.createBiquadFilter();lp.type='lowpass';lp.frequency.value=tp==='sawtooth'||tp==='square'?1800:6000;
+    o.type=i?'sine':tp;o.frequency.value=hz(m)*h;gg.gain.setValueAtTime(0,t);gg.gain.linearRampToValueAtTime(v*[1,.35,.12][i],t+.01);gg.gain.exponentialRampToValueAtTime(.0001,t+dur/h);o.connect(lp);lp.connect(gg);gg.connect(bus);o.start(t);o.stop(t+dur+.1)});
   const pad=(ms,t,d)=>{const lp=oc.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;lp.connect(bus);ms.forEach(m=>{const o=oc.createOscillator(),gg=oc.createGain();o.type='triangle';o.frequency.value=hz(m);gg.gain.setValueAtTime(0,t);gg.gain.linearRampToValueAtTime(.03,t+1.2);gg.gain.setValueAtTime(.03,t+d-.2);gg.gain.linearRampToValueAtTime(0,t+d+1);o.connect(gg);gg.connect(lp);o.start(t);o.stop(t+d+1.1)})};
-  for(let k=0;k*4<secs;k++){const c=CH[k%4],t=k*4;piano(c[0]-12,t,.2);pad([c[1],c[2],c[3]],t,4);PAT.forEach((ix,j)=>{if(t+j*.5<secs-1)piano(c[ix],t+j*.5,.09+.03*Math.random())})}
-  LM=await oc.startRendering();LMs=secs;return LM}
+  const ruido=oc.createBuffer(1,sr*.3,sr);{const d=ruido.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  const bumbo=t=>{const o=oc.createOscillator(),gg=oc.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(40,t+.15);gg.gain.setValueAtTime(.5,t);gg.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(gg);gg.connect(mst);o.start(t);o.stop(t+.3)};
+  const chimbal=(t,v)=>{const s=oc.createBufferSource(),hp=oc.createBiquadFilter(),gg=oc.createGain();s.buffer=ruido;hp.type='highpass';hp.frequency.value=7000;gg.gain.setValueAtTime(v,t);gg.gain.exponentialRampToValueAtTime(.001,t+.06);s.connect(hp);hp.connect(gg);gg.connect(mst);s.start(t);s.stop(t+.08)};
+  const comp=bt*4;
+  for(let k=0;k*comp<secs;k++){const c=CH[k%4],t=k*comp;nota(c[0]-12,t,.2,comp*.9,'sine');pad([c[1],c[2],c[3]],t,comp);
+    PAT.forEach((ix,j)=>{const tt=t+j*bt/2;if(tt<secs-1)nota(c[ix],tt,.08+.03*Math.random(),bpm>105?.8:2.4,onda)});
+    for(let b=0;b<4;b++){const tb=t+b*bt;if(tb>=secs-1)break;
+      if(baixo&&(b%2===0||bpm>110))nota(c[0]-24+(b===3?7:0),tb,.16,bt*.9,'triangle');
+      if(bateria){if(b%2===0||bpm>=118)bumbo(tb);chimbal(tb+bt/2,.12);if(bpm>=110)chimbal(tb,.05)}}}
+  LM=await oc.startRendering();LMs=secs;LMk=k;return LM}
 let LN=null;
 async function somIniciar(ac,dst,off){if(AI.has())AI.play(ac,dst,off);
   if(!AI.A.mus){const b=await musicaLocal(total()),s=ac.createBufferSource(),gg=ac.createGain();s.buffer=b;gg.gain.value=AI.A.nar?.35:.8;s.connect(gg);gg.connect(dst);s.start(ac.currentTime+.02,Math.min(off,b.duration-.1));LN=s}}
@@ -592,7 +609,7 @@ async function tts(text,voice,estilo){
 
 /* música: Lyria RealTime (WebSocket) */
 function musica(secs,idx){return new Promise((ok,no)=>{
-  const [,tags,bpm]=MUS[idx],pr=tags.split('+').map((t,i)=>({text:t.trim(),weight:i?0.6:1})),need=secs*48000*4,parts=[],vers=['v1beta','v1alpha'];
+  const [,tags,bpm]=MUS[idx],pr=tags.split('+').map((t,i)=>({text:t.trim(),weight:i?0.9:1.2})),need=secs*48000*4,parts=[],vers=['v1beta','v1alpha'];
   let got=0,vi=0,fim=false,rec=false,tm=null;
   function fin(ws){if(fim)return;fim=true;clearTimeout(tm);try{ws.close()}catch(e){}
     if(got<48000*4*3)return no(new Error('A música não chegou. Confira se sua chave tem acesso ao Lyria RealTime.'));
@@ -603,7 +620,7 @@ function musica(secs,idx){return new Promise((ok,no)=>{
     clearTimeout(tm);tm=setTimeout(()=>fin(ws),(secs+45)*1000);
     ws.onopen=()=>ws.send(JSON.stringify({setup:{model:'models/lyria-realtime-exp'}}));
     ws.onmessage=e=>{let m;try{m=JSON.parse(typeof e.data==='string'?e.data:new TextDecoder().decode(e.data))}catch(x){return}
-      if(m.setupComplete){ws.send(JSON.stringify({clientContent:{weightedPrompts:pr}}));ws.send(JSON.stringify({musicGenerationConfig:{bpm,density:.6,brightness:.6}}));ws.send(JSON.stringify({playbackControl:'PLAY'}))}
+      if(m.setupComplete){ws.send(JSON.stringify({clientContent:{weightedPrompts:pr}}));ws.send(JSON.stringify({musicGenerationConfig:{bpm,density:bpm>=110?.78:bpm<=80?.32:.55,brightness:bpm>=110?.75:bpm<=80?.38:.58,guidance:4.5,temperature:1.2,seed:Math.floor(Math.random()*1e6)}}));ws.send(JSON.stringify({playbackControl:'PLAY'}))}
       const c=m.serverContent&&m.serverContent.audioChunks;
       if(c){for(const k of c){const p=i16(k.data);parts.push(p);got+=p.length*2}rec=true;msg('Gerando música… '+Math.min(100,Math.round(got/need*100))+'%');if(got>=need)fin(ws)}};
     ws.onerror=retry;ws.onclose=retry;
@@ -658,8 +675,13 @@ $('#aiHear').onclick=()=>{if(!A.nar&&!A.mus)return msg('Gere a narração e/ou a
 $('#aiFit').onclick=()=>{if(!A.nar)return msg('Gere a narração primeiro.');if(vm())return msg('No modo vídeo o tempo é o do próprio vídeo.');const n=S.photos.length;if(!n)return msg('Adicione as fotos primeiro.');
   const d=Math.min(8,Math.max(2,Math.ceil(((A.nar.duration+1.5-X)/n+X)*2)/2));S.dur=d;$('#dur').value=d;$('#durV').textContent=d;save();upd();info()};
 $('#aiDN').onclick=()=>baixar(A.nar,'narracao.wav');$('#aiDM').onclick=()=>baixar(A.mus,'musica.wav');
-$('#aiX').onclick=()=>{stop();A.nar=A.mus=null;info()};
-return{has:()=>!!(A.nar||A.mus),play,prev,stop,A};
+$('#aiX').onclick=()=>{stop();A.nar=A.mus=null;$('#aiMyN').textContent='';info()};
+/* v117: usar a música do próprio Sérgio (MP3) no fundo */
+$('#aiMyB').onclick=()=>$('#aiFile').click();
+$('#aiFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;msg('Abrindo a sua música…');
+  try{const C=window.AudioContext||window.webkitAudioContext;A.pc=A.pc||new C();const b=await A.pc.decodeAudioData(await f.arrayBuffer());fade(b,.3,1.5);stop();A.mus=b;
+    $('#aiMyN').textContent='🎵 Sua música: '+f.name+' (vai no fundo do vídeo; se for curta, repete)';info()}catch(x){msg('⚠ Não consegui abrir essa música. Tente um arquivo MP3.')}};
+return{has:()=>!!(A.nar||A.mus),play,prev,stop,A,MUS};
 })();
 
 
