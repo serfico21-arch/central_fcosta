@@ -51,7 +51,7 @@
 <script src="aniversarios-igreja.js"></script>
 <script>try{document.documentElement.setAttribute('data-theme',JSON.parse(localStorage.getItem('painel_tema2'))||'light')}catch(e){}</script>
 <script>/* VERSÃO DA CENTRAL: a cada atualização do arquivo, aumente SÓ este número (ex.: 10 → 11). Ele aparece grande na tela inicial e também dispara a limpeza de cache nos aparelhos. */
-window.VERSAO_CENTRAL={n:109,d:'11/12/2026'};</script>
+window.VERSAO_CENTRAL={n:110,d:'11/12/2026'};</script>
 <style>
 :root{--bg:#1f2a3d;--card:#283550;--card2:#2e3c5b;--line:rgba(255,255,255,.13);--tx:#eef2fa;--texto-muted:#b3bfd6;--tx2:#d3dcef;--in:#1d283b;--inb:rgba(255,255,255,.2);--okbg:rgba(111,216,174,.12);--brand:#8ab4ff;--onbrand:#10203f;--cy:#6fd6e8;--em:#6fd8ae;--am:#f4cd7a;--vi:#bba8f5;--ro:#f5949f;--sk:#86b8f7;--or:#f6aa6c;--ac:var(--brand);--dock:92px;--hh:64px}
 [data-theme=light]{--bg:#f2f5fa;--card:#fff;--card2:#fff;--line:rgba(30,41,59,.1);--tx:#1e293b;--texto-muted:#64748b;--tx2:#334155;--in:#f3f6fb;--inb:rgba(30,41,59,.16);--okbg:#ecf8f2;--brand:#4c7ef3;--onbrand:#fff;--cy:#2aa6bd;--em:#2fa37a;--am:#d99a1c;--vi:#8b6fe0;--ro:#e0607a;--sk:#4c8df0;--or:#e8863a}
@@ -3371,7 +3371,7 @@ var FERRAMENTAS = [
     <div id="vg-lista"></div>
   </div></div>
   <div id="vm"><div id="vm-box">
-    <h3><i class="ti ti-adjustments-horizontal"></i> Personalizar a faixa</h3>
+    <h3><i class="ti ti-plus"></i> Incluir botões na barra</h3>
     <p style="font-size:13px;color:var(--texto-muted);margin:0 0 4px">Escolha o que fica como botão no topo e o que fica só no menu <i class="ti ti-menu-2"></i>. No menu, o alfinete <i class="ti ti-pin"></i> de cada ferramenta também fixa na faixa.</p>
     <h4>Botões da faixa</h4><div id="vm-botoes"></div>
     <label for="vm-sel">Escolher uma ferramenta do painel</label><select id="vm-sel"></select>
@@ -3472,20 +3472,64 @@ var FERRAMENTAS = [
     if (/^(mailto:|tel:|sms:|whatsapp:)/i.test(h) || (/^(https?:)?\/\//i.test(h) && !mesmaOrigem(h))) { window.open(h, '_blank', 'noopener'); return; }
     abrir(h, n);
   }
+  /* (v110) RAIZ: Pastor, Pessoal e Corretor são as abas-mãe (visual próprio). Ordem e esconder ficam salvos (painel_faixa_ordem / painel_faixa_ocultas, vão para a nuvem). Nada é apagado. */
+  var RAIZ = ['pastor', 'pessoal', 'corretor'], faixaEditar = false, arrastando = null;
+  function lerOrdem() { try { var l = JSON.parse(localStorage.getItem('painel_faixa_ordem') || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+  function gravaOrdem(l) { try { localStorage.setItem('painel_faixa_ordem', JSON.stringify(l)); } catch (e) { } }
+  function itensFaixa() {
+    var l = areasDaFaixa().map(function (x) { return { k: x.k, area: x }; });
+    lerFaixa().forEach(function (x) { l.push({ k: 'fx:' + x.h, fx: x }); });
+    var ord = lerOrdem(), pos = function (it) { var i = ord.indexOf(it.k); if (i > -1) return i; var r = it.area ? RAIZ.indexOf(it.area.go) : -1; return r > -1 ? -100 + r : 1000; };
+    l.forEach(function (it, i) { it.o = i; it.p = pos(it); });
+    l.sort(function (a, b) { return (a.p - b.p) || (a.o - b.o); });
+    return l;
+  }
   function faixaMontar() {
-    var o = '', oc = lerOcultas();
-    areasDaFaixa().forEach(function (x) {
-      var ativo = x.go && !visor.classList.contains('aberto') && x.go === (document.body.getAttribute('data-view') || 'inicio');
-      if (ativo) titulo.textContent = x.n;
-      if (oc.indexOf(x.k) > -1) return;
-      o += '<button type="button" class="vchip' + (ativo ? ' on' : '') + '" style="--c:var(' + x.c + ')" ' + (x.go ? 'data-go="' + hx(x.go) + '"' : 'data-h="' + hx(x.hr) + '"') + ' data-n="' + hx(x.n) + '"><i class="' + hx(x.ic) + '"></i>' + hx(x.n) + '</button>';
+    var o = '', oc = lerOcultas(), ed = faixaEditar;
+    vChips.classList.toggle('editando', ed);
+    if (ed) o += '<div class="vchip-dica"><i class="ti ti-hand-finger"></i> <b>Arrumando a barra.</b> Arraste o botão para outro lugar (ou use ◀ ▶). <b>✕</b> tira da barra. <b>+ Incluir</b> põe de volta. No fim, toque <b>Pronto</b>.</div>';
+    itensFaixa().forEach(function (it) {
+      var ocu = oc.indexOf(it.k) > -1 || (it.fx && oc.indexOf(it.fx.h) > -1);
+      if (ocu) return;
+      var x = it.area, f = it.fx, cls = 'vchip', attrs, ic, nome, cor;
+      if (x) {
+        var ativo = x.go && !visor.classList.contains('aberto') && x.go === (document.body.getAttribute('data-view') || 'inicio');
+        if (ativo) titulo.textContent = x.n;
+        if (ativo) cls += ' on';
+        if (x.go && RAIZ.indexOf(x.go) > -1) cls += ' raiz';
+        attrs = (x.go ? 'data-go="' + hx(x.go) + '"' : 'data-h="' + hx(x.hr) + '"'); ic = x.ic; nome = x.n; cor = x.c;
+      } else {
+        cls += ' fx' + (f.h === ARQ.h ? ' dest' : ''); attrs = 'data-h="' + hx(f.h) + '"'; ic = 'ti ' + (f.i || 'ti-star'); nome = f.n; cor = f.c || '--brand';
+      }
+      var extra = ed ? '<span class="vc-ed"><span class="vc-mv" data-mv="-1" title="Para a esquerda">◀</span><span class="vc-mv" data-mv="1" title="Para a direita">▶</span><span class="vc-x" data-tira="1" title="Tirar da barra (não apaga nada)">✕</span></span>' : '';
+      o += '<button type="button" class="' + cls + '" style="--c:var(' + hx(cor) + ')" ' + attrs + ' data-k="' + hx(it.k) + '" data-n="' + hx(nome) + '"' + (ed ? ' draggable="true"' : '') + '>' + (x && RAIZ.indexOf(x.go) > -1 ? '<span class="raiz-mae" aria-hidden="true">★</span>' : '') + '<i class="' + hx(ic) + '"></i>' + hx(nome) + extra + '</button>';
     });
-    lerFaixa().forEach(function (x) {
-      o += '<button type="button" class="vchip fx' + (x.h === ARQ.h ? ' dest' : '') + '" style="--c:var(' + hx(x.c || '--brand') + ')" data-h="' + hx(x.h) + '" data-n="' + hx(x.n) + '"><i class="ti ' + hx(x.i || 'ti-star') + '"></i>' + hx(x.n) + '</button>';
-    });
-    o += '<button type="button" class="vchip add" data-add="1" title="Escolher o que fica na faixa"><i class="ti ti-adjustments-horizontal"></i>Personalizar</button>';
+    if (ed) {
+      o += '<button type="button" class="vchip ed-mais" data-add="1"><i class="ti ti-plus"></i>Incluir</button>';
+      o += '<button type="button" class="vchip ed-zera" data-zera="1" title="Volta a ordem de fábrica (não apaga nada)"><i class="ti ti-arrow-back-up"></i>Ordem inicial</button>';
+      o += '<button type="button" class="vchip ed-ok" data-pronto="1"><i class="ti ti-check"></i>Pronto</button>';
+    } else {
+      o += '<button type="button" class="vchip add" data-editar="1" title="Mover, tirar ou incluir botões desta barra"><i class="ti ti-arrows-move"></i>Arrumar barra</button>';
+    }
     vChips.innerHTML = o;
   }
+  function ordemAtual() { return [].map.call(vChips.querySelectorAll('.vchip[data-k]'), function (b) { return b.getAttribute('data-k'); }); }
+  function salvaOrdemDaTela() {
+    var vis = ordemAtual(), todos = itensFaixa().map(function (it) { return it.k; });
+    /* guarda também os escondidos, no lugar onde estavam */
+    var res = vis.slice(); todos.forEach(function (k, i) { if (res.indexOf(k) < 0) { var ant = todos[i - 1], j = ant ? res.indexOf(ant) : -1; res.splice(j + 1, 0, k); } });
+    gravaOrdem(res);
+  }
+  function faixaEditarLiga(on) { faixaEditar = !!on; faixaMontar(); setTimeout(function () { document.documentElement.style.setProperty('--fh', vBar.offsetHeight + 'px'); }, 30); }
+  vChips.addEventListener('dragstart', function (e) { var b = e.target.closest && e.target.closest('.vchip[data-k]'); if (!faixaEditar || !b) return; arrastando = b; b.classList.add('arrastando'); try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', b.getAttribute('data-k')); } catch (er) { } });
+  vChips.addEventListener('dragover', function (e) {
+    if (!faixaEditar || !arrastando) return; e.preventDefault();
+    var alvo = e.target.closest && e.target.closest('.vchip[data-k]'); if (!alvo || alvo === arrastando) return;
+    var r = alvo.getBoundingClientRect(), depois = (e.clientX - r.left) > r.width / 2;
+    vChips.insertBefore(arrastando, depois ? alvo.nextSibling : alvo);
+  });
+  vChips.addEventListener('drop', function (e) { if (faixaEditar) e.preventDefault(); });
+  vChips.addEventListener('dragend', function () { if (!arrastando) return; arrastando.classList.remove('arrastando'); arrastando = null; salvaOrdemDaTela(); faixaMontar(); });
   /* a faixa fica fixa no topo em TODAS as telas, menos no painel principal (Início) */
   function faixaAtualiza() {
     var aberto = visor.classList.contains('aberto'), vista = document.body.getAttribute('data-view') || 'inicio', mostra = aberto || vista !== 'inicio';
@@ -3502,6 +3546,17 @@ var FERRAMENTAS = [
   vChips.addEventListener('click', function (e) {
     var b = e.target.closest('.vchip'); if (!b) return;
     if (b.hasAttribute('data-add')) { mAbrir(); return; }
+    if (faixaEditar || b.hasAttribute('data-editar')) e.stopPropagation(); /* arrumando: nenhum outro clique do painel age */
+    if (b.hasAttribute('data-editar')) { faixaEditarLiga(true); return; }
+    if (b.hasAttribute('data-pronto')) { faixaEditarLiga(false); return; }
+    if (b.hasAttribute('data-zera')) { gravaOrdem([]); faixaMontar(); return; }
+    if (faixaEditar) {
+      var k = b.getAttribute('data-k'); if (!k) return;
+      var mv = e.target.closest('[data-mv]');
+      if (mv) { var l = ordemAtual(), i = l.indexOf(k), j = i + (+mv.getAttribute('data-mv')); if (j < 0 || j >= l.length) return; l.splice(i, 1); l.splice(j, 0, k); var bs = {}; [].forEach.call(vChips.querySelectorAll('.vchip[data-k]'), function (x) { bs[x.getAttribute('data-k')] = x; }); var ref = vChips.querySelector('.ed-mais'); l.forEach(function (kk) { vChips.insertBefore(bs[kk], ref); }); salvaOrdemDaTela(); faixaMontar(); return; }
+      if (e.target.closest('[data-tira]')) { salvaOrdemDaTela(); var oc = lerOcultas(); if (oc.indexOf(k) < 0) oc.push(k); gravaOcultas(oc); faixaMontar(); return; }
+      return; /* arrumando: tocar no botão não abre nada */
+    }
     if (b.hasAttribute('data-go')) { var k = b.getAttribute('data-go'); fechar(); if (window.__painel) window.__painel.ir(k); return; }
     irLink(b.getAttribute('data-h'), b.getAttribute('data-n'));
   });
@@ -3560,10 +3615,11 @@ var FERRAMENTAS = [
     var oc = lerOcultas(), box = document.getElementById('vm-botoes'), o = '';
     areasDaFaixa().forEach(function (x) {
       var on = oc.indexOf(x.k) < 0;
-      o += '<div class="vm-it"><i class="' + hx(x.ic) + '" style="color:var(' + x.c + ')"></i><span><b>' + hx(x.n) + '</b> · área</span><button type="button" class="vm-tg' + (on ? ' on' : '') + '" data-ta="' + hx(x.k) + '">' + (on ? 'Na faixa' : 'Só no menu') + '</button></div>';
+      o += '<div class="vm-it"><i class="' + hx(x.ic) + '" style="color:var(' + x.c + ')"></i><span><b>' + hx(x.n) + '</b> · área</span><button type="button" class="vm-tg' + (on ? ' on' : '') + '" data-ta="' + hx(x.k) + '">' + (on ? 'Na faixa' : 'Escondido — tocar p/ pôr') + '</button></div>';
     });
     lerFaixa().forEach(function (x, i) {
-      o += '<div class="vm-it"><i class="ti ' + hx(x.i || 'ti-star') + '" style="color:var(' + hx(x.c || '--brand') + ')"></i><span><b>' + hx(x.n) + '</b></span><button type="button" class="vm-tg on" data-tp="' + i + '" title="Tirar da faixa (continua no menu)">Na faixa</button></div>';
+      var onf = oc.indexOf('fx:' + x.h) < 0 && oc.indexOf(x.h) < 0;
+      o += '<div class="vm-it"><i class="ti ' + hx(x.i || 'ti-star') + '" style="color:var(' + hx(x.c || '--brand') + ')"></i><span><b>' + hx(x.n) + '</b></span><button type="button" class="vm-tg' + (onf ? ' on' : '') + '" data-ta="' + hx('fx:' + x.h) + '" title="Mostrar ou esconder na barra (não apaga)">' + (onf ? 'Na faixa' : 'Escondido') + '</button></div>';
     });
     box.innerHTML = o;
   }
@@ -3586,7 +3642,7 @@ var FERRAMENTAS = [
   });
   document.getElementById('vm-botoes').addEventListener('click', function (e) {
     var b = e.target.closest('.vm-tg'); if (!b) return;
-    if (b.hasAttribute('data-ta')) { var k = b.getAttribute('data-ta'), oc = lerOcultas(), j = oc.indexOf(k); if (j > -1) oc.splice(j, 1); else oc.push(k); gravaOcultas(oc); }
+    if (b.hasAttribute('data-ta')) { var k = b.getAttribute('data-ta'), oc = lerOcultas(), j = oc.indexOf(k), k2 = k.indexOf('fx:') === 0 ? k.slice(3) : null, j2 = k2 ? oc.indexOf(k2) : -1; if (j > -1 || j2 > -1) { if (j > -1) oc.splice(j, 1); j2 = k2 ? oc.indexOf(k2) : -1; if (j2 > -1) oc.splice(j2, 1); } else oc.push(k); gravaOcultas(oc); }
     else { var l = lerFaixa(); l.splice(+b.getAttribute('data-tp'), 1); gravaFaixa(l); }
     mBotoes(); mLista(); faixaMontar();
   });
@@ -3790,6 +3846,25 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 @media print{#fc-sair{display:none!important}}
 /* (10/12/2026, v78) no computador as abas de cima quebram em 2 linhas: nenhuma fica cortada (ex.: Pastor) */
 @media(min-width:900px){#visor-chips{flex-wrap:wrap;overflow:visible}}
+/* (v110) abas RAIZ (Pastor, Pessoal, Corretor) + arrumar a barra */
+#visor-chips .vchip.raiz{position:relative;min-height:46px;padding:0 18px 0 14px;font:800 15px 'Sora','DM Sans',sans-serif;letter-spacing:.2px;color:#fff;background:linear-gradient(145deg,var(--c,var(--brand)),color-mix(in srgb,var(--c,var(--brand)) 62%,#000));border:2px solid var(--gold);box-shadow:0 6px 16px -8px var(--c,var(--brand)),inset 0 1px 0 rgba(255,255,255,.25);text-transform:uppercase}
+#visor-chips .vchip.raiz i{color:#fff;font-size:20px}
+#visor-chips .vchip.raiz:hover{filter:brightness(1.08);border-color:var(--gold);background:linear-gradient(145deg,var(--c,var(--brand)),color-mix(in srgb,var(--c,var(--brand)) 62%,#000))}
+#visor-chips .vchip.raiz.on{outline:3px solid var(--gold);outline-offset:2px;color:#fff}
+#visor-chips .vchip.raiz .raiz-mae{position:absolute;top:-8px;right:-6px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#1b1b1b;font-size:12px;line-height:1;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.dock [data-go="pastor"],.dock [data-go="pessoal"],.dock [data-go="corretor"]{font-weight:800;outline:2px solid var(--gold);outline-offset:-2px}
+#visor-chips.editando{flex-wrap:wrap;overflow:visible;background:color-mix(in srgb,var(--gold) 10%,transparent);border:2px dashed var(--gold);border-radius:14px;padding:8px}
+#visor-chips .vchip-dica{flex:0 0 100%;font:600 15px/1.35 'DM Sans',sans-serif;color:var(--tx);padding:2px 4px 6px}
+#visor-chips.editando .vchip[data-k]{cursor:grab}
+#visor-chips.editando .vchip.arrastando{opacity:.45;outline:2px dashed var(--gold)}
+.vc-ed{display:inline-flex;gap:4px;margin-left:6px}
+.vc-mv,.vc-x{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;font-size:14px;font-weight:800;background:rgba(0,0,0,.12);color:inherit;cursor:pointer}
+.vc-x{background:#dc2626;color:#fff;font-size:15px}
+.vc-mv:hover{background:rgba(0,0,0,.25)}.vc-x:hover{background:#b91c1c}
+#visor-chips .vchip.ed-mais{background:#047857;border-color:#047857;color:#fff;font-weight:800;min-height:44px}#visor-chips .vchip.ed-mais i{color:#fff}
+#visor-chips .vchip.ed-ok{background:#2563eb;border-color:#2563eb;color:#fff;font-weight:800;min-height:44px;font-size:15px}#visor-chips .vchip.ed-ok i{color:#fff}
+#visor-chips .vchip.ed-zera{min-height:44px}
+
 </style>
 <button type="button" id="fc-sair" data-sair="1" aria-label="Sair do painel" title="Sair do painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9"/><path d="M6.6 6.6a8 8 0 1 0 10.8 0"/></svg><span>Sair</span></button>
 <script src="busca-indice.js?v=74"></script>
