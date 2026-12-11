@@ -173,7 +173,7 @@
         + '<div style="flex:1;min-width:0"><b>' + esc(x.data || '') + '</b> \u00b7 ' + esc(x.cat || '') + '<br><span style="font-size:13px">' + esc(x.nome || x.forn || x.hist || '') + '</span>'
         + '<br><b style="color:' + (x.tipo === 'entrada' ? '#15803d' : '#b91c1c') + '">R$ ' + valorBR(x.valor) + '</b></div>'
         + (x.feito
-          ? '<button data-desfaz="' + esc(x.id) + '" style="border:0;background:#e5e7eb;border-radius:8px;padding:8px;font-size:13px;cursor:pointer">\u2714 feito</button>'
+          ? '<button data-desfaz="' + esc(x.id) + '" style="border:0;background:#f59e0b;color:#111;border-radius:8px;padding:8px 10px;font-size:13px;font-weight:bold;cursor:pointer">\u21ba Preencher<br>de novo</button>'
           : '<button data-id="' + esc(x.id) + '" style="border:0;background:#1d4ed8;color:#fff;border-radius:8px;padding:10px 12px;font-size:15px;font-weight:bold;cursor:pointer">Preencher</button>')
         + '</div>';
     }
@@ -192,7 +192,7 @@
     D.getElementById('church-colar-fc').onclick = colar;
     [].forEach.call(box.querySelectorAll('button[data-id]'), function (b) { b.onclick = function () { preencher(b.getAttribute('data-id')); }; });
     [].forEach.call(box.querySelectorAll('button[data-desfaz]'), function (b) {
-      b.onclick = function () { var f = lerFila(); f.forEach(function (x) { if (String(x.id) === b.getAttribute('data-desfaz')) x.feito = 0; }); gravarFila(f); render(); };
+      b.onclick = function () { preencher(b.getAttribute('data-desfaz')); };
     });
   }
 
