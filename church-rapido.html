@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  ⛪ Church Rápido — Central FCosta (v92: importar PDF do comprovante)
+  ⛪ Church Rápido — Central FCosta (v96: PDF do comprovante vai junto para o Anexo do Church)
   Anotar rápido as ENTRADAS e SAÍDAS que vão para o Church Software (separado do
   Financeiro OBPC, que é só dos Pix da conta da igreja sede).
   Depois "Copiar para o Church" e, no Church, o favorito "⛪ Preencher Church"
@@ -168,7 +168,7 @@ function render(){
   document.getElementById('t-e').textContent=fmt(te);document.getElementById('t-s').textContent=fmt(ts);
   document.getElementById('lista').innerHTML=l.length?l.map(function(x){
     var e=x.tipo==='entrada';
-    return '<div class="it"><div class="t"><b>Dia '+x.dia+'</b> · '+(e?'💚 ':'🧾 ')+esc(x.cat)+'<br><small>'+esc(x.nome||(e?'Oferta do culto':''))+(x.forma?' · '+esc(x.forma):'')+'</small></div><b class="v" style="color:'+(e?'#15803d':'#b91c1c')+'">'+fmt(x.valor)+'</b><button class="del" onclick="apagar('+x.id+')">🗑</button></div>';
+    return '<div class="it"><div class="t"><b>Dia '+x.dia+'</b> · '+(e?'💚 ':'🧾 ')+esc(x.cat)+'<br><small>'+esc(x.nome||(e?'Oferta do culto':''))+(x.forma?' · '+esc(x.forma):'')+(x.pdf?' · 📎':'')+'</small></div><b class="v" style="color:'+(e?'#15803d':'#b91c1c')+'">'+fmt(x.valor)+'</b><button class="del" onclick="apagar('+x.id+')">🗑</button></div>';
   }).join(''):'<div style="padding:14px;color:#64748b">Nada anotado neste mês.</div>';
 }
 
@@ -191,12 +191,21 @@ window.lancarFixas=function(){
   save();render();fechar('ov-fixas');toast('✅ '+n+' saídas fixas anotadas!');
 };
 
+
+// ---------- comprovantes guardados (IndexedDB, só neste aparelho) (v96) ----------
+function idb(){return new Promise(function(ok,no){var r=indexedDB.open('church_rapido_pdf',1);r.onupgradeneeded=function(){r.result.createObjectStore('pdf');};r.onsuccess=function(){ok(r.result);};r.onerror=function(){no(r.error);};});}
+function pdfGuardar(id,obj){return idb().then(function(db){return new Promise(function(ok){var t=db.transaction('pdf','readwrite');t.objectStore('pdf').put(obj,String(id));t.oncomplete=function(){ok();};t.onerror=function(){ok();};});});}
+function pdfLer(id){return idb().then(function(db){return new Promise(function(ok){var q=db.transaction('pdf').objectStore('pdf').get(String(id));q.onsuccess=function(){ok(q.result||null);};q.onerror=function(){ok(null);};});}).catch(function(){return null;});}
+function b64De(file){return new Promise(function(ok){var fr=new FileReader();fr.onload=function(){ok(String(fr.result).split(',')[1]||'');};fr.readAsDataURL(file);});}
+var _pdfs={};
 function paraChurch(){
   var a=document.getElementById('sel-a').value,m=document.getElementById('sel-m').value,k=chave();
   return lista().map(function(x){
     var d=('0'+x.dia).slice(-2)+'/'+m+'/'+a;
     if(x.tipo==='entrada')return {id:k+'-'+x.id,tipo:'entrada',data:d,nome:x.nome,cat:x.cat==='Oferta especial'?'Oferta Especial':x.cat,valor:x.valor,hist:x.hist||x.cat,ref:m+'/'+a,culto:x.culto||'',formaTxt:x.forma};
-    return {id:k+'-'+x.id,tipo:'saida',data:d,cat:x.cat,forn:x.nome,valor:x.valor,hist:x.hist||x.cat,formaTxt:x.forma};
+    var o={id:k+'-'+x.id,tipo:'saida',data:d,cat:x.cat,forn:x.nome,valor:x.valor,hist:x.hist||x.cat,formaTxt:x.forma};
+    if(x.pdf&&_pdfs[x.id])o.pdf=_pdfs[x.id];
+    return o;
   });
 }
 window.abrirChurch=function(){
@@ -206,6 +215,11 @@ window.abrirChurch=function(){
   var src='https://serfico21-arch.github.io/central_fcosta/church-preencher.js';
   document.getElementById('bm').setAttribute('href',"javascript:(function(){var s=document.createElement('script');s.charset='utf-8';s.src='"+src+"?t='+Date.now();document.body.appendChild(s);})();");
   document.getElementById('ov-church').style.display='flex';
+  // já deixa os comprovantes prontos para copiar junto
+  var cp=lista().filter(function(x){return x.pdf;}),btn=document.querySelector('#ov-church .btn.verde');
+  if(cp.length){btn.disabled=true;btn.textContent='⏳ Preparando comprovantes...';
+    Promise.all(cp.map(function(x){return pdfLer(x.id).then(function(o){if(o)_pdfs[x.id]=o;});})).then(function(){btn.disabled=false;btn.textContent='📋 1. Copiar a lista';
+      var np=cp.filter(function(x){return _pdfs[x.id];}).length;document.getElementById('ch-resumo').innerHTML+='<br>📎 '+np+' comprovante(s) vão junto';});}
 };
 window.copiar=function(){
   var l=paraChurch();if(!l.length){toast('⚠️ Nada anotado neste mês.');return;}
@@ -258,9 +272,11 @@ window.importarPDF=async function(inp){
       if(!r.valor){msgs.push('⚠️ '+esc(files[i].name)+': não achei o valor.');continue;}
       if(r.boleto){msgs.push('ℹ️ '+esc(files[i].name)+': é o boleto, não o comprovante. Pulei.');continue;}
       if(r.mes&&r.ano){document.getElementById('sel-m').value=r.mes;document.getElementById('sel-a').value=r.ano;}
-      var dup=lista().some(function(x){return x.tipo==='saida'&&Math.abs(x.valor-r.valor)<0.005&&x.cat===r.cat;});
-      if(dup){msgs.push('ℹ️ '+esc(r.cat)+' '+fmt(r.valor)+': já estava anotado.');continue;}
-      lista().push({id:base+i,tipo:'saida',dia:r.dia||new Date().getDate(),valor:r.valor,cat:r.cat,forma:r.forma,nome:r.forn,hist:r.cat==='Outros'?(r.nome||files[i].name.replace(/\.pdf$/i,'')):r.cat});
+            var pdfObj={nome:files[i].name,b64:await b64De(files[i])};
+      var ja=lista().filter(function(x){return x.tipo==='saida'&&Math.abs(x.valor-r.valor)<0.005&&x.cat===r.cat;})[0];
+      if(ja){await pdfGuardar(ja.id,pdfObj);ja.pdf=files[i].name;msgs.push('📎 '+esc(r.cat)+' '+fmt(r.valor)+': já estava anotado, guardei o comprovante.');continue;}
+      var nid=base+i;await pdfGuardar(nid,pdfObj);
+      lista().push({id:nid,tipo:'saida',dia:r.dia||new Date().getDate(),valor:r.valor,cat:r.cat,forma:r.forma,nome:r.forn,hist:r.cat==='Outros'?(r.nome||files[i].name.replace(/\.pdf$/i,'')):r.cat,pdf:files[i].name});
       n++;msgs.push('✅ Dia '+(r.dia||'?')+' · '+esc(r.cat)+' · '+esc(r.forn)+' · <b>'+fmt(r.valor)+'</b>');
     }catch(e){msgs.push('⚠️ '+esc(files[i].name)+': não consegui ler.');}
   }
