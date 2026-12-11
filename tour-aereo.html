@@ -161,7 +161,7 @@ a.btn{display:block;text-align:center;text-decoration:none;background:#25D366;co
         <div class="line"><select id="aiRot" style="flex:1"></select><button id="aiFill">Aplicar</button></div>
         <label>Texto da narração (você pode editar)</label>
         <textarea id="aiTxt" rows="5" maxlength="1500" placeholder="Escolha um roteiro pronto ou escreva aqui."></textarea>
-        <div class="line" style="margin-top:8px"><button id="aiIA">✨ Escrever roteiro com IA</button><button id="aiAmo">🎙 Ouvir amostra da voz</button></div>
+        <div class="line" style="margin-top:8px"><button id="aiVer" style="flex-basis:100%;background:#1d3a5c;border:2px solid #3B9BD6">👀 Narração olhando as fotos (a IA vê as fotos e a fachada)</button><button id="aiIA">✨ Escrever roteiro com IA</button><button id="aiAmo">🎙 Ouvir amostra da voz</button></div>
         <label>Trilha de fundo <span class="h">(24 estilos, música gerada pelo Lyria; cada vez sai uma diferente)</span></label><select id="aiMus"></select>
         <button id="aiMyB" style="width:100%;margin-top:8px;background:#1d3a5c;border:2px solid #3B9BD6">🎵 Usar minha música (MP3 do celular ou do PC)</button><input type="file" id="aiFile" accept="audio/*" style="display:none"><p class="h" id="aiMyN" style="margin:4px 0 0"></p>
         <label>Volume da voz: <b id="vvV"></b>%</label><input type="range" id="aiVv" min="20" max="150">
@@ -668,6 +668,24 @@ $('#aiFill').onclick=()=>{$('#aiTxt').value=roteiro(+$('#aiRot').value);Ls('txt'
 $('#aiAll').onclick=()=>run(async()=>{await gerarN();await gerarM()});
 $('#aiGN').onclick=()=>run(gerarN);$('#aiGM').onclick=()=>run(gerarM);
 $('#aiAmo').onclick=()=>run(async()=>{msg('Gerando amostra…');playBuf(await tts('Olá! Eu sou a voz que vai apresentar o seu imóvel com muito entusiasmo.',voz(),estilo()));msg('Tocando a amostra da voz '+voz()+'.')});
+/* v120: roteiro feito pela IA OLHANDO as fotos e a fachada + endereço e detalhes */
+function fotoB64(src,lado){try{const w=src.naturalWidth||src.width,h=src.naturalHeight||src.height,k=Math.min(1,lado/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(src,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.75).split(',')[1]}catch(e){return null}}
+$('#aiVer').onclick=()=>run(async()=>{
+  const ims=[];if(SV.im){const b=fotoB64(SV.im,640);if(b)ims.push(b)}
+  const n=FOTOS.length,passo=Math.max(1,Math.ceil(n/10));for(let i=0;i<n&&ims.length<11;i+=passo){const b=fotoB64(FOTOS[i].cv,640);if(b)ims.push(b)}
+  if(!ims.length)throw new Error('Coloque as fotos (passo 4) ou busque a fachada primeiro. A IA precisa ver o imóvel.');
+  msg('A IA está olhando '+ims.length+' foto(s) e escrevendo…');
+  const seg=Math.max(15,Math.round(total()-2)),pal=Math.round(seg*2.3),leg=FOTOS.map(f=>f.leg).filter(Boolean).join(', ');
+  const p='Você é locutor de vídeos de imóveis. Olhe as fotos deste imóvel (a primeira pode ser a fachada pela rua) e escreva a narração em português do Brasil para um vídeo de '+seg+' segundos (cerca de '+pal+' palavras, NUNCA mais que isso). Tom: '+estilo()+'. '+
+    'Fale do que realmente aparece nas fotos (ambientes, acabamento, luz, quintal, cozinha etc.) de forma envolvente. Não invente nada que não aparece nem que não foi informado. Não fale preço. '+
+    'Dados informados: tipo '+(val('tipo')||'imóvel')+'; bairro/região '+([val('bairro'),val('regiao')].filter(Boolean).join(' · ')||'não informado')+'; endereço '+(val('end')||'não informado')+'; área '+(areaTxt()||'não informada')+'; '+(detalhes().join(', ')||'')+(leg?'; legendas das fotos: '+leg:'')+'. '+
+    'Termine chamando para o WhatsApp '+ZAP+' do corretor Sérgio Costa. Responda só com o texto da narração, sem título, sem aspas e sem marcações.';
+  const parts=[{text:p}].concat(ims.map(d=>({inline_data:{mime_type:'image/jpeg',data:d}})));
+  let tx='',err='';for(const m of ['gemini-flash-latest','gemini-3.6-flash','gemini-3.5-flash']){
+    try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key()},body:JSON.stringify({contents:[{parts}]})});
+      const j=await r.json();tx=j.candidates&&j.candidates[0]&&j.candidates[0].content&&(j.candidates[0].content.parts||[]).filter(x=>!x.thought).map(x=>x.text||'').join('').trim();if(tx)break;err=(j.error&&j.error.message)||'resposta vazia'}catch(e){err='sem conexão'}}
+  if(!tx)throw new Error('Não consegui escrever: '+String(err).slice(0,140));
+  tx=tx.replace(/^["“]|["”]$/g,'').replace(/\*\*/g,'');$('#aiTxt').value=tx;Ls('txt',tx);msg('✅ Narração escrita olhando as fotos. Leia, mude se quiser, e toque em "Só narração" ou "Gerar narração + música".')});
 $('#aiIA').onclick=()=>run(async()=>{msg('Escrevendo o roteiro…');const T=S.T;
   const p='Escreva um roteiro de narração em português do Brasil, de 25 a 35 segundos (80 a 100 palavras), para o vídeo de um corretor de imóveis. Tom: '+estilo()+'. Imóvel: '+(T.title||'não informado')+'. Dados: '+(T.facts||'não informados')+'. Telefone: '+(T.zapN||'não informado')+'. Seja envolvente e convincente, abra com um gancho forte e termine com chamada para ação. Não invente características que não foram informadas. Não fale preço, valor nem endereço. Devolva somente o texto falado, sem títulos, emojis ou asteriscos.';
   const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key()},body:JSON.stringify({contents:[{parts:[{text:p}]}]})});
