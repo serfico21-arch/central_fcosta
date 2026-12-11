@@ -238,7 +238,7 @@ async function gravar(){if(voando)return;
   const tr=st.getVideoTracks()[0];
   try{if(window.CropTarget&&tr.cropTo){$('#palco').scrollIntoView({block:'center'});await tr.cropTo(await CropTarget.fromElement($('#palco')))}}catch(e){}
   const mt=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'';
-  const mr=new MediaRecorder(st,Object.assign(mt?{mimeType:mt}:{},{videoBitsPerSecond:8000000})),ped=[];
+  const mr=new MediaRecorder(st,Object.assign(mt?{mimeType:mt}:{},{videoBitsPerSecond:Math.round(Math.max(300e3,Math.min(2.5e6,8.5e6*8/((+val('vel')||1)*36+4))))} /* v124: até 10 MB */)),ped=[];
   mr.ondataavailable=e=>{if(e.data.size)ped.push(e.data)};
   const pronto=new Promise(r=>mr.onstop=r);tr.onended=()=>{parar=true;try{mr.stop()}catch(e){}};
   voando=true;parar=false;$('#bVer').disabled=$('#bRec').disabled=true;$('#res').style.display='none';

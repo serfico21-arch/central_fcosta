@@ -554,7 +554,7 @@ async function prontoFontes(){try{await Promise.all([document.fonts.load('600 50
 
 /* ---------- gerar o vídeo ---------- */
 let ultimo=null;
-async function gravar(fator){
+async function gravar(fator,vez){vez=vez||0; /* v124: o vídeo NUNCA passa de 10 MB (alvo 9 MB; se passar, grava de novo menor) */
   if(!cv.captureStream||!window.MediaRecorder)return smsg('Este navegador não grava vídeo. Abra no Google Chrome.');
   if(P.lat==null&&!FOTOS.length&&!VIDok)return smsg('Marque o imóvel no mapa e coloque as fotos primeiro.');
   if(playing)parar();$('#bRec').disabled=true;$('#res').style.display='none';
@@ -564,13 +564,13 @@ async function gravar(fator){
   const C=window.AudioContext||window.webkitAudioContext,ac=new C(),dst=ac.createMediaStreamDestination();await ac.resume();
   const stream=cv.captureStream(30);dst.stream.getAudioTracks().forEach(tr=>stream.addTrack(tr));
   const mt=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'';
-  const vb=Math.round(Math.max(600e3,Math.min(4e6,(8.8e6*8/(T+1)-128e3)*(fator||1))));
-  const mr=new MediaRecorder(stream,Object.assign(mt?{mimeType:mt}:{},{videoBitsPerSecond:vb,audioBitsPerSecond:128000})),pedacos=[];
+  const vb=Math.round(Math.max(200e3,Math.min(4e6,(9e6*8/(T+1)-96e3)*(fator||1))));
+  const mr=new MediaRecorder(stream,Object.assign(mt?{mimeType:mt}:{},{videoBitsPerSecond:vb,audioBitsPerSecond:96000})),pedacos=[];
   mr.ondataavailable=e=>{if(e.data&&e.data.size)pedacos.push(e.data)};
   mr.onstop=async()=>{recording=false;somParar();ac.close();$('#bStop').style.display='none';$('#bRec').disabled=false;$('#bar').style.width='0';
     if(cancel){cancel=false;smsg('Parado.');return}
     const tipo=(mr.mimeType||mt||'video/webm').split(';')[0],bl=new Blob(pedacos,{type:tipo});
-    if(bl.size>10e6&&(fator||1)>.5){smsg('Ficou com '+(bl.size/1e6).toFixed(1)+' MB. Gerando de novo menor…');return gravar((fator||1)*.75)}
+    if(bl.size>9.5e6&&vez<5){smsg('Ficou com '+(bl.size/1e6).toFixed(1)+' MB (passa de 10 MB). Gerando de novo menor… (tentativa '+(vez+2)+')');return gravar((fator||1)*Math.min(.85,8.4e6/bl.size),vez+1)}
     mostrar(bl,tipo)};
   recording=true;cancel=false;tcur=0;$('#bStop').style.display='';smsg('Gerando o vídeo… mantenha esta tela aberta ('+Math.round(T)+' s).');
   mr.start(500);await somIniciar(ac,dst,0);iniciarLaco(0,()=>setTimeout(()=>mr.state!=='inactive'&&mr.stop(),300))}
