@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<script src="isolar.js"></script><script src="config.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meus dados — Central do Corretor</title>
+<link rel="icon" href="favicon-32.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="central.css">
+</head>
+<body>
+<main class="pag">
+  <a class="voltar" href="index.html"><i class="ti ti-arrow-left"></i> Voltar à Central</a>
+  <h1>Meus dados</h1>
+  <p class="sub">Preencha uma vez. Seu nome, CRECI, WhatsApp, logo e assinatura passam a aparecer sozinhos em todas as ferramentas, contratos, recibos e PDFs.</p>
+
+  <form id="f" class="cartao" autocomplete="on">
+    <div class="duas">
+      <label>Nome do dia a dia<input name="nome" placeholder="Ex.: Ana Souza"></label>
+      <label>Nome completo (contratos)<input name="nomeCompleto" placeholder="Ex.: Ana Maria de Souza"></label>
+    </div>
+    <div class="duas">
+      <label>Imobiliária ou marca<input name="marca" placeholder="Ex.: Souza Imóveis"></label>
+      <label>CRECI<input name="creci" placeholder="Ex.: CRECI-SP 123456-F"></label>
+    </div>
+    <div class="duas">
+      <label>CNAI (se tiver)<input name="cnai" inputmode="numeric" placeholder="Ex.: 12345"></label>
+      <label>WhatsApp<input name="whatsapp" inputmode="tel" placeholder="Ex.: (11) 91234-5678"></label>
+    </div>
+    <div class="duas">
+      <label>E-mail<input name="email" type="email" placeholder="Ex.: contato@souzaimoveis.com.br"></label>
+      <label>Site<input name="site" placeholder="Ex.: souzaimoveis.com.br"></label>
+    </div>
+    <label>Endereço do escritório<input name="endereco" placeholder="Ex.: Rua das Flores, 100 - Centro - Cidade/UF"></label>
+
+    <div class="duas imgs">
+      <div class="campo-img">
+        <span>Sua logo</span>
+        <img id="vLogo" src="logo-padrao.png" alt="Logo">
+        <label class="btn sec"><i class="ti ti-upload"></i> Escolher imagem<input type="file" accept="image/*" id="fLogo" hidden></label>
+        <button type="button" class="link" data-tira="logo">Voltar ao padrão</button>
+      </div>
+      <div class="campo-img">
+        <span>Sua assinatura (fundo branco ou transparente)</span>
+        <img id="vAss" src="assinatura-vazia.png" alt="Assinatura" class="ass">
+        <label class="btn sec"><i class="ti ti-upload"></i> Escolher imagem<input type="file" accept="image/*" id="fAss" hidden></label>
+        <button type="button" class="link" data-tira="assinatura">Tirar assinatura</button>
+      </div>
+    </div>
+
+    <button class="btn" type="submit"><i class="ti ti-device-floppy"></i> Salvar meus dados</button>
+    <p id="ok" class="ok" hidden><i class="ti ti-circle-check"></i> Salvo! Abra qualquer ferramenta para ver seus dados.</p>
+  </form>
+
+  <div class="cartao">
+    <h2>Cópia dos meus dados</h2>
+    <p class="sub">Use para levar seus dados para outro aparelho ou guardar uma cópia.</p>
+    <div class="linha">
+      <button class="btn sec" id="exp" type="button"><i class="ti ti-download"></i> Baixar cópia</button>
+      <label class="btn sec"><i class="ti ti-upload"></i> Trazer cópia<input type="file" accept=".json" id="imp" hidden></label>
+    </div>
+  </div>
+</main>
+<script>
+(function () {
+  var K = 'cc_meus_dados', f = document.getElementById('f');
+  var D = {}; try { D = JSON.parse(localStorage.getItem(K)) || {}; } catch (e) {}
+  var base = (window.CC_CONFIG && CC_CONFIG.corretor) || {};
+  Array.prototype.forEach.call(f.elements, function (el) { if (el.name) el.value = D[el.name] || base[el.name] || ''; });
+  function mostra() {
+    document.getElementById('vLogo').src = D.logo || 'logo-padrao.png';
+    document.getElementById('vAss').src = D.assinatura || 'assinatura-vazia.png';
+  }
+  mostra();
+  function reduz(arq, max, cb) {
+    var r = new FileReader();
+    r.onload = function () {
+      var im = new Image();
+      im.onload = function () {
+        var s = Math.min(1, max / Math.max(im.width, im.height));
+        var c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        cb(c.toDataURL('image/png'));
+      };
+      im.src = r.result;
+    };
+    r.readAsDataURL(arq);
+  }
+  document.getElementById('fLogo').onchange = function () { if (this.files[0]) reduz(this.files[0], 600, function (u) { D.logo = u; mostra(); }); };
+  document.getElementById('fAss').onchange = function () { if (this.files[0]) reduz(this.files[0], 700, function (u) { D.assinatura = u; mostra(); }); };
+  document.querySelectorAll('[data-tira]').forEach(function (b) { b.onclick = function () { delete D[b.dataset.tira]; mostra(); }; });
+  function grava() {
+    try { localStorage.setItem(K, JSON.stringify(D)); return true; }
+    catch (e) { alert('Não coube no navegador. Use imagens menores de logo e assinatura.'); return false; }
+  }
+  f.onsubmit = function (e) {
+    e.preventDefault();
+    Array.prototype.forEach.call(f.elements, function (el) { if (el.name) D[el.name] = el.value.trim(); });
+    if (grava()) { var ok = document.getElementById('ok'); ok.hidden = false; setTimeout(function () { ok.hidden = true; }, 5000); }
+  };
+  document.getElementById('exp').onclick = function () {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(D, null, 2)], { type: 'application/json' }));
+    a.download = 'meus-dados-central-do-corretor.json'; a.click();
+  };
+  document.getElementById('imp').onchange = function () {
+    var arq = this.files[0]; if (!arq) return;
+    arq.text().then(function (t) {
+      try { D = JSON.parse(t) || {}; } catch (e) { alert('Arquivo inválido.'); return; }
+      Array.prototype.forEach.call(f.elements, function (el) { if (el.name) el.value = D[el.name] || ''; });
+      mostra(); if (grava()) alert('Dados trazidos e salvos.');
+    });
+  };
+})();
+</script>
+</body>
+</html>
