@@ -25,15 +25,20 @@
 .cal iframe{display:block;width:100%;height:72vh;min-height:520px;border:0}
 .ajuda{background:#fff;border-radius:16px;padding:14px 16px;margin-top:14px;box-shadow:0 4px 16px rgba(0,0,0,.06)}
 .ajuda h2{font-size:19px;margin:0 0 8px}.ajuda li{margin:6px 0}
+#novo{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:flex-start;justify-content:center;padding:18px;z-index:50;overflow:auto}
+#novo.on{display:flex}#novo form{background:#fff;border-radius:18px;width:100%;max-width:440px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+#novo .cab{color:#fff;padding:16px 18px;font-size:22px;font-weight:800}#novo .corpo{padding:16px 18px}
+#novo label{display:block;font-weight:700;margin:10px 0 4px}#novo input{width:100%;font-size:19px;padding:12px;border:1.5px solid #cbd5e1;border-radius:12px}
+#novo .lin{display:flex;gap:10px}#novo .lin>div{flex:1}#novo .ok{width:100%;margin-top:16px;justify-content:center}#novo .x{width:100%;margin-top:8px;justify-content:center}
 </style>
 </head>
 <body>
 <div class="top"><h1>🗓️ Agenda FCosta</h1><p>Seus compromissos ficam no Google Agenda. Você vê e muda aqui, e o Claude também agenda e muda pelo chat.</p></div>
 <div class="wrap">
   <div class="bts">
-    <a class="bt v" style="background:#2563EB" href="https://calendar.google.com/calendar/r/eventedit?text=%F0%9F%8F%A0%20Corretor%3A%20" target="_blank" rel="noopener">➕ 🏠 Corretor</a>
-    <a class="bt v" href="https://calendar.google.com/calendar/r/eventedit?text=%F0%9F%91%A4%20Pessoal%3A%20" target="_blank" rel="noopener">➕ 👤 Pessoal</a>
-    <a class="bt v" style="background:#7C3AED" href="https://calendar.google.com/calendar/r/eventedit?text=%E2%9B%AA%20Pastor%3A%20" target="_blank" rel="noopener">➕ ⛪ Pastor</a>
+    <button type="button" class="bt" style="background:#2563EB" data-cat="0">➕ 🏠 Corretor</button>
+    <button type="button" class="bt v" data-cat="1">➕ 👤 Pessoal</button>
+    <button type="button" class="bt" style="background:#7C3AED" data-cat="2">➕ ⛪ Pastor</button>
     <a class="bt" href="https://calendar.google.com/calendar/r/agenda" target="_blank" rel="noopener">✏️ Ver e mudar no Google Agenda</a>
     <a class="bt c" href="index.html">← Voltar à Central</a>
   </div>
@@ -50,6 +55,14 @@
     </ol>
   </div>
 </div>
+<div id="novo"><form autocomplete="off">
+  <div class="cab" id="n-cab"></div>
+  <div class="corpo">
+    <label for="n-oq">O que é?</label><input id="n-oq" placeholder="Ex.: visita apartamento Jd. São Fernando" required>
+    <div class="lin"><div><label for="n-dia">Dia</label><input id="n-dia" type="date" required></div><div><label for="n-hora">Hora</label><input id="n-hora" type="time" value="09:00" required></div></div>
+    <button class="bt ok" type="submit">✅ Salvar no Google Agenda</button>
+    <button class="bt c x" type="button" id="n-x">Cancelar</button>
+  </div></form></div>
 <script>
 (function(){
   var CAL='sergiofcostacorretor@gmail.com', f=document.getElementById('cal'), K='agfc_modo';
@@ -61,6 +74,32 @@
   [].forEach.call(document.querySelectorAll('.vis button'),function(b){b.onclick=function(){ver(b.getAttribute('data-m'))}});
   var m='AGENDA';try{m=localStorage.getItem(K)||'AGENDA'}catch(e){}
   ver(m);
+  /* (11/12/2026, v107) cada botão abre o compromisso JÁ com a sua categoria (Corretor, Pessoal ou Pastor).
+     No celular abre o app Google Agenda com o nome, dia e hora preenchidos; no PC abre o Google Agenda na web. */
+  var CATS=[['🏠 Corretor: ','#2563EB','🏠 Novo compromisso — Corretor'],['👤 Pessoal: ','#047857','👤 Novo compromisso — Pessoal'],['⛪ Pastor: ','#7C3AED','⛪ Novo compromisso — Pastor']];
+  var cat=0, box=document.getElementById('novo');
+  function hoje(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+  [].forEach.call(document.querySelectorAll('[data-cat]'),function(b){b.onclick=function(){
+    cat=+b.getAttribute('data-cat');
+    var c=document.getElementById('n-cab');c.textContent=CATS[cat][2];c.style.background=CATS[cat][1];
+    document.getElementById('n-oq').value='';if(!document.getElementById('n-dia').value)document.getElementById('n-dia').value=hoje();
+    box.classList.add('on');setTimeout(function(){document.getElementById('n-oq').focus()},50);
+  }});
+  document.getElementById('n-x').onclick=function(){box.classList.remove('on')};
+  function p2(n){return('0'+n).slice(-2)}
+  function gcal(d){return d.getUTCFullYear()+p2(d.getUTCMonth()+1)+p2(d.getUTCDate())+'T'+p2(d.getUTCHours())+p2(d.getUTCMinutes())+'00Z'}
+  box.querySelector('form').onsubmit=function(e){
+    e.preventDefault();
+    var titulo=CATS[cat][0]+document.getElementById('n-oq').value.trim();
+    var dia=document.getElementById('n-dia').value.split('-'),h=document.getElementById('n-hora').value.split(':');
+    var ini=new Date(+dia[0],+dia[1]-1,+dia[2],+h[0],+h[1]),fim=new Date(ini.getTime()+3600000);
+    var web='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(titulo)+'&dates='+gcal(ini)+'/'+gcal(fim)+'&ctz=America%2FSao_Paulo';
+    box.classList.remove('on');
+    if(/Android/i.test(navigator.userAgent)){
+      var w=window;try{if(window.top!==window&&window.top.__liberarSaida){w=window.top;w.__liberarSaida(true);setTimeout(function(){try{w.__liberarSaida(false)}catch(x){}},2500)}}catch(x){w=window}
+      w.location.href='intent:#Intent;action=android.intent.action.INSERT;type=vnd.android.cursor.item/event;S.title='+encodeURIComponent(titulo)+';l.beginTime='+ini.getTime()+';l.endTime='+fim.getTime()+';S.browser_fallback_url='+encodeURIComponent(web)+';end';
+    } else window.open(web,'_blank','noopener');
+  };
 
 })();
 </script>
