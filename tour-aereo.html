@@ -120,6 +120,8 @@ a.btn{display:block;text-align:center;text-decoration:none;background:#25D366;co
         <h2>3 · Fachada</h2>
         <p class="h">O editor pega a rua e a frente do imóvel e faz a câmera caminhar pela rua até o endereço. Entra logo depois da descida do satélite. Usa o Google Street View (chave do Google, começa com AIza). A chave do AI Studio (começa com AQ) não serve aqui, ela só vale para a voz e a música.</p>
         <label>Google Street View <span class="h">(usa a chave do Google do passo 1, com "Street View Static API" ativada)</span></label>
+        <label>Chave do Google para a fachada <span class="h">(já vem sozinha; se não funcionar, cole aqui a chave AIza)</span></label>
+        <input type="password" id="gkeySV" placeholder="AIza..." autocomplete="off">
         <button class="big" id="bSV" style="margin-top:8px">Buscar fachada no Google Street View</button>
         <p class="h" style="margin:6px 0 0"><a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener" style="color:var(--gold,#E0A93E)">Pegar chave do Google</a> · <a href="https://console.cloud.google.com/apis/library/street-view-image-backend.googleapis.com" target="_blank" rel="noopener" style="color:var(--gold,#E0A93E)">Ativar Street View Static API</a></p>
         <p class="h" id="svMsg"></p>
@@ -414,8 +416,8 @@ function draw(t){g.globalAlpha=1;g.fillStyle='#000';g.fillRect(0,0,W,H);
   const T=total();if(t>T-.8){g.globalAlpha=Math.min(1,(t-(T-.8))/.8);g.fillStyle='#000';g.fillRect(0,0,W,H)}g.globalAlpha=1}
 /* ---------- fachada pelo Google Street View ---------- */
 const SV={im:null,rua:null,walk:null,tok:0,pano:null,head:0,ll:null};
-const svURL2=(pano,h)=>'https://maps.googleapis.com/maps/api/streetview?size=640x640&pano='+encodeURIComponent(pano)+'&heading='+Math.round((h+360)%360)+'&fov=80&pitch=6&key='+encodeURIComponent(val('gkey'));
-const svURL=h=>'https://maps.googleapis.com/maps/api/streetview?size=640x640&pano='+encodeURIComponent(SV.pano)+'&heading='+Math.round((h+360)%360)+'&fov=80&pitch=6&key='+encodeURIComponent(val('gkey'));
+const svURL2=(pano,h)=>'https://maps.googleapis.com/maps/api/streetview?size=640x640&pano='+encodeURIComponent(pano)+'&heading='+Math.round((h+360)%360)+'&fov=80&pitch=6&key='+encodeURIComponent(SV.key||val('gkey'));
+const svURL=h=>'https://maps.googleapis.com/maps/api/streetview?size=640x640&pano='+encodeURIComponent(SV.pano)+'&heading='+Math.round((h+360)%360)+'&fov=80&pitch=6&key='+encodeURIComponent(SV.key||val('gkey'));
 {let k=(window.FCK&&FCK.chave('maps'))||LS(K+'gkey');if(k&&/^MLY/i.test(k.trim())){k='';LS(K+'gkey','')}if(k)$('#gkey').value=k;else{try{const vv=JSON.parse(localStorage.getItem('fcosta_chaves_google'))||{};if(vv.maps&&vv.maps.ok&&vv.maps.k)$('#gkey').value=vv.maps.k}catch(e){}}$('#gkey').oninput=()=>LS(K+'gkey',val('gkey'))}
 function rumo(a,b){const r=Math.PI/180,y=Math.sin((b[1]-a[1])*r)*Math.cos(b[0]*r),x=Math.cos(a[0]*r)*Math.sin(b[0]*r)-Math.sin(a[0]*r)*Math.cos(b[0]*r)*Math.cos((b[1]-a[1])*r);return(Math.atan2(y,x)/r+360)%360}
 function svFoto(){const m=$('#svMsg');m.textContent='Carregando a foto…';const im=new Image();im.crossOrigin='anonymous';
@@ -428,9 +430,9 @@ function svFoto(){const m=$('#svMsg');m.textContent='Carregando a foto…';const
 const lerpA=(a,b,t)=>(a+(((b-a+540)%360)-180)*t+360)%360;
 const distM=(a,b)=>Math.hypot((b[1]-a[1])*Math.cos(a[0]*Math.PI/180)*111320,(b[0]-a[0])*111320);
 async function svCaminho(){const my=++SV.tok,m=$('#svMsg');SV.walk=null;
-  if(!SV.pano||!SV.ll||!val('gkey'))return;
+  if(!SV.pano||!SV.ll||!(SV.key||val('gkey')))return;
   try{
-    const b0=rumo(SV.ll,[P.lat,P.lng]),off=((SV.head-b0+540)%360)-180,key=encodeURIComponent(val('gkey')),cs=Math.cos(SV.ll[0]*Math.PI/180),pts=[];
+    const b0=rumo(SV.ll,[P.lat,P.lng]),off=((SV.head-b0+540)%360)-180,key=encodeURIComponent(SV.key||val('gkey')),cs=Math.cos(SV.ll[0]*Math.PI/180),pts=[];
     [1,-1].forEach(sg=>[10,20,30,40,55].forEach(dm=>{const r=(b0+90*sg)*Math.PI/180;pts.push({sg,la:SV.ll[0]+Math.cos(r)*dm/111320,ln:SV.ll[1]+Math.sin(r)*dm/(111320*cs)})}));
     const res=await Promise.all(pts.map(p=>fetch('https://maps.googleapis.com/maps/api/streetview/metadata?source=outdoor&radius=14&location='+p.la+','+p.ln+'&key='+key).then(r=>r.json()).then(j=>j.status==='OK'?{sg:p.sg,pano:j.pano_id,ll:[j.location.lat,j.location.lng]}:null).catch(()=>null)));
     if(my!==SV.tok)return;
@@ -447,12 +449,20 @@ async function svCaminho(){const my=++SV.tok,m=$('#svMsg');SV.walk=null;
     const fr=imgs.filter(Boolean);if(!fr.length)return;
     SV.walk=fr;m.textContent='Caminhada pronta: a câmera anda pela rua até o imóvel ('+(fr.length+1)+' pontos).';upd()
   }catch(e){}}
-async function buscarSV(){const m=$('#svMsg');if(P.lat==null)return m.textContent='Primeiro ache o imóvel no mapa (passo 1).';if(!val('gkey'))return m.textContent='Cole a chave do Google Maps (AIza...) no campo do Google.';if(/^AQ\./.test(val('gkey')))return m.textContent='Essa chave (AQ...) é do AI Studio e não funciona no Street View. Use a chave do Google Cloud, que começa com AIza.';
-  m.textContent='Procurando a rua no Street View…';
-  try{const j=await (await fetch('https://maps.googleapis.com/maps/api/streetview/metadata?source=outdoor&radius=60&location='+P.lat+','+P.lng+'&key='+encodeURIComponent(val('gkey')))).json();
-    if(j.status!=='OK'){m.textContent=j.status==='ZERO_RESULTS'?'O Street View não tem foto desta rua. Use um vídeo da fachada.':'O Google recusou: '+(j.error_message||j.status)+'. Confira a chave.';return}
-    SV.pano=j.pano_id;SV.ll=[j.location.lat,j.location.lng];SV.head=rumo(SV.ll,[P.lat,P.lng]);svFoto()}catch(e){m.textContent='Sem conexão com o Google. Tente de novo.'}}
-$('#bSV').onclick=buscarSV;$('#svE').onclick=()=>{SV.head=(SV.head+340)%360;svFoto()};$('#svD').onclick=()=>{SV.head=(SV.head+20)%360;svFoto()};
+/* v116: a fachada testa todas as chaves que existem (campo da fachada, passo 1, Cofre, chave antiga) e usa a que o Street View aceitar */
+function chavesSV(){const L=[val('gkeySV'),val('gkey')];try{if(window.FCK)L.push(FCK.chave('maps'))}catch(e){}try{if(window.FCG)L.push(FCG.chave('maps'))}catch(e){}
+  L.push(LS(K+'gkeySV'),LS('_fc_chave_antiga_ta1_gkey'),LS(K+'gkey'));
+  try{const D=JSON.parse(localStorage.getItem('fcosta_chaves_google'))||{};for(const n in D)if(D[n]&&D[n].k)L.push(D[n].k)}catch(e){}
+  return [...new Set(L.map(k=>String(k||'').replace(/\s+/g,'')).filter(k=>/^AIza/.test(k)))]}
+async function buscarSV(){const m=$('#svMsg');if(P.lat==null)return m.textContent='Primeiro ache o imóvel no mapa (passo 1).';
+  const ks=chavesSV();if(!ks.length)return m.textContent=/^AQ\./.test(val('gkeySV')||val('gkey'))?'Essa chave (AQ...) é do AI Studio e não funciona no Street View. Cole a chave do Google Cloud, que começa com AIza, no campo logo acima.':'Cole a chave do Google (AIza...) no campo logo acima e toque de novo.';
+  m.textContent='Procurando a rua no Street View…';let erro='';
+  for(const k of ks){let j;try{j=await (await fetch('https://maps.googleapis.com/maps/api/streetview/metadata?source=outdoor&radius=60&location='+P.lat+','+P.lng+'&key='+encodeURIComponent(k))).json()}catch(e){erro='Sem conexão com o Google. Tente de novo.';continue}
+    if(j.status==='OK'){SV.key=k;LS(K+'gkeySV',k);if(!val('gkeySV'))$('#gkeySV').value=k;SV.pano=j.pano_id;SV.ll=[j.location.lat,j.location.lng];SV.head=rumo(SV.ll,[P.lat,P.lng]);return svFoto()}
+    if(j.status==='ZERO_RESULTS')return m.textContent='O Street View não tem foto desta rua. Use um vídeo da fachada (logo abaixo).';
+    erro=j.status+(j.error_message?' — '+j.error_message:'')}
+  m.innerHTML='⚠️ O Google não liberou a fachada com a sua chave. Precisa ligar a <b>Street View Static API</b>: toque no link "Ativar Street View Static API" aqui embaixo, depois em <b>ATIVAR</b>, e tente de novo.<br><small>('+String(erro).replace(/</g,'&lt;').slice(0,160)+')</small>'}
+$('#bSV').onclick=buscarSV;{const e=$('#gkeySV'),v=LS(K+'gkeySV');e.value=v||val('gkey');e.oninput=()=>{LS(K+'gkeySV',val('gkeySV'));SV.key=''}}$('#svE').onclick=()=>{SV.head=(SV.head+340)%360;svFoto()};$('#svD').onclick=()=>{SV.head=(SV.head+20)%360;svFoto()};
 $('#svX').onclick=()=>{SV.im=SV.rua=SV.walk=null;SV.tok++;$('#svBox').style.display='none';$('#svMsg').textContent='';upd()};
 function svQuadro(im,p,a,dir){const sw=360,sh=640,sx=140+(ease(p)-.5)*120*dir,z=1+.2*p,cw=sw/z,ch=sh/z;g.globalAlpha=a;g.drawImage(im,sx+(sw-cw)/2,(sh-ch)/2,cw,ch,0,0,W,H)}
 function walkQuadro(im,z,a){const sw=360,sh=640,cw=sw/z,ch=sh/z;g.globalAlpha=a;g.drawImage(im,140+(sw-cw)/2,(sh-ch)/2,cw,ch,0,0,W,H)}
