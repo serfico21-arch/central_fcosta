@@ -169,7 +169,8 @@
     /* (11/12/2026, v102) PRIMEIRA VEZ neste navegador: a NUVEM manda. Antes, um navegador novo
        (quase vazio) podia ter um dado "mais novo" e escrever por cima do que estava guardado na nuvem.
        Agora: tira uma foto do que tem aqui (Desfazer e cópias) e traz tudo da nuvem por cima. */
-    var primeiraVez = !lerLS('_fc_nuvem_ja');
+    // (v104) vale por CONTA: trocou de e-mail na nuvem = primeira vez de novo (a nuvem dessa conta manda)
+    var ja = lerLS('_fc_nuvem_ja'), primeiraVez = !(ja === 'antes' || ja === uid);
     if (primeiraVez) { try { window.__fcCopias && window.__fcCopias.foto('antes de entrar na nuvem'); } catch (e) {} }
     var m = lerMeta(), cks = Object.keys(nuvem).filter(function (ck) {
       var k = dec(ck), r = nuvem[ck] || {};
@@ -206,7 +207,7 @@
         if (!rn || tAqui > (rn.t || 0)) { m[kk] = tAqui; sobe[kk] = { v: lerLS(kk), t: tAqui }; }
       }
       gravarMeta(m);
-      if (primeiraVez && !erros) { try { setOrig.call(LS, '_fc_nuvem_ja', String(Date.now())); } catch (e) {} }
+      if (!erros && uid && ja !== uid) { try { setOrig.call(LS, '_fc_nuvem_ja', uid); } catch (e) {} }
       if (erros && !avisouSenha) { avisouSenha = true; status('⚠️ Senha mudou? Toque para entrar de novo'); precisaSenha = true; }
       subir(sobe).then(function (ok) { if (!ok && !erros) status('☁️ Tudo em dia'); })
         .catch(function (e) { status('⚠️ Sem nuvem agora'); console.warn('[nuvem]', e && e.message); });
