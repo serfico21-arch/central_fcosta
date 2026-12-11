@@ -139,7 +139,7 @@ a.btn{display:block;text-align:center;text-decoration:none;background:#25D366;co
       <!-- 4 -->
       <div class="card">
         <h2>4 · Fotos</h2>
-        <p class="h">Até 15 fotos. Cada foto ganha um zoom suave e uma melhora leve de luz, cor e nitidez. Legenda é opcional (ex.: Sala, Cozinha, 3 banheiros).</p>
+        <p class="h">Até 30 fotos. Cada foto ganha um zoom suave e uma melhora leve de luz, cor e nitidez. Legenda é opcional (ex.: Sala, Cozinha, 3 banheiros).</p>
         <button class="big" id="bFotos">+ Escolher fotos</button>
         <input type="file" id="fFotos" accept="image/*" multiple>
         <p class="h" id="nFotos"></p>
@@ -375,8 +375,9 @@ function addFoto(f){return new Promise(ok=>{const im=new Image();im.onload=()=>{
     t.width=Math.round(c.width*k);t.height=Math.round(c.height*k);t.getContext('2d').drawImage(c,0,0,t.width,t.height);
     FOTOS.push({cv:c,th:t.toDataURL('image/jpeg',.7),leg:''});URL.revokeObjectURL(im.src);ok()};im.onerror=()=>ok();im.src=URL.createObjectURL(f)})}
 $('#bFotos').onclick=()=>$('#fFotos').click();
-$('#fFotos').onchange=async e=>{const fs=[...e.target.files].slice(0,Math.max(0,15-FOTOS.length));e.target.value='';
-  for(let i=0;i<fs.length;i++){$('#nFotos').textContent='Melhorando foto '+(i+1)+' de '+fs.length+'…';await addFoto(fs[i])}lista();upd()};
+const MAXF=30; /* v119: antes eram 15 fotos */
+$('#fFotos').onchange=async e=>{const all=[...e.target.files],fs=all.slice(0,Math.max(0,MAXF-FOTOS.length));e.target.value='';
+  for(let i=0;i<fs.length;i++){$('#nFotos').textContent='Melhorando foto '+(i+1)+' de '+fs.length+'…';await addFoto(fs[i])}lista();upd();if(all.length>fs.length)$('#nFotos').textContent+=' (o limite é '+MAXF+' fotos; '+(all.length-fs.length)+' ficaram de fora)'};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function lista(){const L=$('#lista');L.innerHTML='';
   FOTOS.forEach((f,i)=>{const d=document.createElement('div');d.className='ft';
