@@ -105,6 +105,7 @@
       escolher(w, 'conta', CONTA_ENT[it.cat] || '', it.cat ? [it.cat] : null);
       texto(w, 'valor', valorBR(it.valor));
       texto(w, 'historico', it.hist || it.cat || 'Contribui\u00e7\u00e3o');
+      function anxE() { return anexar(w, it) ? ' \ud83d\udcce Envelope anexado.' : (it.pdf ? ' \u26a0\ufe0f N\u00e3o consegui anexar: anexe \u00e0 m\u00e3o.' : ''); }
       if (it.ref) texto(w, 'data_referente', it.ref);
       if (it.nome) {
         var ac = d.getElementById('id_ac_nomecontribuinte');
@@ -113,10 +114,10 @@
           try { if (w.jQuery && w.jQuery(ac).autocomplete) w.jQuery(ac).autocomplete('search', it.nome); } catch (e) {}
         }
         texto(w, 'nomecontribuinte', it.nome);
-        aviso('\u2705 Preenchido. Escolha o nome <b>' + esc(it.nome) + '</b> na lista que abriu, confira e clique <b>Incluir</b>.');
+        aviso('\u2705 Preenchido.' + anxE() + ' Escolha o nome <b>' + esc(it.nome) + '</b> na lista que abriu, confira e clique <b>Incluir</b>.');
       } else {
         texto(w, 'nomeoutro', 'Oferta do culto');
-        aviso('\u2705 Preenchido. Confira e clique <b>Incluir</b>.');
+        aviso('\u2705 Preenchido.' + anxE() + ' Confira e clique <b>Incluir</b>.');
       }
     }, 1500);
   }
@@ -129,7 +130,7 @@
       if (!inp) return false;
       var bin = w.atob(it.pdf.b64), n = bin.length, u8 = new w.Uint8Array(n);
       for (var i = 0; i < n; i++) u8[i] = bin.charCodeAt(i);
-      var f = new w.File([u8], it.pdf.nome || 'comprovante.pdf', { type: 'application/pdf' });
+      var f = new w.File([u8], it.pdf.nome || 'comprovante.pdf', { type: it.pdf.type || 'application/pdf' });
       var dt = new w.DataTransfer(); dt.items.add(f);
       inp.files = dt.files;
       inp.dispatchEvent(new w.Event('change', { bubbles: true }));
