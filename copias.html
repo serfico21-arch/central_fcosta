@@ -97,6 +97,35 @@ pre{white-space:pre-wrap;word-break:break-word;background:#f1f5f9;border-radius:
   function aviso(t, ruim) { $('#msg').innerHTML = '<div class="' + (ruim ? 'alerta' : 'ok') + '">' + t + '</div>'; scrollTo(0, 0); }
   var onde = {}; try { onde = JSON.parse(localStorage.getItem('_fc_onde') || '{}') || {}; } catch (e) {}
   function nomePag(p) { return String(p || '').replace(/\.html$/, '').replace(/[-_]/g, ' '); }
+  /* (11/12/2026, v105) NOME SIMPLES DE CADA LUGAR (Recibos, Contatos, Financeiro...) em vez do nome técnico */
+  var NOMES = [
+    [/^fcosta_fin_v2$/, '💰 Controle Financeiro (pessoal)'], [/^fcosta_fin_v2_(\d+)$/, '💰 Controle Financeiro $1'],
+    [/^obpc_v6$/, '⛪ Financeiro OBPC (Pix)'], [/^church_rapido/, '⛪ Church Rápido'],
+    [/^fcosta_recibos/, '🧾 Recibos'], [/^alugueis/, '🏠 Controle de Aluguéis'],
+    [/cofre/, '🔐 Cofre de senhas'], [/^fc_aniv/, '🎂 Aniversários'],
+    [/leads|contatos/, '👥 Contatos (clientes)'], [/^fc_fichas?$/, '👤 Fichas de clientes'],
+    [/followup/, '📞 Follow-up'], [/contratos/, '📄 Contratos'], [/^fcosta_notas/, '📝 Notas pessoais'],
+    [/^fcosta_metas/, '🎯 Metas do mês'], [/^painel_meus_atalhos|^painel_faixa/, '⭐ Botões da Início'],
+    [/^tvfc_/, '📺 TV FCosta'], [/^pub2_|^pubfc|^mkt_/, '📣 Divulgação'], [/^fc_wa_/, '💬 Respostas do WhatsApp'],
+    [/^fc_avisos/, '🔔 Avisos'], [/^esbo/, '📖 Esboços de sermão'], [/tour/, '🎥 Tour'],
+    [/^fcosta_chaves_google|^fc-gemini-key/, '🔑 Chaves'], [/^tabelao/, '📊 Tabelão'], [/^fcosta_portfolio/, '🖼 Portfólio'],
+    [/^vistoria/, '🔍 Vistoria'], [/^consulta_/, '⚖ Consultas'], [/^fcosta_rota_dolar/, '🧭 Rota do Dólar'], [/^agfc|agenda/, '📅 Agenda']
+  ];
+  var TITULOS = {};
+  fetch('index.html?t=' + Date.now()).then(function (r) { return r.text(); }).then(function (h) {
+    var re = /t:"([^"]+)"[^}]*?h:"([^"#?]+\.html)/g, m;
+    while ((m = re.exec(h))) if (!TITULOS[m[2]]) TITULOS[m[2]] = m[1];
+    mostrarLixeira(); mostrarFotos();
+  }).catch(function () {});
+  function nomeLugar(k, pag) {
+    k = String(k || ''); pag = pag || onde[k];
+    for (var i = 0; i < NOMES.length; i++) { var mm = k.match(NOMES[i][0]); if (mm) return NOMES[i][1].replace('$1', mm[1] || ''); }
+    var arq = String(pag || '').replace(/^.*\//, '');
+    if (TITULOS[arq]) return TITULOS[arq];
+    if (arq && !/^(index|copias)\.html$/.test(arq)) return nomePag(arq);
+    return k;
+  }
+  function interno(k) { return /^(_fc_|firebase:|painel_versao_arquivo|painel_faixa_init|controle-v)/.test(k); }
   function resumo(v) {
     try { var o = JSON.parse(v); if (Array.isArray(o)) return o.length + ' itens'; if (o && typeof o === 'object') return Object.keys(o).length + ' campos'; } catch (e) {}
     var s = String(v); return s.length > 90 ? s.slice(0, 90) + '…' : s;
@@ -136,7 +165,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:#f1f5f9;border-radius:
       if (!l.length) { $('#lista-lix').innerHTML = '<p class="vazio">Nada sumiu até agora. 👍</p>'; return; }
       $('#lista-lix').innerHTML = l.map(function (x) {
         var pg = x.pag || onde[x.k];
-        return '<div class="item"><div class="tx"><b>' + esc(nomePag(pg)) + '</b><small>' + (x.como === 'apagado' ? 'Apagado' : 'Diminuiu') + ' em ' + quando(x.t) + ' · antes: ' + esc(resumo(x.v)) + '</small><small>Nome do dado: ' + esc(x.k) + '</small></div>' +
+        return '<div class="item"><div class="tx"><b>' + esc(nomeLugar(x.k, pg)) + '</b><small>' + (x.como === 'apagado' ? 'Apagado' : 'Diminuiu') + ' em ' + quando(x.t) + ' · antes: ' + esc(resumo(x.v)) + '</small><small style="font-size:12px;opacity:.7">nome técnico: ' + esc(x.k) + '</small></div>' +
           '<button class="g" data-volta="' + x.id + '"><i class="ti ti-arrow-back-up"></i> Trazer de volta</button>' +
           '<button class="g c" data-ver="' + x.id + '">Ver</button></div><pre id="ver-' + x.id + '" hidden></pre>';
       }).join('');
@@ -147,7 +176,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:#f1f5f9;border-radius:
     if (b.dataset.ver) { var p = $('#ver-' + b.dataset.ver); pegar('lixeira', +b.dataset.ver).then(function (x) { p.textContent = x ? x.v : ''; p.hidden = !p.hidden; }); return; }
     if (b.dataset.volta) pegar('lixeira', +b.dataset.volta).then(function (x) {
       if (!x) return;
-      if (!confirm('Trazer de volta "' + nomePag(x.pag || onde[x.k]) + '" como estava em ' + quando(x.t) + '?\n\nO que está lá agora também fica guardado aqui, por segurança.')) return;
+      if (!confirm('Trazer de volta "' + nomeLugar(x.k, x.pag) + '" como estava em ' + quando(x.t) + '?\n\nO que está lá agora também fica guardado aqui, por segurança.')) return;
       try { localStorage.setItem(x.k, x.v); aviso('✅ Pronto! Voltou como estava em ' + quando(x.t) + '. Abra a página de novo para ver.'); }
       catch (err) { aviso('Não consegui: o navegador está sem espaço.', true); }
       mostrarLixeira();
@@ -160,13 +189,53 @@ pre{white-space:pre-wrap;word-break:break-word;background:#f1f5f9;border-radius:
     ler('fotos').then(function (l) {
       if (!l.length) { $('#lista-fotos').innerHTML = '<p class="vazio">Ainda não tem foto. Toque em "Tirar uma foto agora".</p>'; return; }
       $('#lista-fotos').innerHTML = l.map(function (x) {
-        return '<div class="item"><div class="tx"><b>' + quando(x.t) + '</b><small>' + x.n + ' dados · ' + esc(x.motivo) + '</small></div>' +
-          '<button class="g" data-tudo="' + x.id + '"><i class="ti ti-arrow-back-up"></i> Voltar tudo como estava</button></div>';
+        var ks = Object.keys(x.dados || {}).filter(function (k) { return !interno(k); });
+        var menores = ks.filter(function (k) { return estado(k, x.dados[k]) === 'menor'; }).length;
+        return '<div class="item"><div class="tx"><b>' + quando(x.t) + '</b><small>' + ks.length + ' lugares · ' + esc(x.motivo) + '</small>' +
+          (menores ? '<small style="color:#b91c1c;font-weight:700">⚠️ ' + menores + (menores > 1 ? ' lugares estão MENORES' : ' lugar está MENOR') + ' agora do que nesta foto</small>' : '') + '</div>' +
+          '<button class="g c" data-lug="' + x.id + '">📋 Ver os lugares</button>' +
+          '<button class="g" data-tudo="' + x.id + '"><i class="ti ti-arrow-back-up"></i> Voltar tudo como estava</button></div><div id="lug-' + x.id + '" hidden></div>';
       }).join('');
     });
   }
   $('#b-foto').onclick = function () { C && C.foto('feita por você').then(function () { aviso('✅ Foto tirada. Tudo guardado.'); mostrarFotos(); }); };
+  // compara o dado da foto com o de agora
+  function estado(k, v) {
+    var agora = localStorage.getItem(k);
+    if (agora === v) return 'igual';
+    if (agora == null) return v && v.length >= 120 ? 'menor' : 'mudou';
+    if (v && v.length >= 120 && agora.length < v.length * 0.7) return 'menor';
+    return 'mudou';
+  }
+  function listaLugares(x) {
+    var ks = Object.keys(x.dados || {}).filter(function (k) { return !interno(k); });
+    var ord = { menor: 0, mudou: 1, igual: 2 };
+    ks.sort(function (a, b) { return ord[estado(a, x.dados[a])] - ord[estado(b, x.dados[b])] || nomeLugar(a).localeCompare(nomeLugar(b)); });
+    return ks.map(function (k) {
+      var st = estado(k, x.dados[k]);
+      var tag = st === 'menor' ? '<small style="color:#b91c1c;font-weight:700">⚠️ Agora está menor (ou sumiu). Pode ser aqui que você perdeu.</small>'
+        : st === 'mudou' ? '<small>✏️ Mudou depois desta foto</small>' : '<small style="color:#047857">✅ Igual a agora</small>';
+      return '<div class="item" style="padding-left:14px"><div class="tx"><b>' + esc(nomeLugar(k)) + '</b><small>Na foto: ' + esc(resumo(x.dados[k])) + '</small>' + tag + '</div>' +
+        (st === 'igual' ? '' : '<button class="g" data-so="' + x.id + '|' + encodeURIComponent(k) + '"><i class="ti ti-arrow-back-up"></i> Voltar só este</button>') + '</div>';
+    }).join('') || '<p class="vazio">Nenhum dado nesta foto.</p>';
+  }
   $('#lista-fotos').addEventListener('click', function (e) {
+    var bl = e.target.closest('[data-lug]');
+    if (bl) { var box = $('#lug-' + bl.dataset.lug); if (!box.hidden) { box.hidden = true; return; } pegar('fotos', +bl.dataset.lug).then(function (x) { if (!x) return; box.innerHTML = listaLugares(x); box.hidden = false; }); return; }
+    var bs = e.target.closest('[data-so]');
+    if (bs) {
+      var pr = bs.dataset.so.split('|'), k = decodeURIComponent(pr[1]);
+      pegar('fotos', +pr[0]).then(function (x) {
+        if (!x) return;
+        if (!confirm('Voltar só "' + nomeLugar(k) + '" como estava em ' + quando(x.t) + '?\n\nO que está lá agora também fica guardado (foto antes), por segurança.')) return;
+        C.foto('antes de voltar ' + nomeLugar(k)).then(function () {
+          try { localStorage.setItem(k, x.dados[k]); aviso('✅ Pronto! "' + esc(nomeLugar(k)) + '" voltou como estava em ' + quando(x.t) + '. Abra a página de novo para ver.'); }
+          catch (err) { aviso('Não consegui: o navegador está sem espaço.', true); }
+          mostrarFotos();
+        });
+      });
+      return;
+    }
     var b = e.target.closest('[data-tudo]'); if (!b) return;
     pegar('fotos', +b.dataset.tudo).then(function (x) {
       if (!x) return;
