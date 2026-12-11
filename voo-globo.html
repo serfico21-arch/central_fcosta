@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<!--
+  AJUDA — voo-globo.html (FCosta Corretor)
+  O que faz: voo do globo terrestre até o imóvel, no mapa 3D do Google, e grava o voo em vídeo.
+  É uma opção NOVA do Tour Aéreo. Não muda nada no tour-aereo.html.
+  Usa a mesma chave Google (AIza) da Central. No Google Cloud precisam estar ligadas:
+  "Maps JavaScript API", "Map Tiles API" e "Geocoding API".
+  Gravar: Chrome no PC (pede para compartilhar ESTA aba). No celular: use o gravador de tela do aparelho.
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<script src="copias-seguranca.js"></script>
+<script src="nuvem-sync.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voo do Globo até o Imóvel — FCosta Corretor</title>
+<style>
+:root{--bg:#0B111A;--card:#141E2E;--line:#2a3750;--ink:#EEF1F6;--soft:#9AA7BA;--gold:#E0AA47}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,Arial,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:16px 16px 60px}
+.topo{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.topo img{height:52px}
+h1{font-size:24px;margin:0}
+h2{font-size:19px;margin:0 0 8px;color:var(--gold)}
+.h{color:var(--soft);font-size:15px;margin:4px 0 10px}
+.grid{display:grid;gap:16px}
+@media(min-width:900px){.grid{grid-template-columns:1fr 440px}.side{position:sticky;top:12px;align-self:start}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+label{display:block;margin:10px 0 4px;color:var(--soft);font-size:15px}
+input,select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0B111A;color:var(--ink);font-size:17px}
+button,a.btn{border:0;border-radius:12px;padding:13px 14px;font-weight:700;font-size:17px;cursor:pointer;background:#2a3750;color:var(--ink)}
+button.big{width:100%;background:var(--gold);color:#1a1205;font-size:19px;padding:16px;margin-top:10px}
+button.red{background:#d93a3a;color:#fff}
+button:disabled{opacity:.5;cursor:default}
+.line{display:flex;gap:8px;flex-wrap:wrap}
+.line>*{flex:1}
+a.voltar{color:var(--gold);text-decoration:none;font-weight:700}
+#msg{color:var(--gold);font-size:16px;min-height:22px}
+/* palco do vídeo */
+#palco{position:relative;margin:0 auto;background:#000;border-radius:14px;overflow:hidden;aspect-ratio:9/16;height:min(78vh,760px);max-width:100%}
+#palco.deitado{aspect-ratio:16/9;height:auto;width:100%}
+#mapa{position:absolute;inset:0}
+#mapa gmp-map-3d{width:100%;height:100%;display:block}
+.sobre{position:absolute;left:0;right:0;pointer-events:none;text-align:center;transition:opacity .8s;padding:0 14px}
+#sLogo{top:12px;text-align:left}
+#sLogo img{height:46px;filter:drop-shadow(0 2px 6px #000a)}
+#sTxt{bottom:22px;opacity:0}
+#sTxt .t1{font:700 26px/1.2 system-ui,Arial;color:#fff;text-shadow:0 2px 8px #000}
+#sTxt .t2{font:600 18px/1.3 system-ui,Arial;color:var(--gold);text-shadow:0 2px 8px #000;margin-top:4px}
+#sFim{inset:0;background:#0C0C0Cee;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0}
+#sFim img{height:90px;margin-bottom:14px}
+#sFim .z{font:700 26px system-ui,Arial;color:#25D366;margin-top:10px}
+#sFim .a{font:600 17px system-ui,Arial;color:#ddd;margin-top:6px}
+#espera{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--soft);padding:20px}
+video{width:100%;border-radius:12px;margin-top:10px;background:#000}
+a.btn{display:block;text-align:center;text-decoration:none;background:#25D366;color:#06280f;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topo"><img src="sen_fundo_logo.png" alt="FCOSTA"><div><h1>🌍 Voo do Globo até o Imóvel</h1><div class="h">O mapa 3D do Google sai do planeta Terra e desce voando até o endereço do imóvel. Depois dá uma volta em cima dele.</div></div></div>
+  <p><a class="voltar" href="tour-aereo.html">◀ Voltar ao Tour Aéreo</a></p>
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>1 · Endereço do imóvel</h2>
+        <input type="text" id="end" placeholder="Rua, número, bairro, cidade" autocomplete="off">
+        <p class="h">Já vem o endereço que você usou no Tour Aéreo. Pode trocar.</p>
+        <div id="boxKey" style="display:none">
+          <label>Chave do Google (AIza...)</label>
+          <input type="password" id="gkey" placeholder="AIza..." autocomplete="off">
+        </div>
+      </div>
+      <div class="card">
+        <h2>2 · Textos que aparecem no vídeo</h2>
+        <label>Linha 1 (ex.: Sobrado à venda)</label><input type="text" id="t1" maxlength="40">
+        <label>Linha 2 (ex.: Cidade Kemel · Itaim Paulista)</label><input type="text" id="t2" maxlength="50">
+        <div class="line">
+          <div><label>Formato</label><select id="fmt"><option value="pe">Em pé (Reels, Status)</option><option value="deitado">Deitado (YouTube, TV)</option></select></div>
+          <div><label>Mapa</label><select id="modo"><option value="HYBRID">Com nome das ruas</option><option value="SATELLITE">Só satélite</option></select></div>
+        </div>
+        <label>Velocidade</label><select id="vel"><option value="1">Normal (uns 30 s)</option><option value="1.5">Calma (uns 45 s)</option><option value="0.7">Rápida (uns 20 s)</option></select>
+      </div>
+      <div class="card">
+        <h2>3 · Voar e gravar</h2>
+        <button class="big" id="bVer">▶ Ver o voo</button>
+        <button class="big red" id="bRec">● Gravar o voo em vídeo</button>
+        <p class="h">No PC (Chrome): ao gravar, o Chrome pergunta se pode compartilhar <b>esta aba</b>. Toque em <b>Compartilhar</b>. O vídeo fica pronto aqui embaixo para baixar.<br>No celular: toque em ▶ Ver o voo e use o <b>gravador de tela</b> do próprio celular.</p>
+        <p id="msg"></p>
+        <div id="res" style="display:none"><video id="rv" controls playsinline></video><a class="btn" id="dl">⬇ Baixar vídeo</a></div>
+      </div>
+    </div>
+    <div class="side">
+      <div id="palco">
+        <div id="mapa"></div>
+        <div id="espera">Digite o endereço e toque em ▶ Ver o voo.</div>
+        <div class="sobre" id="sLogo"><img src="sen_fundo_logo.png" alt=""></div>
+        <div class="sobre" id="sTxt"><div class="t1" id="o1"></div><div class="t2" id="o2"></div></div>
+        <div class="sobre" id="sFim"><img src="sen_fundo_logo.png" alt=""><div class="z">WhatsApp (11) 99350-9109</div><div class="a">Sérgio Costa · CRECI-SP 294791-F</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const LS=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){}};
+const val=id=>$('#'+id).value.trim();
+const msg=t=>{$('#msg').textContent=t};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const K='vg1_';
+let MAP=null,MARK=null,PT=null,PTq='',voando=false,parar=false,libP=null;
+
+/* ---- chave: a mesma da Central / do Tour Aéreo ---- */
+function chave(){let k='';try{if(window.FCG)k=FCG.chave('maps')}catch(e){}
+  if(!k)k=LS('ta1_gkey')||'';if(!k)k=val('gkey')||LS(K+'gkey')||'';return (k||'').replace(/\s+/g,'')}
+
+/* ---- campos: começam com o que já está no Tour Aéreo ---- */
+function iniciarCampos(){
+  const tipo=LS('ta1_tipo')||'',bai=(LS('ta1_bairro')||'');
+  const pre={end:LS('ta1_end')||'',t1:tipo?tipo+' à venda':'Imóvel à venda',t2:bai,fmt:'pe',modo:'HYBRID',vel:'1'};
+  ['end','t1','t2','fmt','modo','vel','gkey'].forEach(id=>{const e=$('#'+id),v=LS(K+id);e.value=v!==null?v:(pre[id]||'');e.addEventListener('input',()=>{LS(K+id,e.value);aplicar()});e.addEventListener('change',()=>{LS(K+id,e.value);aplicar()})});
+  try{const p=JSON.parse(LS('ta1_pt')||'null');if(p&&isFinite(p.lat)&&$('#end').value===(LS('ta1_end')||'')){PT={lat:+p.lat,lng:+p.lng};PTq=$('#end').value}}catch(e){}
+  if(!chave())$('#boxKey').style.display='';
+  aplicar();
+}
+function aplicar(){$('#o1').textContent=val('t1');$('#o2').textContent=val('t2');$('#palco').classList.toggle('deitado',val('fmt')==='deitado');if(MAP)try{MAP.mode=val('modo')}catch(e){}}
+
+/* ---- carregar o mapa 3D do Google ---- */
+window.gm_authFailure=()=>msg('⚠️ O Google recusou a chave para o mapa 3D. No Google Cloud, ligue "Map Tiles API" e "Maps JavaScript API" na mesma chave.');
+function carregarLib(){if(libP)return libP;const k=chave();
+  if(!k){$('#boxKey').style.display='';return Promise.reject(new Error('Falta a chave do Google (AIza...). Cole no campo acima.'))}
+  libP=new Promise((ok,no)=>{window.__vgok=ok;const s=document.createElement('script');
+    s.src='https://maps.googleapis.com/maps/api/js?key='+encodeURIComponent(k)+'&v=beta&language=pt-BR&region=BR&callback=__vgok';
+    s.async=true;s.onerror=()=>{libP=null;no(new Error('Não consegui abrir o Google Maps. Veja a internet.'))};document.head.appendChild(s)})
+    .then(()=>google.maps.importLibrary('maps3d'));
+  return libP}
+
+/* ---- achar o endereço ---- */
+async function acharPonto(){const q=val('end');if(!q)throw new Error('Escreva o endereço do imóvel (passo 1).');
+  if(PT&&PTq===q)return PT;
+  const m=q.match(/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/);if(m){PT={lat:+m[1],lng:+m[2]};PTq=q;return PT}
+  const j=await (await fetch('https://maps.googleapis.com/maps/api/geocode/json?region=br&language=pt-BR&address='+encodeURIComponent(q)+'&key='+encodeURIComponent(chave()))).json();
+  if(j.status!=='OK'||!j.results.length)throw new Error(j.status==='REQUEST_DENIED'?'O Google recusou a busca do endereço. Ligue "Geocoding API" na chave.':'Não achei esse endereço. Confira e tente de novo.');
+  const l=j.results[0].geometry.location;PT={lat:l.lat,lng:l.lng};PTq=q;return PT}
+
+async function montarMapa(p){const lib=await carregarLib();
+  if(!MAP){MAP=new lib.Map3DElement({center:{lat:p.lat,lng:p.lng,altitude:0},range:20000000,tilt:0,heading:0,mode:val('modo')});
+    try{MAP.defaultUIHidden=true}catch(e){}try{MAP.defaultUIDisabled=true}catch(e){}
+    $('#mapa').appendChild(MAP)}
+  else{MAP.center={lat:p.lat,lng:p.lng,altitude:0};MAP.range=20000000;MAP.tilt=0;MAP.heading=0}
+  try{MAP.mode=val('modo')}catch(e){}
+  try{if(MARK)MARK.remove();const M=lib.Marker3DElement;if(M){MARK=new M({position:{lat:p.lat,lng:p.lng,altitude:40},altitudeMode:'RELATIVE_TO_GROUND',extruded:true});MAP.appendChild(MARK)}}catch(e){MARK=null}
+  $('#espera').style.display='none'}
+
+function voar(cam,ms){return new Promise(ok=>{let feito=false;const fim=()=>{if(!feito){feito=true;ok()}};
+  MAP.addEventListener('gmp-animationend',fim,{once:true});setTimeout(fim,ms+2500);MAP.flyCameraTo({endCamera:cam,durationMillis:ms})})}
+function rodar(cam,ms){return new Promise(ok=>{let feito=false;const fim=()=>{if(!feito){feito=true;ok()}};
+  MAP.addEventListener('gmp-animationend',fim,{once:true});setTimeout(fim,ms+2500);MAP.flyCameraAround({camera:cam,durationMillis:ms,repeatCount:1})})}
+
+/* ---- o voo ---- */
+async function oVoo(){const p=await acharPonto();await montarMapa(p);const v=+val('vel')||1,c={lat:p.lat,lng:p.lng,altitude:0};
+  $('#sTxt').style.opacity=0;$('#sFim').style.opacity=0;
+  msg('Carregando o planeta…');await sleep(3500);if(parar)return;
+  msg('Voando… 🌍');
+  await voar({center:c,range:1800000,tilt:0,heading:0},5000*v);if(parar)return;
+  await voar({center:c,range:30000,tilt:30,heading:0},5000*v);if(parar)return;
+  $('#sTxt').style.opacity=1;
+  await voar({center:c,range:420,tilt:60,heading:25},6000*v);if(parar)return;
+  await sleep(1500);
+  await rodar({center:c,range:420,tilt:60,heading:25},12000*v);if(parar)return;
+  $('#sTxt').style.opacity=0;$('#sFim').style.opacity=1;await sleep(3500);
+}
+
+async function ver(){if(voando)return;voando=true;parar=false;$('#bVer').disabled=$('#bRec').disabled=true;
+  try{await oVoo();msg('Pronto! ✅')}catch(e){msg('⚠️ '+e.message)}
+  voando=false;$('#bVer').disabled=$('#bRec').disabled=false}
+
+/* ---- gravar: o Chrome grava esta aba e recorta só o quadro do vídeo ---- */
+async function gravar(){if(voando)return;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia||!window.MediaRecorder)return msg('Este aparelho não grava por aqui. Toque em ▶ Ver o voo e use o gravador de tela do celular.');
+  try{await acharPonto();await montarMapa(PT)}catch(e){return msg('⚠️ '+e.message)}
+  let st;try{msg('O Chrome vai perguntar: escolha "Esta aba" e toque em Compartilhar.');
+    st=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30},audio:false,preferCurrentTab:true,selfBrowserSurface:'include'})}
+  catch(e){return msg('Gravação cancelada. Para gravar, toque em Compartilhar quando o Chrome perguntar.')}
+  const tr=st.getVideoTracks()[0];
+  try{if(window.CropTarget&&tr.cropTo){$('#palco').scrollIntoView({block:'center'});await tr.cropTo(await CropTarget.fromElement($('#palco')))}}catch(e){}
+  const mt=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'';
+  const mr=new MediaRecorder(st,Object.assign(mt?{mimeType:mt}:{},{videoBitsPerSecond:8000000})),ped=[];
+  mr.ondataavailable=e=>{if(e.data.size)ped.push(e.data)};
+  const pronto=new Promise(r=>mr.onstop=r);tr.onended=()=>{parar=true;try{mr.stop()}catch(e){}};
+  voando=true;parar=false;$('#bVer').disabled=$('#bRec').disabled=true;$('#res').style.display='none';
+  mr.start(1000);
+  try{await oVoo()}catch(e){msg('⚠️ '+e.message)}
+  try{mr.stop()}catch(e){}await pronto;st.getTracks().forEach(t=>t.stop());
+  voando=false;$('#bVer').disabled=$('#bRec').disabled=false;
+  if(!ped.length)return msg('Não gravou nada. Tente de novo.');
+  const tipo=ped[0].type||mt||'video/webm',b=new Blob(ped,{type:tipo}),u=URL.createObjectURL(b),ext=/mp4/.test(tipo)?'mp4':'webm';
+  $('#rv').src=u;$('#dl').href=u;$('#dl').download='voo-globo-'+(LS('ta1_cod')||'imovel')+'.'+ext;$('#res').style.display='';
+  msg('Vídeo pronto! ✅ Toque em Baixar vídeo.'+(ext==='webm'?' (sai em .webm; o WhatsApp aceita se mandar como documento)':''))}
+
+$('#bVer').onclick=ver;$('#bRec').onclick=gravar;
+$('#end').addEventListener('change',()=>{PT=null});
+iniciarCampos();
+</script>
+<script src="fcosta-google.js" defer></script>
+<script>addEventListener('load',()=>{try{if(window.FCG){if(FCG.chave('maps'))$('#boxKey').style.display='none';FCG.autoEndereco($('#end'))}}catch(e){}})</script>
+</body>
+</html>
