@@ -116,7 +116,6 @@
         texto(w, 'nomecontribuinte', it.nome);
         aviso('\u2705 Preenchido.' + anxE() + ' Escolha o nome <b>' + esc(it.nome) + '</b> na lista que abriu, confira e clique <b>Incluir</b>.');
       } else {
-        texto(w, 'nomeoutro', 'Oferta do culto');
         aviso('\u2705 Preenchido.' + anxE() + ' Confira e clique <b>Incluir</b>.');
       }
     }, 1500);

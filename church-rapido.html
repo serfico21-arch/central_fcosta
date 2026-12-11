@@ -322,9 +322,9 @@ function pixSede(it,por){
 function chaveIA(){var n=['fc-gemini-key','ak','esb_chave'];for(var i=0;i<n.length;i++){var v=localStorage.getItem(n[i]);if(v&&v.length>20)return v;}return '';}
 async function lerEnvelopeIA(b64,mime){
   var key=chaveIA();if(!key)throw new Error('semchave');
-  var prompt='Esta é a foto ou PDF de um ENVELOPE de oferta de uma igreja (OBPC). Leia o que está escrito (pode ser à mão) e responda SÓ um JSON assim: {"data":"dd/mm/aaaa","valor":123.45,"obreiros":["Nome 1","Nome 2"],"culto":"Domingo|Quarta|Sábado|","tipo":"Oferta|Dízimo|Oferta especial","ofertante":""}. "obreiros" = nomes de quem conferiu/assinou. "valor" = total do envelope em reais (número). Se não achar algo, deixe vazio.';
+  var prompt='Esta é a foto ou PDF de um ENVELOPE de contribuição de uma igreja (OBPC). Leia o que está escrito (pode ser à mão) e responda SÓ um JSON assim: {"data":"dd/mm/aaaa","valor":123.45,"nome_escrito":"","culto":"Domingo|Quarta|Sábado|","tipo":"Oferta|Dízimo|Oferta especial"}. "nome_escrito" = exatamente o que está escrito no campo Nome do envelope (ex.: "Angélica / Nair"). "valor" = total do envelope em reais (número): se tiver só a oferta, é a oferta. Se não achar algo, deixe vazio.';
   var body={contents:[{parts:[{text:prompt},{inline_data:{mime_type:mime,data:b64}}]}],generationConfig:{responseMimeType:'application/json',temperature:0}};
-  var modelos=['gemini-flash-latest','gemini-2.5-flash'],erro=null;
+  var modelos=['gemini-flash-latest','gemini-3.5-flash-lite','gemini-flash-lite-latest'],erro=null;
   for(var i=0;i<modelos.length;i++){
     try{
       var r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+modelos[i]+':generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
@@ -349,13 +349,16 @@ window.importarEnvelope=async function(inp){fresh();
       var md=/(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(r.data||''),dia=new Date().getDate();
       if(md){dia=+md[1];document.getElementById('sel-m').value=('0'+md[2]).slice(-2);document.getElementById('sel-a').value=md[3];}
       var dataTxt=md?('0'+md[1]).slice(-2)+'/'+('0'+md[2]).slice(-2)+'/'+md[3]:'';
-      var obr=(r.obreiros||[]).filter(Boolean).join(', ');
+      // (v108) conferentes: sempre 2 obreiros, só o primeiro nome (ex.: "Angélica Nair")
+      var escrito=r.nome_escrito||(r.obreiros||[]).join('/')||r.ofertante||'';
+      if(/especial/i.test(r.tipo||'')){r.ofertante=escrito;r.obreiros=[];}else r.obreiros=[escrito];
+      var _pc=(r.obreiros||[]).join('/').split(/\s*(?:\/|,|;|\be\b|&)\s*/).filter(function(x){return x&&x.trim();});if(_pc.length===1)_pc=_pc[0].trim().split(/\s+/);var obr=_pc.map(function(x){return String(x||'').trim().split(/\s+/)[0]||'';}).filter(Boolean).slice(0,2).map(function(x){return x.charAt(0).toUpperCase()+x.slice(1).toLowerCase();}).join(' ');
       var tp=/especial/i.test(r.tipo||'')?'Oferta especial':(/d[ií]zimo/i.test(r.tipo||'')?'Dízimo':'Oferta');
-      var hist=(tp==='Oferta especial'?'Oferta especial':'Oferta')+(obr?' conferida por: '+obr:'')+(dataTxt?' — '+dataTxt:'')+' — '+fmt(v);
+      var hist=tp==='Oferta especial'?('Oferta especial'+(r.ofertante?' de '+r.ofertante:'')+(obr?' — conferentes: '+obr:'')):((tp==='Dízimo'?'Dízimo':'Oferta')+' conferentes: '+obr);
       var cul=/dom/i.test(r.culto||'')?'Domingo':(/qua/i.test(r.culto||'')?'Quarta':(/s[aá]b/i.test(r.culto||'')?'Sábado':''));
       var nid=base+i;await pdfGuardar(nid,{nome:f.name,b64:b64,type:mime});
-      lista().push({id:nid,tipo:'entrada',dia:dia,valor:v,cat:tp,forma:'Dinheiro',nome:r.ofertante||'',hist:hist,culto:cul,pdf:f.name});
-      n++;msgs.push('✅ Dia '+dia+' · '+esc(tp)+' · <b>'+fmt(v)+'</b>'+(obr?'<br><small>Obreiros: '+esc(obr)+'</small>':''));
+      lista().push({id:nid,tipo:'entrada',dia:dia,valor:v,cat:tp,forma:'Dinheiro',nome:(tp==='Oferta especial'?(r.ofertante||''):''),hist:hist,culto:cul,pdf:f.name});
+      n++;msgs.push('✅ Dia '+dia+' · '+esc(tp)+' · <b>'+fmt(v)+'</b>'+(obr?'<br><small>Conferentes: '+esc(obr)+'</small>':''));
     }catch(e){msgs.push(e&&e.message==='semchave'?'⚠️ Falta a chave Google.':'⚠️ '+esc(files[i].name)+': não consegui ler. Tente uma foto mais nítida ou anote à mão.');}
   }
   save();render();res.innerHTML=msgs.join('<br>')+(n?'<br><small>Confira o valor. Se estiver errado, apague (🗑) e anote à mão.</small>':'');if(n)toast('✅ '+n+' envelope(s) anotado(s)!');
