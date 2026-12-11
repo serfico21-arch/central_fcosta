@@ -1546,6 +1546,8 @@ function init(){
   else{var now=new Date(),y=now.getFullYear(),m=now.getMonth(),key=y+'-'+String(m+1).padStart(2,'0');dados[key]={_nome:MESES[m]+'/'+y,_inicio:new Date(y,m,1).toISOString().slice(0,10),_fim:new Date(y,m+1,0).toISOString().slice(0,10),_key:key,saldoAnterior:0,lancamentos:[],despesas:[],fechado:false};save(dados);popularSelect();carregarMes(key);}
 }
 document.addEventListener('DOMContentLoaded',init);
+// (v101) se outra tela (ex.: Church Rápido, Pix) mudou os dados, recarrega antes de salvar por cima
+window.addEventListener('storage',function(e){if(e.key!==LS_KEY)return;try{var d=JSON.parse(e.newValue||'null');if(d&&typeof d==='object'){dados=d;if(mes&&!dados[mes])mes='';popularSelect();if(mes){renderTabela();renderCards();renderDespesas();}}}catch(x){}});
 })();
 </script>
 </body>
