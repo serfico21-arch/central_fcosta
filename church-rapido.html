@@ -144,7 +144,11 @@ var FIXAS=[
 ];
 var tipo='entrada', dados={};
 try{dados=JSON.parse(localStorage.getItem(LS)||'{}')||{};}catch(e){dados={};}
+function fresh(){try{var d=JSON.parse(localStorage.getItem(LS)||'{}');if(d&&typeof d==='object')dados=d;}catch(e){}}
 function save(){localStorage.setItem(LS,JSON.stringify(dados));}
+// (v101) outra aba/aparelho mudou os dados: lê de novo antes de mexer, para nunca escrever por cima
+window.addEventListener('storage',function(e){if(e.key===LS){fresh();render();}});
+window.addEventListener('focus',function(){fresh();render();});
 function chave(){return document.getElementById('sel-a').value+'-'+document.getElementById('sel-m').value;}
 function lista(){var k=chave();if(!dados[k])dados[k]=[];return dados[k];}
 function fmt(v){return 'R$ '+(Number(v)||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});}
@@ -163,7 +167,7 @@ window.setTipo=function(t){
   document.getElementById('f-nome').placeholder=t==='entrada'?'Ex: Maria da Silva':'Ex: SABESP';
 };
 window.trocarMes=function(){render();};
-window.adicionar=function(){
+window.adicionar=function(){fresh();
   var v=moeda(document.getElementById('f-val').value);if(!v){toast('⚠️ Coloque o valor.');return;}
   if(tipo==='entrada'&&document.getElementById('f-cat').value==='Dízimo'&&!document.getElementById('f-nome').value.trim()){toast('⚠️ Dízimo é nominal: escolha o nome do membro.');document.getElementById('f-nome').focus();return;}
   var dia=parseInt(document.getElementById('f-dia').value)||new Date().getDate();
@@ -174,7 +178,7 @@ window.adicionar=function(){
   document.getElementById('f-val').value='';document.getElementById('f-nome').value='';document.getElementById('f-hist').value='';
   document.getElementById('f-val').focus();toast('✅ Anotado!');
 };
-window.apagar=function(id){if(!confirm('Apagar esta linha?'))return;var k=chave();lista().forEach(function(x){if(x.id===id&&x.pixKey)pixSede(x,false);});dados[k]=lista().filter(function(x){return x.id!==id;});save();render();};
+window.apagar=function(id){if(!confirm('Apagar esta linha?'))return;fresh();var k=chave();lista().forEach(function(x){if(x.id===id&&x.pixKey)pixSede(x,false);});dados[k]=lista().filter(function(x){return x.id!==id;});save();render();};
 function render(){
   var l=lista().slice().sort(function(a,b){return a.dia-b.dia||a.id-b.id;}),te=0,ts=0;
   l.forEach(function(x){if(x.tipo==='entrada')te+=x.valor;else ts+=x.valor;});
@@ -195,7 +199,7 @@ window.abrirFixas=function(){
   }).join('');
   window._fx=fx;document.getElementById('ov-fixas').style.display='flex';
 };
-window.lancarFixas=function(){
+window.lancarFixas=function(){fresh();
   var fx=window._fx||FIXAS,dia=parseInt(document.getElementById('fx-dia').value)||1,n=0,base=Date.now();
   [].forEach.call(document.querySelectorAll('#fx-lista input[data-v]'),function(inp){
     var i=+inp.getAttribute('data-v'),v=moeda(inp.value),ck=document.querySelector('#fx-lista input[data-i="'+i+'"]');
@@ -273,7 +277,7 @@ async function linhasPDF(file){
     tc.items.forEach(function(it){var y=Math.round(it.transform[5]);if(lastY!==null&&Math.abs(y-lastY)>2){if(linha.trim())out.push(linha.trim());linha='';}linha+=(linha&&!/\s$/.test(linha)?' ':'')+it.str;lastY=y;if(it.hasEOL){if(linha.trim())out.push(linha.trim());linha='';lastY=null;}});
     if(linha.trim())out.push(linha.trim());}
   return out;}
-window.importarPDF=async function(inp){
+window.importarPDF=async function(inp){fresh();
   var files=[].slice.call(inp.files||[]);inp.value='';if(!files.length)return;
   var res=document.getElementById('pdf-res');res.innerHTML='⏳ Lendo '+files.length+' PDF...';
   if(!window.pdfjsLib){res.innerHTML='⚠️ Sem internet para ler o PDF. Tente de novo.';return;}
@@ -331,7 +335,7 @@ async function lerEnvelopeIA(b64,mime){
   }
   throw erro||new Error('IA');
 }
-window.importarEnvelope=async function(inp){
+window.importarEnvelope=async function(inp){fresh();
   var files=[].slice.call(inp.files||[]);inp.value='';if(!files.length)return;
   var res=document.getElementById('env-res'),msgs=[],n=0,base=Date.now();
   if(!chaveIA()){res.innerHTML='⚠️ Falta a chave Google (Gemini). Abra na Central <b>🔑 Chaves Google</b> e confira a chave. Depois tente de novo.';return;}
