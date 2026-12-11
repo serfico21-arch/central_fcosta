@@ -161,7 +161,7 @@ a.btn{display:block;text-align:center;text-decoration:none;background:#25D366;co
         <div class="line"><select id="aiRot" style="flex:1"></select><button id="aiFill">Aplicar</button></div>
         <label>Texto da narração (você pode editar)</label>
         <textarea id="aiTxt" rows="5" maxlength="1500" placeholder="Escolha um roteiro pronto ou escreva aqui."></textarea>
-        <div class="line" style="margin-top:8px"><button id="aiVer" style="flex-basis:100%;background:#1d3a5c;border:2px solid #3B9BD6">👀 Narração olhando as fotos (a IA vê as fotos e a fachada)</button><button id="aiIA">✨ Escrever roteiro com IA</button><button id="aiAmo">🎙 Ouvir amostra da voz</button></div>
+        <div class="line" style="margin-top:8px"><button id="aiSinc" style="flex-basis:100%;background:#E0AA47;color:#1a1205;font-size:18px">🎬 Narração no tempo do vídeo (a IA fala de cada parte enquanto ela aparece)</button><button id="aiVer" style="flex-basis:100%;background:#1d3a5c;border:2px solid #3B9BD6">👀 Narração olhando as fotos (a IA vê as fotos e a fachada)</button><button id="aiIA">✨ Escrever roteiro com IA</button><button id="aiAmo">🎙 Ouvir amostra da voz</button></div>
         <label>Trilha de fundo <span class="h">(24 estilos, música gerada pelo Lyria; cada vez sai uma diferente)</span></label><select id="aiMus"></select>
         <button id="aiMyB" style="width:100%;margin-top:8px;background:#1d3a5c;border:2px solid #3B9BD6">🎵 Usar minha música (MP3 do celular ou do PC)</button><input type="file" id="aiFile" accept="audio/*" style="display:none"><p class="h" id="aiMyN" style="margin:4px 0 0"></p>
         <label>Volume da voz: <b id="vvV"></b>%</label><input type="range" id="aiVv" min="20" max="150">
@@ -670,6 +670,39 @@ $('#aiGN').onclick=()=>run(gerarN);$('#aiGM').onclick=()=>run(gerarM);
 $('#aiAmo').onclick=()=>run(async()=>{msg('Gerando amostra…');playBuf(await tts('Olá! Eu sou a voz que vai apresentar o seu imóvel com muito entusiasmo.',voz(),estilo()));msg('Tocando a amostra da voz '+voz()+'.')});
 /* v120: roteiro feito pela IA OLHANDO as fotos e a fachada + endereço e detalhes */
 function fotoB64(src,lado){try{const w=src.naturalWidth||src.width,h=src.naturalHeight||src.height,k=Math.min(1,lado/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(src,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.75).split(',')[1]}catch(e){return null}}
+/* v121: narração sincronizada — uma fala para cada parte do vídeo (voo, fachada, grupos de fotos, final), cada uma começa quando a parte aparece */
+function blocos(){upd();const B=[];for(const sg of SEG){const fim=sg.st+sg.d;
+    if(sg.k==='foto'){const u=B[B.length-1];if(u&&u.k==='foto'&&u.fim-u.st<7){u.fim=fim;u.fotos.push(sg.i);continue}B.push({k:'foto',st:sg.st,fim,fotos:[sg.i]})}
+    else B.push({k:sg.k,st:sg.st,fim})}return B}
+$('#aiSinc').onclick=()=>run(async()=>{
+  if(P.lat==null&&!FOTOS.length)throw new Error('Ache o imóvel no mapa e coloque as fotos primeiro.');
+  const B=blocos(),ims=[],rot=[];let ni=0;
+  if(SV.im){const b=fotoB64(SV.im,560);if(b){ims.push(b);rot.push('Imagem '+(++ni)+' = fachada vista da rua')}}
+  const qual=new Set();{const n=FOTOS.length,passo=Math.max(1,Math.ceil(n/14));for(let i=0;i<n;i+=passo)qual.add(i);B.forEach(b=>b.fotos&&qual.add(b.fotos[0]))}
+  [...qual].sort((a,b)=>a-b).slice(0,16).forEach(i=>{const b=fotoB64(FOTOS[i].cv,560);if(b){ims.push(b);rot.push('Imagem '+(++ni)+' = foto '+(i+1)+(FOTOS[i].leg?' ('+FOTOS[i].leg+')':''))}});
+  const desc=B.map((b,j)=>{const d=b.fim-b.st,w=Math.max(4,Math.floor((d-.7)*2.3));
+    const o=b.k==='aer'?'voo do planeta Terra descendo até o telhado do imóvel'+(val('bairro')?' no bairro '+val('bairro'):''):b.k==='sv'?'caminhada pela rua até a frente do imóvel (fachada)':b.k==='fac'?'vídeo da fachada do imóvel':b.k==='foto'?'fotos '+b.fotos.map(i=>i+1).join(', ')+(b.fotos.some(i=>FOTOS[i].leg)?' (legendas: '+b.fotos.map(i=>FOTOS[i].leg).filter(Boolean).join(', ')+')':''):'tela final com o logo do corretor e o WhatsApp';
+    return 'Parte '+(j+1)+': '+o+' — '+d.toFixed(1)+' s — no máximo '+w+' palavras.'}).join('\n');
+  msg('A IA está olhando o vídeo e escrevendo uma fala para cada parte…');
+  const p='Você é locutor de vídeo de imóvel. O vídeo tem estas partes, em ordem:\n'+desc+'\n\nImagens anexadas: '+rot.join('; ')+'.\n'+
+    'Escreva UMA fala curta em português do Brasil para CADA parte, falando do que aparece naquela parte, no tom: '+estilo()+'. Respeite o máximo de palavras de cada parte (é o tempo da tela). Não invente o que não aparece nem foi informado. Não fale preço. '+
+    'Dados: tipo '+(val('tipo')||'imóvel')+'; região '+(val('regiao')||'—')+'; área '+(areaTxt()||'—')+'; '+(detalhes().join(', ')||'')+'. A última parte chama para o WhatsApp '+ZAP+' do corretor Sérgio Costa. '+
+    'Responda só JSON assim: {"falas":["fala da parte 1","fala da parte 2",...]} com exatamente '+B.length+' falas.';
+  const parts=[{text:p}].concat(ims.map(d=>({inline_data:{mime_type:'image/jpeg',data:d}})));
+  let F=null,err='';for(const m of ['gemini-flash-latest','gemini-3.6-flash','gemini-3.5-flash']){
+    try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key()},body:JSON.stringify({contents:[{parts}],generationConfig:{responseMimeType:'application/json'}})});
+      const j=await r.json(),t=j.candidates&&j.candidates[0]&&j.candidates[0].content&&(j.candidates[0].content.parts||[]).filter(x=>!x.thought).map(x=>x.text||'').join('');
+      if(t){const o=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));if(o.falas&&o.falas.length){F=o.falas.map(x=>String(x||'').trim());break}}err=(j.error&&j.error.message)||'resposta vazia'}catch(e){err=e.message||'erro'}}
+  if(!F)throw new Error('Não consegui escrever as falas: '+String(err).slice(0,140));
+  while(F.length<B.length)F.push('');F.length=B.length;
+  $('#aiTxt').value=F.filter(Boolean).join('\n');Ls('txt',$('#aiTxt').value);
+  /* uma voz por parte, colocada no tempo certo (a narração começa 0,6 s depois do início do vídeo) */
+  const clips=[];for(let j=0;j<B.length;j++){if(!F[j])continue;msg('Gravando a voz da parte '+(j+1)+' de '+B.length+'…');clips.push({st:B[j].st,b:await tts(F[j],voz(),estilo())})}
+  if(!clips.length)throw new Error('A IA não escreveu nenhuma fala.');
+  const sr=clips[0].b.sampleRate;let pos=0;const lug=clips.map(c=>{const ini=Math.max(c.st+.25-.6,pos,0);pos=ini+c.b.duration+.15;return ini});
+  const out=new AudioBuffer({numberOfChannels:1,length:Math.ceil(pos*sr)+sr,sampleRate:sr}),od=out.getChannelData(0);
+  clips.forEach((c,j)=>{const d=c.b.getChannelData(0),o=Math.floor(lug[j]*sr);for(let i=0;i<d.length&&o+i<od.length;i++)od[o+i]=d[i]});
+  A.nar=out;info();msg('✅ Narração no tempo do vídeo pronta ('+clips.length+' falas). Toque em ▶ Ver prévia. As falas estão no campo do texto; se mudar o texto, use "Só narração" (aí vira uma fala só).')});
 $('#aiVer').onclick=()=>run(async()=>{
   const ims=[];if(SV.im){const b=fotoB64(SV.im,640);if(b)ims.push(b)}
   const n=FOTOS.length,passo=Math.max(1,Math.ceil(n/10));for(let i=0;i<n&&ims.length<11;i+=passo){const b=fotoB64(FOTOS[i].cv,640);if(b)ims.push(b)}
