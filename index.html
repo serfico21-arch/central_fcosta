@@ -51,7 +51,7 @@
 <script src="aniversarios-igreja.js"></script>
 <script>try{document.documentElement.setAttribute('data-theme',JSON.parse(localStorage.getItem('painel_tema2'))||'light')}catch(e){}</script>
 <script>/* VERSÃO DA CENTRAL: a cada atualização do arquivo, aumente SÓ este número (ex.: 10 → 11). Ele aparece grande na tela inicial e também dispara a limpeza de cache nos aparelhos. */
-window.VERSAO_CENTRAL={n:110,d:'11/12/2026'};</script>
+window.VERSAO_CENTRAL={n:111,d:'11/12/2026'};</script>
 <style>
 :root{--bg:#1f2a3d;--card:#283550;--card2:#2e3c5b;--line:rgba(255,255,255,.13);--tx:#eef2fa;--texto-muted:#b3bfd6;--tx2:#d3dcef;--in:#1d283b;--inb:rgba(255,255,255,.2);--okbg:rgba(111,216,174,.12);--brand:#8ab4ff;--onbrand:#10203f;--cy:#6fd6e8;--em:#6fd8ae;--am:#f4cd7a;--vi:#bba8f5;--ro:#f5949f;--sk:#86b8f7;--or:#f6aa6c;--ac:var(--brand);--dock:92px;--hh:64px}
 [data-theme=light]{--bg:#f2f5fa;--card:#fff;--card2:#fff;--line:rgba(30,41,59,.1);--tx:#1e293b;--texto-muted:#64748b;--tx2:#334155;--in:#f3f6fb;--inb:rgba(30,41,59,.16);--okbg:#ecf8f2;--brand:#4c7ef3;--onbrand:#fff;--cy:#2aa6bd;--em:#2fa37a;--am:#d99a1c;--vi:#8b6fe0;--ro:#e0607a;--sk:#4c8df0;--or:#e8863a}
@@ -3487,7 +3487,7 @@ var FERRAMENTAS = [
   function faixaMontar() {
     var o = '', oc = lerOcultas(), ed = faixaEditar;
     vChips.classList.toggle('editando', ed);
-    if (ed) o += '<div class="vchip-dica"><i class="ti ti-hand-finger"></i> <b>Arrumando a barra.</b> Arraste o botão para outro lugar (ou use ◀ ▶). <b>✕</b> tira da barra. <b>+ Incluir</b> põe de volta. No fim, toque <b>Pronto</b>.</div>';
+    if (ed) o += '<div class="vchip-dica"><i class="ti ti-hand-finger"></i> <b>Arrumando a barra.</b> Arraste o botão para outro lugar (ou use ◀ ▶). <b>✕</b> tira da barra. <b>+ Incluir</b> põe qualquer botão (ou devolve um tirado). No fim, toque <b>Pronto</b>.</div>';
     itensFaixa().forEach(function (it) {
       var ocu = oc.indexOf(it.k) > -1 || (it.fx && oc.indexOf(it.fx.h) > -1);
       if (ocu) return;
@@ -3505,10 +3505,11 @@ var FERRAMENTAS = [
       o += '<button type="button" class="' + cls + '" style="--c:var(' + hx(cor) + ')" ' + attrs + ' data-k="' + hx(it.k) + '" data-n="' + hx(nome) + '"' + (ed ? ' draggable="true"' : '') + '>' + (x && RAIZ.indexOf(x.go) > -1 ? '<span class="raiz-mae" aria-hidden="true">★</span>' : '') + '<i class="' + hx(ic) + '"></i>' + hx(nome) + extra + '</button>';
     });
     if (ed) {
-      o += '<button type="button" class="vchip ed-mais" data-add="1"><i class="ti ti-plus"></i>Incluir</button>';
+      o += '<button type="button" class="vchip ed-mais" data-incluir="1"><i class="ti ti-plus"></i>Incluir</button>';
       o += '<button type="button" class="vchip ed-zera" data-zera="1" title="Volta a ordem de fábrica (não apaga nada)"><i class="ti ti-arrow-back-up"></i>Ordem inicial</button>';
       o += '<button type="button" class="vchip ed-ok" data-pronto="1"><i class="ti ti-check"></i>Pronto</button>';
     } else {
+      o += '<button type="button" class="vchip ed-mais" data-incluir="1" title="Escolher qualquer botão da Central para pôr aqui"><i class="ti ti-plus"></i>Pôr botão</button>';
       o += '<button type="button" class="vchip add" data-editar="1" title="Mover, tirar ou incluir botões desta barra"><i class="ti ti-arrows-move"></i>Arrumar barra</button>';
     }
     vChips.innerHTML = o;
@@ -3546,6 +3547,7 @@ var FERRAMENTAS = [
   vChips.addEventListener('click', function (e) {
     var b = e.target.closest('.vchip'); if (!b) return;
     if (b.hasAttribute('data-add')) { mAbrir(); return; }
+    if (b.hasAttribute('data-incluir')) { e.stopPropagation(); gAbrir(true); return; }
     if (faixaEditar || b.hasAttribute('data-editar')) e.stopPropagation(); /* arrumando: nenhum outro clique do painel age */
     if (b.hasAttribute('data-editar')) { faixaEditarLiga(true); return; }
     if (b.hasAttribute('data-pronto')) { faixaEditarLiga(false); return; }
@@ -3561,20 +3563,32 @@ var FERRAMENTAS = [
     irLink(b.getAttribute('data-h'), b.getAttribute('data-n'));
   });
   /* menu hambúrguer: todas as ferramentas, por área e categoria */
-  function gAbrir() { vG.classList.add('on'); vGBusca.value = ''; gDesenha(); setTimeout(function () { try { vGBusca.focus(); } catch (e) { } }, 60); }
+  /* (v111) modo INCLUIR: lista de todos os botões da Central com "📌 Pôr na barra" */
+  var gIncluir = false;
+  function escondidoNaBarra(h) { var oc = lerOcultas(); return oc.indexOf('fx:' + h) > -1 || oc.indexOf(h) > -1; }
+  function naBarra(h) { return ehFixo(h) && !escondidoNaBarra(h); }
+  function gAbrir(inc) { gIncluir = inc === true; vG.classList.toggle('incluir', gIncluir); vGBusca.placeholder = gIncluir ? 'Escreva o nome do botão (ex.: recibo)' : 'Buscar ferramenta…'; vG.classList.add('on'); vGBusca.value = ''; gDesenha(); setTimeout(function () { try { vGBusca.focus(); } catch (e) { } }, 60); }
   function gFechar() { vG.classList.remove('on'); }
   function gPin(h, n, i, c) {
+    if (gIncluir) { var nb = naBarra(h); return '<button type="button" class="vg-pin vg-pin-tx' + (nb ? ' on' : '') + '" data-h="' + hx(h) + '" data-n="' + hx(n) + '" data-i="' + hx(i) + '" data-c="' + hx(c) + '"' + (nb ? ' data-ja="1"' : '') + '>' + (nb ? '✓ Já está na barra' : '📌 Pôr na barra') + '</button>'; }
     var on = ehFixo(h);
     return '<button type="button" class="vg-pin' + (on ? ' on' : '') + '" data-h="' + hx(h) + '" data-n="' + hx(n) + '" data-i="' + hx(i) + '" data-c="' + hx(c) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Tirar da faixa: ' : 'Fixar na faixa: ') + hx(n) + '" title="' + (on ? 'Está na faixa. Toque para tirar (continua no menu)' : 'Fixar na faixa do topo') + '"><i class="ti ' + (on ? 'ti-pinned-filled' : 'ti-pin') + '"></i></button>';
   }
   function gDesenha() {
     var api = window.__painel; if (!api) { vGLista.innerHTML = '<p class="vg-vazio">Lista indisponível. Volte ao painel e abra de novo.</p>'; return; }
     var q = nrm(vGBusca.value.trim()), itens = api.itens(), html = '', topo = '';
+    if (gIncluir) {
+      topo += '<div class="vg-dica"><b>Escolha o botão que você quer na barra de cima</b> e toque em <b>📌 Pôr na barra</b>. Para achar rápido, escreva o nome no campo de cima.</div>';
+      var oc = lerOcultas(), esc = '';
+      areasDaFaixa().forEach(function (x) { if (oc.indexOf(x.k) > -1 && (!q || nrm(x.n).indexOf(q) > -1)) esc += '<div class="vg-row"><span class="vg-it" style="--c:var(' + hx(x.c) + ')"><i class="' + hx(x.ic) + '"></i><span><b>' + hx(x.n) + '</b><small>aba</small></span></span><button type="button" class="vg-pin vg-pin-tx" data-volta="' + hx(x.k) + '">📌 Pôr na barra</button></div>'; });
+      lerFaixa().forEach(function (x) { if ((oc.indexOf('fx:' + x.h) > -1 || oc.indexOf(x.h) > -1) && (!q || nrm(x.n).indexOf(q) > -1)) esc += '<div class="vg-row"><span class="vg-it" style="--c:var(' + hx(x.c || '--brand') + ')"><i class="ti ' + hx(x.i || 'ti-star') + '"></i><span><b>' + hx(x.n) + '</b><small>' + hx(x.h) + '</small></span></span><button type="button" class="vg-pin vg-pin-tx" data-h="' + hx(x.h) + '" data-n="' + hx(x.n) + '">📌 Pôr na barra</button></div>'; });
+      if (esc) topo += '<h3 style="--c:var(--gold)"><i class="ti ti-eye-off"></i>Tirados da barra (pôr de volta)</h3>' + esc;
+    }
     if (!q || nrm('meus arquivos pastas arquivos subir upload guardar').indexOf(q) > -1) {
       topo += '<div class="vg-row vg-destw"><button type="button" class="vg-it vg-dest" data-h="' + hx(ARQ.h) + '" data-n="' + hx(ARQ.n) + '"><span class="vd-ic"><i class="ti ti-folder-up"></i></span><span class="vd-tx"><em>Importante</em><b>' + hx(ARQ.n) + '</b><small>Suba pastas e arquivos do PC e deixe tudo guardado aqui</small></span><i class="ti ti-chevron-right vd-go"></i></button>' + gPin(ARQ.h, ARQ.n, ARQ.i, ARQ.c) + '</div>';
     }
     var fx = lerFaixa().filter(function (x) { return !q || nrm(x.n).indexOf(q) > -1; });
-    if (fx.length) {
+    if (fx.length && !gIncluir) {
       topo += '<h3 style="--c:var(--gold)"><i class="ti ti-pinned-filled"></i>Fixados na faixa <small>' + fx.length + '</small></h3>';
       fx.forEach(function (x) { topo += '<div class="vg-row"><button type="button" class="vg-it" style="--c:var(' + hx(x.c || '--brand') + ')" data-h="' + hx(x.h) + '" data-n="' + hx(x.n) + '"><i class="ti ' + hx(x.i || 'ti-star') + '"></i><span><b>' + hx(x.n) + '</b><small>' + hx(x.h) + '</small></span></button>' + gPin(x.h, x.n, x.i || 'ti-star', x.c || '--brand') + '</div>'; });
     }
@@ -3588,13 +3602,27 @@ var FERRAMENTAS = [
         mp[g].forEach(function (i) { html += '<div class="vg-row"><button type="button" class="vg-it" style="--c:var(' + hx(m.c) + ')" data-h="' + hx(i.h) + '" data-n="' + hx(i.t) + '"><i class="ti ' + hx(i.i) + '"></i><span><b>' + hx(i.t) + '</b><small>' + hx(i.s) + '</small></span></button>' + gPin(i.h, i.t, i.i, m.c) + '</div>'; });
       });
     });
+    if (gIncluir) html += '<p class="vg-vazio"><button type="button" class="vg-mais" data-mais="1">Pôr um link de fora (site) na barra…</button></p>';
     vGLista.innerHTML = (topo + html) || '<p class="vg-vazio">Nenhuma ferramenta encontrada.</p>';
   }
+  function avisoBarra(t) { var a = document.getElementById('vg-ok-aviso'); if (!a) { a = document.createElement('div'); a.id = 'vg-ok-aviso'; document.body.appendChild(a); } a.textContent = t; a.classList.add('on'); clearTimeout(a._t); a._t = setTimeout(function () { a.classList.remove('on'); }, 2200); }
   document.getElementById('visor-menu').addEventListener('click', function () { if (vG.classList.contains('on')) gFechar(); else gAbrir(); });
   document.getElementById('vg-x').addEventListener('click', gFechar);
   vGBusca.addEventListener('input', gDesenha);
   vG.addEventListener('click', function (e) {
     if (e.target === vG) { gFechar(); return; }
+    if (e.target.closest('[data-mais]')) { gFechar(); mAbrir(); return; }
+    var pv = e.target.closest('.vg-pin');
+    if (!pv && gIncluir) { var rw = e.target.closest('.vg-row'); if (rw) pv = rw.querySelector('.vg-pin'); }
+    if (pv && gIncluir) {
+      var st0 = vGLista.scrollTop;
+      if (pv.hasAttribute('data-ja')) { avisoBarra('Esse já está na barra ✓'); return; }
+      var oc0 = lerOcultas();
+      if (pv.hasAttribute('data-volta')) { var kv = pv.getAttribute('data-volta'); oc0 = oc0.filter(function (z) { return z !== kv; }); gravaOcultas(oc0); }
+      else { var hh = pv.getAttribute('data-h'); if (ehFixo(hh)) { oc0 = oc0.filter(function (z) { return z !== 'fx:' + hh && z !== hh; }); gravaOcultas(oc0); } else alternaFixo(hh, pv.getAttribute('data-n'), pv.getAttribute('data-i'), pv.getAttribute('data-c')); }
+      faixaMontar(); gDesenha(); vGLista.scrollTop = st0; avisoBarra('Pronto! Está na barra de cima ✓');
+      return;
+    }
     var pn = e.target.closest('.vg-pin');
     if (pn) { var st = vGLista.scrollTop; alternaFixo(pn.getAttribute('data-h'), pn.getAttribute('data-n'), pn.getAttribute('data-i'), pn.getAttribute('data-c')); gDesenha(); vGLista.scrollTop = st; return; }
     var b = e.target.closest('.vg-it'); if (!b) return;
@@ -3864,6 +3892,17 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 #visor-chips .vchip.ed-mais{background:#047857;border-color:#047857;color:#fff;font-weight:800;min-height:44px}#visor-chips .vchip.ed-mais i{color:#fff}
 #visor-chips .vchip.ed-ok{background:#2563eb;border-color:#2563eb;color:#fff;font-weight:800;min-height:44px;font-size:15px}#visor-chips .vchip.ed-ok i{color:#fff}
 #visor-chips .vchip.ed-zera{min-height:44px}
+/* (v111) Incluir: pôr qualquer botão na barra */
+#vg.incluir #vg-box{border-right-color:#047857}
+.vg-dica{margin:4px 2px 12px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,#047857 12%,var(--card));border:1px solid color-mix(in srgb,#047857 40%,transparent);font:500 16px/1.4 'DM Sans',sans-serif;color:var(--tx)}
+#vg .vg-pin.vg-pin-tx{width:auto;min-width:132px;padding:0 12px;font:800 14px 'DM Sans',sans-serif;background:#047857;border-color:#047857;color:#fff;white-space:nowrap}
+#vg .vg-pin.vg-pin-tx:hover{background:#065f46;color:#fff}
+#vg .vg-pin.vg-pin-tx.on{background:var(--card);color:#047857;border-color:#047857}
+#vg.incluir #vg-busca{font-size:18px;border:2px solid #047857}
+.vg-mais{font:700 15px 'DM Sans',sans-serif;padding:10px 14px;border-radius:10px;border:1px dashed var(--line);background:transparent;color:var(--tx);cursor:pointer}
+#vg-ok-aviso{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);z-index:2147483002;background:#047857;color:#fff;font:800 17px 'DM Sans',sans-serif;padding:12px 20px;border-radius:999px;box-shadow:0 10px 24px -8px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:.2s}
+#vg-ok-aviso.on{opacity:1;transform:translateX(-50%)}
+
 
 </style>
 <button type="button" id="fc-sair" data-sair="1" aria-label="Sair do painel" title="Sair do painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9"/><path d="M6.6 6.6a8 8 0 1 0 10.8 0"/></svg><span>Sair</span></button>
