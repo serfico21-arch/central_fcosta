@@ -121,6 +121,23 @@
     }, 1500);
   }
 
+  // anexa o PDF do comprovante no campo de arquivo do Church (v96)
+  function anexar(w, it) {
+    if (!it.pdf || !it.pdf.b64) return false;
+    try {
+      var d = w.document, inp = d.getElementById('id_sc_field_anexo1') || d.getElementById('id_sc_field_anexo') || d.querySelector('input[type=file]');
+      if (!inp) return false;
+      var bin = w.atob(it.pdf.b64), n = bin.length, u8 = new w.Uint8Array(n);
+      for (var i = 0; i < n; i++) u8[i] = bin.charCodeAt(i);
+      var f = new w.File([u8], it.pdf.nome || 'comprovante.pdf', { type: 'application/pdf' });
+      var dt = new w.DataTransfer(); dt.items.add(f);
+      inp.files = dt.files;
+      inp.dispatchEvent(new w.Event('change', { bubbles: true }));
+      try { if (w.jQuery) w.jQuery(inp).trigger('change'); } catch (e) {}
+      return true;
+    } catch (e) { return false; }
+  }
+
   function preencherSaida(w, it, aviso) {
     texto(w, 'data', it.data || hojeBR());
     texto(w, 'balanco', it.data || hojeBR());
@@ -133,8 +150,9 @@
     texto(w, 'valor', valorBR(it.valor));
     texto(w, 'historico', it.hist || it.cat || '');
     texto(w, 'documento', it.doc || '');
-    aviso(okConta ? '\u2705 Preenchido. Confira e clique <b>Incluir</b>.'
-      : '\u2705 Preenchido. \u26a0\ufe0f Escolha a <b>Conta</b> (n\u00e3o achei sozinho), confira e clique <b>Incluir</b>.');
+    var anx = anexar(w, it) ? ' \ud83d\udcce Comprovante anexado.' : (it.pdf ? ' \u26a0\ufe0f N\u00e3o consegui anexar o PDF: anexe \u00e0 m\u00e3o.' : '');
+    aviso(okConta ? '\u2705 Preenchido.' + anx + ' Confira e clique <b>Incluir</b>.'
+      : '\u2705 Preenchido.' + anx + ' \u26a0\ufe0f Escolha a <b>Conta</b> (n\u00e3o achei sozinho), confira e clique <b>Incluir</b>.');
   }
 
   // ---------- fila ----------
@@ -171,7 +189,7 @@
     function linha(x) {
       return '<div style="display:flex;gap:6px;align-items:center;padding:7px 8px;border-bottom:1px solid #eee;' + (x.feito ? 'opacity:.45;' : '') + '">'
         + '<div style="flex:1;min-width:0"><b>' + esc(x.data || '') + '</b> \u00b7 ' + esc(x.cat || '') + '<br><span style="font-size:13px">' + esc(x.nome || x.forn || x.hist || '') + '</span>'
-        + '<br><b style="color:' + (x.tipo === 'entrada' ? '#15803d' : '#b91c1c') + '">R$ ' + valorBR(x.valor) + '</b></div>'
+        + '<br><b style="color:' + (x.tipo === 'entrada' ? '#15803d' : '#b91c1c') + '">R$ ' + valorBR(x.valor) + '</b>' + (x.pdf ? ' \ud83d\udcce' : '') + '</div>'
         + (x.feito
           ? '<button data-desfaz="' + esc(x.id) + '" style="border:0;background:#f59e0b;color:#111;border-radius:8px;padding:8px 10px;font-size:13px;font-weight:bold;cursor:pointer">\u21ba Preencher<br>de novo</button>'
           : '<button data-id="' + esc(x.id) + '" style="border:0;background:#1d4ed8;color:#fff;border-radius:8px;padding:10px 12px;font-size:15px;font-weight:bold;cursor:pointer">Preencher</button>')
