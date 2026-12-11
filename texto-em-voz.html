@@ -22,6 +22,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
+<script src="fcosta-chaves.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Narração — Sérgio Costa</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -654,7 +655,7 @@ document.addEventListener("DOMContentLoaded",function(){});
 <!-- /fc-voltar-painel -->
 <script>
 (function(){var $=function(i){return document.getElementById(i)};
-function key(){try{var d=JSON.parse(localStorage.getItem('fcosta_chaves_google'))||{};return d.tts&&d.tts.k||''}catch(e){return''}}
+function key(){try{var d=JSON.parse(localStorage.getItem('fcosta_chaves_google'))||{};if(window.FCK)return FCK.chave('tts');return d.tts&&d.tts.k||''}catch(e){return''}}
 function parts(t){var o=[],c='';t.split(/(?<=[.!?\n])/).forEach(function(x){if((c+x).length>3500){o.push(c);c=''}c+=x});if(c.trim())o.push(c);return o}
 function b64(x){var b=atob(x),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
 $('gv-go').onclick=function(){var k=key(),t=$('voz-texto').value.trim(),m=$('gv-m');
