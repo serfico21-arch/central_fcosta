@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<!--
+  ============================================================
+  AJUDA — glossario-marketing.html
+  Seção: Divulgação (botão próprio no topo da aba)
+  O que faz: Glossário de Marketing Digital com busca, categorias,
+             copiar explicação e mandar pelo WhatsApp.
+  Endereço: https://serfico21-arch.github.io/central_fcosta/glossario-marketing.html
+  Fonte: PDF "Glossário Marketing Digital" (pasta DANIEL ALVARENGA).
+
+  FERRAMENTA EDITÁVEL: incluir, editar e apagar termos e categorias pela própria página.
+  Salva no navegador (chave fc_glossario_mkt) e sobe para a nuvem (nuvem-sync.js),
+  então aparece igual no PC e no celular.
+  A lista PADRAO (no <script>) é só o ponto de partida, tirado do PDF.
+  O botão "Voltar à lista do PDF" apaga as mudanças e volta para ela.
+  ============================================================
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<script src="nuvem-sync.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Glossário de Marketing Digital — Sérgio Costa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css" />
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --cor: #ea580c; --cor-escura: #9a3412; --fundo: #fff7f1; --ink: #2b1a10;
+  --muted: #6b5546; --borda: rgba(234,88,12,.25); --branco: #fff;
+}
+body { font-family: 'DM Sans', sans-serif; background: var(--fundo); color: var(--ink); min-height: 100vh; padding-bottom: 90px; }
+header { background: var(--branco); border-bottom: 2px solid var(--cor); padding: 1.1rem 1.4rem; display: flex; align-items: center; gap: 14px; position: sticky; top: 0; z-index: 50; }
+.logo { width: 48px; height: 48px; border-radius: 50%; background: var(--cor); color: #fff; display: grid; place-items: center; font-size: 26px; flex-shrink: 0; }
+header h1 { font-family: 'Sora', sans-serif; font-size: 1.25rem; line-height: 1.2; }
+header p { color: var(--muted); font-size: .9rem; }
+main { max-width: 860px; margin: 0 auto; padding: 1.2rem 1rem; }
+.busca { position: relative; margin-bottom: 12px; }
+.busca i { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); font-size: 22px; color: var(--cor); }
+.busca input { width: 100%; font: inherit; font-size: 1.1rem; padding: 16px 16px 16px 50px; border-radius: 14px; border: 2px solid var(--borda); background: #fff; color: var(--ink); }
+.busca input:focus { outline: none; border-color: var(--cor); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.chip { font: inherit; font-size: .92rem; padding: 9px 14px; border-radius: 999px; border: 2px solid var(--borda); background: #fff; color: var(--ink); cursor: pointer; }
+.chip.on { background: var(--cor); border-color: var(--cor); color: #fff; font-weight: 700; }
+.info { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; color: var(--muted); font-size: .92rem; }
+.btn-sorte { font: inherit; font-size: .92rem; padding: 9px 14px; border-radius: 10px; border: 2px solid var(--cor); background: #fff; color: var(--cor-escura); font-weight: 700; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+h2.cat { font-family: 'Sora', sans-serif; font-size: 1.05rem; color: var(--cor-escura); margin: 18px 0 8px; }
+.termo { background: #fff; border: 1.5px solid var(--borda); border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; }
+.termo.destaque { border-color: var(--cor); box-shadow: 0 0 0 3px rgba(234,88,12,.18); }
+.termo h3 { font-family: 'Sora', sans-serif; font-size: 1.08rem; margin-bottom: 4px; }
+.termo p { font-size: 1rem; line-height: 1.5; }
+.acoes { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.acoes button { font: inherit; font-size: .88rem; padding: 7px 12px; border-radius: 9px; border: 1.5px solid var(--borda); background: var(--fundo); color: var(--ink); cursor: pointer; display: inline-flex; gap: 5px; align-items: center; }
+.acoes button.zap { border-color: #16a34a; color: #15803d; }
+mark { background: #fed7aa; color: inherit; border-radius: 3px; }
+.vazio { text-align: center; padding: 30px; color: var(--muted); }
+.barra { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.btn-novo { font: inherit; font-size: 1rem; padding: 12px 18px; border-radius: 12px; border: none; background: var(--cor); color: #fff; font-weight: 700; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.btn-sec { font: inherit; font-size: .9rem; padding: 10px 14px; border-radius: 12px; border: 1.5px solid var(--borda); background: #fff; color: var(--muted); cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.acoes button.del { border-color: #fecaca; color: #b91c1c; }
+.form { background: #fff; border: 2px solid var(--cor); border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; }
+.form label { display: block; font-weight: 700; font-size: .92rem; margin: 8px 0 4px; }
+.form input, .form textarea { width: 100%; font: inherit; font-size: 1rem; padding: 11px 12px; border-radius: 10px; border: 1.5px solid var(--borda); background: #fff; color: var(--ink); }
+.form textarea { min-height: 90px; resize: vertical; }
+.form .acoes button.ok { background: var(--cor); border-color: var(--cor); color: #fff; font-weight: 700; }
+.toast { position: fixed; left: 50%; bottom: 80px; transform: translateX(-50%); background: #2b1a10; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: .95rem; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 60; }
+.toast.on { opacity: 1; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><i class="ti ti-book-2"></i></div>
+  <div>
+    <h1>Glossário de Marketing Digital</h1>
+    <p>Os termos que aparecem em anúncios, tráfego pago e vendas, em palavras simples.</p>
+  </div>
+</header>
+<main>
+  <div class="busca">
+    <i class="ti ti-search"></i>
+    <input id="q" type="search" placeholder="Digite um termo: CTR, lead, ROAS…" autocomplete="off" aria-label="Buscar termo" />
+  </div>
+  <div class="barra">
+    <button type="button" class="btn-novo" id="novo"><i class="ti ti-plus"></i>Novo termo</button>
+    <button type="button" class="btn-sec" id="renCat"><i class="ti ti-pencil"></i>Renomear categoria</button>
+    <button type="button" class="btn-sec" id="restaurar"><i class="ti ti-restore"></i>Voltar à lista do PDF</button>
+  </div>
+  <div id="formNovo"></div>
+  <datalist id="listaCats"></datalist>
+  <div class="chips" id="chips"></div>
+  <div class="info"><span id="cont"></span><button type="button" class="btn-sorte" id="sorte"><i class="ti ti-dice-5"></i>Termo do dia</button></div>
+  <div id="lista"></div>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+var PADRAO = [
+  { c:"Fundamentos", t:"Landing page", d:"Página criada especificamente para conversão (capturar lead, venda, cadastro etc.)." },
+  { c:"Fundamentos", t:"Lead", d:"Pessoa que demonstrou interesse em um produto ou serviço." },
+  { c:"Fundamentos", t:"Funil de vendas", d:"Etapas que levam alguém de desconhecido até comprador." },
+  { c:"Fundamentos", t:"Conversão", d:"Quando alguém realiza a ação desejada (comprar, cadastrar, solicitar orçamento etc.)." },
+  { c:"Fundamentos", t:"Taxa de conversão", d:"Porcentagem de pessoas que converteram (realizaram a ação desejada)." },
+  { c:"Fundamentos", t:"Copy / Copywriting", d:"Texto persuasivo usado para vender (anúncios, páginas, e-mails, scripts)." },
+  { c:"Fundamentos", t:"CTA (Call to Action)", d:"Botão ou frase que incentiva a pessoa a realizar uma ação, como “Comprar agora” ou “Saiba mais”." },
+  { c:"Fundamentos", t:"Teste A/B", d:"Técnica que compara duas versões de uma página/anúncio para ver qual performa melhor (ex.: mais cliques ou conversões)." },
+  { c:"Fundamentos", t:"Debriefing", d:"Análise feita depois de uma campanha para entender o que funcionou bem e o que pode melhorar." },
+  { c:"Fundamentos", t:"VSL (Video Sales Letter)", d:"Vídeo que apresenta e explica um produto de forma persuasiva para incentivar a compra." },
+
+  { c:"Ofertas e monetização", t:"Oferta", d:"Combinação de produto + bônus + preço + promessa (e condições) para gerar desejo e decisão." },
+  { c:"Ofertas e monetização", t:"Upsell", d:"Oferta de um produto mais caro ou upgrade após a compra." },
+  { c:"Ofertas e monetização", t:"Downsell", d:"Oferta mais barata quando o cliente recusa a primeira opção." },
+  { c:"Ofertas e monetização", t:"Order Bump", d:"Oferta extra pequena no momento do pagamento (checkout) para aumentar valor do pedido." },
+  { c:"Ofertas e monetização", t:"Ticket médio", d:"Valor médio gasto por cliente em um período (média por pedido/cliente)." },
+
+  { c:"Tráfego e anúncios", t:"Tráfego pago", d:"Visitas vindas de anúncios (Meta Ads, Google Ads, TikTok Ads etc.)." },
+  { c:"Tráfego e anúncios", t:"Tráfego orgânico", d:"Visitas sem pagar anúncios (SEO, redes sociais, indicações)." },
+  { c:"Tráfego e anúncios", t:"CPC (Custo por Clique)", d:"Valor pago cada vez que alguém clica no anúncio." },
+  { c:"Tráfego e anúncios", t:"CPM (Custo por Mil Impressões)", d:"Valor pago para que um anúncio seja exibido mil vezes." },
+  { c:"Tráfego e anúncios", t:"CPR (Custo por Alcance)", d:"Valor pago para que o anúncio alcance determinadas pessoas." },
+  { c:"Tráfego e anúncios", t:"CTR (Taxa de Cliques)", d:"Porcentagem de pessoas que viram o anúncio e clicaram nele." },
+  { c:"Tráfego e anúncios", t:"CPA (Custo por Aquisição)", d:"Quanto foi gasto em anúncios para conseguir uma venda ou lead." },
+  { c:"Tráfego e anúncios", t:"ROAS (Retorno sobre Anúncios)", d:"Mostra quanto dinheiro o anúncio gerou em comparação com o que foi gasto." },
+  { c:"Tráfego e anúncios", t:"ROI (Retorno sobre Investimento)", d:"Mostra se o investimento deu lucro ou prejuízo." },
+  { c:"Tráfego e anúncios", t:"Pixel", d:"Código usado para rastrear comportamento de usuários e medir eventos (visita, lead, compra etc.)." },
+  { c:"Tráfego e anúncios", t:"Retargeting / Remarketing", d:"Anúncios para quem já demonstrou interesse (visitou página, clicou, adicionou ao carrinho etc.)." },
+  { c:"Tráfego e anúncios", t:"Thruplay", d:"Métrica de anúncios de vídeo no Facebook/Meta que mede visualizações de pelo menos 15 segundos." },
+
+  { c:"Estratégia e branding", t:"Avatar / Persona", d:"Perfil ideal de cliente (quem compra, dores, desejos, objeções e linguagem)." },
+  { c:"Estratégia e branding", t:"Posicionamento", d:"Forma como a marca se apresenta no mercado (o que promete, para quem e por quê)." },
+  { c:"Estratégia e branding", t:"Validação", d:"Testar se um produto/oferta realmente vende antes de investir pesado." },
+  { c:"Estratégia e branding", t:"Escala", d:"Aumentar investimento e/ou canais para vender mais mantendo a operação saudável." },
+
+  { c:"Produtos digitais", t:"Infoproduto", d:"Produto digital (curso, e-book, mentoria, comunidade)." },
+  { c:"Produtos digitais", t:"Low ticket", d:"Produto barato (geralmente até ~R$97)." },
+  { c:"Produtos digitais", t:"High ticket", d:"Produto caro (geralmente acima de ~R$2.000)." },
+  { c:"Produtos digitais", t:"PLR (Private Label Rights)", d:"Produto que pode ser revendido com sua marca (dependendo da licença)." },
+
+  { c:"Afiliados", t:"Afiliado", d:"Pessoa que vende produto de outra pessoa por comissão." },
+  { c:"Afiliados", t:"Produtor", d:"Quem cria o produto e estrutura a entrega/oferta." },
+  { c:"Afiliados", t:"Coprodutor", d:"Parceiro que ajuda na venda, estrutura, tráfego, copy ou operação." },
+  { c:"Afiliados", t:"Link de afiliado", d:"Link rastreável para atribuir vendas e gerar comissão." },
+  { c:"Afiliados", t:"Comissionamento", d:"Porcentagem/valor que o afiliado ganha por venda." },
+
+  { c:"Ferramentas e termos técnicos", t:"Automação", d:"Sistema que envia mensagens ou executa ações automaticamente (e-mail, WhatsApp, CRM, tags)." },
+  { c:"Ferramentas e termos técnicos", t:"Sequência de e-mails", d:"E-mails programados para nutrir leads, gerar confiança e vender." },
+  { c:"Ferramentas e termos técnicos", t:"CRM", d:"Sistema para gerenciar relacionamento com clientes (contatos, funil, histórico, follow-up)." },
+  { c:"Ferramentas e termos técnicos", t:"Analytics", d:"Análise de dados e métricas (site, anúncios, funil e vendas)." },
+  { c:"Ferramentas e termos técnicos", t:"KPI", d:"Indicador-chave de desempenho (métrica principal para acompanhar um objetivo)." },
+  { c:"Ferramentas e termos técnicos", t:"SEO (Search Engine Optimization)", d:"Otimização para melhorar posicionamento nos resultados de busca orgânica." }
+];
+
+var CHAVE = 'fc_glossario_mkt';
+function carregar() {
+  try { var x = JSON.parse(localStorage.getItem(CHAVE)); if (Array.isArray(x)) return x; } catch (e) { }
+  return PADRAO.map(function (o) { return { c: o.c, t: o.t, d: o.d }; });
+}
+function salvar() {
+  try { localStorage.setItem(CHAVE, JSON.stringify(TERMOS)); }
+  catch (e) { alert('Não foi possível salvar: a memória do navegador está cheia.'); }
+}
+var TERMOS = carregar();
+var CATS = [];
+var catAtual = '', destaque = -1, editando = -1;
+
+function atualizaCats() {
+  CATS = [];
+  TERMOS.forEach(function (x) { if (x.c && CATS.indexOf(x.c) < 0) CATS.push(x.c); });
+  if (catAtual && CATS.indexOf(catAtual) < 0) catAtual = '';
+  document.getElementById('listaCats').innerHTML = CATS.map(function (c) { return '<option value="' + esc(c) + '">'; }).join('');
+}
+function ordenar() {
+  /* mantém as categorias na ordem em que aparecem; dentro de cada uma, a ordem de inclusão */
+  var ordem = [];
+  TERMOS.forEach(function (x) { if (ordem.indexOf(x.c) < 0) ordem.push(x.c); });
+  TERMOS = ordem.reduce(function (acc, c) { return acc.concat(TERMOS.filter(function (x) { return x.c === c; })); }, []);
+}
+
+function sem(s) { return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function marca(txt, q) {
+  if (!q) return esc(txt);
+  var n = sem(txt), i = n.indexOf(q);
+  if (i < 0) return esc(txt);
+  return esc(txt.slice(0, i)) + '<mark>' + esc(txt.slice(i, i + q.length)) + '</mark>' + esc(txt.slice(i + q.length));
+}
+
+function formHtml(x, idx) {
+  return '<div class="form" data-form="' + idx + '">' +
+    '<label>Termo</label><input data-f="t" value="' + esc(x.t) + '" placeholder="Ex.: Lead quente" />' +
+    '<label>Explicação</label><textarea data-f="d" placeholder="O que esse termo quer dizer">' + esc(x.d) + '</textarea>' +
+    '<label>Categoria (escolha ou digite uma nova)</label><input data-f="c" list="listaCats" value="' + esc(x.c) + '" placeholder="Ex.: Imóveis" />' +
+    '<div class="acoes"><button type="button" class="ok" data-salvar="' + idx + '"><i class="ti ti-check"></i>Salvar</button>' +
+    '<button type="button" data-cancelar="1"><i class="ti ti-x"></i>Cancelar</button></div></div>';
+}
+
+function chips() {
+  var h = '<button type="button" class="chip' + (catAtual ? '' : ' on') + '" data-c="">Todos</button>';
+  CATS.forEach(function (c) { h += '<button type="button" class="chip' + (catAtual === c ? ' on' : '') + '" data-c="' + esc(c) + '">' + esc(c) + '</button>'; });
+  document.getElementById('chips').innerHTML = h;
+}
+
+function render() {
+  var q = sem(document.getElementById('q').value.trim());
+  var h = '', n = 0, ultima = null;
+  TERMOS.forEach(function (x, i) {
+    if (catAtual && x.c !== catAtual) return;
+    if (q && i !== editando && sem(x.t).indexOf(q) < 0 && sem(x.d).indexOf(q) < 0) return;
+    if (x.c !== ultima) { h += '<h2 class="cat">' + esc(x.c || 'Sem categoria') + '</h2>'; ultima = x.c; }
+    n++;
+    if (i === editando) { h += formHtml(x, i); return; }
+    h += '<article class="termo' + (i === destaque ? ' destaque' : '') + '" id="t' + i + '"><h3>' + marca(x.t, q) + '</h3><p>' + marca(x.d, q) + '</p>' +
+      '<div class="acoes"><button type="button" data-editar="' + i + '"><i class="ti ti-pencil"></i>Editar</button>' +
+      '<button type="button" data-copiar="' + i + '"><i class="ti ti-copy"></i>Copiar</button>' +
+      '<button type="button" class="zap" data-zap="' + i + '"><i class="ti ti-brand-whatsapp"></i>WhatsApp</button>' +
+      '<button type="button" class="del" data-apagar="' + i + '"><i class="ti ti-trash"></i>Apagar</button></div></article>';
+  });
+  document.getElementById('lista').innerHTML = h || '<div class="vazio">Nenhum termo encontrado. Toque em <b>Novo termo</b> para incluir.</div>';
+  document.getElementById('cont').textContent = n + (n === 1 ? ' termo' : ' termos');
+}
+function tudo() { atualizaCats(); chips(); render(); }
+
+function textoDe(i) { var x = TERMOS[i]; return x.t + ': ' + x.d; }
+function toast(m) { var t = document.getElementById('toast'); t.textContent = m; t.classList.add('on'); setTimeout(function () { t.classList.remove('on'); }, 1800); }
+
+function lerForm(box) {
+  var o = {};
+  [].forEach.call(box.querySelectorAll('[data-f]'), function (el) { o[el.getAttribute('data-f')] = el.value.trim(); });
+  return o;
+}
+function gravar(box, idx) {
+  var o = lerForm(box);
+  if (!o.t) { alert('Escreva o termo.'); return; }
+  if (!o.c) o.c = catAtual || 'Outros';
+  if (idx < 0) TERMOS.push(o); else TERMOS[idx] = o;
+  ordenar(); salvar();
+  editando = -1; document.getElementById('formNovo').innerHTML = '';
+  destaque = TERMOS.indexOf(o); tudo(); toast('Salvo!');
+  var el = document.getElementById('t' + destaque); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+document.getElementById('q').addEventListener('input', function () { destaque = -1; render(); });
+document.getElementById('chips').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-c]'); if (!b) return;
+  catAtual = b.getAttribute('data-c'); destaque = -1; chips(); render();
+});
+document.getElementById('novo').addEventListener('click', function () {
+  editando = -1; render();
+  var f = document.getElementById('formNovo');
+  f.innerHTML = formHtml({ t: '', d: '', c: catAtual }, -1);
+  f.querySelector('[data-f="t"]').focus();
+});
+document.getElementById('formNovo').addEventListener('click', function (e) {
+  if (e.target.closest('[data-salvar]')) gravar(this.querySelector('.form'), -1);
+  if (e.target.closest('[data-cancelar]')) this.innerHTML = '';
+});
+document.getElementById('lista').addEventListener('click', function (e) {
+  var b;
+  if ((b = e.target.closest('[data-copiar]'))) {
+    var t = textoDe(+b.getAttribute('data-copiar'));
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast('Copiado!'); }, function () { prompt('Copie o texto:', t); });
+  } else if ((b = e.target.closest('[data-zap]'))) {
+    window.open('https://wa.me/?text=' + encodeURIComponent('📘 ' + textoDe(+b.getAttribute('data-zap'))), '_blank');
+  } else if ((b = e.target.closest('[data-editar]'))) {
+    document.getElementById('formNovo').innerHTML = '';
+    editando = +b.getAttribute('data-editar'); destaque = -1; render();
+    var f = document.querySelector('[data-form="' + editando + '"] [data-f="t"]'); if (f) f.focus();
+  } else if ((b = e.target.closest('[data-apagar]'))) {
+    var i = +b.getAttribute('data-apagar');
+    if (!confirm('Apagar o termo "' + TERMOS[i].t + '"?')) return;
+    TERMOS.splice(i, 1); salvar(); destaque = -1; tudo(); toast('Apagado');
+  } else if ((b = e.target.closest('[data-salvar]'))) {
+    gravar(b.closest('.form'), +b.getAttribute('data-salvar'));
+  } else if (e.target.closest('[data-cancelar]')) {
+    editando = -1; render();
+  }
+});
+document.getElementById('renCat').addEventListener('click', function () {
+  if (!CATS.length) return;
+  var velho = catAtual || prompt('Qual categoria renomear?\n\n' + CATS.join('\n'), CATS[0]);
+  if (!velho || CATS.indexOf(velho) < 0) { if (velho) alert('Categoria não encontrada.'); return; }
+  var novo = prompt('Novo nome para "' + velho + '":', velho);
+  if (!novo || !(novo = novo.trim()) || novo === velho) return;
+  TERMOS.forEach(function (x) { if (x.c === velho) x.c = novo; });
+  ordenar(); salvar(); if (catAtual === velho) catAtual = novo; tudo(); toast('Categoria renomeada');
+});
+document.getElementById('restaurar').addEventListener('click', function () {
+  if (!confirm('Voltar à lista original do PDF? Os termos que você incluiu ou mudou serão perdidos.')) return;
+  TERMOS = PADRAO.map(function (o) { return { c: o.c, t: o.t, d: o.d }; });
+  salvar(); catAtual = ''; editando = -1; destaque = -1; tudo(); toast('Lista do PDF restaurada');
+});
+document.getElementById('sorte').addEventListener('click', function () {
+  if (!TERMOS.length) return;
+  var d = new Date(), i = (d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate()) % TERMOS.length;
+  document.getElementById('q').value = ''; catAtual = ''; editando = -1; destaque = i; chips(); render();
+  var el = document.getElementById('t' + i); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
+
+tudo();
+</script>
+
+<!-- fc-voltar-painel -->
+<style>#fc-voltar-painel{position:fixed!important;left:12px!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;z-index:2147483000!important;display:inline-flex!important;align-items:center!important;gap:8px!important;min-height:46px!important;padding:0 20px!important;border-radius:999px!important;background:#22d3ee!important;color:#06101c!important;border:2px solid #06101c!important;font:800 16px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!important;text-decoration:none!important;box-shadow:0 6px 20px rgba(0,0,0,.45)!important;-webkit-tap-highlight-color:transparent}#fc-voltar-painel:active{transform:scale(.96)}@media print{#fc-voltar-painel{display:none!important}}</style>
+<a id="fc-voltar-painel" href="index.html" aria-label="Voltar para o painel">&#8592; Voltar ao painel</a>
+<script>try{if(window.self!==window.top)document.getElementById('fc-voltar-painel').style.display='none'}catch(e){}</script>
+<!-- /fc-voltar-painel -->
+</body>
+</html>
