@@ -825,7 +825,7 @@ async function enviarSite(){
     if(T.title)q.set('titulo',T.title);
     if(T.price)q.set('preco',String(T.price).replace(/^\s*(a partir de\s*)?R\$\s*/i,'').trim());
     const ar=num(/(\d{2,4})(?:\s*a\s*\d{2,4})?\s*m²/i),qt=num(/(\d)(?:\s*a\s*\d)?\s*dorm/i),vg=num(/(\d)(?:\s*a\s*\d)?\s*vaga/i);
-    if(ar)q.set('area',ar);if(qt)q.set('quartos',qt);if(vg)q.set('vagas',vg);if(fa)q.set('descricao',fa);
+    if(ar)q.set('area',ar);if(qt)q.set('quartos',qt);if(vg)q.set('vagas',vg);const nar=(($('#aiTxt')||{}).value||'').trim(),desc=[nar,fa].filter(Boolean).join('\n\n');if(desc)q.set('descricao',desc);/* descrição = texto da narração + dados */
     if(v)q.set('video',v);if(urls.length)q.set('fotos',urls.join('|'));
     const url=PADM+'?'+q.toString();LS('tour_site_ultimo',url);
     /* no celular a aba aberta antes do envio ficava presa: agora envia aqui mesmo e mostra um botão grande para abrir o Painel */
