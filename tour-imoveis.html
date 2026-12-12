@@ -814,14 +814,12 @@ async function enviarSite(){
   const fotos=await siteFotos();
   if(!fotos.length&&!lastVid)return alert('Primeiro separe as fotos do ebook (ou coloque as fotos) e grave o vídeo.');
   if(!lastVid&&!confirm('O vídeo ainda não foi gravado.\n\nOK = enviar só as fotos agora.\nCancelar = gravar o vídeo antes (aí vai tudo junto).'))return;
-  const w=window.open('','_blank');
-  try{if(w)w.document.write('<p style="font:22px system-ui;padding:24px">⏳ Enviando as fotos e o vídeo para o site…<br>Leva cerca de 1 minuto. Não feche esta aba.</p>')}catch(e){}
   document.querySelectorAll('.siteBtn').forEach(b=>b.disabled=true);
   try{
     const urls=[];
-    for(let n=0;n<fotos.length;n++){siteMsg('⏳ Enviando foto '+(n+1)+' de '+fotos.length+'…');urls.push(await cldUp(fotos[n],'image','foto-'+(n+1)+'.jpg'))}
+    for(let n=0;n<fotos.length;n++){siteMsg('⏳ Não saia desta tela. Enviando foto '+(n+1)+' de '+fotos.length+'…');urls.push(await cldUp(fotos[n],'image','foto-'+(n+1)+'.jpg'))}
     let v='';
-    if(lastVid){const mp4=(lastVid.type||'').includes('mp4');v=await cldUp(lastVid,'video','tour.'+(mp4?'mp4':'webm'),p=>siteMsg('⏳ Enviando o vídeo… '+Math.round(p*100)+'%'));if(!mp4)v=v.replace(/\.webm$/i,'.mp4')}
+    if(lastVid){const mp4=(lastVid.type||'').includes('mp4');v=await cldUp(lastVid,'video','tour.'+(mp4?'mp4':'webm'),p=>siteMsg('⏳ Não saia desta tela. Enviando o vídeo… '+Math.round(p*100)+'%'));if(!mp4)v=v.replace(/\.webm$/i,'.mp4')}
     const T=S.T,fa=T.facts||'',q=new URLSearchParams({novo:'1',status:'lancamento'});
     const num=re=>{const m=fa.match(re);return m?m[1]:''};
     if(T.title)q.set('titulo',T.title);
@@ -830,9 +828,10 @@ async function enviarSite(){
     if(ar)q.set('area',ar);if(qt)q.set('quartos',qt);if(vg)q.set('vagas',vg);if(fa)q.set('descricao',fa);
     if(v)q.set('video',v);if(urls.length)q.set('fotos',urls.join('|'));
     const url=PADM+'?'+q.toString();LS('tour_site_ultimo',url);
-    let ok=false;try{if(w&&!w.closed){w.location.href=url;ok=true}}catch(e){}
-    siteMsg('✅ Enviado: '+urls.length+' foto(s)'+(v?' e o vídeo':'')+'. '+(ok?'O Painel ADM abriu em outra aba: confira e toque em <b>Salvar</b>.':'')+' <a href="'+url.replace(/"/g,'&quot;')+'" target="_blank" rel="noopener"><b>Abrir o Incluir imóvel</b></a>');
-  }catch(err){try{if(w)w.close()}catch(e){}siteMsg('❌ Não deu para enviar: '+(err&&err.message?err.message:err)+'. Confira a internet e toque de novo.')}
+    /* no celular a aba aberta antes do envio ficava presa: agora envia aqui mesmo e mostra um botão grande para abrir o Painel */
+    siteMsg('✅ Enviado: '+urls.length+' foto(s)'+(v?' e o vídeo':'')+'. Agora toque no botão abaixo:<br><a href="'+url.replace(/"/g,'&quot;')+'" target="_blank" rel="noopener" style="display:block;margin-top:8px;padding:16px;border-radius:12px;background:#1b5e20;color:#fff;text-align:center;font-size:20px;font-weight:700;text-decoration:none">➡️ Abrir o Incluir imóvel (FCL)</a><small>Lá confira os dados e toque em <b>Salvar</b>.</small>');
+    try{const vis=[...document.querySelectorAll('.siteMsg a')].find(x=>x.offsetParent);if(vis)vis.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}
+  }catch(err){siteMsg('❌ Não deu para enviar: '+(err&&err.message?err.message:err)+'. Confira a internet e toque de novo.')}
   document.querySelectorAll('.siteBtn').forEach(b=>b.disabled=false);
 }
 document.querySelectorAll('.siteBtn').forEach(b=>b.onclick=enviarSite);
