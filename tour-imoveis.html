@@ -82,7 +82,8 @@ a.btn{display:block;text-align:center;text-decoration:none;background:#25D366;co
         <p class="h" id="ebMsg"></p>
         <div id="ebPick" style="display:none"><div class="line"><b id="ebCnt"></b><button id="ebAll">Marcar todas</button><button id="ebNone">Limpar</button></div><div id="ebGrid"></div><button class="big" id="ebAdd">Adicionar marcadas ao tour</button>
           <label style="margin-top:10px">Baixar as marcadas para usar no seu site (a foto inteira, sem a logo e sem textos)</label>
-          <div class="line"><button id="ebJpg">Baixar em JPG</button><button id="ebPng">Baixar em PNG</button></div></div></div>
+          <div class="line"><button id="ebJpg">Baixar em JPG</button><button id="ebPng">Baixar em PNG</button></div>
+          <button class="big siteBtn" style="margin-top:10px;background:#1b5e20;color:#fff">🏠 Enviar para o site (imóvel novo FCL)</button><p class="h siteMsg"></p></div></div>
         </div>
         <div class="ck" id="incBox"><input type="checkbox" id="inc"><label for="inc" style="margin:0;color:var(--ink)">Mostrar também a minha logo junto com a da construtora</label></div>
         <div id="mineBox">
@@ -164,7 +165,8 @@ a.btn{display:block;text-align:center;text-decoration:none;background:#25D366;co
         <button id="bStop" style="display:none;width:100%;margin-top:8px">■ Parar e voltar para editar</button>
         <div class="bar"><i id="bar"></i></div>
         <p class="h" id="msg">Mantenha a aba aberta e na frente durante a gravação.</p>
-        <div id="res" style="display:none"><video id="rv" controls playsinline></video><a class="btn" id="dl">Baixar vídeo</a></div>
+        <div id="res" style="display:none"><video id="rv" controls playsinline></video><a class="btn" id="dl">Baixar vídeo</a>
+          <button class="big siteBtn" style="margin-top:10px;background:#1b5e20;color:#fff">🏠 Enviar fotos e vídeo para o site (imóvel novo FCL)</button><p class="h siteMsg">Vai para o Painel ADM › Incluir imóvel, já com as fotos, o vídeo e o próximo código FCL. Lá você confere e toca em Salvar.</p></div>
       </div>
     </div>
   </div>
@@ -383,7 +385,7 @@ $('#bRec').onclick=async()=>{
     recording=false;AI.stop();if(vm())VID.pause();if(au)au.pause();if(VA){VA.src.disconnect();VA.src.connect(VA.ac.destination)}else if(ac)ac.close();
     $('#bRec').disabled=false;$('#bStop').style.display='none';$('#bar').style.width='0';
     if(cancel){$('#msg').textContent='Gravação interrompida. Ajuste o que precisar e grave de novo.';redraw();return}
-    const type=(mr.mimeType||mt||'video/webm').split(';')[0],ext=type.includes('mp4')?'mp4':'webm',bl=new Blob(ch,{type}),url=URL.createObjectURL(bl),mb=bl.size/1048576;
+    const type=(mr.mimeType||mt||'video/webm').split(';')[0],ext=type.includes('mp4')?'mp4':'webm',bl=new Blob(ch,{type}),url=URL.createObjectURL(bl),mb=bl.size/1048576;lastVid=bl;
     $('#rv').src=url;$('#dl').href=url;$('#dl').download='tour-imovel.'+ext;$('#res').style.display='';
     let m='Pronto! '+mb.toFixed(1)+' MB.';if(bl.size>9.8e6){qf*=.7;m+=' Passou do limite de 10 MB: já reduzi a qualidade, toque em Gravar de novo.'}if(ext==='webm')m+=' Seu navegador gravou em WebM; atualize o Google Chrome para sair em MP4.';$('#msg').textContent=m;redraw();
   };
@@ -797,10 +799,47 @@ async function ebBaixar(ext){
     const nome=base+'-'+String(n+1).padStart(2,'0')+'.'+ext;files.push({name:nome,data:new Uint8Array(await bl.arrayBuffer()),blob:bl})}
   if(files.length===1)salvar(files[0].blob,files[0].name);else salvar(zip(files),base+'-imagens-'+ext+'.zip');
   ebMsg(files.length+' imagem(ns) em '+ext.toUpperCase()+' baixada(s).')}
+/* ---------- enviar fotos + vídeo para o site como imóvel NOVO (FCL) no Painel ADM ---------- */
+const CLD='dm0egn0ks',CLDP='fcosta_imoveis',PADM='https://fcostacorretor.com/painel_adm';
+let EBSITE=[],lastVid=null;
+function cldUp(bl,kind,nome,prog){return new Promise((ok,no)=>{const fd=new FormData();fd.append('file',bl,nome);fd.append('upload_preset',CLDP);
+  const x=new XMLHttpRequest();x.open('POST','https://api.cloudinary.com/v1_1/'+CLD+'/'+kind+'/upload');
+  x.upload.onprogress=e=>{if(prog&&e.lengthComputable)prog(e.loaded/e.total)};
+  x.onload=()=>{try{const j=JSON.parse(x.responseText);j.secure_url?ok(j.secure_url):no(new Error(j.error&&j.error.message||'Cloudinary'))}catch(e){no(e)}};
+  x.onerror=()=>no(new Error('sem internet'));x.send(fd)})}
+async function siteFotos(){let b=ebItems.filter(i=>i.on).map(i=>i.blob);if(!b.length)b=EBSITE.slice();
+  if(!b.length&&!vm())for(const p of S.photos)b.push(await new Promise(r=>p.c.toBlob(r,'image/jpeg',.9)));return b.filter(Boolean).slice(0,30)}
+function siteMsg(h){document.querySelectorAll('.siteMsg').forEach(e=>e.innerHTML=h)}
+async function enviarSite(){
+  const fotos=await siteFotos();
+  if(!fotos.length&&!lastVid)return alert('Primeiro separe as fotos do ebook (ou coloque as fotos) e grave o vídeo.');
+  if(!lastVid&&!confirm('O vídeo ainda não foi gravado.\n\nOK = enviar só as fotos agora.\nCancelar = gravar o vídeo antes (aí vai tudo junto).'))return;
+  const w=window.open('','_blank');
+  try{if(w)w.document.write('<p style="font:22px system-ui;padding:24px">⏳ Enviando as fotos e o vídeo para o site…<br>Leva cerca de 1 minuto. Não feche esta aba.</p>')}catch(e){}
+  document.querySelectorAll('.siteBtn').forEach(b=>b.disabled=true);
+  try{
+    const urls=[];
+    for(let n=0;n<fotos.length;n++){siteMsg('⏳ Enviando foto '+(n+1)+' de '+fotos.length+'…');urls.push(await cldUp(fotos[n],'image','foto-'+(n+1)+'.jpg'))}
+    let v='';
+    if(lastVid){const mp4=(lastVid.type||'').includes('mp4');v=await cldUp(lastVid,'video','tour.'+(mp4?'mp4':'webm'),p=>siteMsg('⏳ Enviando o vídeo… '+Math.round(p*100)+'%'));if(!mp4)v=v.replace(/\.webm$/i,'.mp4')}
+    const T=S.T,fa=T.facts||'',q=new URLSearchParams({novo:'1',status:'lancamento'});
+    const num=re=>{const m=fa.match(re);return m?m[1]:''};
+    if(T.title)q.set('titulo',T.title);
+    if(T.price)q.set('preco',String(T.price).replace(/^\s*(a partir de\s*)?R\$\s*/i,'').trim());
+    const ar=num(/(\d{2,4})(?:\s*a\s*\d{2,4})?\s*m²/i),qt=num(/(\d)(?:\s*a\s*\d)?\s*dorm/i),vg=num(/(\d)(?:\s*a\s*\d)?\s*vaga/i);
+    if(ar)q.set('area',ar);if(qt)q.set('quartos',qt);if(vg)q.set('vagas',vg);if(fa)q.set('descricao',fa);
+    if(v)q.set('video',v);if(urls.length)q.set('fotos',urls.join('|'));
+    const url=PADM+'?'+q.toString();LS('tour_site_ultimo',url);
+    let ok=false;try{if(w&&!w.closed){w.location.href=url;ok=true}}catch(e){}
+    siteMsg('✅ Enviado: '+urls.length+' foto(s)'+(v?' e o vídeo':'')+'. '+(ok?'O Painel ADM abriu em outra aba: confira e toque em <b>Salvar</b>.':'')+' <a href="'+url.replace(/"/g,'&quot;')+'" target="_blank" rel="noopener"><b>Abrir o Incluir imóvel</b></a>');
+  }catch(err){try{if(w)w.close()}catch(e){}siteMsg('❌ Não deu para enviar: '+(err&&err.message?err.message:err)+'. Confira a internet e toque de novo.')}
+  document.querySelectorAll('.siteBtn').forEach(b=>b.disabled=false);
+}
+document.querySelectorAll('.siteBtn').forEach(b=>b.onclick=enviarSite);
 $('#ebJpg').onclick=()=>ebBaixar('jpg');$('#ebPng').onclick=()=>ebBaixar('png');
 $('#ebAdd').onclick=async()=>{
   const sel=ebItems.filter(i=>i.on);$('#ebAdd').disabled=true;ebMsg('Adicionando ao tour…');
-  for(const i of sel){const n=S.photos.length;await addPhoto(i.blob);if(S.photos.length>n){S.photos[n].room=i.room||'';S.photos[n].whole=i.whole}}
+  for(const i of sel){EBSITE.push(i.blob);const n=S.photos.length;await addPhoto(i.blob);if(S.photos.length>n){S.photos[n].room=i.room||'';S.photos[n].whole=i.whole}}
   ebClear();list();upd();ebMsg(sel.length+' fotos adicionadas ao tour (passo 2). Confira a ordem e os nomes dos ambientes.');
 };
 
