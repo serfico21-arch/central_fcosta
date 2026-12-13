@@ -1,0 +1,18 @@
+[
+ {
+  "arquivo": "autorizacao-exclusiva.html",
+  "quando": "13/12/2026 00:51",
+  "linhas": 292,
+  "de": "mudanças de 23/11",
+  "antes": "81677269b8ff62cc710c869f9d8ed04556f64818",
+  "commit": "f6b93f960d03a09b8df1e68fbbf321c60026d66c"
+ },
+ {
+  "arquivo": "autorizacao-sem-exclusividade.html",
+  "quando": "13/12/2026 00:51",
+  "linhas": 292,
+  "de": "mudanças de 23/11",
+  "antes": "81677269b8ff62cc710c869f9d8ed04556f64818",
+  "commit": "f6b93f960d03a09b8df1e68fbbf321c60026d66c"
+ }
+]
