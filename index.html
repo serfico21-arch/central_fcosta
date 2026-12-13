@@ -51,7 +51,7 @@
 <script src="aniversarios-igreja.js"></script>
 <script>try{document.documentElement.setAttribute('data-theme',JSON.parse(localStorage.getItem('painel_tema2'))||'light')}catch(e){}</script>
 <script>/* VERSÃO DA CENTRAL: a cada atualização do arquivo, aumente SÓ este número (ex.: 10 → 11). Ele aparece grande na tela inicial e também dispara a limpeza de cache nos aparelhos. */
-window.VERSAO_CENTRAL={n:127,d:'12/12/2026'};</script>
+window.VERSAO_CENTRAL={n:128,d:'13/12/2026'};</script>
 <style>
 :root{--bg:#1f2a3d;--card:#283550;--card2:#2e3c5b;--line:rgba(255,255,255,.13);--tx:#eef2fa;--texto-muted:#b3bfd6;--tx2:#d3dcef;--in:#1d283b;--inb:rgba(255,255,255,.2);--okbg:rgba(111,216,174,.12);--brand:#8ab4ff;--onbrand:#10203f;--cy:#6fd6e8;--em:#6fd8ae;--am:#f4cd7a;--vi:#bba8f5;--ro:#f5949f;--sk:#86b8f7;--or:#f6aa6c;--ac:var(--brand);--dock:92px;--hh:64px}
 [data-theme=light]{--bg:#f2f5fa;--card:#fff;--card2:#fff;--line:rgba(30,41,59,.1);--tx:#1e293b;--texto-muted:#64748b;--tx2:#334155;--in:#f3f6fb;--inb:rgba(30,41,59,.16);--okbg:#ecf8f2;--brand:#4c7ef3;--onbrand:#fff;--cy:#2aa6bd;--em:#2fa37a;--am:#d99a1c;--vi:#8b6fe0;--ro:#e0607a;--sk:#4c8df0;--or:#e8863a}
@@ -1029,6 +1029,7 @@ var FERRAMENTAS = [
   {oculto:1 /* juntado em "Documentação Imobiliária" (v71, 10/12/2026): abre pela faixa "Tudo junto" */, m:"corretor", g:"documentos", t:"Documentos para Comprar Imóvel", s:"Checklist dos 9 documentos e onde tirar cada um", i:"ti-checklist", h:"documentos-compra-imovel.html", k:"documentos para comprar imóvel checklist matrícula certidões ônus reais protesto iptu quitação condominial laudo vistoria onde tirar", b:"Novo"},
   {m:"corretor", g:"contratos", t:"Autorização de Venda — Exclusiva", s:"Vendedor preenche e assina pelo celular", i:"ti-file-certificate", h:"autorizacao-exclusiva.html", k:"autorização de venda com exclusividade contrato intermediação assinatura"},
   {m:"corretor", g:"contratos", t:"Autorização de Venda — Sem exclusividade", s:"Vendedor preenche e assina pelo celular", i:"ti-file-text", h:"autorizacao-sem-exclusividade.html", k:"autorização de venda sem exclusividade contrato intermediação assinatura"},
+  {m:"corretor", g:"contratos", t:"Autorização de Consulta de Protesto", s:"Cliente autoriza e assina pelo celular; volta pelo WhatsApp", i:"ti-file-certificate", h:"documentacao-imoveis.html#autorizar", k:"autorização consulta de protesto certidão de protesto cenprot cliente assinar whatsapp comprador vendedor", b:"Novo"},
   {m:"corretor", g:"documentos", t:"Meus Arquivos", s:"Suba pastas e arquivos do PC e deixe guardados aqui", i:"ti-folder", h:"meus-arquivos.html", k:"meus arquivos pastas documentos upload subir pasta pc guardar arquivo", b:"Novo"},
   {m:"corretor", g:"locacao", t:"Recibos e Inquilinos", s:"Recibos, inquilinos e controle de aluguéis (tudo junto)", i:"ti-receipt", h:"recibos.html", k:"recibos recibo inquilinos locatários aluguel mora multa juros imprimir pdf whatsapp controle de aluguéis alugueis locatários vencimentos", b:"Novo"},
   {m:"corretor", g:"consulta", t:"Consultas e Cobertura Jurídica", s:"O que pedir ao cliente (e onde consegue) e o que consultar: locatário, fiador, locador, comprador, vendedor", i:"ti-gavel", h:"consulta_locatario.html", k:"consulta locatário inquilino análise ficha cadastro fiador locação aluguel locador proprietário comprador vendedor certidões certidão negativa cnpj protesto processos tjsp trt justiça federal interdição matrícula ônus iptu condomínio cobertura jurídica assertiva procob serasa", d:1, b:"Novo"},
@@ -1580,6 +1581,7 @@ var FERRAMENTAS = [
     "Documentos para Comprar Imóvel": ["Os 9 documentos que o comprador precisa e onde tirar cada um.", ["Leia a lista.", "Veja onde tirar cada documento.", "Envie a lista ao cliente."]],
     "Autorização de Venda — Exclusiva": ["Documento em que o dono autoriza só você a vender o imóvel.", ["Preencha os dados do imóvel e do proprietário.", "O proprietário confere e assina no celular.", "Guarde ou envie o documento pronto."], "Leia as cláusulas com o proprietário antes de assinar."],
     "Autorização de Venda — Sem exclusividade": ["Documento em que o dono autoriza você a vender, mas outros corretores também podem.", ["Preencha os dados do imóvel e do proprietário.", "O proprietário confere e assina no celular.", "Guarde ou envie o documento pronto."]],
+    "Autorização de Consulta de Protesto": ["Pedido para o cliente autorizar você a consultar protesto no CPF ou CNPJ dele.", ["Preencha o nome, o CPF/CNPJ e o imóvel do cliente.", "Toque em Enviar ao cliente pelo WhatsApp.", "O cliente confere, assina com o dedo e devolve pelo WhatsApp."], "Guarde a autorização assinada junto com a pasta do negócio."],
     "Contratos Modelo CRECI-SP": ["Abre a área do CRECI-SP com modelos oficiais de documentos.", ["Toque para abrir o site.", "Entre com seu login do CRECI-SP.", "Escolha o modelo e baixe."]],
     "Contratos CRECI": ["Um editor só para locação, venda, autorizações e acordo particular.", ["Escolha o tipo de contrato.", "Preencha os dados das partes e do imóvel.", "Revise e gere o documento."], "Releia tudo antes de colher as assinaturas."],
     "Meus Arquivos": ["Guarda aqui as pastas e arquivos que você sobe do computador.", ["Suba os arquivos ou pastas.", "Organize como preferir.", "Abra quando precisar."]],
@@ -2534,7 +2536,7 @@ var FERRAMENTAS = [
       ['CORRETOR.IA', ['Abrir CORRETOR.IA', 'Assistente Virtual', 'Imagens 2.0', 'Imagens 1.0']],
       ['Banner e imagens', ['Banner de Imóvel', 'Foto Editor']],
       ['Inteligência artificial', ['Tijolo.IA', 'Modelo I.A']],
-      ['Assinatura e documentos', ['Assinatura Profissional', 'Contratos CRECI', 'Recibos e Inquilinos', 'Autorização de Venda — Exclusiva', 'Autorização de Venda — Sem exclusividade']]
+      ['Assinatura e documentos', ['Assinatura Profissional', 'Contratos CRECI', 'Recibos e Inquilinos', 'Autorização de Venda — Exclusiva', 'Autorização de Venda — Sem exclusividade', 'Autorização de Consulta de Protesto']]
     ]
   };
   function listarFerramentasEdicao() {
