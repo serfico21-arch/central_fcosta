@@ -101,6 +101,7 @@ body.modo-cliente .so-corretor,body.modo-cliente .fc-aut-x{display:none !importa
           <div class="fc-aut-dica" id="aut-dica">Assine aqui</div>
         </div>
         <button type="button" class="fc-aut-apagar" id="aut-apagar">Apagar assinatura</button>
+        <label style="display:flex;gap:12px;align-items:flex-start;font-weight:700;font-size:1rem;color:#222;margin:16px 0 10px" for="aut-li"><input type="checkbox" id="aut-li" style="width:26px;height:26px;flex:none;margin:2px 0 0"><span>Li as condições acima, concordo com elas e aceito assinar eletronicamente, reconhecendo este método como válido.</span></label>
         <button type="button" class="fc-aut-zap fc-aut-grande" id="aut-gerar">Assinar</button>
       </div>
 
@@ -120,6 +121,8 @@ body.modo-cliente .so-corretor,body.modo-cliente .fc-aut-x{display:none !importa
     'Meus dados pessoais e o resultado da consulta serão tratados conforme a Lei Geral de Proteção de Dados (Lei nº 13.709/2018), com o único fim de realizar este negócio, e não serão repassados a terceiros sem necessidade ligada ao negócio.',
     'O corretor fará a consulta em seu próprio acesso, sem usar login, senha ou sessão de terceiros.',
     'A consulta gratuita é apenas indicativa. A certidão de protesto é o documento que comprova a situação, e seu custo, se houver, será informado antes da solicitação.',
+    'Aceito assinar eletronicamente, escrevendo meu nome com o dedo na tela, e reconheço esse método como válido para provar minha autoria e a integridade deste documento (MP 2.200-2/2001, art. 10, §2º; Código Civil, arts. 104, 107, 219 e 225; Código de Processo Civil, arts. 369 e 441). A validade deste documento não será negada apenas por estar em meio eletrônico.',
+    'Autorizo o registro, junto à assinatura, da data, da hora, do fuso horário, de um código de verificação (SHA-256) do texto e de dados básicos do meu aparelho, para fins de prova (LGPD, art. 7º, V e VI).',
     'Esta autorização vale para este negócio e pode ser revogada por mim a qualquer momento, por aviso ao corretor, por qualquer meio.'
   ];
   /* botão na linha "Certidão de protesto" das tabelas */
@@ -166,7 +169,7 @@ body.modo-cliente .so-corretor,body.modo-cliente .fc-aut-x{display:none !importa
   /* ---------- abrir / fechar ---------- */
   function abrir(){
     m.classList.add('on'); document.body.style.overflow = 'hidden';
-    $('#aut-erro').textContent = ''; $('#aut-ok').innerHTML = '';
+    $('#aut-erro').textContent = ''; $('#aut-ok').innerHTML = ''; $('#aut-li').checked = false;
     if (modo === 'cliente'){
       $('#aut-intro').textContent = CORRETOR + ' (FCosta Corretor) pediu a sua autorização. Confira os dados, assine com o dedo e toque no botão verde para enviar.';
       $('#aut-gerar').textContent = 'Assinar e enviar ao ' + CORRETOR.split(' ')[0];
@@ -270,7 +273,12 @@ body.modo-cliente .so-corretor,body.modo-cliente .fc-aut-x{display:none !importa
     g.fillStyle = '#1b2733'; g.fillRect(M, y, sw, 2); y += 34;
     g.font = '26px Georgia, serif'; g.fillText(x.n, M, y); y += 34;
     g.fillStyle = '#5b6b7a'; g.font = '22px Georgia, serif';
-    g.fillText('CPF/CNPJ ' + x.d + '  |  Assinado eletronicamente em ' + dd + ' às ' + hh, M, y); y += 70;
+    g.fillText('CPF/CNPJ ' + x.d + '  |  Assinado eletronicamente em ' + dd + ' às ' + hh, M, y); y += 14;
+    var fuso = ''; try{ fuso = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; }catch(e){}
+    bloco('Assinatura eletrônica simples, aceita expressamente (MP 2.200-2/2001, art. 10, §2º; CC, arts. 104, 107, 219 e 225; CPC, arts. 369 e 441; Lei 14.063/2020, art. 4º, I, no que couber).', '20px Georgia, serif', '#5b6b7a', 28);
+    bloco('Fuso: ' + (fuso || 'não informado') + ' | Aparelho: ' + String(navigator.userAgent || '').slice(0,140), '20px Georgia, serif', '#5b6b7a', 28);
+    bloco('Código de verificação do conteúdo' + (x.cod && x.cod.length === 64 ? ' (SHA-256)' : '') + ': ' + (x.cod || 'indisponível'), '20px Georgia, serif', '#5b6b7a', 28);
+    y += 40;
     g.fillStyle = '#0A0B0F'; g.fillRect(M, y, W - 2*M, 2); y += 38;
     g.fillStyle = '#5b6b7a'; g.font = '22px Georgia, serif';
     g.fillText(CORRETOR + ' – Corretor de Imóveis – CRECI-SP 294791-F | CNAI 52708', M, y); y += 32;
@@ -286,13 +294,32 @@ body.modo-cliente .so-corretor,body.modo-cliente .fc-aut-x{display:none !importa
   }
 
   /* ---------- gerar e entregar ---------- */
+  function cpfOk(v){
+    v = String(v).replace(/\D/g,''); if (v.length !== 11 || /^(\d)\1+$/.test(v)) return false;
+    for (var t = 9; t < 11; t++){ var s = 0; for (var i = 0; i < t; i++) s += +v[i] * (t + 1 - i); if ((s * 10 % 11) % 10 !== +v[t]) return false; }
+    return true;
+  }
+  function hashTexto(t){
+    try{
+      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)).then(function(h){
+        return Array.prototype.map.call(new Uint8Array(h), function(b){ return ('0' + b.toString(16)).slice(-2); }).join('').toUpperCase();
+      });
+    }catch(e){ return Promise.resolve('indisponível'); }
+  }
   $('#aut-gerar').addEventListener('click', function(){
     var x = dados(), faltam = [];
     if (!x.n) faltam.push('o nome');
     if (!x.d) faltam.push('o CPF ou CNPJ');
     if (!assinou) faltam.push('a assinatura');
+    if (!$('#aut-li').checked) faltam.push('a caixa “Li e aceito”');
     if (faltam.length){ $('#aut-erro').textContent = 'Falta preencher: ' + faltam.join(', ') + '.'; return; }
+    var dg = x.d.replace(/\D/g,'');
+    if (dg.length !== 11 && dg.length !== 14){ $('#aut-erro').textContent = 'O CPF ou CNPJ está incompleto. Confira o número.'; return; }
+    if (dg.length === 11 && !cpfOk(dg)){ $('#aut-erro').textContent = 'CPF inválido. Confira o número.'; return; }
     $('#aut-erro').textContent = '';
+    hashTexto(paragrafo(x) + '\n' + COND.join('\n')).then(function(cod){ x.cod = cod; entregar(x); });
+  });
+  function entregar(x){
     var img = montarImagem(x), blob = paraBlob(img);
     var nomeArq = 'autorizacao-protesto-' + x.n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') + '.png';
     var arq; try{ arq = new File([blob], nomeArq, { type:'image/png' }); }catch(e){ arq = null; }
@@ -315,7 +342,7 @@ body.modo-cliente .so-corretor,body.modo-cliente .fc-aut-x{display:none !importa
     } else {
       salvar();
     }
-  });
+  }
 
   /* ---------- abrir pelo link do cliente ---------- */
   if (location.hash.indexOf('#aut=') === 0){
