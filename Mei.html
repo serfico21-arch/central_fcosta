@@ -34,6 +34,7 @@ progress{width:100%;height:16px}
 <div id="trava"><div class="card"><h2 id="tTit">Entrar</h2><p id="tTxt"></p>
 <form id="tForm"><label>Senha mestra<input type="password" id="s1" autocomplete="off" required></label>
 <label id="l2">Repita a senha<input type="password" id="s2" autocomplete="off"></label>
+<label style="display:flex;gap:8px;align-items:center;color:var(--t)"><input type="checkbox" id="lembrar" checked style="width:auto"> Lembrar neste aparelho (não pedir a senha de novo)</label>
 <button>Entrar</button></form>
 <div id="esqueci"><button type="button" class="alt" id="bEsq">Esqueci a senha</button>
 <div id="areaRec" hidden><label>Código de recuperação (procure no seu e-mail)<input id="cod" autocomplete="off"></label><button type="button" id="bRec">Recuperar acesso</button></div></div>
@@ -199,6 +200,10 @@ let rec=null,cofre=null,db=null,chaveAes=null,sal=null,fila=Promise.resolve();
 const ler=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const b64=u=>{let t='';for(let i=0;i<u.length;i++)t+=String.fromCharCode(u[i]);return btoa(t)};
 const bin=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const idb=(op,v)=>new Promise((ok,er)=>{const r=indexedDB.open('fcostaLembrar',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onerror=()=>er(r.error);
+ r.onsuccess=()=>{const t=r.result.transaction('k',op==='get'?'readonly':'readwrite'),s=t.objectStore('k'),q=op==='get'?s.get('chave'):op==='set'?s.put(v,'chave'):s.delete('chave');
+  t.oncomplete=()=>{r.result.close();ok(q.result)};t.onerror=t.onabort=()=>er(t.error)}});
+async function guardarLembrar(){try{if($('lembrar').checked)await idb('set',chaveAes);else await idb('del')}catch(x){aviso('Este navegador não deixou lembrar a senha')}}
 async function derivar(senha,s){const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(senha),'PBKDF2',false,['deriveKey']);
  return crypto.subtle.deriveKey({name:'PBKDF2',salt:s,iterations:600000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 async function cifrar(){const iv=crypto.getRandomValues(new Uint8Array(12));
@@ -243,7 +248,7 @@ $('excluirMei').onclick=()=>{if(!confirm(`Excluir ${nomeDe(db)} e todos os dados
 $('exportar').onclick=async()=>{await fila;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([await cifrar()],{type:'application/json'}));a.download='fcosta-copia.json';a.click()};
 $('importar').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const n=JSON.parse(t);if(!n.sal||!n.iv||!n.c)throw 0;if(ler(CHAVE)&&!confirm('Substituir os dados atuais por esta cópia?'))return;localStorage.setItem(CHAVE,t);location.reload()}).catch(()=>aviso('Arquivo inválido'))};
 $('trocar').onclick=()=>ir_tela('trocar');
-$('sair').onclick=async()=>{await fila;location.reload()};
+$('sair').onclick=async()=>{await fila;try{await idb('del')}catch(x){}location.reload()};
 
 const hoje=new Date();const iso=new Date(hoje-hoje.getTimezoneOffset()*60000).toISOString().slice(0,10);
 $('nData').value=iso;
@@ -312,12 +317,15 @@ $('tForm').onsubmit=async e=>{e.preventDefault();const s=$('s1').value;
   else{if(s.length<10)return aviso('Use pelo menos 10 caracteres');if(s!==$('s2').value)return aviso('As senhas não conferem');
    sal=crypto.getRandomValues(new Uint8Array(16));chaveAes=await derivar(s,sal);
    if(!cofre){const v=ler(ANTIGA),m=Object.assign(novo('Novo MEI'),v||{});cofre={meis:[m],atual:m.id}}
-   const codigo=await novoCodigo(s);await salvar();if(ler(CHAVE))localStorage.removeItem(ANTIGA);return mostrarCodigo(codigo)}
+   const codigo=await novoCodigo(s);await salvar();if(ler(CHAVE))localStorage.removeItem(ANTIGA);await guardarLembrar();return mostrarCodigo(codigo)}
  }catch(x){return aviso('Senha incorreta ou dados danificados')}
- entrarNaCentral()};
+ await guardarLembrar();entrarNaCentral()};
 function entrarNaCentral(){$('trava').hidden=$('telaCod').hidden=true;document.querySelector('main').hidden=false;$('s1').value=$('s2').value='';$('codigoNovo').textContent='';$('bMail').removeAttribute('href');escolher(cofre.atual)}
 async function abrir(s){const g=ler(CHAVE);rec=g.rec||null;sal=bin(g.sal);chaveAes=await derivar(s,sal);
  cofre=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bin(g.iv)},chaveAes,bin(g.c))))}
+async function abrirLembrado(){try{const k=await idb('get'),g=ler(CHAVE);if(!k||!g)return;
+ const c=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bin(g.iv)},k,bin(g.c))));
+ rec=g.rec||null;sal=bin(g.sal);chaveAes=k;cofre=c;entrarNaCentral()}catch(x){idb('del').catch(()=>{})}}
 const limpo=c=>c.toUpperCase().replace(/[^A-Z0-9]/g,'');
 async function novoCodigo(senha){const abc='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
  const codigo=Array.from(crypto.getRandomValues(new Uint8Array(20)),n=>abc[n%32]).join('').match(/.{5}/g).join('-');
@@ -336,7 +344,7 @@ $('bRec').onclick=async()=>{const r=(ler(CHAVE)||{}).rec;if(!r)return aviso('Ain
 let ocioso;const zerar=()=>{clearTimeout(ocioso);ocioso=setTimeout(async()=>{if(cofre){await fila;location.reload()}},600000)};
 ['click','keydown','touchstart'].forEach(ev=>addEventListener(ev,zerar));
 addEventListener('storage',e=>{if(e.key===CHAVE)location.reload()});
-ir_tela(modo);
+ir_tela(modo);if(modo==='entrar')abrirLembrado();
 </script>
 </body>
 </html>
