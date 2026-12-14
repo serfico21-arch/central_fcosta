@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Central Fcosta - Receita</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font-family:system-ui,Arial,sans-serif;background:#f5f7f6;color:#17211d;line-height:1.45}
+header{background:#174a7c;color:#fff;padding:16px}header h1{margin:0;font-size:1.3rem}header p{margin:4px 0;font-size:.85rem}header a{color:#fff;margin-right:14px}
+main,#trava,#telaCod{max-width:760px;margin:auto;padding:16px}
+button,a.btn{font:inherit;border:1px solid #174a7c;border-radius:10px;padding:10px 14px;background:#174a7c;color:#fff;cursor:pointer;text-decoration:none;display:inline-block;margin:4px 2px}
+.alt{background:#fff!important;color:#174a7c!important}
+nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px}nav button{margin:0;font-weight:600}
+section{display:none}section.on{display:block}
+.card{background:#fff;border:1px solid #d7dfdb;border-radius:12px;padding:14px;margin:12px 0}
+label{display:block;font-size:.85rem;color:#5d6b65;margin-top:10px}
+input,select,textarea{width:100%;font:inherit;padding:9px;border:1px solid #d7dfdb;border-radius:8px;background:#fff;color:#17211d}
+.aviso{background:#fff6d9;border:1px solid #e3c766;border-radius:10px;padding:10px;font-size:.9rem;margin:10px 0}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#17211d;color:#fff;padding:10px 16px;border-radius:8px;display:none}
+</style></head><body>
+<header><h1>Central Fcosta - Receita</h1><p>Ferramenta particular de atendimento. Não é site do governo.</p>
+<a href="Mei.html">MEI</a><a href="Receita.html">Receita / IR</a><a href="INSS.html">INSS</a></header>
+
+<div id="trava"><div class="card"><h2 id="tTit">Entrar</h2><p id="tTxt"></p>
+<form id="tForm"><label>Senha mestra<input type="password" id="s1" autocomplete="off" required></label>
+<label id="l2">Repita a senha<input type="password" id="s2" autocomplete="off"></label><button>Entrar</button></form>
+<div id="esqueci"><button type="button" class="alt" id="bEsq">Esqueci a senha</button>
+<div id="areaRec" hidden><label>Código de recuperação<input id="cod" autocomplete="off"></label><button type="button" id="bRec">Recuperar acesso</button></div></div>
+<label id="lImp">Restaurar cópia de segurança<input type="file" id="importar" accept=".json"></label></div></div>
+
+<div id="telaCod" hidden><div class="card"><h2>Código de recuperação</h2>
+<p>Envie para <b>serfico21@yahoo.com.br</b> e guarde também em papel. Um código novo substitui o anterior.</p>
+<p id="codigoNovo" style="font:700 1.1rem monospace"></p>
+<a class="btn" id="bMail">Abrir e-mail pronto</a><button class="alt" id="bCopCod">Copiar código</button>
+<p id="statusMail"></p><button id="bSegue">Já enviei ou anotei, continuar</button></div></div>
+
+<main hidden>
+<nav><button data-ir="pf">👤 IR Pessoa Física</button><button data-ir="pj">🏢 Pessoa Jurídica</button><button data-ir="darf">💳 DARF</button><button data-ir="down">⬇️ Downloads</button><button data-ir="serv">🏛️ e-CAC e serviços</button><button data-ir="arquivo">📁 Arquivo</button><button data-ir="seg" class="alt">🔒 Cópia e senha</button></nav>
+
+<section id="arquivo" class="on">
+<div class="card"><h2 id="fTit">Novo registro</h2>
+<form id="fReg">
+<label>Cliente<input id="fCliente" required></label>
+<label>CPF / CNPJ<input id="fDoc"></label>
+<label>Tipo<select id="fTipo"><option>IRPF</option><option>DASN-SIMEI</option><option>PGDAS-D</option><option>DEFIS</option><option>ECF</option><option>ECD</option><option>DCTFWeb</option><option>ITR</option><option>DARF</option><option>Outro</option></select></label>
+<label>Ano ou competência<input id="fRef" placeholder="2026 ou 11/2026" required></label>
+<label>Situação<select id="fSit"><option>Pendente</option><option>Em preparo</option><option>Entregue / pago</option><option>Retificar</option></select></label>
+<label>Data de entrega / pagamento<input type="date" id="fData"></label>
+<label>Nº do recibo / protocolo<input id="fRecibo"></label>
+<label>Valor (R$)<input type="number" step="0.01" id="fValor"></label>
+<label>Observações<textarea id="fObs" rows="2"></textarea></label>
+<label>Anexar arquivos (PDF, .DEC, .REC, até 15 MB cada)<input type="file" id="fArq" multiple></label>
+<button>Salvar</button><button type="button" class="alt" id="fLimpar">Limpar</button></form></div>
+<div class="card"><h2>Arquivo de clientes</h2><label>Buscar por nome, documento, tipo ou ano<input id="busca"></label><div id="lista"></div></div>
+</section>
+<section id="pf"><h2>Pessoa Física</h2><div class="card"><h3>Imposto de Renda Pessoa Física</h3><a class="btn" target="_blank" rel="noopener noreferrer" href="https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda">Meu Imposto de Renda</a>
+<a class="btn" target="_blank" rel="noopener noreferrer" href="https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/download/pgd/dirpf">Baixar programa IRPF</a>
+</div>
+<div class="card"><h3>Documentos para pedir ao cliente</h3><ul><li>Declaração e recibo do ano anterior</li><li>Informes de rendimentos (empresas, bancos, INSS)</li><li>Recibos médicos e de educação</li><li>CPF dos dependentes</li><li>Compra e venda de bens</li></ul></div>
+</section>
+<section id="pj"><h2>Pessoa Jurídica</h2><div class="card"><h3>MEI</h3><a class="btn" target="_blank" rel="noopener noreferrer" href="Mei.html">Abrir Central MEI</a>
+</div>
+<div class="card"><h3>Simples Nacional (PGDAS-D e DEFIS)</h3><a class="btn" target="_blank" rel="noopener noreferrer" href="https://www8.receita.fazenda.gov.br/simplesnacional/">Portal do Simples Nacional</a>
+</div>
+<div class="card"><h3>Lucro Presumido / Real</h3><a class="btn" target="_blank" rel="noopener noreferrer" href="https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/download/sped">Programas SPED (ECF, ECD)</a>
+<a class="btn" target="_blank" rel="noopener noreferrer" href="https://cav.receita.fazenda.gov.br">DCTFWeb no e-CAC</a>
+<p>Transmissão de pessoa jurídica costuma exigir certificado digital ou procuração.</p></div>
+</section>
+<section id="darf"><h2>DARF</h2><div class="card"><h3>Preparar DARF</h3><p>Anote os dados, copie e gere a guia no Sicalc. Os acréscimos por atraso são calculados lá.</p>
+<label>CPF / CNPJ<input id="dDoc"></label><label>Código da receita<input id="dCod" list="cods"></label>
+<datalist id="cods"><option value="0190">Carnê-leão</option><option value="0211">Quota do IRPF</option><option value="4600">Ganho de capital</option><option value="6015">Renda variável</option></datalist>
+<label>Período de apuração<input id="dPer" type="date"></label><label>Vencimento<input id="dVen" type="date"></label><label>Valor principal (R$)<input id="dVal" type="number" step="0.01"></label>
+<button id="dCop">Copiar dados</button><a class="btn" target="_blank" rel="noopener noreferrer" href="https://sicalc.receita.fazenda.gov.br/sicalc/principal">Emitir no Sicalc Web</a>
+</div>
+</section>
+<section id="down"><h2>Downloads</h2><div class="card"><h3>Downloads oficiais</h3><a class="btn" target="_blank" rel="noopener noreferrer" href="https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/download">Todos os programas</a>
+<a class="btn" target="_blank" rel="noopener noreferrer" href="https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/download/pgd">Programas de declaração (PGD)</a>
+<a class="btn" target="_blank" rel="noopener noreferrer" href="https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/download/sped">SPED</a>
+<a class="btn" target="_blank" rel="noopener noreferrer" href="https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/download/receitanet">Receitanet</a>
+<a class="btn" target="_blank" rel="noopener noreferrer" href="https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/download/receitanetbx">ReceitanetBX</a>
+<a class="btn" target="_blank" rel="noopener noreferrer" href="https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/download/perdcomp">PER/DCOMP</a>
+<a class="btn" target="_blank" rel="noopener noreferrer" href="https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/download/app">Aplicativos de celular</a>
+</div>
+</section>
+<section id="serv"><h2>e-CAC e serviços</h2><div class="card"><h3>Serviços</h3><a class="btn" target="_blank" rel="noopener noreferrer" href="https://cav.receita.fazenda.gov.br">e-CAC</a>
+<a class="btn" target="_blank" rel="noopener noreferrer" href="https://servicos.receitafederal.gov.br">Portal de Serviços da Receita</a>
+<a class="btn" target="_blank" rel="noopener noreferrer" href="https://www.gov.br/receitafederal/pt-br/">Site da Receita Federal</a>
+<a class="btn" target="_blank" rel="noopener noreferrer" href="https://solucoes.receita.fazenda.gov.br/Servicos/cnpjreva/cnpjreva_solicitacao.asp">Cartão CNPJ</a>
+<a class="btn" target="_blank" rel="noopener noreferrer" href="https://servicos.receita.fazenda.gov.br/Servicos/CPF/ConsultaSituacao/ConsultaPublica.asp">Situação do CPF</a>
+<a class="btn" target="_blank" rel="noopener noreferrer" href="https://www.regularize.pgfn.gov.br">Regularize (Dívida Ativa)</a>
+</div>
+</section>
+
+<section id="seg"><div class="card"><h2>Cópia de segurança e senha</h2>
+<p>Os dados ficam só neste navegador. A cópia sai criptografada. Baixe ao fim de cada dia.</p>
+<button id="exportar">Baixar cópia</button><button class="alt" id="trocar">Trocar senha / novo código</button><button class="alt" id="sair">Travar agora</button></div></section>
+</main>
+<div id="toast"></div>
+<script>
+const BANCO='fcostaReceita',NOME='Central Fcosta - Receita';
+const $=id=>document.getElementById(id),enc=new TextEncoder(),dec=new TextDecoder();
+let base,meta,chave,crua,regs=[],editando=null,modo;
+function aviso(m){const t=$('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',3000)}
+function copiar(t){const antigo=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();aviso(ok?'Copiado':'Não foi possível copiar')};
+ navigator.clipboard?navigator.clipboard.writeText(t).then(()=>aviso('Copiado'),antigo):antigo()}
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),dataBr=d=>d?d.split('-').reverse().join('/'):'';
+const b64=u=>{u=new Uint8Array(u);let t='';for(let i=0;i<u.length;i+=32768)t+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(t)};
+const bin=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const sorte=n=>crypto.getRandomValues(new Uint8Array(n));
+const pedir=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const abrirBanco=()=>new Promise((ok,no)=>{const r=indexedDB.open(BANCO,1);r.onupgradeneeded=()=>['meta','reg','arq'].forEach(n=>r.result.createObjectStore(n,{keyPath:'id'}));r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const todos=n=>pedir(base.transaction(n).objectStore(n).getAll());
+function gravar(ops){return new Promise((ok,no)=>{const t=base.transaction(['meta','reg','arq'],'readwrite');ops(n=>t.objectStore(n));t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)})}
+const aes=(k,u)=>crypto.subtle.importKey('raw',k,'AES-GCM',false,u);
+async function cifrar(dados){const iv=sorte(12);return{iv,c:await crypto.subtle.encrypt({name:'AES-GCM',iv},chave,dados)}}
+const decifrar=r=>crypto.subtle.decrypt({name:'AES-GCM',iv:r.iv},chave,r.c);
+async function derivar(senha,sal){const m=await crypto.subtle.importKey('raw',enc.encode(senha),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt:sal,iterations:600000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function embrulhar(segredo){const sal=sorte(16),iv=sorte(12);return{sal,iv,c:await crypto.subtle.encrypt({name:'AES-GCM',iv},await derivar(segredo,sal),crua)}}
+async function desembrulhar(segredo,e){return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:e.iv},await derivar(segredo,e.sal),e.c))}
+const limpo=c=>c.toUpperCase().replace(/[^A-Z0-9]/g,'');
+
+function tela(m){modo=m;document.querySelector('main').hidden=true;$('telaCod').hidden=true;$('trava').hidden=false;$('s1').value=$('s2').value=$('cod').value='';
+ $('tTit').textContent=m==='entrar'?'Entrar':m==='criar'?'Criar senha mestra':'Nova senha mestra';
+ $('tTxt').textContent=m==='entrar'?'Digite sua senha mestra.':'Mínimo de 10 caracteres. Em seguida você recebe um código de recuperação.';
+ $('l2').hidden=m==='entrar';$('esqueci').hidden=m!=='entrar';$('areaRec').hidden=true;$('lImp').hidden=m==='trocar'}
+async function entrar(){chave=await aes(crua,['encrypt','decrypt']);regs=[];
+ for(const r of await todos('reg'))regs.push(JSON.parse(dec.decode(await decifrar(r))));
+ $('trava').hidden=$('telaCod').hidden=true;document.querySelector('main').hidden=false;$('s1').value=$('s2').value='';$('codigoNovo').textContent='';$('bMail').removeAttribute('href');limpar();listar()}
+$('tForm').onsubmit=async e=>{e.preventDefault();const s=$('s1').value;
+ if(modo==='entrar'){try{crua=await desembrulhar(s,meta.senha)}catch(x){return aviso('Senha incorreta')}return entrar()}
+ if(s.length<10)return aviso('Use pelo menos 10 caracteres');if(s!==$('s2').value)return aviso('As senhas não conferem');
+ if(modo==='criar')crua=sorte(32);
+ const abc='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',codigo=Array.from(sorte(20),n=>abc[n%32]).join('').match(/.{5}/g).join('-');
+ meta={id:'meta',senha:await embrulhar(s),rec:await embrulhar(limpo(codigo))};await gravar(o=>o('meta').put(meta));
+ $('trava').hidden=true;$('telaCod').hidden=false;$('s1').value=$('s2').value='';$('statusMail').textContent='';$('codigoNovo').textContent=codigo;
+ $('bMail').href='mailto:serfico21@yahoo.com.br?subject='+encodeURIComponent(NOME+' - código de recuperação')+'&body='+encodeURIComponent('Código de recuperação ('+NOME+'): '+codigo+'\n\nNão compartilhe.')};
+$('bMail').onclick=()=>$('statusMail').textContent='E-mail preparado para o endereço padrão. Confirme o envio no seu programa de e-mail. Se nada abriu, copie o código e envie pelo Yahoo.';
+$('bCopCod').onclick=()=>copiar($('codigoNovo').textContent);
+$('bSegue').onclick=()=>entrar();
+$('bEsq').onclick=()=>$('areaRec').hidden=false;
+$('bRec').onclick=async()=>{try{crua=await desembrulhar(limpo($('cod').value),meta.rec)}catch(x){return aviso('Código incorreto')}tela('trocar')};
+
+function ir(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id))}
+document.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>ir(b.dataset.ir));
+const CAMPOS={cliente:'fCliente',doc:'fDoc',tipo:'fTipo',ref:'fRef',sit:'fSit',data:'fData',recibo:'fRecibo',valor:'fValor',obs:'fObs'};
+function limpar(){editando=null;$('fReg').reset();$('fTit').textContent='Novo registro'}
+$('fLimpar').onclick=limpar;
+$('fReg').onsubmit=async e=>{e.preventDefault();const novos=[...$('fArq').files];
+ if(novos.some(f=>f.size>15e6))return aviso('Arquivo maior que 15 MB');
+ const b=e.submitter;if(b)b.disabled=true;
+ try{const r=editando?structuredClone(editando):{id:crypto.randomUUID(),arquivos:[]};
+  for(const k in CAMPOS)r[k]=$(CAMPOS[k]).value;
+  const anexos=[];for(const f of novos){const id=crypto.randomUUID();anexos.push({id,...await cifrar(await f.arrayBuffer())});r.arquivos.push({id,nome:f.name})}
+  const reg={id:r.id,...await cifrar(enc.encode(JSON.stringify(r)))};
+  await gravar(o=>{o('reg').put(reg);anexos.forEach(a=>o('arq').put(a))});
+  regs=regs.filter(x=>x.id!==r.id).concat(r);limpar();listar();aviso('Salvo')
+ }catch(x){aviso('Não consegui salvar. Verifique o espaço do navegador.')}finally{if(b)b.disabled=false}};
+function baixar(blob,nome){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+function el(tag,texto,pai,acao){const x=document.createElement(tag);x.textContent=texto;if(acao){x.type='button';x.className='alt';x.onclick=acao}pai.appendChild(x);return x}
+function listar(){const q=$('busca').value.toLowerCase(),l=$('lista');l.replaceChildren();
+ const v=regs.filter(r=>[r.cliente,r.doc,r.tipo,r.ref,r.sit].join(' ').toLowerCase().includes(q)).sort((a,b)=>a.cliente.localeCompare(b.cliente)||b.ref.localeCompare(a.ref));
+ if(!v.length)return el('p','Nenhum registro.',l);
+ for(const r of v){const d=el('div','',l);d.className='card';el('b',r.cliente+' · '+r.tipo+' · '+r.ref,d);
+  el('div',[r.doc,r.sit,dataBr(r.data),r.recibo&&'Recibo '+r.recibo,r.valor&&brl(+r.valor),r.obs].filter(Boolean).join(' · '),d);
+  for(const a of r.arquivos)el('button','⬇ '+a.nome,d,async()=>{const x=await pedir(base.transaction('arq').objectStore('arq').get(a.id));baixar(new Blob([await decifrar(x)]),a.nome)});
+  const acoes=el('div','',d);
+  el('button','Editar',acoes,()=>{limpar();editando=r;for(const k in CAMPOS)$(CAMPOS[k]).value=r[k];$('fTit').textContent='Editando registro';$('fTit').scrollIntoView()});
+  el('button','Excluir',acoes,async()=>{if(!confirm('Excluir este registro e seus anexos?'))return;await gravar(o=>{o('reg').delete(r.id);r.arquivos.forEach(a=>o('arq').delete(a.id))});regs=regs.filter(x=>x.id!==r.id);limpar();listar()})}}
+$('busca').oninput=listar;
+
+const texto=o=>JSON.stringify(o,(k,v)=>v instanceof ArrayBuffer||v instanceof Uint8Array?{$b:b64(v)}:v);
+$('exportar').onclick=async()=>baixar(new Blob([texto({banco:BANCO,meta,reg:await todos('reg'),arq:await todos('arq')})]),BANCO+'-copia.json');
+$('importar').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(async t=>{const n=JSON.parse(t,(k,v)=>v&&v.$b!==undefined?bin(v.$b):v);
+ if(n.banco!==BANCO||!n.meta||!Array.isArray(n.reg)||!Array.isArray(n.arq))throw 0;
+ if(meta&&!confirm('Substituir tudo o que está salvo por esta cópia?'))return;
+ await gravar(o=>{['reg','arq'].forEach(s=>o(s).clear());o('meta').put(n.meta);n.reg.forEach(x=>o('reg').put(x));n.arq.forEach(x=>o('arq').put(x))});location.reload()}).catch(()=>aviso('Arquivo inválido para esta página'))};
+$('trocar').onclick=()=>tela('trocar');$('sair').onclick=()=>location.reload();
+let ocioso;const zerar=()=>{clearTimeout(ocioso);ocioso=setTimeout(()=>{if(crua)location.reload()},600000)};
+['click','keydown','touchstart'].forEach(v=>addEventListener(v,zerar));
+$('dCop').onclick=()=>copiar(`CPF/CNPJ: ${$('dDoc').value}\nCódigo da receita: ${$('dCod').value}\nPeríodo de apuração: ${dataBr($('dPer').value)}\nVencimento: ${dataBr($('dVen').value)}\nValor principal: ${brl(+$('dVal').value||0)}`);
+(async()=>{try{base=await abrirBanco();meta=await pedir(base.transaction('meta').objectStore('meta').get('meta'));tela(meta?'entrar':'criar')}catch(x){$('tTxt').textContent='Este navegador bloqueou o armazenamento. Use Chrome, Edge ou Firefox fora da janela anônima.'}})();
+</script></body></html>

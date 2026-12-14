@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Central Fcosta MEI</title>
+<style>
+:root{--v:#0f6b4f;--v2:#e6f3ee;--t:#17211d;--c:#5d6b65;--f:#f5f7f6;--b:#d7dfdb}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,Arial,sans-serif;background:var(--f);color:var(--t);line-height:1.45}
+header{background:var(--v);color:#fff;padding:16px}
+header h1{margin:0;font-size:1.3rem}header p{margin:4px 0 0;font-size:.85rem;opacity:.9}
+main{max-width:720px;margin:auto;padding:16px}
+section{display:none}section.on{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+button,a.btn{font:inherit;border:0;border-radius:10px;padding:12px 14px;background:var(--v);color:#fff;cursor:pointer;text-decoration:none;display:inline-block;text-align:center;margin:4px 0}
+.alt{background:var(--v2)!important;color:var(--v)!important;border:1px solid var(--v)!important}
+.tile{min-height:80px;font-weight:600}
+.card{background:#fff;border:1px solid var(--b);border-radius:12px;padding:14px;margin:12px 0}
+label{display:block;font-size:.85rem;color:var(--c);margin-top:10px}
+input,select,textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--b);border-radius:8px;background:#fff;color:var(--t)}
+.aviso{background:#fff6d9;border:1px solid #e3c766;border-radius:10px;padding:10px;font-size:.9rem;margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:.85rem}td,th{border-bottom:1px solid var(--b);padding:6px;text-align:left}
+td button{padding:4px 8px}
+progress{width:100%;height:16px}
+.meses{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.meses label{margin:0;border:1px solid var(--b);border-radius:8px;padding:8px}.meses input{width:auto}
+#trava{max-width:420px;margin:auto;padding:16px}[hidden]{display:none!important}.linha{display:flex;gap:6px;align-items:center}
+#barraMei{position:sticky;top:0;background:var(--v2);border:1px solid var(--v);border-radius:10px;padding:8px;margin-bottom:12px}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--t);color:#fff;padding:10px 16px;border-radius:8px;display:none}
+</style>
+</head>
+<body>
+<header><h1>Central Fcosta - MEI</h1><p>Ferramenta particular de atendimento. Não é site do governo.</p><p><a style="color:#fff;margin-right:14px" href="Receita.html">Receita / IR</a><a style="color:#fff" href="INSS.html">INSS</a></p></header>
+<div id="trava"><div class="card"><h2 id="tTit">Entrar</h2><p id="tTxt"></p>
+<form id="tForm"><label>Senha mestra<input type="password" id="s1" autocomplete="off" required></label>
+<label id="l2">Repita a senha<input type="password" id="s2" autocomplete="off"></label>
+<button>Entrar</button></form>
+<div id="esqueci"><button type="button" class="alt" id="bEsq">Esqueci a senha</button>
+<div id="areaRec" hidden><label>Código de recuperação (procure no seu e-mail)<input id="cod" autocomplete="off"></label><button type="button" id="bRec">Recuperar acesso</button></div></div>
+<label>Restaurar cópia de segurança<input type="file" id="importar" accept=".json"></label></div></div>
+<div id="telaCod" class="card" hidden style="max-width:420px;margin:16px auto"><h2>Código de recuperação</h2>
+<p>Ele abre a central se você esquecer a senha. Envie para <b>serfico21@yahoo.com.br</b>.</p>
+<p id="codigoNovo" style="font:700 1.1rem monospace;text-align:center"></p>
+<a class="btn" id="bMail">Abrir e-mail pronto</a> <button type="button" class="alt" id="bCopCod">Copiar código</button>
+<p id="statusMail"></p>
+<p>Guarde também uma cópia em papel. Um código novo substitui o anterior.</p>
+<button type="button" id="bSegue">Já enviei ou anotei, continuar</button></div>
+<main hidden>
+<div id="barraMei"><label style="margin:0">Atendendo o MEI<select id="meiSel"></select></label></div>
+
+<section id="inicio" class="on">
+<div class="grid">
+<button class="tile" data-ir="meis">👥 Meus MEIs</button>
+<button class="tile" data-ir="dados">👤 Dados do MEI</button>
+<button class="tile" data-ir="acessos">🔐 Acessos</button>
+<button class="tile" data-ir="nota">🧾 Nota fiscal</button>
+<button class="tile" data-ir="das">💳 Emitir DAS</button>
+<button class="tile" data-ir="decl">📊 Declaração / IR</button>
+<button class="tile" data-ir="abrir">🚀 Abrir novo MEI</button>
+<button class="tile" data-ir="atraso">⏰ MEI atrasado</button>
+<button class="tile" data-ir="perdao">🤝 Perdão da dívida</button>
+</div>
+<div class="aviso">Antes de digitar CNPJ ou senha em um portal, confira se o endereço termina em <b>.gov.br</b>. Há sites falsos de DAS.</div>
+</section>
+
+<section id="meis">
+<button class="alt" data-ir="inicio">← Início</button>
+<div class="card"><h2>Meus MEIs</h2>
+<label>Nome do novo MEI atendido<input id="novoNome"></label><button id="novoMei">Cadastrar MEI</button>
+<label>Buscar por nome ou CNPJ<input id="busca"></label>
+<p>DAS do mês de referência <b id="ref"></b>:</p>
+<table><tbody id="listaMeis"></tbody></table></div>
+<div class="card"><h3>Cópia de segurança e senha</h3>
+<p>A cópia sai criptografada com a senha mestra. Baixe com frequência.</p>
+<button id="exportar">Baixar cópia</button>
+<button class="alt" id="trocar">Trocar senha / novo código</button>
+<button class="alt" id="sair">Travar agora</button></div>
+</section>
+
+<section id="acessos">
+<button class="alt" data-ir="inicio">← Início</button>
+<div class="card"><h2>Acessos do MEI</h2>
+<div class="aviso">A senha gov.br é pessoal do cliente. Prefira pedir <b>procuração eletrônica</b> e usar o seu próprio login. Se guardar a senha, tenha autorização por escrito. DAS e DASN-SIMEI pedem só o CNPJ.</div>
+<div id="formAcessos"></div></div>
+</section>
+
+<section id="dados">
+<button class="alt" data-ir="inicio">← Início</button>
+<div class="card"><h2>Dados do MEI</h2>
+<p>Salvos automaticamente.</p>
+<div id="formDados"></div>
+<button class="alt" id="excluirMei">Excluir este MEI</button></div>
+</section>
+
+<section id="nota">
+<button class="alt" data-ir="inicio">← Início</button>
+<div class="card"><h2>Preparar nota fiscal</h2>
+<p>Preencha, copie e cole no emissor oficial. Esta página <b>não emite</b> a nota.</p>
+<label>Cliente salvo<select id="cliSel"></select></label>
+<label>Nome / razão social do cliente<input id="nNome"></label>
+<label>CPF / CNPJ do cliente<input id="nDoc"></label>
+<label>E-mail do cliente<input id="nEmail" type="email"></label>
+<button class="alt" id="salvarCli">Salvar cliente</button>
+<label>Descrição do serviço ou produto<textarea id="nDesc" rows="3"></textarea></label>
+<label>Valor (R$)<input id="nValor" type="number" step="0.01" min="0"></label>
+<label>Data<input id="nData" type="date"></label>
+<label>Tipo<select id="nTipo"><option value="serv">Serviço</option><option value="com">Comércio / Indústria</option></select></label>
+<button id="copiarNota">Copiar dados da nota</button>
+<a class="btn" target="_blank" rel="noopener" href="https://www.nfse.gov.br/EmissorNacional/Login">Abrir emissor de NFS-e (serviços)</a>
+<p>Venda de produtos (NF-e) é emitida pelas regras da Secretaria da Fazenda do seu estado.</p>
+<button class="alt" id="registrar">Já emiti: registrar no faturamento</button></div>
+<div class="card"><h3>Faturamento</h3>
+<p>Registre também as vendas sem nota.</p>
+<label>Ano<select id="ano"></select></label>
+<p id="resumo"></p><progress id="barra" max="100" value="0"></progress>
+<table><tbody id="lista"></tbody></table></div>
+</section>
+
+<section id="das">
+<button class="alt" data-ir="inicio">← Início</button>
+<div class="card"><h2>DAS mensal</h2>
+<p>Vence no dia 20 do mês seguinte (ou no próximo dia útil).</p>
+<button class="alt" data-copiar="cnpj">Copiar CNPJ do MEI</button>
+<a class="btn" target="_blank" rel="noopener" href="https://www8.receita.fazenda.gov.br/simplesnacional/aplicacoes/atspo/pgmei.app/identificacao">Emitir DAS no PGMEI</a></div>
+<div class="card"><h3>Meu controle de pagamentos</h3>
+<label>Ano<select id="anoDas"></select></label><div class="meses" id="meses"></div></div>
+</section>
+
+<section id="decl">
+<button class="alt" data-ir="inicio">← Início</button>
+<div class="card"><h2>Declaração anual do MEI (DASN-SIMEI)</h2>
+<p>Informa o faturamento do CNPJ. A de 2026 deve ser entregue até <b>31/05/2027</b>.</p>
+<label>Ano<select id="anoDecl"></select></label><p id="valDecl"></p>
+<a class="btn" target="_blank" rel="noopener" href="https://www8.receita.fazenda.gov.br/simplesnacional/aplicacoes/atspo/dasnsimei.app/identificacao">Fazer a DASN-SIMEI</a></div>
+<div class="card"><h2>Imposto de Renda da pessoa física</h2>
+<p>É outra declaração. Simulação simplificada do lucro do MEI:</p>
+<label>Atividade<select id="irAtiv"><option value="0.32">Serviços (32% isento)</option><option value="0.08">Comércio, indústria ou transporte de carga (8%)</option><option value="0.16">Transporte de passageiros (16%)</option></select></label>
+<label>Faturamento do ano (R$)<input id="irRec" type="number"></label>
+<label>Despesas comprovadas do negócio (R$)<input id="irDesp" type="number"></label>
+<p id="irRes"></p>
+<p>A obrigação de declarar depende também das suas outras rendas e bens. Confirme as regras do ano na Receita ou com um contador.</p>
+<a class="btn" target="_blank" rel="noopener" href="https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda">Meu Imposto de Renda</a></div>
+</section>
+
+<section id="abrir">
+<button class="alt" data-ir="inicio">← Início</button>
+<div class="card"><h2>Abrir novo MEI (grátis)</h2>
+<ol><li>Crie ou acesse sua conta gov.br.</li>
+<li>Separe CPF, endereço, telefone e, se pedido, título de eleitor ou recibo do IR.</li>
+<li>Confira se sua atividade é permitida no MEI.</li>
+<li>Verifique na prefeitura se o endereço permite a atividade.</li>
+<li>Não pode ser sócio ou administrador de outra empresa.</li></ol>
+<a class="btn" target="_blank" rel="noopener" href="https://www.gov.br/empresas-e-negocios/pt-br/empreendedor">Portal do Empreendedor</a></div>
+</section>
+
+<section id="atraso">
+<button class="alt" data-ir="inicio">← Início</button>
+<div class="card"><h2>MEI atrasado</h2>
+<div class="aviso">Antes de pagar ou parcelar dívida antiga, veja a aba <b>Perdão da dívida</b>.</div>
+<ol><li>Consulte o que está em aberto.</li><li>Entregue as declarações anuais que faltam.</li><li>Dívida na Receita: PGMEI ou e-CAC.</li><li>Dívida Ativa: portal Regularize.</li></ol>
+<a class="btn" target="_blank" rel="noopener" href="https://www8.receita.fazenda.gov.br/simplesnacional/aplicacoes/atspo/pgmei.app/identificacao">Consultar / gerar DAS atrasado</a>
+<a class="btn" target="_blank" rel="noopener" href="https://cav.receita.fazenda.gov.br">e-CAC</a>
+<a class="btn" target="_blank" rel="noopener" href="https://www.regularize.pgfn.gov.br">Regularize (Dívida Ativa)</a></div>
+</section>
+
+<section id="perdao">
+<button class="alt" data-ir="inicio">← Início</button>
+<div class="card"><h2>Perdão da dívida (LC 238/2026)</h2>
+<p><b>O que é perdoado:</b> a parte do INSS do DAS vencida até <b>13/10/2026</b>, com juros e multas.</p>
+<p><b>O que não é:</b> ICMS, ISS e guias vencidas depois dessa data.</p>
+<p><b>Como pedir:</b> em regra não precisa. A baixa é automática a partir de 01/01/2027. Quem discute a dívida na Justiça precisa desistir da ação.</p>
+<div class="aviso"><b>Atenção:</b> se continuar MEI, pague em dia os DAS das competências de janeiro a junho de 2027 (vencem de fevereiro a julho). Se atrasar, a dívida volta.</div>
+<p>Não há devolução do que já foi pago. Desconfie de quem cobrar para "liberar o perdão".</p>
+<a class="btn" target="_blank" rel="noopener" href="https://www.gov.br/memp/pt-br/prospera-mei/perdao-de-divida">Ver regras oficiais</a>
+<p><small>Informações conferidas em 13/12/2026.</small></p></div>
+</section>
+</main>
+<div id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const CHAVE='fcostaCofre',ANTIGA='meiCentral';
+const novo=nome=>({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),dados:{nome},clientes:[],vendas:[],das:{},acessos:{}});
+let rec=null,cofre=null,db=null,chaveAes=null,sal=null,fila=Promise.resolve();
+const ler=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const b64=u=>{let t='';for(let i=0;i<u.length;i++)t+=String.fromCharCode(u[i]);return btoa(t)};
+const bin=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function derivar(senha,s){const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(senha),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt:s,iterations:600000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function cifrar(){const iv=crypto.getRandomValues(new Uint8Array(12));
+ const c=await crypto.subtle.encrypt({name:'AES-GCM',iv},chaveAes,new TextEncoder().encode(JSON.stringify(cofre)));
+ return JSON.stringify({rec,sal:b64(sal),iv:b64(iv),c:b64(new Uint8Array(c))})}
+function salvar(){fila=fila.then(async()=>localStorage.setItem(CHAVE,await cifrar())).catch(()=>aviso('Não consegui salvar. Baixe uma cópia em Meus MEIs.'));return fila}
+function aviso(m){const t=$('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2500)}
+function copiar(txt){if(!txt)return aviso('Nada para copiar. Preencha primeiro.');
+ const antigo=()=>{const a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();aviso(ok?'Copiado':'Não foi possível copiar')};
+ navigator.clipboard?navigator.clipboard.writeText(txt).then(()=>aviso('Copiado'),antigo):antigo()}
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+
+document.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>ir_para(b.dataset.ir));
+document.querySelectorAll('[data-copiar]').forEach(b=>b.onclick=()=>copiar(db.dados[b.dataset.copiar]));
+
+function campo(alvo,prefixo,grupo,k,rotulo,tipo){const l=document.createElement('label');l.textContent=rotulo;
+ const i=document.createElement(tipo==='area'?'textarea':'input');i.id=prefixo+k;i.autocomplete='off';if(tipo!=='area')i.type=tipo||'text';
+ i.oninput=()=>{db[grupo][k]=i.value;salvar();if(k==='nome'||k==='fantasia')opcoes()};
+ if(tipo==='password'){const d=document.createElement('div');d.className='linha';d.appendChild(i);
+  for(const [t,f] of [['Ver',()=>i.type=i.type==='password'?'text':'password'],['Copiar',()=>copiar(i.value)]]){const b=document.createElement('button');b.type='button';b.className='alt';b.textContent=t;b.onclick=f;d.appendChild(b)}
+  l.appendChild(d)}else l.appendChild(i);
+ $(alvo).appendChild(l)}
+[['nome','Nome completo'],['cpf','CPF'],['cnpj','CNPJ do MEI'],['fantasia','Nome empresarial / fantasia'],['atividade','Atividade (CNAE)'],['im','Inscrição municipal'],['ie','Inscrição estadual'],['endereco','Endereço'],['cidade','Cidade / UF'],['telefone','Telefone'],['email','E-mail'],['abertura','Data de abertura do MEI','date']].forEach(c=>campo('formDados','d_','dados',...c));
+[['govCpf','CPF de login gov.br'],['govSenha','Senha gov.br','password'],['codigo','Código de acesso do Simples Nacional','password'],['pref','Usuário da prefeitura / nota fiscal'],['prefSenha','Senha da prefeitura / nota fiscal','password'],['autoriza','Autorização / procuração (data e validade)'],['obs','Observações','area']].forEach(c=>campo('formAcessos','a_','acessos',...c));
+
+const nomeDe=m=>m.dados.fantasia||m.dados.nome||'Sem nome';
+function opcoes(){const s=$('meiSel');s.length=0;[...cofre.meis].sort((a,b)=>nomeDe(a).localeCompare(nomeDe(b))).forEach(m=>s.add(new Option(nomeDe(m),m.id)));s.value=cofre.atual}
+function escolher(id){db=cofre.meis.find(m=>m.id===id)||cofre.meis[0];cofre.atual=db.id;
+ for(const [p,g] of [['d_','dados'],['a_','acessos']])document.querySelectorAll(`[id^=${p}]`).forEach(i=>{i.value=db[g][i.id.slice(2)]||'';if(i.parentNode.className==='linha')i.type='password'});
+ ['nNome','nDoc','nEmail','nDesc','nValor','irRec','irDesp'].forEach(i=>$(i).value='');opcoes();render();ir();salvar()}
+function ir_para(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));render();scrollTo(0,0)}
+function painel(){const r=new Date(hoje.getFullYear(),hoje.getMonth()-1,1),k=r.getFullYear()+'-'+r.getMonth(),q=$('busca').value.toLowerCase();
+ $('ref').textContent=String(r.getMonth()+1).padStart(2,'0')+'/'+r.getFullYear();
+ $('listaMeis').replaceChildren(...cofre.meis.filter(m=>(nomeDe(m)+' '+(m.dados.cnpj||'')).toLowerCase().includes(q)).map(m=>{const tr=document.createElement('tr');
+  [nomeDe(m),m.dados.cnpj||'-',m.das[k]?'✅ pago':'⚠️ pendente'].forEach(v=>tr.insertCell().textContent=v);
+  const b=document.createElement('button');b.textContent='Atender';b.onclick=()=>{escolher(m.id);ir_para('inicio')};tr.insertCell().appendChild(b);return tr}))}
+
+$('meiSel').onchange=e=>escolher(e.target.value);
+$('busca').oninput=painel;
+$('novoMei').onclick=()=>{const n=$('novoNome').value.trim();if(!n)return aviso('Informe o nome');const m=novo(n);cofre.meis.push(m);$('novoNome').value='';escolher(m.id);ir_para('dados')};
+$('excluirMei').onclick=()=>{if(!confirm(`Excluir ${nomeDe(db)} e todos os dados dele?`))return;cofre.meis=cofre.meis.filter(m=>m!==db);if(!cofre.meis.length)cofre.meis.push(novo('Novo MEI'));escolher(cofre.meis[0].id);ir_para('meis')};
+$('exportar').onclick=async()=>{await fila;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([await cifrar()],{type:'application/json'}));a.download='fcosta-copia.json';a.click()};
+$('importar').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const n=JSON.parse(t);if(!n.sal||!n.iv||!n.c)throw 0;if(ler(CHAVE)&&!confirm('Substituir os dados atuais por esta cópia?'))return;localStorage.setItem(CHAVE,t);location.reload()}).catch(()=>aviso('Arquivo inválido'))};
+$('trocar').onclick=()=>ir_tela('trocar');
+$('sair').onclick=async()=>{await fila;location.reload()};
+
+const hoje=new Date();const iso=new Date(hoje-hoje.getTimezoneOffset()*60000).toISOString().slice(0,10);
+$('nData').value=iso;
+for(const id of ['ano','anoDas','anoDecl']){const s=$(id);for(let a=hoje.getFullYear()+1;a>=hoje.getFullYear()-5;a--)s.add(new Option(a,a));s.value=hoje.getFullYear();s.onchange=render}
+
+$('salvarCli').onclick=()=>{const c={nome:$('nNome').value.trim(),doc:$('nDoc').value.trim(),email:$('nEmail').value.trim()};
+ if(!c.nome)return aviso('Informe o nome do cliente');
+ const i=db.clientes.findIndex(x=>c.doc?x.doc===c.doc:x.nome===c.nome);i<0?db.clientes.push(c):db.clientes[i]=c;salvar();render();aviso('Cliente salvo')};
+$('cliSel').onchange=e=>{const c=db.clientes[e.target.value]||{};$('nNome').value=c.nome||'';$('nDoc').value=c.doc||'';$('nEmail').value=c.email||''};
+$('copiarNota').onclick=()=>copiar(`Prestador: ${db.dados.fantasia||db.dados.nome||''} - CNPJ ${db.dados.cnpj||''}
+Cliente: ${$('nNome').value}
+CPF/CNPJ: ${$('nDoc').value}
+E-mail: ${$('nEmail').value}
+Descrição: ${$('nDesc').value}
+Valor: ${brl(+$('nValor').value||0)}
+Data: ${$('nData').value.split('-').reverse().join('/')}`);
+$('registrar').onclick=()=>{const v=+$('nValor').value,d=$('nData').value;if(!(v>0)||!d)return aviso('Informe valor e data');
+ db.vendas.push({d,v,t:$('nTipo').value,c:$('nNome').value});salvar();$('nValor').value='';$('ano').value=d.slice(0,4);render();aviso('Registrado')};
+
+function doAno(a){return db.vendas.filter(x=>x.d.startsWith(a))}
+function soma(l){return l.reduce((s,x)=>s+x.v,0)}
+function limite(a){let l=a>=2028?140000:a==2027?110000:81000;const ab=db.dados.abertura;
+ if(ab&&+ab.slice(0,4)===+a)l=l/12*(13-+ab.slice(5,7));return l}
+function render(){
+ if(!db)return;painel();
+ const s=$('cliSel');s.length=0;s.add(new Option('— novo cliente —',''));db.clientes.forEach((c,i)=>s.add(new Option(c.nome,i)));
+ const a=$('ano').value,l=doAno(a),t=soma(l),lim=limite(a);
+ $('resumo').textContent=`${brl(t)} de ${brl(lim)} (limite de ${a}). ${t>lim?'ACIMA DO LIMITE: procure um contador.':'Restam '+brl(lim-t)+'.'}`;
+ $('barra').value=Math.min(100,t/lim*100);
+ $('lista').replaceChildren(...l.sort((x,y)=>y.d.localeCompare(x.d)).map(x=>{const tr=document.createElement('tr');
+  [x.d.split('-').reverse().join('/'),x.c||'-',brl(x.v)].forEach(v=>tr.insertCell().textContent=v);
+  const b=document.createElement('button');b.textContent='✕';b.className='alt';b.onclick=()=>{if(confirm('Excluir este registro?')){db.vendas.splice(db.vendas.indexOf(x),1);salvar();render()}};
+  tr.insertCell().appendChild(b);return tr}));
+ const ad=$('anoDas').value;
+ $('meses').replaceChildren(...'Jan Fev Mar Abr Mai Jun Jul Ago Set Out Nov Dez'.split(' ').map((m,i)=>{const lb=document.createElement('label'),c=document.createElement('input'),k=ad+'-'+i;
+  c.type='checkbox';c.checked=!!db.das[k];c.onchange=()=>{db.das[k]=c.checked;salvar()};lb.append(c,' '+m);return lb}));
+ const ld=doAno($('anoDecl').value);
+ $('valDecl').textContent=`Pelos registros: comércio/indústria ${brl(soma(ld.filter(x=>x.t==='com')))} · serviços ${brl(soma(ld.filter(x=>x.t==='serv')))} · total ${brl(soma(ld))}. Confira antes de enviar. Informe também se teve empregado.`;
+}
+function ir(){const r=+$('irRec').value||0,d=+$('irDesp').value||0,p=+$('irAtiv').value;
+ const lucro=Math.max(0,r-d),isento=Math.min(lucro,r*p);
+ $('irRes').innerHTML=`Rendimento isento: <b>${brl(isento)}</b><br>Rendimento tributável: <b>${brl(lucro-isento)}</b>`}
+['irRec','irDesp','irAtiv'].forEach(i=>$(i).oninput=ir);
+let modo=ler(CHAVE)?'entrar':'criar';
+function ir_tela(m){modo=m;document.querySelector('main').hidden=true;$('trava').hidden=false;$('s1').value=$('s2').value='';
+ $('tTit').textContent=m==='entrar'?'Entrar':m==='criar'?'Criar senha mestra':'Nova senha mestra';
+ $('tTxt').textContent=m==='entrar'?'Digite sua senha mestra.':'Mínimo de 10 caracteres. Em seguida você recebe um código de recuperação.';
+ $('l2').hidden=m==='entrar';$('esqueci').hidden=m!=='entrar';$('areaRec').hidden=true;$('cod').value='';$('importar').parentNode.hidden=m==='trocar'}
+$('tForm').onsubmit=async e=>{e.preventDefault();const s=$('s1').value;
+ if(!window.crypto||!crypto.subtle)return aviso('Abra no Chrome, Edge ou Firefox atualizado');
+ try{
+  if(modo==='entrar')await abrir(s);
+  else{if(s.length<10)return aviso('Use pelo menos 10 caracteres');if(s!==$('s2').value)return aviso('As senhas não conferem');
+   sal=crypto.getRandomValues(new Uint8Array(16));chaveAes=await derivar(s,sal);
+   if(!cofre){const v=ler(ANTIGA),m=Object.assign(novo('Novo MEI'),v||{});cofre={meis:[m],atual:m.id}}
+   const codigo=await novoCodigo(s);await salvar();if(ler(CHAVE))localStorage.removeItem(ANTIGA);return mostrarCodigo(codigo)}
+ }catch(x){return aviso('Senha incorreta ou dados danificados')}
+ entrarNaCentral()};
+function entrarNaCentral(){$('trava').hidden=$('telaCod').hidden=true;document.querySelector('main').hidden=false;$('s1').value=$('s2').value='';$('codigoNovo').textContent='';$('bMail').removeAttribute('href');escolher(cofre.atual)}
+async function abrir(s){const g=ler(CHAVE);rec=g.rec||null;sal=bin(g.sal);chaveAes=await derivar(s,sal);
+ cofre=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bin(g.iv)},chaveAes,bin(g.c))))}
+const limpo=c=>c.toUpperCase().replace(/[^A-Z0-9]/g,'');
+async function novoCodigo(senha){const abc='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+ const codigo=Array.from(crypto.getRandomValues(new Uint8Array(20)),n=>abc[n%32]).join('').match(/.{5}/g).join('-');
+ const rs=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+ const c=await crypto.subtle.encrypt({name:'AES-GCM',iv},await derivar(limpo(codigo),rs),new TextEncoder().encode(senha));
+ rec={sal:b64(rs),iv:b64(iv),c:b64(new Uint8Array(c))};return codigo}
+function mostrarCodigo(codigo){$('trava').hidden=true;$('telaCod').hidden=false;$('s1').value=$('s2').value='';$('statusMail').textContent='';$('codigoNovo').textContent=codigo;
+ $('bMail').href='mailto:serfico21@yahoo.com.br?subject='+encodeURIComponent('Central Fcosta - código de recuperação')+'&body='+encodeURIComponent('Código de recuperação: '+codigo+'\n\nSubstitui os anteriores. Não compartilhe.')}
+$('bMail').onclick=()=>{$('statusMail').textContent='E-mail preparado para o endereço padrão. Confirme o envio no seu programa de e-mail. Se nada abriu, copie o código e envie pelo Yahoo.'};
+$('bCopCod').onclick=()=>copiar($('codigoNovo').textContent);
+$('bSegue').onclick=entrarNaCentral;
+$('bEsq').onclick=()=>$('areaRec').hidden=false;
+$('bRec').onclick=async()=>{const r=(ler(CHAVE)||{}).rec;if(!r)return aviso('Ainda não há código de recuperação');
+ try{const senha=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bin(r.iv)},await derivar(limpo($('cod').value),bin(r.sal)),bin(r.c)));
+  await abrir(senha);ir_tela('trocar')}catch(x){aviso('Código incorreto')}};
+let ocioso;const zerar=()=>{clearTimeout(ocioso);ocioso=setTimeout(async()=>{if(cofre){await fila;location.reload()}},600000)};
+['click','keydown','touchstart'].forEach(ev=>addEventListener(ev,zerar));
+addEventListener('storage',e=>{if(e.key===CHAVE)location.reload()});
+ir_tela(modo);
+</script>
+</body>
+</html>

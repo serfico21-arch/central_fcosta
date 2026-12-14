@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Central Fcosta - INSS</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font-family:system-ui,Arial,sans-serif;background:#f5f7f6;color:#17211d;line-height:1.45}
+header{background:#5a3d7a;color:#fff;padding:16px}header h1{margin:0;font-size:1.3rem}header p{margin:4px 0;font-size:.85rem}header a{color:#fff;margin-right:14px}
+main,#trava,#telaCod{max-width:760px;margin:auto;padding:16px}
+button,a.btn{font:inherit;border:1px solid #5a3d7a;border-radius:10px;padding:10px 14px;background:#5a3d7a;color:#fff;cursor:pointer;text-decoration:none;display:inline-block;margin:4px 2px}
+.alt{background:#fff!important;color:#5a3d7a!important}
+nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px}nav button{margin:0;font-weight:600}
+section{display:none}section.on{display:block}
+.card{background:#fff;border:1px solid #d7dfdb;border-radius:12px;padding:14px;margin:12px 0}
+label{display:block;font-size:.85rem;color:#5d6b65;margin-top:10px}
+input,select,textarea{width:100%;font:inherit;padding:9px;border:1px solid #d7dfdb;border-radius:8px;background:#fff;color:#17211d}
+.aviso{background:#fff6d9;border:1px solid #e3c766;border-radius:10px;padding:10px;font-size:.9rem;margin:10px 0}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#17211d;color:#fff;padding:10px 16px;border-radius:8px;display:none}
+</style></head><body>
+<header><h1>Central Fcosta - INSS</h1><p>Ferramenta particular de atendimento. Não é site do governo.</p>
+<a href="Mei.html">MEI</a><a href="Receita.html">Receita / IR</a><a href="INSS.html">INSS</a></header>
+
+<div id="trava"><div class="card"><h2 id="tTit">Entrar</h2><p id="tTxt"></p>
+<form id="tForm"><label>Senha mestra<input type="password" id="s1" autocomplete="off" required></label>
+<label id="l2">Repita a senha<input type="password" id="s2" autocomplete="off"></label><button>Entrar</button></form>
+<div id="esqueci"><button type="button" class="alt" id="bEsq">Esqueci a senha</button>
+<div id="areaRec" hidden><label>Código de recuperação<input id="cod" autocomplete="off"></label><button type="button" id="bRec">Recuperar acesso</button></div></div>
+<label id="lImp">Restaurar cópia de segurança<input type="file" id="importar" accept=".json"></label></div></div>
+
+<div id="telaCod" hidden><div class="card"><h2>Código de recuperação</h2>
+<p>Envie para <b>serfico21@yahoo.com.br</b> e guarde também em papel. Um código novo substitui o anterior.</p>
+<p id="codigoNovo" style="font:700 1.1rem monospace"></p>
+<a class="btn" id="bMail">Abrir e-mail pronto</a><button class="alt" id="bCopCod">Copiar código</button>
+<p id="statusMail"></p><button id="bSegue">Já enviei ou anotei, continuar</button></div></div>
+
+<main hidden>
+<nav><button data-ir="gps">💳 Guia GPS</button><button data-ir="meu">👤 Meu INSS</button><button data-ir="tab">📋 Tabelas e códigos</button><button data-ir="ped">📝 Aposentadoria e pensão</button><button data-ir="ext">📄 Extratos</button><button data-ir="cert">📜 Certidões</button><button data-ir="apos">👵 Aposentado</button><button data-ir="arquivo">📁 Arquivo</button><button data-ir="seg" class="alt">🔒 Cópia e senha</button></nav>
+
+<section id="arquivo" class="on">
+<div class="card"><h2 id="fTit">Novo registro</h2>
+<form id="fReg">
+<label>Cliente<input id="fCliente" required></label>
+<label>CPF / CNPJ<input id="fDoc"></label>
+<label>Tipo<select id="fTipo"><option>GPS</option><option>Extrato CNIS</option><option>Extrato de pagamento</option><option>Certidão / declaração</option><option>Serviço ao aposentado</option><option>Aposentadoria</option><option>Pensão por morte</option><option>Incapacidade temporária</option><option>Invalidez</option><option>Auxílio-acidente</option><option>Salário-maternidade</option><option>Auxílio-reclusão</option><option>BPC/LOAS</option><option>Recurso / revisão</option><option>Pedido de benefício</option><option>Perícia</option><option>Informe de rendimentos</option><option>Outro</option></select></label>
+<label>Ano ou competência<input id="fRef" placeholder="2026 ou 11/2026" required></label>
+<label>Situação<select id="fSit"><option>Pendente</option><option>Em preparo</option><option>Entregue / pago</option><option>Retificar</option></select></label>
+<label>Data de entrega / pagamento<input type="date" id="fData"></label>
+<label>Nº do recibo / protocolo<input id="fRecibo"></label>
+<label>Valor (R$)<input type="number" step="0.01" id="fValor"></label>
+<label>Observações<textarea id="fObs" rows="2"></textarea></label>
+<label>Anexar arquivos (PDF, .DEC, .REC, até 15 MB cada)<input type="file" id="fArq" multiple></label>
+<button>Salvar</button><button type="button" class="alt" id="fLimpar">Limpar</button></form></div>
+<div class="card"><h2>Arquivo de clientes</h2><label>Buscar por nome, documento, tipo ou ano<input id="busca"></label><div id="lista"></div></div>
+</section>
+<section id="gps"><h2>Guia GPS</h2><div class="card"><h3>Preparar GPS</h3><p>Para autônomo (contribuinte individual) e facultativo. MEI paga pelo DAS.</p>
+<label>NIT / PIS / PASEP<input id="gNit"></label>
+<label>Categoria e código<select id="gCod">
+<option value="1007|20">1007 - Contribuinte individual, 20%</option><option value="1163|11">1163 - Contribuinte individual, plano simplificado 11%</option>
+<option value="1406|20">1406 - Facultativo, 20%</option><option value="1473|11">1473 - Facultativo, plano simplificado 11%</option><option value="1929|5">1929 - Facultativo baixa renda, 5%</option></select></label>
+<label>Salário mínimo (2026)<input id="gMin" type="number" step="0.01" value="1621.00"></label><label>Teto do INSS (2026)<input id="gTeto" type="number" step="0.01" value="8475.55"></label>
+<label>Salário de contribuição (só no plano de 20%)<input id="gBase" type="number" step="0.01" value="1621.00"></label>
+<label>Competência<input id="gComp" type="month"></label><p id="gRes"></p>
+<div class="aviso">Valores de 2026. A partir da competência janeiro/2027, atualize o mínimo e o teto. Guia em atraso tem juros e multa: calcule no SAL. Os planos de 11% e 5% não contam para aposentadoria por tempo de contribuição.</div>
+<button id="gCop">Copiar dados</button><a class="btn" target="_blank" rel="noopener noreferrer" href="https://sal.rfb.gov.br">Emitir GPS no SAL</a>
+</div>
+</section>
+<section id="meu"><h2>Meu INSS</h2><div class="card"><h3>Meu INSS</h3><a class="btn" target="_blank" rel="noopener noreferrer" href="https://meu.inss.gov.br">Entrar no Meu INSS</a>
+<p>Extrato CNIS, pedido de benefício, agendamento, carta de concessão e extrato para Imposto de Renda. Telefone 135.</p></div>
+</section>
+<section id="tab"><h2>Tabelas e códigos</h2><div class="card"><h3>Informações oficiais</h3><a class="btn" target="_blank" rel="noopener noreferrer" href="https://www.gov.br/inss/pt-br/direitos-e-deveres/inscricao-e-contribuicao/tabela-de-contribuicao-mensal">Tabela de contribuição</a>
+<a class="btn" target="_blank" rel="noopener noreferrer" href="https://www.gov.br/inss/pt-br/direitos-e-deveres/inscricao-e-contribuicao/tabela-de-codigos-de-pagamento-de-contribuicao-previdenciaria">Códigos de pagamento</a>
+<a class="btn" target="_blank" rel="noopener noreferrer" href="https://www.gov.br/inss/pt-br">Site do INSS</a>
+</div>
+</section>
+
+<section id="ped"><h2>Pedidos de benefícios</h2><div class="aviso">Lista de apoio, resumida. Confira os requisitos do caso antes de pedir: um pedido errado pode reduzir o valor. As marcações dos documentos não ficam salvas.</div>
+<details class="card"><summary><b>👴 Aposentadoria por idade</b></summary><p>Regra geral: mulher 62 anos, homem 65, com tempo mínimo de contribuição. Quem já contribuía antes da reforma de 2019 pode ter regra diferente.</p><p>Documentos:</p><ul style="list-style:none;padding:0"><li><label style="margin:0"><input type="checkbox" style="width:auto"> Documento com foto e CPF</label></li><li><label style="margin:0"><input type="checkbox" style="width:auto"> CNIS</label></li><li><label style="margin:0"><input type="checkbox" style="width:auto"> carteiras de trabalho</label></li><li><label style="margin:0"><input type="checkbox" style="width:auto"> carnês e guias pagas</label></li><li><label style="margin:0"><input type="checkbox" style="width:auto"> prova de atividade rural, se houver</label></li></ul><button type="button" class="alt" data-servico="Pedir Aposentadoria por Idade">Copiar nome do serviço</button><a class="btn" target="_blank" rel="noopener noreferrer" href="https://meu.inss.gov.br">Pedir no Meu INSS</a></details>
+<details class="card"><summary><b>🛠️ Aposentadoria por tempo de contribuição (transição)</b></summary><p>Para quem já contribuía antes de 13/11/2019. Simule no Meu INSS antes de pedir.</p><p>Documentos:</p><ul style="list-style:none;padding:0"><li><label style="margin:0"><input type="checkbox" style="width:auto"> CNIS</label></li><li><label style="margin:0"><input type="checkbox" style="width:auto"> carteiras de trabalho</label></li><li><label style="margin:0"><input type="checkbox" style="width:auto"> carnês</label></li><li><label style="margin:0"><input type="checkbox" style="width:auto"> certidão de tempo de contribuição</label></li><li><label style="margin:0"><input type="checkbox" style="width:auto"> PPP, se trabalhou exposto a risco</label></li></ul><button type="button" class="alt" data-servico="Pedir Aposentadoria por Tempo de Contribuição">Copiar nome do serviço</button><a class="btn" target="_blank" rel="noopener noreferrer" href="https://meu.inss.gov.br">Pedir no Meu INSS</a></details>
+<details class="card"><summary><b>⚠️ Aposentadoria especial</b></summary><p>Trabalho exposto a agentes nocivos.</p><p>Documentos:</p><ul style="list-style:none;padding:0"><li><label style="margin:0"><input type="checkbox" style="width:auto"> PPP de cada empresa</label></li><li><label style="margin:0"><input type="checkbox" style="width:auto"> laudos</label></li><li><label style="margin:0"><input type="checkbox" style="width:auto"> carteiras de trabalho</label></li><li><label style="margin:0"><input type="checkbox" style="width:auto"> CNIS</label></li></ul><button type="button" class="alt" data-servico="Pedir Aposentadoria">Copiar nome do serviço</button><a class="btn" target="_blank" rel="noopener noreferrer" href="https://meu.inss.gov.br">Pedir no Meu INSS</a></details>
+<details class="card"><summary><b>♿ Aposentadoria da pessoa com deficiência</b></summary><p>Passa por avaliação médica e social.</p><p>Documentos:</p><ul style="list-style:none;padding:0"><li><label style="margin:0"><input type="checkbox" style="width:auto"> Laudos e exames que mostrem desde quando existe a deficiência</label></li><li><label style="margin:0"><input type="checkbox" style="width:auto"> documentos de trabalho</label></li></ul><button type="button" class="alt" data-servico="Aposentadoria da Pessoa com Deficiência">Copiar nome do serviço</button><a class="btn" target="_blank" rel="noopener noreferrer" href="https://meu.inss.gov.br">Pedir no Meu INSS</a></details>
+<details class="card"><summary><b>🕊️ Pensão por morte</b></summary><p>Para dependentes. Peça logo: para receber desde o óbito, o prazo é de 90 dias (180 dias para filhos menores de 16 anos).</p><p>Documentos:</p><ul style="list-style:none;padding:0"><li><label style="margin:0"><input type="checkbox" style="width:auto"> Certidão de óbito</label></li><li><label style="margin:0"><input type="checkbox" style="width:auto"> documentos do falecido e dos dependentes</label></li><li><label style="margin:0"><input type="checkbox" style="width:auto"> certidão de casamento ou provas de união estável</label></li><li><label style="margin:0"><input type="checkbox" style="width:auto"> documentos de trabalho do falecido</label></li></ul><button type="button" class="alt" data-servico="Pensão por Morte">Copiar nome do serviço</button><a class="btn" target="_blank" rel="noopener noreferrer" href="https://meu.inss.gov.br">Pedir no Meu INSS</a></details>
+<details class="card"><summary><b>🏥 Benefício por incapacidade temporária (auxílio-doença)</b></summary><p>Afastamento por doença ou acidente. Pode haver análise do atestado (Atestmed) ou perícia.</p><p>Documentos:</p><ul style="list-style:none;padding:0"><li><label style="margin:0"><input type="checkbox" style="width:auto"> Atestado legível com data, prazo de afastamento, diagnóstico ou CID, assinatura e registro do médico</label></li><li><label style="margin:0"><input type="checkbox" style="width:auto"> exames</label></li><li><label style="margin:0"><input type="checkbox" style="width:auto"> documento com foto</label></li></ul><button type="button" class="alt" data-servico="Pedir Benefício por Incapacidade">Copiar nome do serviço</button><a class="btn" target="_blank" rel="noopener noreferrer" href="https://meu.inss.gov.br">Pedir no Meu INSS</a></details>
+<details class="card"><summary><b>🦽 Aposentadoria por incapacidade permanente (invalidez)</b></summary><p>Quando não há como voltar a trabalhar nem ser reabilitado. Depende de perícia; normalmente começa pelo pedido de benefício por incapacidade.</p><p>Documentos:</p><ul style="list-style:none;padding:0"><li><label style="margin:0"><input type="checkbox" style="width:auto"> Laudos, exames, receitas, prontuário</label></li><li><label style="margin:0"><input type="checkbox" style="width:auto"> documento com foto</label></li><li><label style="margin:0"><input type="checkbox" style="width:auto"> CNIS</label></li></ul><button type="button" class="alt" data-servico="Pedir Benefício por Incapacidade">Copiar nome do serviço</button><a class="btn" target="_blank" rel="noopener noreferrer" href="https://meu.inss.gov.br">Pedir no Meu INSS</a></details>
+<details class="card"><summary><b>🚑 Acidente: auxílio-acidente</b></summary><p>Indenização quando fica sequela que reduz a capacidade de trabalho. Nem toda categoria tem direito (contribuinte individual, MEI e facultativo não têm).</p><p>Documentos:</p><ul style="list-style:none;padding:0"><li><label style="margin:0"><input type="checkbox" style="width:auto"> Laudos da sequela</label></li><li><label style="margin:0"><input type="checkbox" style="width:auto"> exames</label></li><li><label style="margin:0"><input type="checkbox" style="width:auto"> CAT, se foi acidente de trabalho</label></li><li><label style="margin:0"><input type="checkbox" style="width:auto"> boletim de ocorrência, se houver</label></li></ul><button type="button" class="alt" data-servico="Auxílio-Acidente">Copiar nome do serviço</button><a class="btn" target="_blank" rel="noopener noreferrer" href="https://meu.inss.gov.br">Pedir no Meu INSS</a></details>
+<details class="card"><summary><b>🤱 Salário-maternidade</b></summary><p>Nascimento, adoção ou guarda para adoção, e aborto não criminoso.</p><p>Documentos:</p><ul style="list-style:none;padding:0"><li><label style="margin:0"><input type="checkbox" style="width:auto"> Certidão de nascimento ou termo de guarda</label></li><li><label style="margin:0"><input type="checkbox" style="width:auto"> atestado</label></li><li><label style="margin:0"><input type="checkbox" style="width:auto"> documentos de contribuição</label></li></ul><button type="button" class="alt" data-servico="Salário-Maternidade">Copiar nome do serviço</button><a class="btn" target="_blank" rel="noopener noreferrer" href="https://meu.inss.gov.br">Pedir no Meu INSS</a></details>
+<details class="card"><summary><b>🔒 Auxílio-reclusão</b></summary><p>Para dependentes de segurado de baixa renda preso em regime fechado.</p><p>Documentos:</p><ul style="list-style:none;padding:0"><li><label style="margin:0"><input type="checkbox" style="width:auto"> Certidão de recolhimento à prisão</label></li><li><label style="margin:0"><input type="checkbox" style="width:auto"> documentos dos dependentes</label></li><li><label style="margin:0"><input type="checkbox" style="width:auto"> documentos de contribuição</label></li></ul><button type="button" class="alt" data-servico="Auxílio-Reclusão">Copiar nome do serviço</button><a class="btn" target="_blank" rel="noopener noreferrer" href="https://meu.inss.gov.br">Pedir no Meu INSS</a></details>
+<details class="card"><summary><b>🤝 BPC / LOAS</b></summary><p>Não é aposentadoria e não gera pensão. Para idoso a partir de 65 anos ou pessoa com deficiência de família de baixa renda.</p><p>Documentos:</p><ul style="list-style:none;padding:0"><li><label style="margin:0"><input type="checkbox" style="width:auto"> CadÚnico atualizado</label></li><li><label style="margin:0"><input type="checkbox" style="width:auto"> documentos de toda a família</label></li><li><label style="margin:0"><input type="checkbox" style="width:auto"> comprovantes de renda</label></li><li><label style="margin:0"><input type="checkbox" style="width:auto"> laudos, se deficiência</label></li></ul><button type="button" class="alt" data-servico="Benefício Assistencial">Copiar nome do serviço</button><a class="btn" target="_blank" rel="noopener noreferrer" href="https://meu.inss.gov.br">Pedir no Meu INSS</a></details>
+<details class="card"><summary><b>⚖️ Recurso ou revisão</b></summary><p>Para pedido negado ou valor errado. Há prazos: veja a data na carta do INSS.</p><p>Documentos:</p><ul style="list-style:none;padding:0"><li><label style="margin:0"><input type="checkbox" style="width:auto"> Carta de decisão ou de concessão</label></li><li><label style="margin:0"><input type="checkbox" style="width:auto"> processo administrativo</label></li><li><label style="margin:0"><input type="checkbox" style="width:auto"> provas novas</label></li></ul><button type="button" class="alt" data-servico="Recurso">Copiar nome do serviço</button><a class="btn" target="_blank" rel="noopener noreferrer" href="https://meu.inss.gov.br">Pedir no Meu INSS</a></details>
+</section>
+<section id="ext"><h2>Extratos</h2><div class="card"><p>Toque no serviço para copiar o nome. Depois entre no Meu INSS e cole na busca.</p><button type="button" class="alt" data-servico="Extrato de Contribuição (CNIS)">Extrato de Contribuição (CNIS)</button><button type="button" class="alt" data-servico="Extrato de Pagamento de Benefício">Extrato de Pagamento de Benefício</button><button type="button" class="alt" data-servico="Extrato de Empréstimo Consignado">Extrato de Empréstimo Consignado</button><button type="button" class="alt" data-servico="Extrato para Imposto de Renda">Extrato para Imposto de Renda</button><p><a class="btn" target="_blank" rel="noopener noreferrer" href="https://meu.inss.gov.br">Entrar no Meu INSS</a>
+</p></div></section>
+<section id="cert"><h2>Certidões e declarações</h2><div class="card"><p>Toque no serviço para copiar o nome. Depois entre no Meu INSS e cole na busca.</p><button type="button" class="alt" data-servico="Declaração de Beneficiário do INSS">Declaração de Beneficiário do INSS</button><button type="button" class="alt" data-servico="Certidão de Tempo de Contribuição">Certidão de Tempo de Contribuição</button><button type="button" class="alt" data-servico="Carta de Concessão">Carta de Concessão</button><button type="button" class="alt" data-servico="Certidão para saque de PIS/PASEP/FGTS">Certidão para saque de PIS/PASEP/FGTS</button><p><a class="btn" target="_blank" rel="noopener noreferrer" href="https://meu.inss.gov.br">Entrar no Meu INSS</a>
+</p></div></section>
+<section id="apos"><h2>Serviços ao aposentado</h2><div class="card"><p>Toque no serviço para copiar o nome. Depois entre no Meu INSS e cole na busca.</p><button type="button" class="alt" data-servico="Consultar 13º no Extrato de Pagamento">Consultar 13º no Extrato de Pagamento</button><button type="button" class="alt" data-servico="Bloquear/Desbloquear Benefício para Empréstimo">Bloquear/Desbloquear Benefício para Empréstimo</button><button type="button" class="alt" data-servico="Alterar local ou forma de pagamento">Alterar local ou forma de pagamento</button><button type="button" class="alt" data-servico="Atualizar dados cadastrais">Atualizar dados cadastrais</button><button type="button" class="alt" data-servico="Prova de Vida">Prova de Vida</button><button type="button" class="alt" data-servico="Isenção de Imposto de Renda">Isenção de Imposto de Renda</button><button type="button" class="alt" data-servico="Acompanhar pedidos">Acompanhar pedidos</button><p><a class="btn" target="_blank" rel="noopener noreferrer" href="https://meu.inss.gov.br">Entrar no Meu INSS</a>
+</p><p><a class="btn" target="_blank" rel="noopener noreferrer" href="https://www.gov.br/pt-br/servicos/bloquear-ou-desbloquear-beneficio-para-emprestimo">Como bloquear o consignado</a>
+</p><div class="aviso">Golpes contra aposentados são frequentes. Não informe senha por telefone ou mensagem. Dúvidas: 135.</div></div></section>
+<section id="seg"><div class="card"><h2>Cópia de segurança e senha</h2>
+<p>Os dados ficam só neste navegador. A cópia sai criptografada. Baixe ao fim de cada dia.</p>
+<button id="exportar">Baixar cópia</button><button class="alt" id="trocar">Trocar senha / novo código</button><button class="alt" id="sair">Travar agora</button></div></section>
+</main>
+<div id="toast"></div>
+<script>
+const BANCO='fcostaInss',NOME='Central Fcosta - INSS';
+const $=id=>document.getElementById(id),enc=new TextEncoder(),dec=new TextDecoder();
+let base,meta,chave,crua,regs=[],editando=null,modo;
+function aviso(m){const t=$('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',3000)}
+function copiar(t){const antigo=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();aviso(ok?'Copiado':'Não foi possível copiar')};
+ navigator.clipboard?navigator.clipboard.writeText(t).then(()=>aviso('Copiado'),antigo):antigo()}
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),dataBr=d=>d?d.split('-').reverse().join('/'):'';
+const b64=u=>{u=new Uint8Array(u);let t='';for(let i=0;i<u.length;i+=32768)t+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(t)};
+const bin=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const sorte=n=>crypto.getRandomValues(new Uint8Array(n));
+const pedir=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const abrirBanco=()=>new Promise((ok,no)=>{const r=indexedDB.open(BANCO,1);r.onupgradeneeded=()=>['meta','reg','arq'].forEach(n=>r.result.createObjectStore(n,{keyPath:'id'}));r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const todos=n=>pedir(base.transaction(n).objectStore(n).getAll());
+function gravar(ops){return new Promise((ok,no)=>{const t=base.transaction(['meta','reg','arq'],'readwrite');ops(n=>t.objectStore(n));t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)})}
+const aes=(k,u)=>crypto.subtle.importKey('raw',k,'AES-GCM',false,u);
+async function cifrar(dados){const iv=sorte(12);return{iv,c:await crypto.subtle.encrypt({name:'AES-GCM',iv},chave,dados)}}
+const decifrar=r=>crypto.subtle.decrypt({name:'AES-GCM',iv:r.iv},chave,r.c);
+async function derivar(senha,sal){const m=await crypto.subtle.importKey('raw',enc.encode(senha),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt:sal,iterations:600000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function embrulhar(segredo){const sal=sorte(16),iv=sorte(12);return{sal,iv,c:await crypto.subtle.encrypt({name:'AES-GCM',iv},await derivar(segredo,sal),crua)}}
+async function desembrulhar(segredo,e){return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:e.iv},await derivar(segredo,e.sal),e.c))}
+const limpo=c=>c.toUpperCase().replace(/[^A-Z0-9]/g,'');
+
+function tela(m){modo=m;document.querySelector('main').hidden=true;$('telaCod').hidden=true;$('trava').hidden=false;$('s1').value=$('s2').value=$('cod').value='';
+ $('tTit').textContent=m==='entrar'?'Entrar':m==='criar'?'Criar senha mestra':'Nova senha mestra';
+ $('tTxt').textContent=m==='entrar'?'Digite sua senha mestra.':'Mínimo de 10 caracteres. Em seguida você recebe um código de recuperação.';
+ $('l2').hidden=m==='entrar';$('esqueci').hidden=m!=='entrar';$('areaRec').hidden=true;$('lImp').hidden=m==='trocar'}
+async function entrar(){chave=await aes(crua,['encrypt','decrypt']);regs=[];
+ for(const r of await todos('reg'))regs.push(JSON.parse(dec.decode(await decifrar(r))));
+ $('trava').hidden=$('telaCod').hidden=true;document.querySelector('main').hidden=false;$('s1').value=$('s2').value='';$('codigoNovo').textContent='';$('bMail').removeAttribute('href');limpar();listar()}
+$('tForm').onsubmit=async e=>{e.preventDefault();const s=$('s1').value;
+ if(modo==='entrar'){try{crua=await desembrulhar(s,meta.senha)}catch(x){return aviso('Senha incorreta')}return entrar()}
+ if(s.length<10)return aviso('Use pelo menos 10 caracteres');if(s!==$('s2').value)return aviso('As senhas não conferem');
+ if(modo==='criar')crua=sorte(32);
+ const abc='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',codigo=Array.from(sorte(20),n=>abc[n%32]).join('').match(/.{5}/g).join('-');
+ meta={id:'meta',senha:await embrulhar(s),rec:await embrulhar(limpo(codigo))};await gravar(o=>o('meta').put(meta));
+ $('trava').hidden=true;$('telaCod').hidden=false;$('s1').value=$('s2').value='';$('statusMail').textContent='';$('codigoNovo').textContent=codigo;
+ $('bMail').href='mailto:serfico21@yahoo.com.br?subject='+encodeURIComponent(NOME+' - código de recuperação')+'&body='+encodeURIComponent('Código de recuperação ('+NOME+'): '+codigo+'\n\nNão compartilhe.')};
+$('bMail').onclick=()=>$('statusMail').textContent='E-mail preparado para o endereço padrão. Confirme o envio no seu programa de e-mail. Se nada abriu, copie o código e envie pelo Yahoo.';
+$('bCopCod').onclick=()=>copiar($('codigoNovo').textContent);
+$('bSegue').onclick=()=>entrar();
+$('bEsq').onclick=()=>$('areaRec').hidden=false;
+$('bRec').onclick=async()=>{try{crua=await desembrulhar(limpo($('cod').value),meta.rec)}catch(x){return aviso('Código incorreto')}tela('trocar')};
+
+function ir(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id))}
+document.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>ir(b.dataset.ir));
+const CAMPOS={cliente:'fCliente',doc:'fDoc',tipo:'fTipo',ref:'fRef',sit:'fSit',data:'fData',recibo:'fRecibo',valor:'fValor',obs:'fObs'};
+function limpar(){editando=null;$('fReg').reset();$('fTit').textContent='Novo registro'}
+$('fLimpar').onclick=limpar;
+$('fReg').onsubmit=async e=>{e.preventDefault();const novos=[...$('fArq').files];
+ if(novos.some(f=>f.size>15e6))return aviso('Arquivo maior que 15 MB');
+ const b=e.submitter;if(b)b.disabled=true;
+ try{const r=editando?structuredClone(editando):{id:crypto.randomUUID(),arquivos:[]};
+  for(const k in CAMPOS)r[k]=$(CAMPOS[k]).value;
+  const anexos=[];for(const f of novos){const id=crypto.randomUUID();anexos.push({id,...await cifrar(await f.arrayBuffer())});r.arquivos.push({id,nome:f.name})}
+  const reg={id:r.id,...await cifrar(enc.encode(JSON.stringify(r)))};
+  await gravar(o=>{o('reg').put(reg);anexos.forEach(a=>o('arq').put(a))});
+  regs=regs.filter(x=>x.id!==r.id).concat(r);limpar();listar();aviso('Salvo')
+ }catch(x){aviso('Não consegui salvar. Verifique o espaço do navegador.')}finally{if(b)b.disabled=false}};
+function baixar(blob,nome){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+function el(tag,texto,pai,acao){const x=document.createElement(tag);x.textContent=texto;if(acao){x.type='button';x.className='alt';x.onclick=acao}pai.appendChild(x);return x}
+function listar(){const q=$('busca').value.toLowerCase(),l=$('lista');l.replaceChildren();
+ const v=regs.filter(r=>[r.cliente,r.doc,r.tipo,r.ref,r.sit].join(' ').toLowerCase().includes(q)).sort((a,b)=>a.cliente.localeCompare(b.cliente)||b.ref.localeCompare(a.ref));
+ if(!v.length)return el('p','Nenhum registro.',l);
+ for(const r of v){const d=el('div','',l);d.className='card';el('b',r.cliente+' · '+r.tipo+' · '+r.ref,d);
+  el('div',[r.doc,r.sit,dataBr(r.data),r.recibo&&'Recibo '+r.recibo,r.valor&&brl(+r.valor),r.obs].filter(Boolean).join(' · '),d);
+  for(const a of r.arquivos)el('button','⬇ '+a.nome,d,async()=>{const x=await pedir(base.transaction('arq').objectStore('arq').get(a.id));baixar(new Blob([await decifrar(x)]),a.nome)});
+  const acoes=el('div','',d);
+  el('button','Editar',acoes,()=>{limpar();editando=r;for(const k in CAMPOS)$(CAMPOS[k]).value=r[k];$('fTit').textContent='Editando registro';$('fTit').scrollIntoView()});
+  el('button','Excluir',acoes,async()=>{if(!confirm('Excluir este registro e seus anexos?'))return;await gravar(o=>{o('reg').delete(r.id);r.arquivos.forEach(a=>o('arq').delete(a.id))});regs=regs.filter(x=>x.id!==r.id);limpar();listar()})}}
+$('busca').oninput=listar;
+
+const texto=o=>JSON.stringify(o,(k,v)=>v instanceof ArrayBuffer||v instanceof Uint8Array?{$b:b64(v)}:v);
+$('exportar').onclick=async()=>baixar(new Blob([texto({banco:BANCO,meta,reg:await todos('reg'),arq:await todos('arq')})]),BANCO+'-copia.json');
+$('importar').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(async t=>{const n=JSON.parse(t,(k,v)=>v&&v.$b!==undefined?bin(v.$b):v);
+ if(n.banco!==BANCO||!n.meta||!Array.isArray(n.reg)||!Array.isArray(n.arq))throw 0;
+ if(meta&&!confirm('Substituir tudo o que está salvo por esta cópia?'))return;
+ await gravar(o=>{['reg','arq'].forEach(s=>o(s).clear());o('meta').put(n.meta);n.reg.forEach(x=>o('reg').put(x));n.arq.forEach(x=>o('arq').put(x))});location.reload()}).catch(()=>aviso('Arquivo inválido para esta página'))};
+$('trocar').onclick=()=>tela('trocar');$('sair').onclick=()=>location.reload();
+let ocioso;const zerar=()=>{clearTimeout(ocioso);ocioso=setTimeout(()=>{if(crua)location.reload()},600000)};
+document.querySelectorAll('[data-servico]').forEach(b=>b.onclick=()=>copiar(b.dataset.servico));
+['click','keydown','touchstart'].forEach(v=>addEventListener(v,zerar));
+function gps(){const [cod,al]=$('gCod').value.split('|'),min=+$('gMin').value,teto=+$('gTeto').value;
+ const base=al==='20'?Math.min(teto,Math.max(min,+$('gBase').value||min)):min;$('gBase').disabled=al!=='20';
+ const valor=Math.floor(base*al+1e-6)/100,c=$('gComp').value;let ven='',comp='';
+ if(c){const [a,m]=c.split('-');comp=m+'/'+a;const d=new Date(+a,+m,15);while(d.getDay()%6===0)d.setDate(d.getDate()+1);ven=d.toLocaleDateString('pt-BR')}
+ $('gRes').textContent=`Valor: ${brl(valor)}${ven?' · Vencimento: '+ven+' (confira feriados)':''}`;return `NIT/PIS: ${$('gNit').value}\nCódigo: ${cod}\nCompetência: ${comp}\nSalário de contribuição: ${brl(base)}\nValor: ${brl(valor)}\nVencimento: ${ven}`}
+['gCod','gMin','gTeto','gBase','gComp'].forEach(i=>$(i).oninput=gps);$('gCop').onclick=()=>copiar(gps());gps();
+(async()=>{try{base=await abrirBanco();meta=await pedir(base.transaction('meta').objectStore('meta').get('meta'));tela(meta?'entrar':'criar')}catch(x){$('tTxt').textContent='Este navegador bloqueou o armazenamento. Use Chrome, Edge ou Firefox fora da janela anônima.'}})();
+</script></body></html>
