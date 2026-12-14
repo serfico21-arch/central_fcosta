@@ -90,6 +90,14 @@ progress{width:100%;height:16px}
 <p>Salvos automaticamente.</p>
 <div id="formDados"></div>
 <button class="alt" id="excluirMei">Excluir este MEI</button></div>
+<div class="card"><h2>Serviços para NFS-e</h2>
+<p>Cadastre cada serviço que este MEI presta. Na aba Nota fiscal é só escolher: os campos vêm preenchidos e continuam editáveis.</p>
+<label>Serviço cadastrado<select id="svSel"></select></label>
+<label>Nome do serviço (só para você identificar)<input id="svNome" autocomplete="off"></label>
+<label>Código de Tributação Nacional/Municipal<input id="svTrib" placeholder="Ex.: 16.02.01" autocomplete="off"></label>
+<label>Código da NBS<input id="svNbs" placeholder="Ex.: 105011310" autocomplete="off"></label>
+<label>Descrição do serviço prestado<textarea id="svDesc" rows="6"></textarea></label>
+<button id="svSalvar">Salvar serviço</button> <button class="alt" id="svExcluir">Excluir serviço</button></div>
 </section>
 
 <section id="nota">
@@ -100,11 +108,16 @@ progress{width:100%;height:16px}
 <label>Nome / razão social do cliente<input id="nNome"></label>
 <label>CPF / CNPJ do cliente<input id="nDoc"></label>
 <label>E-mail do cliente<input id="nEmail" type="email"></label>
+<label>Cidade / UF do cliente<input id="nCid"></label>
 <button class="alt" id="salvarCli">Salvar cliente</button>
-<label>Descrição do serviço ou produto<textarea id="nDesc" rows="3"></textarea></label>
+<label>Serviço cadastrado<select id="nSvSel"></select></label>
+<label>Código de Tributação Nacional/Municipal<input id="nTrib"></label>
+<label>Código da NBS<input id="nNbs"></label>
+<label>Descrição do serviço ou produto<textarea id="nDesc" rows="5"></textarea></label>
 <label>Valor (R$)<input id="nValor" type="number" step="0.01" min="0"></label>
 <label>Data<input id="nData" type="date"></label>
 <label>Tipo<select id="nTipo"><option value="serv">Serviço</option><option value="com">Comércio / Indústria</option></select></label>
+<button class="alt" data-cp="nTrib">Copiar código</button> <button class="alt" data-cp="nNbs">Copiar NBS</button> <button class="alt" data-cp="nDesc">Copiar descrição</button>
 <button id="copiarNota">Copiar dados da nota</button>
 <a class="btn" target="_blank" rel="noopener" href="https://www.nfse.gov.br/EmissorNacional/Login">Abrir emissor de NFS-e (serviços)</a>
 <p>Venda de produtos (NF-e) é emitida pelas regras da Secretaria da Fazenda do seu estado.</p>
@@ -179,7 +192,7 @@ progress{width:100%;height:16px}
 <script>
 const $=id=>document.getElementById(id);
 const CHAVE='fcostaCofre',ANTIGA='meiCentral';
-const novo=nome=>({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),dados:{nome},clientes:[],vendas:[],das:{},acessos:{}});
+const novo=nome=>({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),dados:{nome},clientes:[],servicos:[],vendas:[],das:{},acessos:{}});
 let rec=null,cofre=null,db=null,chaveAes=null,sal=null,fila=Promise.resolve();
 const ler=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const b64=u=>{let t='';for(let i=0;i<u.length;i++)t+=String.fromCharCode(u[i]);return btoa(t)};
@@ -211,9 +224,9 @@ function campo(alvo,prefixo,grupo,k,rotulo,tipo){const l=document.createElement(
 
 const nomeDe=m=>m.dados.fantasia||m.dados.nome||'Sem nome';
 function opcoes(){const s=$('meiSel');s.length=0;[...cofre.meis].sort((a,b)=>nomeDe(a).localeCompare(nomeDe(b))).forEach(m=>s.add(new Option(nomeDe(m),m.id)));s.value=cofre.atual}
-function escolher(id){db=cofre.meis.find(m=>m.id===id)||cofre.meis[0];cofre.atual=db.id;
+function escolher(id){db=cofre.meis.find(m=>m.id===id)||cofre.meis[0];cofre.atual=db.id;db.servicos=db.servicos||[];
  for(const [p,g] of [['d_','dados'],['a_','acessos']])document.querySelectorAll(`[id^=${p}]`).forEach(i=>{i.value=db[g][i.id.slice(2)]||'';if(i.parentNode.className==='linha')i.type='password'});
- ['nNome','nDoc','nEmail','nDesc','nValor','irRec','irDesp'].forEach(i=>$(i).value='');opcoes();render();ir();salvar()}
+ ['nNome','nDoc','nEmail','nCid','nTrib','nNbs','nDesc','nValor','irRec','irDesp','svNome','svTrib','svNbs','svDesc'].forEach(i=>$(i).value='');$('svSel').value=$('nSvSel').value='';opcoes();render();ir();salvar()}
 function ir_para(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));render();scrollTo(0,0)}
 function painel(){const r=new Date(hoje.getFullYear(),hoje.getMonth()-1,1),k=r.getFullYear()+'-'+r.getMonth(),q=$('busca').value.toLowerCase();
  $('ref').textContent=String(r.getMonth()+1).padStart(2,'0')+'/'+r.getFullYear();
@@ -234,20 +247,32 @@ const hoje=new Date();const iso=new Date(hoje-hoje.getTimezoneOffset()*60000).to
 $('nData').value=iso;
 for(const id of ['ano','anoDas','anoDecl']){const s=$(id);for(let a=hoje.getFullYear()+1;a>=hoje.getFullYear()-5;a--)s.add(new Option(a,a));s.value=hoje.getFullYear();s.onchange=render}
 
-$('salvarCli').onclick=()=>{const c={nome:$('nNome').value.trim(),doc:$('nDoc').value.trim(),email:$('nEmail').value.trim()};
+$('salvarCli').onclick=()=>{const c={nome:$('nNome').value.trim(),doc:$('nDoc').value.trim(),email:$('nEmail').value.trim(),cid:$('nCid').value.trim()};
  if(!c.nome)return aviso('Informe o nome do cliente');
  const i=db.clientes.findIndex(x=>c.doc?x.doc===c.doc:x.nome===c.nome);i<0?db.clientes.push(c):db.clientes[i]=c;salvar();render();aviso('Cliente salvo')};
-$('cliSel').onchange=e=>{const c=db.clientes[e.target.value]||{};$('nNome').value=c.nome||'';$('nDoc').value=c.doc||'';$('nEmail').value=c.email||''};
+$('cliSel').onchange=e=>{const c=db.clientes[e.target.value]||{};$('nNome').value=c.nome||'';$('nDoc').value=c.doc||'';$('nEmail').value=c.email||'';$('nCid').value=c.cid||''};
 $('copiarNota').onclick=()=>copiar(`Prestador: ${db.dados.fantasia||db.dados.nome||''} - CNPJ ${db.dados.cnpj||''}
 Cliente: ${$('nNome').value}
 CPF/CNPJ: ${$('nDoc').value}
 E-mail: ${$('nEmail').value}
+Cidade/UF: ${$('nCid').value}
+Código de Tributação Nacional/Municipal: ${$('nTrib').value}
+Código da NBS: ${$('nNbs').value}
 Descrição: ${$('nDesc').value}
 Valor: ${brl(+$('nValor').value||0)}
 Data: ${$('nData').value.split('-').reverse().join('/')}`);
 $('registrar').onclick=()=>{const v=+$('nValor').value,d=$('nData').value;if(!(v>0)||!d)return aviso('Informe valor e data');
  db.vendas.push({d,v,t:$('nTipo').value,c:$('nNome').value});salvar();$('nValor').value='';$('ano').value=d.slice(0,4);render();aviso('Registrado')};
 
+function opcSv(id,vazio){const s=$(id),v=s.value;s.length=0;s.add(new Option(vazio,''));db.servicos.forEach((x,i)=>s.add(new Option(x.nome||x.trib||'Serviço',i)));s.value=[...s.options].some(o=>o.value===v)?v:''}
+$('svSel').onchange=e=>{const x=db.servicos[e.target.value]||{};$('svNome').value=x.nome||'';$('svTrib').value=x.trib||'';$('svNbs').value=x.nbs||'';$('svDesc').value=x.desc||''};
+$('svSalvar').onclick=()=>{const x={nome:$('svNome').value.trim(),trib:$('svTrib').value.trim(),nbs:$('svNbs').value.trim(),desc:$('svDesc').value.trim()};
+ if(!x.nome&&!x.trib&&!x.nbs&&!x.desc)return aviso('Preencha o serviço');
+ if(!x.nome)x.nome=x.trib||x.desc.slice(0,30);
+ const i=$('svSel').value;i!==''?db.servicos[+i]=x:db.servicos.push(x);salvar();render();$('svSel').value=i!==''?i:String(db.servicos.length-1);aviso('Serviço salvo')};
+$('svExcluir').onclick=()=>{const i=$('svSel').value;if(i===''||!confirm('Excluir este serviço?'))return;db.servicos.splice(+i,1);['svNome','svTrib','svNbs','svDesc'].forEach(k=>$(k).value='');$('svSel').value=$('nSvSel').value='';salvar();render()};
+$('nSvSel').onchange=e=>{const x=db.servicos[e.target.value];if(!x)return;$('nTrib').value=x.trib||'';$('nNbs').value=x.nbs||'';$('nDesc').value=x.desc||''};
+document.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>copiar($(b.dataset.cp).value));
 function doAno(a){return db.vendas.filter(x=>x.d.startsWith(a))}
 function soma(l){return l.reduce((s,x)=>s+x.v,0)}
 function limite(a){let l=a>=2028?140000:a==2027?110000:81000;const ab=db.dados.abertura;
@@ -255,6 +280,7 @@ function limite(a){let l=a>=2028?140000:a==2027?110000:81000;const ab=db.dados.a
 function render(){
  if(!db)return;painel();
  const s=$('cliSel');s.length=0;s.add(new Option('— novo cliente —',''));db.clientes.forEach((c,i)=>s.add(new Option(c.nome,i)));
+ opcSv('svSel','— novo serviço —');opcSv('nSvSel','— digitar na hora —');
  const a=$('ano').value,l=doAno(a),t=soma(l),lim=limite(a);
  $('resumo').textContent=`${brl(t)} de ${brl(lim)} (limite de ${a}). ${t>lim?'ACIMA DO LIMITE: procure um contador.':'Restam '+brl(lim-t)+'.'}`;
  $('barra').value=Math.min(100,t/lim*100);
