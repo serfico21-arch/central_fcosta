@@ -108,6 +108,8 @@ progress{width:100%;height:16px}
 <button class="alt" data-ir="inicio">← Início</button>
 <div class="card"><h2>Preparar nota fiscal</h2>
 <p>Preencha, copie e cole no emissor oficial. Esta página <b>não emite</b> a nota.</p>
+<h3>Prestador (do cadastro)</h3><div data-mei="fantasia,nome,cnpj,im,ie,endereco,cidade,telefone,email"></div>
+<h3>Cliente e serviço</h3>
 <label>Cliente salvo<select id="cliSel"></select></label>
 <label>Nome / razão social do cliente<input id="nNome"></label>
 <label>CPF / CNPJ do cliente<input id="nDoc"></label>
@@ -137,7 +139,7 @@ progress{width:100%;height:16px}
 <button class="alt" data-ir="inicio">← Início</button>
 <div class="card"><h2>DAS mensal</h2>
 <p>Vence no dia 20 do mês seguinte (ou no próximo dia útil).</p>
-<button class="alt" data-copiar="cnpj">Copiar CNPJ do MEI</button>
+<div data-mei="cnpj,fantasia,nome"></div>
 <a class="btn" target="_blank" rel="noopener" href="https://www8.receita.fazenda.gov.br/simplesnacional/aplicacoes/atspo/pgmei.app/identificacao">Emitir DAS no PGMEI</a></div>
 <div class="card"><h3>Meu controle de pagamentos</h3>
 <label>Ano<select id="anoDas"></select></label><div class="meses" id="meses"></div></div>
@@ -146,6 +148,7 @@ progress{width:100%;height:16px}
 <section id="decl">
 <button class="alt" data-ir="inicio">← Início</button>
 <div class="card"><h2>Declaração anual do MEI (DASN-SIMEI)</h2>
+<div data-mei="cnpj,fantasia,nome,cpf,abertura"></div>
 <p>Informa o faturamento do CNPJ. A de 2026 deve ser entregue até <b>31/05/2027</b>.</p>
 <label>Ano<select id="anoDecl"></select></label><p id="valDecl"></p>
 <a class="btn" target="_blank" rel="noopener" href="https://www8.receita.fazenda.gov.br/simplesnacional/aplicacoes/atspo/dasnsimei.app/identificacao">Fazer a DASN-SIMEI</a></div>
@@ -173,6 +176,7 @@ progress{width:100%;height:16px}
 <section id="atraso">
 <button class="alt" data-ir="inicio">← Início</button>
 <div class="card"><h2>MEI atrasado</h2>
+<div data-mei="cnpj,nome,cpf"></div>
 <div class="aviso">Antes de pagar ou parcelar dívida antiga, veja a aba <b>Perdão da dívida</b>.</div>
 <ol><li>Consulte o que está em aberto.</li><li>Entregue as declarações anuais que faltam.</li><li>Dívida na Receita: PGMEI ou e-CAC.</li><li>Dívida Ativa: portal Regularize.</li></ol>
 <a class="btn" target="_blank" rel="noopener" href="https://www8.receita.fazenda.gov.br/simplesnacional/aplicacoes/atspo/pgmei.app/identificacao">Consultar / gerar DAS atrasado</a>
@@ -183,6 +187,7 @@ progress{width:100%;height:16px}
 <section id="perdao">
 <button class="alt" data-ir="inicio">← Início</button>
 <div class="card"><h2>Perdão da dívida (LC 238/2026)</h2>
+<div data-mei="cnpj,nome"></div>
 <p><b>O que é perdoado:</b> a parte do INSS do DAS vencida até <b>13/10/2026</b>, com juros e multas.</p>
 <p><b>O que não é:</b> ICMS, ISS e guias vencidas depois dessa data.</p>
 <p><b>Como pedir:</b> em regra não precisa. A baixa é automática a partir de 01/01/2027. Quem discute a dívida na Justiça precisa desistir da ação.</p>
@@ -234,7 +239,7 @@ const nomeDe=m=>m.dados.fantasia||m.dados.nome||'Sem nome';
 function opcoes(){const s=$('meiSel');s.length=0;[...cofre.meis].sort((a,b)=>nomeDe(a).localeCompare(nomeDe(b))).forEach(m=>s.add(new Option(nomeDe(m),m.id)));s.value=cofre.atual}
 function escolher(id){db=cofre.meis.find(m=>m.id===id)||cofre.meis[0];cofre.atual=db.id;db.servicos=db.servicos||[];
  for(const [p,g] of [['d_','dados'],['a_','acessos']])document.querySelectorAll(`[id^=${p}]`).forEach(i=>{i.value=db[g][i.id.slice(2)]||'';if(i.parentNode.className==='linha')i.type='password'});
- ['nNome','nDoc','nEmail','nCid','nTrib','nNbs','nDesc','nValor','irRec','irDesp','svNome','svTrib','svNbs','svDesc'].forEach(i=>$(i).value='');$('svSel').value=$('nSvSel').value='';opcoes();render();ir();salvar()}
+ ['nNome','nDoc','nEmail','nCid','nTrib','nNbs','nDesc','nValor','irRec','irDesp','svNome','svTrib','svNbs','svDesc'].forEach(i=>$(i).value='');$('svSel').value=$('nSvSel').value='';auto={};manual=false;opcoes();render();ir();salvar()}
 function ir_para(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));render();scrollTo(0,0)}
 function painel(){const r=new Date(hoje.getFullYear(),hoje.getMonth()-1,1),k=r.getFullYear()+'-'+r.getMonth(),q=$('busca').value.toLowerCase();
  $('ref').textContent=String(r.getMonth()+1).padStart(2,'0')+'/'+r.getFullYear();
@@ -259,7 +264,7 @@ $('salvarCli').onclick=()=>{const c={nome:$('nNome').value.trim(),doc:$('nDoc').
  if(!c.nome)return aviso('Informe o nome do cliente');
  const i=db.clientes.findIndex(x=>c.doc?x.doc===c.doc:x.nome===c.nome);i<0?db.clientes.push(c):db.clientes[i]=c;salvar();render();aviso('Cliente salvo')};
 $('cliSel').onchange=e=>{const c=db.clientes[e.target.value]||{};$('nNome').value=c.nome||'';$('nDoc').value=c.doc||'';$('nEmail').value=c.email||'';$('nCid').value=c.cid||''};
-$('copiarNota').onclick=()=>copiar(`Prestador: ${db.dados.fantasia||db.dados.nome||''} - CNPJ ${db.dados.cnpj||''}
+$('copiarNota').onclick=()=>copiar(`Prestador: ${db.dados.fantasia||db.dados.nome||''} - CNPJ ${db.dados.cnpj||''}${['im','ie','endereco','cidade','telefone','email'].filter(k=>db.dados[k]).map(k=>'\n'+ROTULOS[k]+' do prestador: '+db.dados[k]).join('')}
 Cliente: ${$('nNome').value}
 CPF/CNPJ: ${$('nDoc').value}
 E-mail: ${$('nEmail').value}
@@ -279,12 +284,28 @@ $('svSalvar').onclick=()=>{const x={nome:$('svNome').value.trim(),trib:$('svTrib
  if(!x.nome)x.nome=x.trib||x.desc.slice(0,30);
  const i=$('svSel').value;i!==''?db.servicos[+i]=x:db.servicos.push(x);salvar();render();$('svSel').value=i!==''?i:String(db.servicos.length-1);aviso('Serviço salvo')};
 $('svExcluir').onclick=()=>{const i=$('svSel').value;if(i===''||!confirm('Excluir este serviço?'))return;db.servicos.splice(+i,1);['svNome','svTrib','svNbs','svDesc'].forEach(k=>$(k).value='');$('svSel').value=$('nSvSel').value='';salvar();render()};
-$('nSvSel').onchange=e=>{const x=db.servicos[e.target.value];if(!x)return;$('nTrib').value=x.trib||'';$('nNbs').value=x.nbs||'';$('nDesc').value=x.desc||''};
+$('nSvSel').onchange=e=>{const x=db.servicos[e.target.value];manual=!x;for(const [i,k] of [['nTrib','trib'],['nNbs','nbs'],['nDesc','desc']]){$(i).value=x&&x[k]||'';auto[i]=$(i).value}};
 document.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>copiar($(b.dataset.cp).value));
 function doAno(a){return db.vendas.filter(x=>x.d.startsWith(a))}
 function soma(l){return l.reduce((s,x)=>s+x.v,0)}
 function limite(a){let l=a>=2028?140000:a==2027?110000:81000;const ab=db.dados.abertura;
  if(ab&&+ab.slice(0,4)===+a)l=l/12*(13-+ab.slice(5,7));return l}
+const ROTULOS={nome:'Nome completo',cpf:'CPF',cnpj:'CNPJ',fantasia:'Nome empresarial',im:'Inscrição municipal',ie:'Inscrição estadual',endereco:'Endereço',cidade:'Cidade / UF',telefone:'Telefone',email:'E-mail',abertura:'Data de abertura'};
+const mostrar=k=>{const v=db.dados[k]||'';return k==='abertura'?v.split('-').reverse().join('/'):v};
+function blocosMei(){document.querySelectorAll('[data-mei]').forEach(a=>{const faltam=[],itens=[];
+ for(const k of a.dataset.mei.split(',')){const v=mostrar(k);if(!v){faltam.push(ROTULOS[k]);continue}
+  const d=document.createElement('div');d.className='linha';const t=document.createElement('span');t.style.cssText='flex:1;min-width:0;overflow-wrap:anywhere';t.textContent=ROTULOS[k]+': '+v;
+  const b=document.createElement('button');b.type='button';b.className='alt';b.textContent='Copiar';b.onclick=()=>copiar(v);d.append(t,b);itens.push(d)}
+ if(faltam.length){const p=document.createElement('p'),b=document.createElement('button');p.textContent='Falta no cadastro: '+faltam.join(', ')+'.';b.type='button';b.className='alt';b.textContent='Completar cadastro';b.onclick=()=>ir_para('dados');itens.push(p,b)}
+ a.replaceChildren(...itens)})}
+// preenche só campo vazio ou que ainda está com o valor automático; o que foi digitado fica
+let auto={},manual=false;
+function preencher(id,v){const i=$(id);if(i.value===''||i.value===auto[id]){i.value=v||'';auto[id]=i.value}}
+function doCadastro(){blocosMei();
+ if(!manual){const s=$('nSvSel');if(s.value===''&&db.servicos.length&&['nTrib','nNbs','nDesc'].every(i=>$(i).value===''||$(i).value===auto[i]))s.value='0';
+  const x=db.servicos[s.value]||{desc:db.dados.atividade};preencher('nTrib',x.trib);preencher('nNbs',x.nbs);preencher('nDesc',x.desc)}
+ const t=soma(doAno($('anoDecl').value));preencher('irRec',t?String(Math.round(t*100)/100):'');ir();
+ if(!db.acessos.govCpf)$('a_govCpf').value=db.dados.cpf||''}
 function render(){
  if(!db)return;painel();
  const s=$('cliSel');s.length=0;s.add(new Option('— novo cliente —',''));db.clientes.forEach((c,i)=>s.add(new Option(c.nome,i)));
@@ -301,6 +322,7 @@ function render(){
   c.type='checkbox';c.checked=!!db.das[k];c.onchange=()=>{db.das[k]=c.checked;salvar()};lb.append(c,' '+m);return lb}));
  const ld=doAno($('anoDecl').value);
  $('valDecl').textContent=`Pelos registros: comércio/indústria ${brl(soma(ld.filter(x=>x.t==='com')))} · serviços ${brl(soma(ld.filter(x=>x.t==='serv')))} · total ${brl(soma(ld))}. Confira antes de enviar. Informe também se teve empregado.`;
+ doCadastro();
 }
 function ir(){const r=+$('irRec').value||0,d=+$('irDesp').value||0,p=+$('irAtiv').value;
  const lucro=Math.max(0,r-d),isento=Math.min(lucro,r*p);
