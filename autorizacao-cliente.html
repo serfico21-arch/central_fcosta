@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1c2b3a">
-<title>Autorização para consulta de protesto – FCosta Corretor</title>
+<title>Autorização para certidões – FCosta Corretor de Imóveis</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
@@ -37,6 +37,9 @@
 .fc-aut-acoes button,.fc-aut-grande{font:inherit;font-weight:700;font-size:1.05em;border:0;border-radius:10px;padding:16px 18px;cursor:pointer;width:100%}
 .fc-aut-zap{background:#1b7a43;color:#fff;font-size:1.15em !important;box-shadow:0 4px 14px rgba(27,122,67,.4)}
 .fc-aut-sec{background:#1c2b3a;color:#f0d9a8}
+.fc-aut-linha{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fc-aut-cepst{font-size:.84em;font-weight:700;color:#1b6b3a;margin-top:4px}
+#aut-lista ul{margin:4px 0 10px;padding-left:20px}
 .fc-aut-pad{border:2px dashed #9c6b2e;border-radius:8px;height:170px;position:relative;touch-action:none;background:#fff}
 .fc-aut-pad canvas{width:100%;height:100%;display:block}
 .fc-aut-dica{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#999;font-size:.9em;pointer-events:none}
@@ -56,11 +59,17 @@ body.modo-cliente .so-corretor,body.modo-cliente .fc-aut-x{display:none !importa
 <div class="fc-aut-modal" id="fc-aut" role="dialog" aria-modal="true" aria-labelledby="aut-titulo">
   <div class="fc-aut-box">
     <div class="fc-aut-head">
-      <h3 id="aut-titulo">Autorização para consulta de protesto</h3>
+      <h3 id="aut-titulo">Autorização para certidões</h3>
       <button type="button" class="fc-aut-x" id="aut-fechar" aria-label="Fechar">&times;</button>
     </div>
     <div class="fc-aut-body">
       <p class="fc-aut-intro" id="aut-intro"></p>
+
+      <label for="aut-tipo">Tipo de autorização</label>
+      <select id="aut-tipo">
+        <option value="venda">Todas as certidões para a venda do imóvel</option>
+        <option value="protesto">Somente consulta e certidão de protesto</option>
+      </select>
 
       <label for="aut-nome">Nome completo</label>
       <input type="text" id="aut-nome" autocomplete="name" placeholder="Nome do cliente">
@@ -80,11 +89,41 @@ body.modo-cliente .so-corretor,body.modo-cliente .fc-aut-x{display:none !importa
         <option>Locatário(a) / Fiador(a)</option>
       </select>
 
-      <label for="aut-imovel">Imóvel ou negócio (endereço ou descrição)</label>
-      <input type="text" id="aut-imovel" placeholder="Rua, número, bairro, cidade">
+      <div class="fc-aut-venda">
+      <label for="aut-rg">RG</label>
+      <input type="text" id="aut-rg" autocomplete="off">
+      <label for="aut-nasc">Data de nascimento</label>
+      <input type="text" id="aut-nasc" inputmode="numeric" autocomplete="off" placeholder="dd/mm/aaaa">
+      <label for="aut-mae">Nome da mãe (pedido em várias certidões)</label>
+      <input type="text" id="aut-mae" autocomplete="off">
+      <label for="aut-rcep">CEP da sua residência (o endereço aparece sozinho)</label>
+      <input type="text" id="aut-rcep" inputmode="numeric" autocomplete="off" placeholder="00000-000">
+      <div class="fc-aut-cepst" id="aut-rcepst" role="status"></div>
+      <label for="aut-rrua">Endereço da sua residência</label>
+      <input type="text" id="aut-rrua" autocomplete="off" placeholder="Rua, bairro, cidade/UF">
+      <div class="fc-aut-linha">
+        <div><label for="aut-rnum">Número</label><input type="text" id="aut-rnum" autocomplete="off" placeholder="Nº ou s/n"></div>
+        <div><label for="aut-rcomp">Complemento</label><input type="text" id="aut-rcomp" autocomplete="off" placeholder="Apto, bloco"></div>
+      </div>
+      </div>
+
+      <label for="aut-icep">CEP do imóvel (o endereço aparece sozinho)</label>
+      <input type="text" id="aut-icep" inputmode="numeric" autocomplete="off" placeholder="00000-000">
+      <div class="fc-aut-cepst" id="aut-icepst" role="status"></div>
+      <label for="aut-irua">Endereço do imóvel</label>
+      <input type="text" id="aut-irua" autocomplete="off" placeholder="Rua, bairro, cidade/UF">
+      <div class="fc-aut-linha">
+        <div><label for="aut-inum">Número</label><input type="text" id="aut-inum" autocomplete="off" placeholder="Nº ou s/n"></div>
+        <div><label for="aut-icomp">Complemento</label><input type="text" id="aut-icomp" autocomplete="off" placeholder="Apto, bloco"></div>
+      </div>
+      <div class="fc-aut-venda">
+      <label for="aut-mat">Matrícula do imóvel e cartório (se souber)</label>
+      <input type="text" id="aut-mat" autocomplete="off" placeholder="Matrícula nº, º Registro de Imóveis">
+      </div>
 
       <div class="fc-aut-texto">
         <p id="aut-par"></p>
+        <div id="aut-lista"></div>
         <strong>Condições</strong>
         <ol id="aut-cond"></ol>
       </div>
@@ -95,6 +134,7 @@ body.modo-cliente .so-corretor,body.modo-cliente .fc-aut-x{display:none !importa
       </div>
 
       <div id="aut-assinatura" hidden>
+        <div id="aut-gov"></div>
         <label>Assinatura (use o dedo)</label>
         <div class="fc-aut-pad">
           <canvas id="aut-pad"></canvas>
@@ -110,17 +150,62 @@ body.modo-cliente .so-corretor,body.modo-cliente .fc-aut-x{display:none !importa
     </div>
   </div>
 </div>
+<style>
+.fc-gov{border:2px solid #1351b4;border-radius:12px;padding:14px;margin:14px 0;background:#f3f7ff;color:#14213d;font-family:'Source Sans 3',Arial,sans-serif;text-align:left}
+.fc-gov b.t{display:block;font-size:1.08em;color:#1351b4}
+.fc-gov p{margin:6px 0;font-size:.9em}
+.fc-gov ol{margin:8px 0;padding-left:20px;font-size:.92em}
+.fc-gov li{margin-bottom:6px}
+.fc-gov button,.fc-gov a.g{display:block;width:100%;box-sizing:border-box;text-align:center;text-decoration:none;font:700 1.02em 'Source Sans 3',Arial,sans-serif;border:0;border-radius:10px;padding:14px;margin-top:8px;cursor:pointer;background:#1351b4;color:#fff}
+.fc-gov a.g.v{background:#168821}
+.fc-ou{text-align:center;font-weight:700;color:#666;margin:18px 0 4px}
+</style>
+<script>
+/* assinatura gov.br: a assinatura é feita no site oficial, sobre o PDF gerado aqui */
+function fcGovCaixa(id){
+  return '<div class="fc-gov"><b class="t">🔒 Assinar com gov.br (mais seguro, grátis)</b><p>Assinatura eletrônica avançada. Precisa de conta gov.br nível prata ou ouro. Quem tem certificado ICP-Brasil (e-CPF) pode assinar o mesmo PDF com o programa do certificado (assinatura qualificada).</p><button type="button" id="'+id+'">1º passo: gerar o PDF para assinar</button><div id="'+id+'Out" role="status"></div></div><div class="fc-ou">ou assinatura rápida com o dedo (simples)</div>';
+}
+function fcGovPassos(out,blob,nome){
+  var url=URL.createObjectURL(blob),arq=null;try{arq=new File([blob],nome,{type:'application/pdf'})}catch(e){}
+  var podeEnviar=arq&&navigator.canShare&&navigator.canShare({files:[arq]});
+  out.innerHTML='<ol><li>Baixe o PDF (botão abaixo).</li><li>Abra o assinador do gov.br, entre com a sua conta, escolha o PDF baixado, marque o local da assinatura e confirme com o código recebido.</li><li>Baixe o PDF <b>assinado</b> e envie pelo WhatsApp para quem pediu. Outras pessoas que precisem assinar usam esse mesmo arquivo, uma depois da outra.</li></ol><p><b>Não imprima, fotografe nem edite o PDF assinado:</b> a assinatura digital só vale no próprio arquivo.</p>'
+   +'<a class="g" href="'+url+'" download="'+nome+'">Baixar o PDF</a><a class="g" href="https://assinador.iti.br" target="_blank" rel="noopener">2º passo: abrir o assinador gov.br</a>'
+   +(podeEnviar?'<button type="button">Enviar o PDF por WhatsApp ou outro app</button>':'')
+   +'<a class="g v" href="https://validar.iti.gov.br" target="_blank" rel="noopener">Conferir a assinatura (VALIDAR)</a>';
+  var b=out.querySelector('button');if(b)b.onclick=function(){navigator.share({files:[arq]}).catch(function(){})};
+}
+</script>
 <script id="fc-aut-js">
 (function(){
   var $ = function(s){ return document.querySelector(s); };
   var ZAP_CORRETOR = '5511993509109';
-  var CORRETOR = 'Sergio Fernandes da Costa';
+  var CORRETOR = 'FCosta Corretor de Imóveis';
+  var NOME_COMPLETO = 'Sergio Fernandes da Costa';
+  var REGISTRO = 'CRECI-SP 294791-F e CNAI 52708';
+  var CERTIDOES = [
+    ['Do imóvel', [
+      'Matrícula atualizada, com certidão de ônus reais e de ações reais e pessoais reipersecutórias (Cartório de Registro de Imóveis);',
+      'Certidão de tributos imobiliários (IPTU) e dados cadastrais e valor venal (Prefeitura);',
+      'Declaração de quitação de condomínio (síndico ou administradora), quando houver;',
+      'Quando for o caso: certidão da SPU (terreno de marinha); CCIR e ITR (imóvel rural).']],
+    ['Do(a) vendedor(a) e, se houver, do cônjuge', [
+      'Certidões de protesto (CENPROT-SP ou cartórios de protesto);',
+      'Distribuidores da Justiça Estadual: ações cíveis, família, execuções fiscais, falências e recuperação judicial e criminais (TJSP);',
+      'Justiça Federal: cíveis, criminais e execuções fiscais (TRF da 3ª Região);',
+      'Justiça do Trabalho: ações trabalhistas (TRT) e Certidão Negativa de Débitos Trabalhistas (CNDT);',
+      'Débitos federais e dívida ativa da União (Receita Federal / PGFN);',
+      'Débitos e dívida ativa estaduais (SEFAZ-SP / PGE-SP);',
+      'Indisponibilidade de bens (CNIB);',
+      'Certidão atualizada de nascimento ou casamento e, se for o caso, de interdição e tutela (Registro Civil);',
+      'Se houver empresa em nome do(a) vendedor(a): ficha cadastral na JUCESP e regularidade do FGTS.']]
+  ];
   var PAGINA_CLIENTE = 'autorizacao-cliente.html';
   var COND = [
-    'A consulta e a certidão serão usadas somente para analisar e conduzir o negócio imobiliário acima indicado.',
-    'Meus dados pessoais e o resultado da consulta serão tratados conforme a Lei Geral de Proteção de Dados (Lei nº 13.709/2018), com o único fim de realizar este negócio, e não serão repassados a terceiros sem necessidade ligada ao negócio.',
-    'O corretor fará a consulta em seu próprio acesso, sem usar login, senha ou sessão de terceiros.',
-    'A consulta gratuita é apenas indicativa. A certidão de protesto é o documento que comprova a situação, e seu custo, se houver, será informado antes da solicitação.',
+    'As consultas e certidões serão usadas somente para analisar e conduzir o negócio imobiliário acima indicado.',
+    'Meus dados pessoais e os resultados serão tratados conforme a Lei Geral de Proteção de Dados (Lei nº 13.709/2018), com o único fim de realizar este negócio, e só serão repassados a quem precisar deles para o negócio (comprador, banco, cartório e órgãos emissores).',
+    'As consultas serão feitas no acesso do próprio corretor, sem usar login, senha ou sessão de terceiros.',
+    'Consultas gratuitas são apenas indicativas; quem comprova a situação é a certidão. Os custos, se houver, serão informados antes da solicitação.',
+    'Quando o órgão exigir a presença, a senha pessoal (por exemplo, gov.br) ou procuração do titular, eu mesmo(a) farei o pedido ou assinarei a procuração.',
     'Aceito assinar eletronicamente, escrevendo meu nome com o dedo na tela, e reconheço esse método como válido para provar minha autoria e a integridade deste documento (MP 2.200-2/2001, art. 10, §2º; Código Civil, arts. 104, 107, 219 e 225; Código de Processo Civil, arts. 369 e 441). A validade deste documento não será negada apenas por estar em meio eletrônico.',
     'Autorizo o registro, junto à assinatura, da data, da hora, do fuso horário, de um código de verificação (SHA-256) do texto e de dados básicos do meu aparelho, para fins de prova (LGPD, art. 7º, V e VI).',
     'Esta autorização vale para este negócio e pode ser revogada por mim a qualquer momento, por aviso ao corretor, por qualquer meio.'
@@ -140,21 +225,80 @@ body.modo-cliente .so-corretor,body.modo-cliente .fc-aut-x{display:none !importa
   var m = $('#fc-aut'), pad = $('#aut-pad'), ctx = pad.getContext('2d');
 
   /* ---------- dados e texto ---------- */
+  function v(id){ return $('#aut-' + id).value.trim(); }
+  function endereco(p){
+    var rua = v(p+'rua'); if (!rua) return '';
+    var num = v(p+'num'), comp = v(p+'comp'), cep = v(p+'cep');
+    return [rua, num && (/^s\/?n$/i.test(num) ? 's/n' : 'nº ' + num), comp, cep.length === 9 && rua.indexOf(cep) < 0 && 'CEP ' + cep].filter(Boolean).join(', ');
+  }
+  var CAMPOS = ['tipo','nome','doc','tel','papel','rg','nasc','mae','rcep','rrua','rnum','rcomp','icep','irua','inum','icomp','mat'];
   function dados(){
-    return { n:$('#aut-nome').value.trim(), d:$('#aut-doc').value.trim(),
-             p:$('#aut-papel').value, i:$('#aut-imovel').value.trim(), t:$('#aut-tel').value.trim() };
+    return { k:v('tipo'), n:v('nome'), d:v('doc'), p:v('papel'), t:v('tel'),
+             rg:v('rg'), nasc:v('nasc'), mae:v('mae'), res:endereco('r'), i:endereco('i'), mat:v('mat') };
   }
+  function venda(){ return v('tipo') === 'venda'; }
+  function titulo(x){ return x.k === 'venda' ? 'Autorização para solicitar certidões para a venda de imóvel' : 'Autorização para consulta de protesto e emissão de certidão'; }
   function paragrafo(x){
-    return 'Eu, ' + (x.n || '________________') + ', inscrito(a) no CPF/CNPJ sob o nº ' + (x.d || '________________') +
-      ', na qualidade de ' + x.p.toLowerCase() + ', autorizo o corretor de imóveis ' + CORRETOR +
-      ' (CRECI-SP 294791-F), da FCosta Corretor, a consultar a existência de protestos em meu nome e a solicitar a emissão de certidão de protesto relativa ao meu CPF/CNPJ junto à Central de Serviços Eletrônicos Compartilhados dos Tabeliães de Protesto (CENPROT-SP) ou diretamente em cartório de protesto, em relação ao negócio imobiliário referente ao imóvel: ' +
-      (x.i || '________________') + '.';
+    var quem = 'Eu, ' + (x.n || '________________') + ', inscrito(a) no CPF/CNPJ sob o nº ' + (x.d || '________________');
+    if (x.k === 'venda'){
+      if (x.rg) quem += ', RG ' + x.rg;
+      if (x.nasc) quem += ', nascido(a) em ' + x.nasc;
+      if (x.mae) quem += ', filho(a) de ' + x.mae;
+      if (x.res) quem += ', residente em ' + x.res;
+    }
+    quem += ', na qualidade de ' + x.p.toLowerCase() + ', autorizo ' + NOME_COMPLETO + ' (' + CORRETOR + '), ' + REGISTRO + ', ';
+    var imovel = 'imóvel: ' + (x.i || '________________') + (x.k === 'venda' && x.mat ? ' (matrícula/cartório: ' + x.mat + ')' : '') + '.';
+    if (x.k === 'venda'){
+      return quem + 'a consultar, solicitar e retirar, junto a cartórios, tribunais, prefeitura, órgãos públicos, centrais eletrônicas, condomínio e administradora, todas as certidões e documentos necessários à comercialização do ' + imovel;
+    }
+    return quem + 'a consultar a existência de protestos em meu nome e a solicitar a certidão de protesto relativa ao meu CPF/CNPJ junto à Central de Serviços Eletrônicos Compartilhados dos Tabeliães de Protesto (CENPROT-SP) ou diretamente em cartório, em relação ao negócio do ' + imovel;
   }
-  function atualizar(){ $('#aut-par').textContent = paragrafo(dados()); }
+  function textoLista(){
+    return !venda() ? '' : CERTIDOES.map(function(g){ return g[0] + ': ' + g[1].join(' '); }).join('\n');
+  }
+  function atualizar(){
+    var x = dados();
+    $('#aut-par').textContent = paragrafo(x);
+    $('#aut-lista').innerHTML = venda() ? '<strong>Certidões incluídas (e outras que o cartório, o banco ou o comprador exigirem para esta venda)</strong>' +
+      CERTIDOES.map(function(g){ return '<div>' + g[0] + ':</div><ul><li>' + g[1].join('</li><li>') + '</li></ul>'; }).join('') : '';
+    Array.prototype.forEach.call(document.querySelectorAll('.fc-aut-venda'), function(e){ e.hidden = !venda(); });
+  }
   $('#aut-cond').innerHTML = COND.map(function(c){ return '<li></li>'; }).join('');
   Array.prototype.forEach.call($('#aut-cond').children, function(li, k){ li.textContent = COND[k]; });
-  ['#aut-nome','#aut-doc','#aut-papel','#aut-imovel'].forEach(function(s){
-    $(s).addEventListener('input', atualizar); $(s).addEventListener('change', atualizar);
+  CAMPOS.forEach(function(id){
+    var e = $('#aut-' + id); e.addEventListener('input', atualizar); e.addEventListener('change', atualizar);
+  });
+  $('#aut-nasc').addEventListener('input', function(){
+    this.value = this.value.replace(/\D/g,'').slice(0,8).replace(/(\d{2})(\d)/,'$1/$2').replace(/(\d{2})(\d)/,'$1/$2'); atualizar();
+  });
+
+  /* ---------- CEP: preenche o endereço; falta só o número ---------- */
+  function json(url){ return fetch(url).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }); }
+  function consultaCEP(d){
+    return json('https://viacep.com.br/ws/' + d + '/json/').then(function(j){
+      if (j && !j.erro) return [j.logradouro, j.bairro, j.localidade && j.localidade + '/' + j.uf];
+      return json('https://brasilapi.com.br/api/cep/v1/' + d).then(function(k){
+        return k && k.city ? [k.street, k.neighborhood, k.city + '/' + k.state] : null;
+      });
+    });
+  }
+  ['r','i'].forEach(function(p){
+    var campo = $('#aut-' + p + 'cep'), st = $('#aut-' + p + 'cepst'), ultimo = '';
+    campo.addEventListener('input', function(){
+      var d = this.value.replace(/\D/g,'').slice(0,8);
+      this.value = d.length > 5 ? d.slice(0,5) + '-' + d.slice(5) : d;
+      if (d.length < 8){ ultimo = ''; st.textContent = ''; return; }
+      if (d === ultimo) return; ultimo = d;
+      st.style.color = ''; st.textContent = 'Buscando o endereço...';
+      consultaCEP(d).then(function(r){
+        if (campo.value.replace(/\D/g,'') !== d) return;
+        if (!r){ ultimo = ''; st.style.color = '#9c4f34'; st.textContent = 'Não achei esse CEP (ou está sem internet). Digite o endereço abaixo.'; return; }
+        $('#aut-' + p + 'rua').value = r.filter(Boolean).join(', ');
+        st.textContent = r[0] ? '✔ Endereço encontrado. Digite só o número.' : 'CEP geral: acrescente a rua no começo do endereço e digite o número.';
+        (r[0] ? $('#aut-' + p + 'num') : $('#aut-' + p + 'rua')).focus();
+        atualizar();
+      });
+    });
   });
   $('#aut-doc').addEventListener('input', function(){
     var v = this.value.replace(/\D/g,'').slice(0,14);
@@ -171,8 +315,8 @@ body.modo-cliente .so-corretor,body.modo-cliente .fc-aut-x{display:none !importa
     m.classList.add('on'); document.body.style.overflow = 'hidden';
     $('#aut-erro').textContent = ''; $('#aut-ok').innerHTML = ''; $('#aut-li').checked = false;
     if (modo === 'cliente'){
-      $('#aut-intro').textContent = CORRETOR + ' (FCosta Corretor) pediu a sua autorização. Confira os dados, assine com o dedo e toque no botão verde para enviar.';
-      $('#aut-gerar').textContent = 'Assinar e enviar ao ' + CORRETOR.split(' ')[0];
+      $('#aut-intro').textContent = 'O ' + CORRETOR + ' pediu a sua autorização. Confira os dados, assine com o dedo e toque no botão verde para enviar.';
+      $('#aut-gerar').textContent = 'Assinar e enviar ao corretor';
       mostrarAssinatura();
     } else {
       $('#aut-intro').textContent = 'Preencha os dados do cliente. Depois envie o pedido pelo WhatsApp ou, se ele estiver com você, colha a assinatura aqui.';
@@ -195,10 +339,10 @@ body.modo-cliente .so-corretor,body.modo-cliente .fc-aut-x{display:none !importa
     var x = dados();
     if (!x.n){ $('#aut-erro').textContent = 'Preencha o nome do cliente.'; return; }
     $('#aut-erro').textContent = '';
-    var link = new URL(PAGINA_CLIENTE, location.href).href + '#aut=' + encodeURIComponent(codificar({ n:x.n, d:x.d, p:x.p, i:x.i }));
+    var link = new URL(PAGINA_CLIENTE, location.href).href + '#aut=' + encodeURIComponent(codificar(CAMPOS.reduce(function(o,id){ if (id !== 'tel' && v(id)) o[id] = v(id); return o; }, {})));
     var msg = 'Olá, ' + x.n.split(' ')[0] + '! Para dar andamento ao negócio' + (x.i ? ' do imóvel ' + x.i : '') +
-      ', preciso da sua autorização para consultar protestos no seu CPF/CNPJ. É rápido: abra o link, confira os dados, assine com o dedo e toque em enviar.\n\n' +
-      link + '\n\n' + CORRETOR + ' – FCosta Corretor';
+      ', preciso da sua autorização para ' + (venda() ? 'solicitar as certidões necessárias à venda.' : 'consultar protestos no seu CPF/CNPJ.') + ' É rápido: abra o link, confira os dados, assine com o dedo e toque em enviar.\n\n' +
+      link + '\n\n' + CORRETOR + ' – ' + REGISTRO;
     var num = x.t.replace(/\D/g,'');
     if (num && num.length <= 11) num = '55' + num;
     window.open('https://wa.me/' + num + '?text=' + encodeURIComponent(msg), '_blank');
@@ -232,12 +376,62 @@ body.modo-cliente .so-corretor,body.modo-cliente .fc-aut-x{display:none !importa
   ['pointerup','pointercancel','pointerleave'].forEach(function(t){ pad.addEventListener(t, function(){ desenhando = false; }); });
   $('#aut-apagar').addEventListener('click', ajustarPad);
 
+  /* ---------- gov.br ---------- */
+  function condicoes(x){
+    if (!x.gov) return COND;
+    return COND.filter(function(t){ return !/^(Aceito assinar|Autorizo o registro)/.test(t); }).concat([
+      'Assino este documento com a assinatura eletrônica GOV.BR (avançada) ou com certificado ICP-Brasil (qualificada), e reconheço esse método como válido para provar minha autoria e a integridade do documento (Lei 14.063/2020, art. 4º, II e III, no que couber; MP 2.200-2/2001, art. 10, §§1º e 2º).']);
+  }
+  /* monta um PDF A4 a partir da imagem, cortando as páginas em linhas em branco */
+  function paraPDF(c){
+    var W = c.width, A4 = Math.round(W * 842 / 595), topo = 60, g = c.getContext('2d'), paginas = [], y = 0;
+    function branca(l){ var d = g.getImageData(0, l, W, 1).data; for (var i = 0; i < d.length; i += 4) if (d[i] < 250 || d[i+1] < 250 || d[i+2] < 250) return false; return true; }
+    while (y < c.height){
+      var fim = Math.min(c.height, y + A4 - 2 * topo);
+      if (fim < c.height) for (var l = fim; l > fim - 500; l--) if (branca(l) && branca(l - 8)){ fim = l - 4; break; }
+      var p = document.createElement('canvas'); p.width = W; p.height = A4;
+      var q = p.getContext('2d'); q.fillStyle = '#fff'; q.fillRect(0, 0, W, A4);
+      q.drawImage(c, 0, y, W, fim - y, 0, y ? topo : 0, W, fim - y);
+      paginas.push(atob(p.toDataURL('image/jpeg', 0.92).split(',')[1])); y = fim;
+    }
+    var pdf = '%PDF-1.4\n', pos = [];
+    function obj(n, corpo){ pos[n] = pdf.length; pdf += n + ' 0 obj\n' + corpo + '\nendobj\n'; }
+    function fluxo(dic, dados){ return '<<' + dic + '/Length ' + dados.length + '>>\nstream\n' + dados + '\nendstream'; }
+    obj(1, '<</Type/Catalog/Pages 2 0 R>>');
+    obj(2, '<</Type/Pages/Count ' + paginas.length + '/Kids[' + paginas.map(function(_, i){ return (3 + i * 3) + ' 0 R'; }).join(' ') + ']>>');
+    paginas.forEach(function(j, i){
+      var n = 3 + i * 3;
+      obj(n, '<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I ' + (n + 1) + ' 0 R>>>>/Contents ' + (n + 2) + ' 0 R>>');
+      obj(n + 1, fluxo('/Type/XObject/Subtype/Image/Width ' + W + '/Height ' + A4 + '/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode', j));
+      obj(n + 2, fluxo('', 'q 595 0 0 842 0 0 cm /I Do Q'));
+    });
+    var total = 3 + paginas.length * 3, xref = pdf.length;
+    pdf += 'xref\n0 ' + total + '\n0000000000 65535 f \n';
+    for (var k = 1; k < total; k++) pdf += ('000000000' + pos[k]).slice(-10) + ' 00000 n \n';
+    pdf += 'trailer\n<</Size ' + total + '/Root 1 0 R>>\nstartxref\n' + xref + '\n%%EOF';
+    var a = new Uint8Array(pdf.length); for (var m2 = 0; m2 < pdf.length; m2++) a[m2] = pdf.charCodeAt(m2) & 255;
+    return new Blob([a], { type:'application/pdf' });
+  }
+  $('#aut-gov').innerHTML = fcGovCaixa('aut-govbtn');
+  $('#aut-govbtn').addEventListener('click', function(){
+    var x = dados(), faltam = [];
+    if (!x.n) faltam.push('o nome');
+    if (!x.d) faltam.push('o CPF ou CNPJ');
+    if (!v('irua')) faltam.push('o endereço do imóvel');
+    else if (!v('inum') && !/\d/.test(v('irua'))) faltam.push('o número do imóvel (ou s/n)');
+    if (venda() && v('rrua') && !v('rnum')) faltam.push('o número da residência (ou s/n)');
+    var out = $('#aut-govbtnOut');
+    if (faltam.length){ out.innerHTML = '<p style="color:#9c4f34"><b>Falta preencher: ' + faltam.join(', ') + '.</b></p>'; return; }
+    x.gov = true;
+    fcGovPassos(out, paraPDF(montarImagem(x)), 'autorizacao-para-assinar-gov.pdf');
+  });
+
   /* ---------- imagem do documento ---------- */
   function montarImagem(x){
     var W = 1240, M = 90, y = 0;
-    var c = document.createElement('canvas'); c.width = W; c.height = 3200;
+    var c = document.createElement('canvas'); c.width = W; c.height = 7000;
     var g = c.getContext('2d');
-    g.fillStyle = '#fff'; g.fillRect(0,0,W,3200);
+    g.fillStyle = '#fff'; g.fillRect(0,0,W,7000);
     function quebrar(t){
       var pal = t.split(' '), lin = [], at = '';
       pal.forEach(function(p){
@@ -252,16 +446,24 @@ body.modo-cliente .so-corretor,body.modo-cliente .fc-aut-x{display:none !importa
       quebrar(t).forEach(function(l){ y += lh; g.fillText(l, M + (recuo||0), y); });
     }
     g.fillStyle = '#0A0B0F'; g.fillRect(0,0,W,150);
-    g.fillStyle = '#E8CB8A'; g.font = 'bold 40px Georgia, serif'; g.fillText('FCosta Corretor', M, 70);
-    g.fillStyle = '#fff'; g.font = '26px Georgia, serif'; g.fillText('Intermediação imobiliária', M, 112);
+    g.fillStyle = '#E8CB8A'; g.font = 'bold 40px Georgia, serif'; g.fillText(CORRETOR, M, 70);
+    g.fillStyle = '#fff'; g.font = '26px Georgia, serif'; g.fillText(REGISTRO, M, 112);
     y = 150 + 40;
     g.font = 'bold 38px Georgia, serif'; g.fillStyle = '#0A0B0F';
-    var tit = 'Autorização para consulta de protesto e emissão de certidão';
+    var tit = titulo(x);
     quebrar(tit).forEach(function(l){ y += 50; g.fillText(l, M, y); });
     y += 22;
     bloco(paragrafo(x), '30px Georgia, serif', '#1b2733', 46); y += 18;
+    if (x.k === 'venda'){
+      bloco('Certidões incluídas (e outras que o cartório, o banco ou o comprador exigirem para esta venda)', 'bold 30px Georgia, serif', '#0A0B0F', 42);
+      CERTIDOES.forEach(function(gr){
+        y += 8; bloco(gr[0] + ':', 'bold 26px Georgia, serif', '#1b2733', 38);
+        gr[1].forEach(function(t){ bloco('• ' + t, '26px Georgia, serif', '#1b2733', 36, 0); });
+      });
+      y += 18;
+    }
     g.font = 'bold 32px Georgia, serif'; g.fillStyle = '#0A0B0F'; y += 40; g.fillText('Condições', M, y); y += 6;
-    COND.forEach(function(t, k){ bloco((k+1) + '. ' + t, '28px Georgia, serif', '#1b2733', 42); y += 8; });
+    condicoes(x).forEach(function(t, k){ bloco((k+1) + '. ' + t, '28px Georgia, serif', '#1b2733', 42); y += 8; });
     y += 36;
     var agora = new Date();
     var dd = ('0'+agora.getDate()).slice(-2) + '/' + ('0'+(agora.getMonth()+1)).slice(-2) + '/' + agora.getFullYear();
@@ -269,20 +471,23 @@ body.modo-cliente .so-corretor,body.modo-cliente .fc-aut-x{display:none !importa
     g.font = '28px Georgia, serif'; g.fillStyle = '#1b2733'; y += 20;
     g.fillText('São Paulo, ' + dd + '.', M, y); y += 30;
     var sw = 520, sh = Math.round(sw * pad.height / pad.width);
-    g.drawImage(pad, M, y, sw, sh); y += sh + 6;
+    if (x.gov){ y += 170; } else { g.drawImage(pad, M, y, sw, sh); y += sh + 6; }
     g.fillStyle = '#1b2733'; g.fillRect(M, y, sw, 2); y += 34;
     g.font = '26px Georgia, serif'; g.fillText(x.n, M, y); y += 34;
     g.fillStyle = '#5b6b7a'; g.font = '22px Georgia, serif';
-    g.fillText('CPF/CNPJ ' + x.d + '  |  Assinado eletronicamente em ' + dd + ' às ' + hh, M, y); y += 14;
+    g.fillText('CPF/CNPJ ' + x.d + (x.gov ? '  |  Assinar pelo gov.br ou certificado ICP-Brasil' : '  |  Assinado eletronicamente em ' + dd + ' às ' + hh), M, y); y += 14;
     var fuso = ''; try{ fuso = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; }catch(e){}
+    if (x.gov) bloco('Conferência da assinatura: validar.iti.gov.br', '20px Georgia, serif', '#5b6b7a', 28);
+    else {
     bloco('Assinatura eletrônica simples, aceita expressamente (MP 2.200-2/2001, art. 10, §2º; CC, arts. 104, 107, 219 e 225; CPC, arts. 369 e 441; Lei 14.063/2020, art. 4º, I, no que couber).', '20px Georgia, serif', '#5b6b7a', 28);
     bloco('Fuso: ' + (fuso || 'não informado') + ' | Aparelho: ' + String(navigator.userAgent || '').slice(0,140), '20px Georgia, serif', '#5b6b7a', 28);
     bloco('Código de verificação do conteúdo' + (x.cod && x.cod.length === 64 ? ' (SHA-256)' : '') + ': ' + (x.cod || 'indisponível'), '20px Georgia, serif', '#5b6b7a', 28);
+    }
     y += 40;
     g.fillStyle = '#0A0B0F'; g.fillRect(M, y, W - 2*M, 2); y += 38;
     g.fillStyle = '#5b6b7a'; g.font = '22px Georgia, serif';
-    g.fillText(CORRETOR + ' – Corretor de Imóveis – CRECI-SP 294791-F | CNAI 52708', M, y); y += 32;
-    g.fillText('FCosta Corretor – fcostacorretor.com – WhatsApp (11) 99350-9109', M, y); y += 60;
+    g.fillText(NOME_COMPLETO + ' (' + CORRETOR + ') – ' + REGISTRO, M, y); y += 32;
+    g.fillText('fcostacorretor.com – WhatsApp (11) 99350-9109', M, y); y += 60;
     var f = document.createElement('canvas'); f.width = W; f.height = y;
     f.getContext('2d').drawImage(c, 0, 0);
     return f;
@@ -310,6 +515,9 @@ body.modo-cliente .so-corretor,body.modo-cliente .fc-aut-x{display:none !importa
     var x = dados(), faltam = [];
     if (!x.n) faltam.push('o nome');
     if (!x.d) faltam.push('o CPF ou CNPJ');
+    if (!v('irua')) faltam.push('o endereço do imóvel');
+    else if (!v('inum') && !/\d/.test(v('irua'))) faltam.push('o número do imóvel (ou s/n)');
+    if (venda() && v('rrua') && !v('rnum')) faltam.push('o número da residência (ou s/n)');
     if (!assinou) faltam.push('a assinatura');
     if (!$('#aut-li').checked) faltam.push('a caixa “Li e aceito”');
     if (faltam.length){ $('#aut-erro').textContent = 'Falta preencher: ' + faltam.join(', ') + '.'; return; }
@@ -317,21 +525,21 @@ body.modo-cliente .so-corretor,body.modo-cliente .fc-aut-x{display:none !importa
     if (dg.length !== 11 && dg.length !== 14){ $('#aut-erro').textContent = 'O CPF ou CNPJ está incompleto. Confira o número.'; return; }
     if (dg.length === 11 && !cpfOk(dg)){ $('#aut-erro').textContent = 'CPF inválido. Confira o número.'; return; }
     $('#aut-erro').textContent = '';
-    hashTexto(paragrafo(x) + '\n' + COND.join('\n')).then(function(cod){ x.cod = cod; entregar(x); });
+    hashTexto(paragrafo(x) + '\n' + textoLista() + '\n' + COND.join('\n')).then(function(cod){ x.cod = cod; entregar(x); });
   });
   function entregar(x){
     var img = montarImagem(x), blob = paraBlob(img);
-    var nomeArq = 'autorizacao-protesto-' + x.n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') + '.png';
+    var nomeArq = 'autorizacao-' + (x.k === 'venda' ? 'certidoes' : 'protesto') + '-' + x.n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') + '.png';
     var arq; try{ arq = new File([blob], nomeArq, { type:'image/png' }); }catch(e){ arq = null; }
     var texto = modo === 'cliente'
-      ? 'Olá, ' + CORRETOR.split(' ')[0] + '! Segue a autorização assinada para consulta de protesto. ' + x.n
-      : 'Autorização de consulta de protesto assinada: ' + x.n;
+      ? 'Olá! Segue a autorização assinada para ' + (x.k === 'venda' ? 'as certidões da venda' : 'consulta de protesto') + '. ' + x.n
+      : 'Autorização assinada: ' + x.n;
     var url = URL.createObjectURL(blob);
     function salvar(){
       var a = document.createElement('a'); a.href = url; a.download = nomeArq;
       document.body.appendChild(a); a.click(); a.remove();
       var zap = modo === 'cliente'
-        ? '<br><a href="https://wa.me/' + ZAP_CORRETOR + '?text=' + encodeURIComponent(texto) + '" target="_blank">Abrir a conversa com ' + CORRETOR.split(' ')[0] + ' no WhatsApp</a> e anexar a imagem salva.'
+        ? '<br><a href="https://wa.me/' + ZAP_CORRETOR + '?text=' + encodeURIComponent(texto) + '" target="_blank">Abrir a conversa com o corretor no WhatsApp</a> e anexar a imagem salva.'
         : '';
       $('#aut-ok').innerHTML = 'Imagem salva no aparelho (' + nomeArq + ').' + zap + '<img alt="Autorização assinada" src="' + url + '">';
     }
@@ -348,11 +556,10 @@ body.modo-cliente .so-corretor,body.modo-cliente .fc-aut-x{display:none !importa
   if (location.hash.indexOf('#aut=') === 0){
     try{
       var o = decodificar(decodeURIComponent(location.hash.slice(5)));
-      $('#aut-nome').value = o.n || ''; $('#aut-doc').value = o.d || '';
-      $('#aut-imovel').value = o.i || '';
-      if (o.p) $('#aut-papel').value = o.p;
+      if (o.n !== undefined){ o = { tipo:'protesto', nome:o.n, doc:o.d, papel:o.p, irua:o.i, inum: /\d/.test(o.i || '') ? '' : 's/n' }; }
+      CAMPOS.forEach(function(id){ if (o[id]) $('#aut-' + id).value = o[id]; });
       document.body.classList.add('modo-cliente'); modo = 'cliente';
-      document.title = 'Autorização para consulta de protesto – FCosta Corretor';
+      document.title = 'Autorização para certidões – FCosta Corretor de Imóveis';
       abrir();
     }catch(e){}
   } else if (document.body.classList.contains('modo-cliente')){
