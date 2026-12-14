@@ -37,7 +37,8 @@ progress{width:100%;height:16px}
 <label style="display:flex;gap:8px;align-items:center;color:var(--t)"><input type="checkbox" id="lembrar" checked style="width:auto"> Lembrar neste aparelho (não pedir a senha de novo)</label>
 <button>Entrar</button></form>
 <div id="esqueci"><button type="button" class="alt" id="bEsq">Esqueci a senha</button>
-<div id="areaRec" hidden><label>Código de recuperação (procure no seu e-mail)<input id="cod" autocomplete="off"></label><button type="button" id="bRec">Recuperar acesso</button></div></div>
+<div id="areaRec" hidden><label>Código de recuperação (procure no seu e-mail)<input id="cod" autocomplete="off"></label><button type="button" id="bRec">Recuperar acesso</button>
+<p style="font-size:.85rem;margin-top:14px">Perdeu a senha e o código? Só resta começar do zero.</p><button type="button" class="alt" id="bZero">Começar do zero (apaga tudo)</button></div></div>
 <label>Restaurar cópia de segurança<input type="file" id="importar" accept=".json"></label></div></div>
 <div id="telaCod" class="card" hidden style="max-width:420px;margin:16px auto"><h2>Código de recuperação</h2>
 <p>Ele abre a central se você esquecer a senha. Envie para <b>serfico21@yahoo.com.br</b>.</p>
@@ -338,6 +339,7 @@ $('bMail').onclick=()=>{$('statusMail').textContent='E-mail preparado para o end
 $('bCopCod').onclick=()=>copiar($('codigoNovo').textContent);
 $('bSegue').onclick=entrarNaCentral;
 $('bEsq').onclick=()=>$('areaRec').hidden=false;
+$('bZero').onclick=async()=>{if(!confirm('Isso apaga tudo que está guardado neste aparelho e você cria uma senha nova. Quer mesmo?'))return;try{await idb('del')}catch(x){}localStorage.removeItem(CHAVE);location.reload()};
 $('bRec').onclick=async()=>{const r=(ler(CHAVE)||{}).rec;if(!r)return aviso('Ainda não há código de recuperação');
  try{const senha=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bin(r.iv)},await derivar(limpo($('cod').value),bin(r.sal)),bin(r.c)));
   await abrir(senha);ir_tela('trocar')}catch(x){aviso('Código incorreto')}};
