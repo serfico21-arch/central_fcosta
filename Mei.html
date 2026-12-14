@@ -81,7 +81,8 @@ progress{width:100%;height:16px}
 <button class="alt" data-ir="inicio">← Início</button>
 <div class="card"><h2>Acessos do MEI</h2>
 <div class="aviso">A senha gov.br é pessoal do cliente. Prefira pedir <b>procuração eletrônica</b> e usar o seu próprio login. Se guardar a senha, tenha autorização por escrito. DAS e DASN-SIMEI pedem só o CNPJ.</div>
-<div id="formAcessos"></div></div>
+<div id="formAcessos"></div>
+<a class="btn alt" target="_blank" rel="noopener" href="https://www8.receita.fazenda.gov.br/SimplesNacional/controleAcesso/GeraCodigo.aspx">Gerar código de acesso (Simples Nacional)</a></div>
 </section>
 
 <section id="dados">
@@ -191,6 +192,7 @@ progress{width:100%;height:16px}
 <div id="toast"></div>
 <script>
 const $=id=>document.getElementById(id);
+const GERA_COD='https://www8.receita.fazenda.gov.br/SimplesNacional/controleAcesso/GeraCodigo.aspx';
 const CHAVE='fcostaCofre',ANTIGA='meiCentral';
 const novo=nome=>({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),dados:{nome},clientes:[],servicos:[],vendas:[],das:{},acessos:{}});
 let rec=null,cofre=null,db=null,chaveAes=null,sal=null,fila=Promise.resolve();
@@ -216,7 +218,7 @@ function campo(alvo,prefixo,grupo,k,rotulo,tipo){const l=document.createElement(
  const i=document.createElement(tipo==='area'?'textarea':'input');i.id=prefixo+k;i.autocomplete='off';if(tipo!=='area')i.type=tipo||'text';
  i.oninput=()=>{db[grupo][k]=i.value;salvar();if(k==='nome'||k==='fantasia')opcoes()};
  if(tipo==='password'){const d=document.createElement('div');d.className='linha';d.appendChild(i);
-  for(const [t,f] of [['Ver',()=>i.type=i.type==='password'?'text':'password'],['Copiar',()=>copiar(i.value)]]){const b=document.createElement('button');b.type='button';b.className='alt';b.textContent=t;b.onclick=f;d.appendChild(b)}
+  for(const [t,f] of [['Ver',()=>{if(!i.value){if(k==='codigo'){window.open(GERA_COD,'_blank','noopener');return aviso('Campo vazio: abrindo o gerador do código de acesso')}return aviso('Campo vazio: digite ou cole primeiro')}i.type=i.type==='password'?'text':'password'}],['Copiar',()=>copiar(i.value)]]){const b=document.createElement('button');b.type='button';b.className='alt';b.textContent=t;b.onclick=f;d.appendChild(b)}
   l.appendChild(d)}else l.appendChild(i);
  $(alvo).appendChild(l)}
 [['nome','Nome completo'],['cpf','CPF'],['cnpj','CNPJ do MEI'],['fantasia','Nome empresarial / fantasia'],['atividade','Atividade (CNAE)'],['im','Inscrição municipal'],['ie','Inscrição estadual'],['endereco','Endereço'],['cidade','Cidade / UF'],['telefone','Telefone'],['email','E-mail'],['abertura','Data de abertura do MEI','date']].forEach(c=>campo('formDados','d_','dados',...c));
