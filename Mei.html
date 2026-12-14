@@ -51,6 +51,7 @@ progress{width:100%;height:16px}
 <div id="barraMei"><label style="margin:0">Atendendo o MEI<select id="meiSel"></select></label></div>
 
 <section id="inicio" class="on">
+<div class="aviso" id="alertaPerdao"></div>
 <div class="grid">
 <button class="tile" data-ir="meis">👥 Meus MEIs</button>
 <button class="tile" data-ir="dados">👤 Dados do MEI</button>
@@ -186,6 +187,20 @@ progress{width:100%;height:16px}
 
 <section id="perdao">
 <button class="alt" data-ir="inicio">← Início</button>
+<div class="card"><h2>Fazer até 31/12/2026</h2>
+<p id="prazoPerdao"></p>
+<h3>1. Entregar declarações atrasadas</h3>
+<p>No Portal do Empreendedor, confira se falta alguma declaração anual (DASN-SIMEI), de qualquer ano, e entregue.</p>
+<a class="btn" target="_blank" rel="noopener" href="https://www8.receita.fazenda.gov.br/simplesnacional/aplicacoes/atspo/dasnsimei.app/identificacao">Abrir DASN-SIMEI</a>
+<label style="display:flex;gap:8px"><input type="checkbox" data-pd="dasn" style="width:auto"> Conferido: nenhuma declaração em atraso</label>
+<h3>2. Apurar as dívidas antigas</h3>
+<p>No PGMEI, veja cada ano. Marque os meses com "Apurado = Não" vencidos até 13/10/2026 e clique em "Apurar/Gerar DAS". Não precisa pagar a guia para apurar.</p>
+<a class="btn" target="_blank" rel="noopener" href="https://www8.receita.fazenda.gov.br/simplesnacional/aplicacoes/atspo/pgmei.app/identificacao">Abrir PGMEI</a>
+<label style="display:flex;gap:8px"><input type="checkbox" data-pd="apurar" style="width:auto"> Conferido: todos os meses antigos apurados</label>
+<h3>3. Pagar em dia de janeiro a junho de 2027</h3>
+<p>Vale para quem continua MEI. Marque os pagamentos na aba Emitir DAS, ano 2027.</p>
+<p id="pagos2027"></p>
+<button class="alt" id="msgPerdao">Copiar mensagem para o cliente</button></div>
 <div class="card"><h2>Perdão da dívida (LC 238/2026)</h2>
 <div data-mei="cnpj,nome"></div>
 <p><b>O que é perdoado:</b> a parte do INSS do DAS vencida até <b>13/10/2026</b>, com juros e multas.</p>
@@ -194,7 +209,7 @@ progress{width:100%;height:16px}
 <div class="aviso"><b>Atenção:</b> se continuar MEI, pague em dia os DAS das competências de janeiro a junho de 2027 (vencem de fevereiro a julho). Se atrasar, a dívida volta.</div>
 <p>Não há devolução do que já foi pago. Desconfie de quem cobrar para "liberar o perdão".</p>
 <a class="btn" target="_blank" rel="noopener" href="https://www.gov.br/memp/pt-br/prospera-mei/perdao-de-divida">Ver regras oficiais</a>
-<p><small>Informações conferidas em 13/12/2026.</small></p></div>
+<p><small>Informações conferidas em 14/12/2026.</small></p></div>
 </section>
 </main>
 <div id="toast"></div>
@@ -244,7 +259,7 @@ function ir_para(id){document.querySelectorAll('section').forEach(s=>s.classList
 function painel(){const r=new Date(hoje.getFullYear(),hoje.getMonth()-1,1),k=r.getFullYear()+'-'+r.getMonth(),q=$('busca').value.toLowerCase();
  $('ref').textContent=String(r.getMonth()+1).padStart(2,'0')+'/'+r.getFullYear();
  $('listaMeis').replaceChildren(...cofre.meis.filter(m=>(nomeDe(m)+' '+(m.dados.cnpj||'')).toLowerCase().includes(q)).map(m=>{const tr=document.createElement('tr');
-  [nomeDe(m),m.dados.cnpj||'-',m.das[k]?'✅ pago':'⚠️ pendente'].forEach(v=>tr.insertCell().textContent=v);
+  [nomeDe(m),m.dados.cnpj||'-',m.das[k]?'✅ pago':'⚠️ pendente',pronto(m)?'✅ perdão conferido':'⚠️ conferir perdão'].forEach(v=>tr.insertCell().textContent=v);
   const b=document.createElement('button');b.textContent='Atender';b.onclick=()=>{escolher(m.id);ir_para('inicio')};tr.insertCell().appendChild(b);return tr}))}
 
 $('meiSel').onchange=e=>escolher(e.target.value);
@@ -306,8 +321,18 @@ function doCadastro(){blocosMei();
   const x=db.servicos[s.value]||{desc:db.dados.atividade};preencher('nTrib',x.trib);preencher('nNbs',x.nbs);preencher('nDesc',x.desc)}
  const t=soma(doAno($('anoDecl').value));preencher('irRec',t?String(Math.round(t*100)/100):'');ir();
  if(!db.acessos.govCpf)$('a_govCpf').value=db.dados.cpf||''}
+const pronto=m=>!!(m.perdao&&m.perdao.dasn&&m.perdao.apurar);
+const diasPrazo=()=>Math.round((new Date(2026,11,31)-new Date(hoje.getFullYear(),hoje.getMonth(),hoje.getDate()))/864e5);
+function perdao(){const d=diasPrazo(),n=cofre.meis.filter(m=>!pronto(m)).length;
+ const prazo=d<0?'O prazo de 31/12/2026 já passou.':d?`Faltam ${d} dia(s) para 31/12/2026.`:'O prazo termina hoje, 31/12/2026.';
+ $('prazoPerdao').textContent=prazo;
+ $('alertaPerdao').hidden=d<0||!n;
+ $('alertaPerdao').textContent=`Perdão da dívida: ${prazo} ${n} MEI(s) sem conferência. Abra "Perdão da dívida".`;
+ document.querySelectorAll('[data-pd]').forEach(c=>{c.checked=!!(db.perdao&&db.perdao[c.dataset.pd]);c.onchange=()=>{(db.perdao=db.perdao||{})[c.dataset.pd]=c.checked;salvar();render()}});
+ $('pagos2027').textContent=`Marcados como pagos: ${[0,1,2,3,4,5].filter(i=>db.das['2027-'+i]).length} de 6.`}
+$('msgPerdao').onclick=()=>copiar(`Olá${db.dados.nome?', '+db.dados.nome.split(' ')[0]:''}! A Lei Complementar 238/2026 perdoa a parte do INSS dos DAS do MEI vencidos até 13/10/2026, com juros e multas (ICMS e ISS não entram). Até 31/12/2026 é preciso entregar as declarações anuais atrasadas e apurar no PGMEI os meses antigos. Quem continua MEI também precisa pagar em dia os DAS de janeiro a junho de 2027. Posso conferir o seu?`);
 function render(){
- if(!db)return;painel();
+ if(!db)return;painel();perdao();
  const s=$('cliSel');s.length=0;s.add(new Option('— novo cliente —',''));db.clientes.forEach((c,i)=>s.add(new Option(c.nome,i)));
  opcSv('svSel','— novo serviço —');opcSv('nSvSel','— digitar na hora —');
  const a=$('ano').value,l=doAno(a),t=soma(l),lim=limite(a);
