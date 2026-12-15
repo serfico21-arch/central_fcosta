@@ -571,8 +571,10 @@ function pararVoz() {
 }
 
 function importarDescricaoParaVoz() {
-  const texto = document.getElementById('resultado-descricao').textContent;
-  if (!texto) { alert('Gere uma descrição de imóvel primeiro.'); return; }
+  const el = document.getElementById('resultado-descricao');
+  let texto = el ? el.textContent.trim() : '';
+  if (!texto) { try { texto = (localStorage.getItem('fc_ultima_descricao') || '').trim(); } catch (e) {} }
+  if (!texto) { alert('Gere uma descrição primeiro na ferramenta "Descrição de Imóvel". Depois volte aqui e toque de novo.'); return; }
   document.getElementById('voz-texto').value = texto;
 }
 

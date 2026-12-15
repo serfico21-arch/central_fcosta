@@ -51,6 +51,24 @@ for c in commits:
             novos += 1
             print(f'AVISO: {f} apagou {sumiu} linhas feitas antes')
 
-if novos:
+# Tira os avisos que já foram resolvidos (o arquivo voltou a ter as linhas que tinham sumido).
+resolvidos = 0
+ficam = []
+for a in avisos:
+    try:
+        f, c, ant = a['arquivo'], a['commit'], a['antes']
+        velho = set(l for l in git('show', f'{ant}:{f}').splitlines() if len(l.strip()) > 3)
+        sumidas = velho - set(git('show', f'{c}:{f}').splitlines())
+        atual = set(git('show', f'HEAD:{f}').splitlines())
+        if sumidas and len(sumidas - atual) < MINIMO:
+            resolvidos += 1
+            print(f'RESOLVIDO: {f} já tem de volta as linhas')
+            continue
+    except Exception:
+        pass
+    ficam.append(a)
+avisos = ficam
+
+if novos or resolvidos:
     json.dump(avisos[-30:], open(ARQ, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print('avisos novos:', novos)

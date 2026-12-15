@@ -568,6 +568,8 @@ function gerarComGoogle(btn) {
     .catch(function (e) { alert(e.message); })
     .then(function () { btn.disabled = false; btn.innerHTML = txt; });
 }
+/* (15/12/2026) guarda a última descrição para o Texto em Voz poder usar */
+(function(){var o=document.getElementById('resultado-descricao');if(o&&window.MutationObserver)new MutationObserver(function(){try{if(o.textContent.trim())localStorage.setItem('fc_ultima_descricao',o.textContent)}catch(e){}}).observe(o,{childList:true,characterData:true,subtree:true});})();
 </script>
 
 <!-- fc-voltar-painel -->

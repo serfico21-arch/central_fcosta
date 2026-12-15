@@ -975,6 +975,68 @@ document.addEventListener('input',function(e){if(e.target.closest&&e.target.clos
 function retomarRascunho(){try{var r=JSON.parse(localStorage.getItem(K_RASC));if(r&&r.html)carregarContratoObj(r)}catch(e){}}
 try{if(localStorage.getItem(K_RASC))document.getElementById('btnRasc').style.display=''}catch(e){}
 </script>
+<script>
+/* ═══ RECIBO DE ALUGUEL: soma, mora e memória de locatários (15/12/2026) ═══
+   Os botões do recibo chamavam funções que não existiam. Agora existem. */
+(function(){
+var K='fcosta_recibo_locatarios_v1';
+function $i(id){return document.getElementById(id)}
+function num(id){var e=$i(id);var v=e?parseFloat(String(e.value).replace(',','.')):0;return isNaN(v)?0:v}
+function brl(v){return 'R$ '+(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function txt(id){var e=$i(id);return e?(e.tagName==='TEXTAREA'||e.tagName==='INPUT'?e.value:e.textContent).trim():''}
+function put(id,v){var e=$i(id);if(!e)return;if(e.tagName==='TEXTAREA'||e.tagName==='INPUT')e.value=v;else e.textContent=v}
+window.somarRecibo=function(){
+  var t=['rb_aluguel','rb_cond','rb_iptu','rb_agua','rb_energia','rb_outros','rb_multa','rb_juros','rb_corr'].reduce(function(a,id){return a+num(id)},0);
+  t=Math.round(t*100)/100;
+  ['rb_valor_destaque','valor-final-recibo','cant_total'].forEach(function(id){var e=$i(id);if(e)e.textContent=brl(t)});
+  return t;
+};
+window.calcMoraRecibo=function(){
+  var base=num('cm_base'),r=$i('cm_resultado'),vv=$i('cm_venc');
+  if(!r)return;
+  if(!base||!vv||!vv.value){r.textContent='\u2190 Preencha para calcular mora';return}
+  var venc=new Date(vv.value+'T00:00:00'),hoje=new Date();hoje.setHours(0,0,0,0);
+  var dias=Math.round((hoje-venc)/86400000);
+  if(dias<=0){r.textContent='Em dia: sem multa e sem juros.';put('rb_multa','0');put('rb_juros','0');somarRecibo();return}
+  var multa=Math.round(base*0.10*100)/100;           /* multa moratória 10% */
+  var juros=Math.round(base*0.01/30*dias*100)/100;   /* juros 1% ao mês, pro rata dia */
+  put('rb_multa',multa.toFixed(2));put('rb_juros',juros.toFixed(2));
+  r.textContent=dias+' dia(s) de atraso: multa 10% = '+brl(multa)+' + juros 1% ao mês = '+brl(juros);
+  somarRecibo();
+};
+function lista(){try{var a=JSON.parse(localStorage.getItem(K)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+function grava(a){try{localStorage.setItem(K,JSON.stringify(a))}catch(e){}}
+window.renderMemLocatarios=function(){
+  var sel=$i('rb_mem_sel');if(!sel)return;
+  var a=lista();sel.innerHTML='<option value="">-- Selecionar locatário salvo --</option>';
+  a.forEach(function(l,i){var o=document.createElement('option');o.value=i;o.textContent=l.nome+(l.end?' — '+l.end:'');sel.appendChild(o)});
+};
+window.salvarLocatarioAtual=function(){
+  var nome=txt('rb_loc_nome');if(!nome){alert('Escreva primeiro o nome do locatário no recibo.');return}
+  var l={nome:nome,cpf:txt('rb_loc_cpf'),end:txt('rb_loc_end'),contrato:txt('rb_contrato'),
+    aluguel:num('rb_aluguel'),cond:num('rb_cond'),iptu:num('rb_iptu'),agua:num('rb_agua'),energia:num('rb_energia'),outros:num('rb_outros')};
+  var a=lista(),i=a.findIndex(function(x){return x.nome.toLowerCase()===nome.toLowerCase()});
+  if(i>=0)a[i]=l;else a.push(l);
+  grava(a);renderMemLocatarios();var sel=$i('rb_mem_sel');if(sel)sel.value=String(i>=0?i:a.length-1);
+  alert('Locatário "'+nome+'" guardado.');
+};
+window.preencherLocatario=function(){
+  var sel=$i('rb_mem_sel');var l=sel&&sel.value!==''?lista()[+sel.value]:null;
+  if(!l){alert('Escolha um locatário na lista.');return}
+  put('rb_loc_nome',l.nome);put('rb_loc_cpf',l.cpf||'');put('rb_loc_end',l.end||'');put('rb_contrato',l.contrato||'');
+  ['aluguel','cond','iptu','agua','energia','outros'].forEach(function(k){put('rb_'+k,String(l[k]||0))});
+  put('cm_base',l.aluguel?String(l.aluguel):'');
+  var cl=$i('cant_loc');if(cl)cl.textContent=l.nome||'--';var ce=$i('cant_end');if(ce)ce.textContent=l.end||'--';
+  somarRecibo();
+};
+window.excluirLocatario=function(){
+  var sel=$i('rb_mem_sel');var a=lista();var i=sel&&sel.value!==''?+sel.value:-1;
+  if(i<0||!a[i]){alert('Escolha um locatário na lista.');return}
+  if(!confirm('Tirar "'+a[i].nome+'" da memória? (o recibo na tela não muda)'))return;
+  a.splice(i,1);grava(a);renderMemLocatarios();
+};
+})();
+</script>
 <script src="protecao-dados.js" defer></script>
 </body>
 </html>
