@@ -81,8 +81,9 @@
     'documentacao-imoveis.html#autorizar': { o: 'Cliente autoriza a consulta de protesto e assina pelo celular.', p: ['Toque em "Enviar ao cliente pelo WhatsApp".', 'Ou, se ele estiver com você, "O cliente está comigo: assinar".'] },
     'documentos-compra-imovel.html': { o: 'Checklist dos documentos para comprar imóvel.', p: ['Marque o que já tem.'], d: 'Hoje a Documentação Imobiliária faz isso.' },
     'orcamento-documentos.html': { o: 'Calcula quanto cobrar pelo levantamento de documentos.', p: ['Escolha o tipo de transação.', 'Marque os documentos.', 'Toque em "Gerar recibo para o cliente".'] },
-    'autorizacao-exclusiva.html': { o: 'Autorização de venda COM exclusividade.', p: ['Preencha os dados.', 'Mande ao vendedor ou peça para assinar no celular.'] },
-    'autorizacao-sem-exclusividade.html': { o: 'Autorização de venda SEM exclusividade.', p: ['Preencha os dados.', 'Mande ao vendedor ou peça para assinar no celular.'] },
+    'autorizacao-exclusiva.html': { o: 'Autorização de venda COM exclusividade.', p: ['Preencha os dados (testemunhas são opcionais).', 'Mande ao vendedor para assinar no celular.', 'Ele devolve um link: toque nele, o documento abre conferido, as testemunhas assinam e você gera o PDF final.'] },
+    'autorizacao-sem-exclusividade.html': { o: 'Autorização de venda SEM exclusividade.', p: ['Preencha os dados (testemunhas são opcionais).', 'Mande ao vendedor para assinar no celular.', 'Ele devolve um link: toque nele, o documento abre conferido, as testemunhas assinam e você gera o PDF final.'] },
+    'autorizacao-consulta.html': { o: 'Cliente autoriza todas as consultas e certidões do negócio e assina pelo celular.', p: ['Preencha o cliente e escolha a situação: as consultas certas já vêm marcadas.', 'Toque em "Enviar ao cliente pelo WhatsApp".', 'Quando ele devolver o link, toque nele: a autorização abre conferida.'] },
     'autorizacao-cliente.html': { o: 'Cliente autoriza tirar certidões em nome dele.', p: ['Toque em "Enviar ao cliente pelo WhatsApp".', 'Ou "O cliente está comigo: assinar".'] },
     'meus-arquivos.html': { o: 'Guarda pastas e arquivos do PC na nuvem.', p: ['Toque em "Subir arquivos" ou "Subir pasta".', 'Eles aparecem em qualquer aparelho.'], d: 'Mesmo nome na mesma pasta substitui o anterior.' },
     'recibos.html': { o: 'Recibos, inquilinos e controle de aluguéis.', p: ['Toque em "+ Novo inquilino".', 'Preencha e gere o recibo.', 'Baixe o PDF ou mande no WhatsApp.'], d: 'Faça "Backup" de vez em quando.' },
@@ -90,7 +91,7 @@
     'contratos-editor.html': { o: 'Editor de contratos CRECI: locação, venda, autorizações.', p: ['Escolha o modelo.', 'Preencha passo a passo (ANT / PRÓ).', 'Toque em "SALVAR" e depois "PDF".'] },
     'contrato-locacao-residencial.html': { o: 'Contrato de locação residencial editável.', p: ['Toque no texto amarelo e preencha.', 'Toque em "Imprimir / PDF".'], d: 'Peça para um advogado conferir.' },
     'contrato-locacao-comercial.html': { o: 'Contrato de locação comercial editável.', p: ['Preencha os campos.', 'Toque em "Imprimir / PDF".'], d: 'Peça para um advogado conferir.' },
-    'contrato-locacao-temporada.html': { o: 'Contrato de temporada (até 90 dias).', p: ['Preencha os campos.', 'Use "Assinatura à distância" ou imprima.'], d: 'Peça para um advogado conferir.' },
+    'contrato-locacao-temporada.html': { o: 'Contrato de temporada (até 90 dias).', p: ['Preencha os campos amarelos.', 'Toque em "Assinatura à distância".', 'Cada pessoa assina e devolve um link: abra-o para ver quem já assinou, mandar ao próximo e gerar o PDF.'], d: 'Peça para um advogado conferir.' },
     'contrato-locacao-garagem.html': { o: 'Contrato de vaga de garagem.', p: ['Preencha os campos.', 'Toque em "Imprimir / PDF".'], d: 'Peça para um advogado conferir.' },
 
     /* ---------- CDHU ---------- */

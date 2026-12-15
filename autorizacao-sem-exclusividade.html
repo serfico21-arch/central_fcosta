@@ -32,7 +32,7 @@
 *{box-sizing:border-box}
 html{font-size:18px}
 body{margin:0;background:#ecebe5;color:var(--tinta);font-family:Georgia,"Times New Roman",serif;line-height:1.55;-webkit-text-size-adjust:100%}
-.wrap{max-width:760px;margin:0 auto;padding:14px}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 150px}
 h1{font-size:1.45rem;line-height:1.2;margin:.2rem 0 .3rem}
 h2{font-size:1.2rem;margin:1.4rem 0 .5rem;border-bottom:2px solid var(--tinta);padding-bottom:.2rem}
 .card{background:var(--papel);border:1px solid var(--linha);border-radius:10px;padding:16px;margin:14px 0}
@@ -91,8 +91,11 @@ textarea.lk{width:100%;font-size:.8rem;font-family:Arial,sans-serif;padding:8px;
 #doc .rod-doc{margin-top:1.4rem;border-top:2px solid var(--tinta);padding-top:6px;font-family:Arial,Helvetica,sans-serif;font-size:.72rem;line-height:1.45;text-align:center;color:#333}
 .topo{display:flex;align-items:center;gap:14px}.topo img{height:76px}
 .link-box{word-break:break-all;font-family:Arial,sans-serif;font-size:.8rem;background:#f1f0ea;padding:10px;border-radius:8px;margin:.6rem 0}
+
+.ov{z-index:2147483647!important}
+body.modo-cliente #fc-voltar-painel,body.modo-cliente #fca-flut,body.modo-cliente #fc-nuvem,body.ov-aberto #fc-voltar-painel,body.ov-aberto #fca-flut,body.ov-aberto #fc-nuvem{display:none!important}
 </style>
-<script src="ajuda.js?v=146" defer></script>
+<script src="ajuda.js?v=149" defer></script>
 </head>
 <body>
 <div class="wrap" id="app"></div>
@@ -157,7 +160,12 @@ const CAMPOS=[
  ['k_email','E-mail do corretor','email'],
  ['k_creci','CRECI','text','CRECI-SP 294791-F'],
  ['k_cnai','CNAI (opcional)','text','CNAI 52708'],
- ['k_tel','WhatsApp do corretor (com DDD)','tel','','fone']]]
+ ['k_tel','WhatsApp do corretor (com DDD)','tel','','fone']]],
+['Testemunhas (opcional: elas assinam no seu celular quando o documento assinado voltar)',[
+ ['t1_nome','Testemunha 1: nome completo','text'],
+ ['t1_cpf','Testemunha 1: CPF','text','','cpf'],
+ ['t2_nome','Testemunha 2: nome completo','text'],
+ ['t2_cpf','Testemunha 2: CPF','text','','cpf']]]
 ];
 const OBRIG=['v_nome','v_cpf','v_end','i_end','i_mat','i_cart','n_valor','n_com','n_prazo','n_foro','k_nome','k_creci'];
 
@@ -389,20 +397,20 @@ function ovCriar(){
  };
  window.addEventListener('resize',()=>{if(OV.aberto)setTimeout(()=>ovMedir(true),200)});
  window.addEventListener('popstate',()=>{
-  if(OV.aberto){OV.aberto=false;OV.hist=false;OV.el.classList.add('oculto');document.body.style.overflow=OV.corpo||''}
+  if(OV.aberto){OV.aberto=false;OV.hist=false;OV.el.classList.add('oculto');document.body.classList.remove('ov-aberto');document.body.style.overflow=OV.corpo||''}
  });
 }
 function ovAbrir(titulo,cb){
  ovCriar();
  OV.cb=cb;OV.tit.textContent=titulo;OV.dica.textContent=OV.dicaPad;OV.dica.style.color='';
  OV.corpo=document.body.style.overflow;document.body.style.overflow='hidden';
- OV.el.classList.remove('oculto');OV.aberto=true;OV.id=null;
+ OV.el.classList.remove('oculto');OV.aberto=true;document.body.classList.add('ov-aberto');OV.id=null;
  try{history.pushState({ovAss:1},'');OV.hist=true}catch(_){OV.hist=false}
  ovMedir(false);
 }
 function ovFechar(){
  if(!OV.aberto)return;
- OV.aberto=false;OV.el.classList.add('oculto');document.body.style.overflow=OV.corpo||'';
+ OV.aberto=false;OV.el.classList.add('oculto');document.body.classList.remove('ov-aberto');document.body.style.overflow=OV.corpo||'';
  if(OV.hist){OV.hist=false;try{history.back()}catch(_){}}
 }
 function reduzir(src,maxW){
@@ -458,7 +466,7 @@ function sigPng(g){
 }
 function criarPad(box){
  const img=box.querySelector('img.prev'),btn=box.nextElementSibling&&box.nextElementSibling.querySelector('[data-a=abrir]');
- const titulos={padK:'Assinatura do corretor',padV:'Assinatura do contratante',padC:'Assinatura do cônjuge / companheiro(a)'};
+ const titulos={padK:'Assinatura do corretor',padV:'Assinatura do contratante',padC:'Assinatura do cônjuge / companheiro(a)',padT1:'Assinatura da testemunha 1',padT2:'Assinatura da testemunha 2'};
  const rot0=btn?btn.textContent:'';
  let salvo=null,trs=null;
  const abrir=()=>ovAbrir(titulos[box.id]||'Assinatura',(c,tr)=>{salvo=c;trs=tr;img.src=c.toDataURL('image/png');box.classList.add('tem');if(btn)btn.textContent='✍ Refazer a assinatura'});
@@ -511,7 +519,7 @@ function contrato(d,ass){
  c.push(dd);
  let honor=`<p><b>CLÁUSULA 5.</b> Os honorários devidos pela intermediação eficaz serão de <b>${comTxt}</b> sobre o valor total do negócio e serão pagos por ocasião ${esc(d.n_pag)}. Os honorários também são devidos se o(a) CONTRATANTE desistir do negócio depois de aceitar proposta nas condições desta autorização (art. 725 do Código Civil).`;
  if(EX){
-  honor+=`</p><p><b>Parágrafo único.</b> A mesma remuneração será devida pelo(a) CONTRATANTE se, mesmo após o término do prazo deste instrumento${prot?' (em até '+protTxt+')':''}, vier a realizar a negociação do imóvel com pretendentes indicados pelo(a) CONTRATADO(A), conforme relação nominal que lhe será entregue ao final do prazo. A remuneração será devida <b>por metade</b> se o(a) CONTRATANTE, durante o prazo, negociar o imóvel diretamente com terceiros que não estejam nessa lista. Se a venda for feita durante o prazo por outro corretor, a remuneração é devida por inteiro. O(A) CONTRATANTE pode se recusar a pagar se provar que o(a) CONTRATADO(A) foi negligente, inerte ou ocioso.</p>`;
+  honor+=`</p><p><b>Parágrafo único.</b> A mesma remuneração será devida pelo(a) CONTRATANTE se, mesmo após o término do prazo deste instrumento${prot?' (em até '+protTxt+')':''}, vier a realizar a negociação do imóvel com pretendentes indicados pelo(a) CONTRATADO(A), conforme relação nominal que lhe será entregue ao final do prazo. Por ser exclusiva, a remuneração também é devida <b>por inteiro</b> se, durante o prazo, o imóvel for vendido diretamente pelo(a) CONTRATANTE ou por outro corretor, sem a mediação do(a) CONTRATADO(A), salvo se o(a) CONTRATANTE provar a inércia ou a ociosidade do(a) CONTRATADO(A) (art. 726 do Código Civil).</p>`;
  }else{
   honor+=` Neste caso, os honorários só são devidos se o comprador for apresentado ou aproximado pelo(a) CONTRATADO(A).</p>`;
   if(prot)honor+=`<p><b>Parágrafo único.</b> Se, em até ${protTxt} depois do fim do prazo, o(a) CONTRATANTE vender o imóvel a pessoa apresentada pelo(a) CONTRATADO(A) durante a validade desta autorização, os honorários serão devidos (art. 727 do Código Civil), conforme relação nominal que o(a) CONTRATADO(A) entregará ao final do prazo.</p>`;
@@ -519,7 +527,7 @@ function contrato(d,ass){
  c.push(honor);
  c.push(`<p><b>CLÁUSULA 6.</b> O(A) CONTRATADO(A) se compromete a divulgar o imóvel, atender os interessados, acompanhar as visitas, conferir a documentação, informar o(a) CONTRATANTE sobre propostas e andamento da venda sempre que pedido, agir com honestidade e guardar sigilo sobre os dados do(a) CONTRATANTE. Não receberá dinheiro de comprador sem recibo e sem autorização escrita. O(A) CONTRATANTE se compromete a permitir visitas com aviso prévio e a avisar o(a) CONTRATADO(A) de qualquer mudança na situação do imóvel. Qualquer cancelamento desta autorização deve ser comunicado por escrito (mensagem de WhatsApp vale), mantidos os direitos previstos na Cláusula 5.</p>`);
  c.push(`<div class="lgpd"><p style="margin:0"><b>CLÁUSULA 7 – CONSENTIMENTO PARA USO DOS DADOS (LGPD).</b> O(A) CONTRATANTE declara expresso CONSENTIMENTO para que o(a) CONTRATADO(A) colete, trate e compartilhe seus dados pessoais e os dados do imóvel, somente para divulgar o imóvel, encontrar compradores e cumprir esta autorização, nos termos do artigo 7º, inciso I, da Lei nº 13.709/2018 (LGPD) e, quando necessário para a execução do contrato, do artigo 7º, inciso V. Os dados não serão usados para nenhuma outra finalidade. O(A) CONTRATANTE pode revogar este consentimento a qualquer momento, por mensagem ao(à) CONTRATADO(A), ressalvados os dados que precisem ser guardados por obrigação legal.</p></div>`);
- c.push(`<p><b>CLÁUSULA 8.</b> As partes declaram que este documento pode ser assinado eletronicamente, escrevendo o nome com o dedo na tela do celular, com registro de data e hora, com fundamento no artigo 10, parágrafo 2º, da MP 2.200-2/2001 e na Lei nº 14.063/2020, sendo as assinaturas consideradas válidas e vinculantes. Se preferir, o(a) CONTRATANTE pode pedir uma via em papel para assinar.</p>`);
+ c.push(`<p><b>CLÁUSULA 8.</b> As partes declaram que este documento pode ser assinado eletronicamente, escrevendo o nome com o dedo na tela do celular, com registro de data e hora, com fundamento no artigo 10, parágrafo 2º, da MP 2.200-2/2001, sendo as assinaturas consideradas válidas e vinculantes. As testemunhas também podem assinar da mesma forma. Se preferir, o(a) CONTRATANTE pode pedir uma via em papel para assinar.</p>`);
  c.push(`<p><b>CLÁUSULA 9.</b> Fica eleito o foro da comarca do domicílio do(a) CONTRATANTE para a solução das questões deste instrumento.</p>`);
  const bloco=(img,nome,papel,extra)=>`<div class="ass">${img?`<img src="${img}" alt="assinatura">`:'<div class="espaco"></div>'}<div class="traco">${nome}${extra?'<br><small>'+extra+'</small>':''}<br><small>${papel}</small></div></div>`;
  const fecho=`<p>E por estarem assim justas e contratadas, assinam o presente, de igual teor e forma, para que surta seus legais e jurídicos efeitos.</p>
@@ -527,7 +535,10 @@ function contrato(d,ass){
  ${bloco(ass.vend,esc(d.v_nome),'CONTRATANTE')}
  ${d.c_nome?bloco(ass.conj,esc(d.c_nome),'CÔNJUGE / COMPANHEIRO(A)'):''}
  ${bloco(ASSIN_FIXA,esc(d.k_nome)+' – '+esc(d.k_creci),'CONTRATADO(A)')}
-  <p class="nota" id="carimbo">${ass.carimbo||''}</p></div>`;
+ <p style="margin:1.4rem 0 .2rem"><b>TESTEMUNHAS:</b></p>
+ ${bloco(ass.t1,esc(d.t1_nome||'Nome:'),'TESTEMUNHA 1','CPF: '+(d.t1_cpf?esc(d.t1_cpf):''))}
+ ${bloco(ass.t2,esc(d.t2_nome||'Nome:'),'TESTEMUNHA 2','CPF: '+(d.t2_cpf?esc(d.t2_cpf):''))}
+  <p class="nota" id="carimbo" style="text-align:left">${ass.carimbo||''}</p></div>`;
  return `${cabecalho(d)}<h3>AUTORIZAÇÃO PARA INTERMEDIAÇÃO DE VENDA DE IMÓVEL ${EX?'COM':'SEM'} EXCLUSIVIDADE</h3>
  <p><b>CONTRATANTE (vendedor):</b> ${vend}${conj}.</p><p><b>CONTRATADO(A) (corretor):</b> ${corr}.</p>
  <p>Esta autorização é dada por escrito, como exige a Lei nº 6.530/1978 (art. 20, inciso III), e segue as regras do contrato de corretagem do Código Civil (arts. 722 a 729).</p>`+c.join('')+fecho+rodape(d);
@@ -568,6 +579,7 @@ function gerarFicha(){
  painelEnvio($('#saida2'),'PASSO 1 de 5: envie o formulário ao contratante',url,msg,d.v_tel);
 }
 function telaFicha(f){
+ document.body.classList.add('modo-cliente');
  let h=`<div class="card"><div class="topo"><img src="${LOGO}" alt="FCosta"><h1>Seus dados para a autorização de venda</h1></div><div class="aviso"><b>PASSO 2 de 5: preencher os seus dados e devolver ao corretor.</b></div><p>Preencha <b>o que você souber</b>, os dados seus e os do imóvel. Não precisa ter pressa.</p><p><b>O que você não souber, deixe em branco.</b> O corretor${f.k_nome?' <b>'+esc(f.k_nome)+'</b>':''} completa com você depois.</p><p>Quando terminar, toque em <b>“Enviar ao corretor”</b> no fim da página.</p><p>Depois, mande ao corretor, pelo WhatsApp, <b>fotos bem nítidas</b> dos documentos abaixo. Isso ajuda a conferir os dados e a evitar erros no contrato:</p><ul><li>RG e CPF (ou CNH), seus e do cônjuge, se houver;</li><li>certidão de casamento ou nascimento;</li><li>comprovante de residência;</li><li>matrícula do imóvel e carnê do IPTU;</li><li>declaração ou boleto do condomínio, se for apartamento.</li></ul><p class="nota">O que vem depois: o corretor confere e ajusta (passo 3); você lê e assina (passo 4); o corretor confere e envia o documento pronto (passo 5).</p><p class="nota">Seus dados só serão usados para esta autorização de venda.</p></div><div class="card">`;
  SELL.forEach(([t,l])=>{h+=`<h2>${t}</h2>`;l.forEach(c=>{const id=c[0],val=f[id]!==undefined?f[id]:(c[2]==='select'?c[3][0]:(c[3]||''));h+=campoHTML(c,val,OB_V.includes(id))})});
  h+=`<div id="msg" class="erro"></div><button id="enviar" type="button">Enviar ao corretor</button></div><div id="fim" class="card oculto"></div>`;
@@ -588,7 +600,7 @@ function telaFicha(f){
 let dadosAtuais=null;
 function telaCorretor(pre){
  const salvo=Object.assign(JSON.parse(LS.get('fcosta_corr')||'{}'),pre||{});
- let h=`<div class="card"><div class="topo"><img src="${LOGO}" alt="FCosta"><h1>Autorização de Venda ${EX?'COM':'SEM'} exclusividade</h1></div>${pre?'<div class="aviso"><b>✔ Os dados chegaram!</b><br>O contratante'+(pre.v_nome?' <b>'+esc(pre.v_nome)+'</b>':'')+' preencheu e devolveu os dados dele (PASSO 2 de 5 concluído).<br><br><b>Agora é com você, corretor (PASSO 3 de 5):</b><br>1) Confira os dados abaixo com as fotos dos documentos.<br>2) Corrija ou complete o que faltar.<br>3) No fim da página, toque em “PASSO 3: Gerar link para assinatura”.</div>':''}:''}<details class="aviso"${pre?'':' open'}><summary><b>Como funciona (5 passos)</b></summary><br><b>1) Você → contratante:</b> preencha o que já sabe, deixe em branco o que não sabe e toque em “PASSO 1: Enviar formulário ao contratante”.<br><b>2) Contratante → você:</b> ele preenche o que souber e devolve. Peça a ele, pelo WhatsApp, fotos nítidas do RG e CPF (ou CNH), certidão de casamento, comprovante de residência, matrícula do imóvel e carnê do IPTU. Os dados dele voltam para esta tela.<br><b>3) Você → contratante:</b> confira e ajuste os dados, toque em “PASSO 3: Gerar link para assinatura” e envie a ele.<br><b>4) Contratante → você:</b> ele lê, assina com o dedo e devolve o PDF assinado.<br><b>5) Você → contratante:</b> você confere o PDF assinado e envia a ele o documento pronto.</details></div><div class="card" id="form">`;
+ let h=`<div class="card"><div class="topo"><img src="${LOGO}" alt="FCosta"><h1>Autorização de Venda ${EX?'COM':'SEM'} exclusividade</h1></div>${pre?'<div class="aviso"><b>✔ Os dados chegaram!</b><br>O contratante'+(pre.v_nome?' <b>'+esc(pre.v_nome)+'</b>':'')+' preencheu e devolveu os dados dele (PASSO 2 de 5 concluído).<br><br><b>Agora é com você, corretor (PASSO 3 de 5):</b><br>1) Confira os dados abaixo com as fotos dos documentos.<br>2) Corrija ou complete o que faltar.<br>3) No fim da página, toque em “PASSO 3: Gerar link para assinatura”.</div>':''}:''}<details class="aviso"${pre?'':' open'}><summary><b>Como funciona (5 passos)</b></summary><br><b>1) Você → contratante:</b> preencha o que já sabe, deixe em branco o que não sabe e toque em “PASSO 1: Enviar formulário ao contratante”.<br><b>2) Contratante → você:</b> ele preenche o que souber e devolve. Peça a ele, pelo WhatsApp, fotos nítidas do RG e CPF (ou CNH), certidão de casamento, comprovante de residência, matrícula do imóvel e carnê do IPTU. Os dados dele voltam para esta tela.<br><b>3) Você → contratante:</b> confira e ajuste os dados, toque em “PASSO 3: Gerar link para assinatura” e envie a ele.<br><b>4) Contratante → você:</b> ele lê, assina com o dedo e devolve pelo WhatsApp um link. Ao tocar no link, o documento assinado abre aqui, já conferido.<br><b>5) Você → contratante:</b> se houver testemunhas, elas assinam no seu celular. Toque em “Gerar documento final” e envie o PDF pronto a ele.</details></div><div class="card" id="form">`;
  CAMPOS.forEach(([titulo,lista])=>{
   h+=`<h2>${titulo}</h2>`;
   lista.forEach(([id,rot,tipo,pad,mask])=>{
@@ -648,7 +660,7 @@ function gerarLink(padK){
   if(!ok){delete d.k_sig;aviso='O link ficou grande demais com a sua assinatura. Ela não foi incluída; o documento sai com o seu nome impresso.'}
  }
  const primeiro=d.v_nome.split(' ')[0];
- const msg=`Olá, ${primeiro}! Conferi os seus dados e a autorização de venda do seu imóvel está pronta.\n\nPASSO 3 de 5: estou te enviando o documento.\n\nPASSO 4 de 5: agora é a sua vez de ler, assinar e devolver:\n1) Toque no link abaixo.\n2) Leia o documento inteiro, com calma. Se a letra estiver pequena, use o botão “A+”.\n3) No fim, toque no quadro e assine com o dedo.\n4) Marque “Li e entendi” e toque em “Confirmar e assinar”.\n5) Toque em “Enviar ao corretor” para me devolver o documento assinado.\n\nPASSO 5 de 5: eu confiro o documento assinado e te envio o documento pronto.\n\nQualquer dúvida, me chame aqui.\n\n${url}`;
+ const msg=`Olá, ${primeiro}! Conferi os seus dados e a autorização de venda do seu imóvel está pronta.\n\nPASSO 3 de 5: estou te enviando o documento.\n\nPASSO 4 de 5: agora é a sua vez de ler, assinar e devolver:\n1) Toque no link abaixo.\n2) Leia o documento inteiro, com calma. Se a letra estiver pequena, use o botão “A+”.\n3) No fim, toque no quadro e assine com o dedo.\n4) Marque “Li e entendi” e toque em “Confirmar e assinar”.\n5) Toque em “Enviar ao corretor pelo WhatsApp” para me devolver o documento assinado.\n\nPASSO 5 de 5: eu confiro o documento assinado e te envio o documento pronto.\n\nQualquer dúvida, me chame aqui.\n\n${url}`;
  const dig=d.v_tel.replace(/\D/g,'');
  const wa='https://wa.me/'+numWA(dig)+'?text='+encodeURIComponent(msg);
  const msg5=`Olá, ${primeiro}! Conferi o documento assinado e está tudo certo. Segue, em anexo, a sua autorização de venda pronta (PASSO 5 de 5). Obrigado pela confiança!`;
@@ -664,7 +676,7 @@ function gerarLink(padK){
  <a class="btn sec" id="ver" href="${esc(url)}" target="_blank" rel="noopener">Ver documento</a>
  <p class="nota" id="dicaCopia">Se algum botão não abrir, toque e segure no link abaixo e escolha “Copiar”:</p>
  <textarea class="lk" id="lk" readonly>${esc(url)}</textarea>
- <h2>PASSO 5 de 5 (depois que ele assinar)</h2><p>Quando o contratante devolver o PDF assinado (passo 4), <b>confira o documento</b>. Estando tudo certo, toque abaixo e <b>anexe o PDF</b> na conversa para enviar a ele o documento pronto.</p><a class="btn sec" id="wa5" href="${wa5}" target="_blank" rel="noopener">PASSO 5: Enviar o documento pronto ao contratante</a>`;
+ <h2>PASSO 5 de 5 (depois que ele assinar)</h2><p>O contratante vai te devolver, pelo WhatsApp, um <b>link do documento assinado</b>. Toque nele: o documento abre nesta página, já conferido. Se houver testemunhas, elas assinam ali mesmo no seu celular. Depois toque em <b>“Gerar documento final”</b> e envie o PDF pronto a ele.</p>`;
  $('#lk').onfocus=()=>$('#lk').select();
  $('#ver').onclick=e=>{if(!NA_INTERNET){e.preventDefault();prever(padK)}};
  $('#copia').onclick=async()=>{
@@ -679,7 +691,8 @@ function gerarLink(padK){
 /* ---------- tela do vendedor ---------- */
 let tamanho=18;
 function telaVendedor(d){
-  let h=`<div class="card"><div class="topo"><img src="${LOGO}" alt="FCosta"><h1>Autorização de Venda ${EX?'com':'sem'} exclusividade</h1></div><div class="aviso"><b>PASSO 4 de 5: ler, assinar e devolver ao corretor.</b><br>1) Leia o documento inteiro, com calma.<br>2) No fim da página, toque no quadro e assine com o dedo.<br>3) Marque “Li e entendi” e toque em “Confirmar e assinar”.<br>4) Toque em “Enviar ao corretor” para devolver o documento assinado.<br>Depois, o corretor confere e envia o documento pronto para você (passo 5).</div>
+ document.body.classList.add('modo-cliente');
+  let h=`<div class="card"><div class="topo"><img src="${LOGO}" alt="FCosta"><h1>Autorização de Venda ${EX?'com':'sem'} exclusividade</h1></div><div class="aviso"><b>PASSO 4 de 5: ler, assinar e devolver ao corretor.</b><br>1) Leia o documento inteiro, com calma.<br>2) No fim da página, toque no quadro e assine com o dedo.<br>3) Marque “Li e entendi” e toque em “Confirmar e assinar”.<br>4) Toque em “Enviar ao corretor pelo WhatsApp” para devolver o documento assinado.<br>Depois, o corretor confere e envia o documento pronto para você (passo 5).</div>
  <div class="zoom"><button class="sec" id="menos" type="button">A−  Letra menor</button><button class="sec" id="mais" type="button">A+  Letra maior</button></div></div>
  <h2>Documento</h2><div id="doc">${contrato(d)}</div>
  <div class="card" id="areaAss">
@@ -700,43 +713,96 @@ function telaVendedor(d){
  if(d.c_nome){P.c=criarPad($('#padC'));$('#limpaC').onclick=()=>P.c.limpar()}
  $('#assinar').onclick=()=>assinar(d,P);
 }
+function infoAparelho(){let fz='';try{fz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}return{fz,ua:String(navigator.userAgent||'').replace(/\s+/g,' ').slice(0,120)}}
+function textoCarimbo(a,cod,quem){
+ const q=new Date(a.dt);
+ return `Assinado eletronicamente com o dedo na tela do celular${quem?' por '+esc(quem):''} em ${fmtData(q)} às ${fmtHora(q)}${a.fz?' (fuso '+esc(a.fz)+')':''}. Código de verificação do conteúdo: ${esc(cod)}.${a.ua?' Aparelho: '+esc(a.ua)+'.':''}`;
+}
+function baseHash(d){const b={...d};['k_ass','k_sig','criado','a'].forEach(k=>delete b[k]);return b}
+function nomeArq(d,fim){return 'autorizacao-venda-'+(d.v_nome||'cliente').split(' ')[0].toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-')+(fim||'')+'.pdf'}
+async function compartilharPDF(blob,nome,texto){
+ const arq=new File([blob],nome,{type:'application/pdf'});
+ try{if(navigator.canShare&&navigator.canShare({files:[arq]})){await navigator.share({files:[arq],title:nome,text:texto});return true}}catch(e){if(e.name==='AbortError')return true}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();a.remove();
+ return false;
+}
 async function assinar(d,P){
  const m=$('#msg');
  if(P.v.vazio()){m.textContent='Falta escrever o nome ou assinar no quadro.';return}
  if(P.c&&P.c.vazio()){m.textContent='Falta o nome ou a assinatura do cônjuge no quadro.';return}
  if(!$('#li').checked){m.textContent='Marque a caixa “Li e entendi”.';return}
  m.textContent='';$('#assinar').disabled=true;$('#assinar').textContent='Gerando o documento...';
- const agora=new Date();
- const base={...d};delete base.k_ass;delete base.k_sig;delete base.criado;
- const cod=(await sha(JSON.stringify(base))).slice(0,16).toUpperCase();
- const carimbo=`Assinado eletronicamente pelo celular em ${fmtData(agora)} às ${fmtHora(agora)}. Código de verificação do conteúdo: ${cod}.`;
- const ass={vend:P.v.png(700),conj:P.c?P.c.png(700):null,data:fmtData(agora),carimbo};
+ const agora=new Date(),ap=infoAparelho();
+ const cod=(await sha(JSON.stringify(baseHash(d)))).slice(0,16).toUpperCase();
+ const a={dt:agora.toISOString(),fz:ap.fz,ua:ap.ua,cod};
+ const ass={vend:P.v.png(700),conj:P.c?P.c.png(700):null,data:fmtData(agora),carimbo:textoCarimbo(a,cod)};
  $('#doc').innerHTML=contrato(d,ass);
  $('#areaAss').classList.add('oculto');
- try{
-  const blob=await gerarPDF(d);
-  const nome='autorizacao-venda-'+d.v_nome.split(' ')[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')+'.pdf';
-  const arq=new File([blob],nome,{type:'application/pdf'});
-  const f=$('#fim');f.classList.remove('oculto');
-  f.innerHTML=`<h2>Assinado com sucesso!</h2><p>Agora envie o documento assinado de volta ao corretor (PASSO 4 de 5). Ele vai conferir e te enviar o documento pronto (PASSO 5 de 5).</p><button id="env" type="button">Enviar ao corretor</button><button class="sec" id="bx" type="button">Baixar o PDF</button>`;
-  const baixar=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;a.click()};
-  $('#bx').onclick=baixar;
+ /* link de volta ao corretor: leva os dados e a assinatura em traços (cabe no link) */
+ const montar=()=>location.href.split('#')[0]+'#a='+b64enc({...d,a});
+ let url=null;
+ for(const mx of [1800,1200,800,500,300]){a.v=P.v.sig(mx);if(P.c)a.c=P.c.sig(mx);const u=montar();if(u.length<=9000){url=u;break}}
+ const tel=numWA(d.k_tel);
+ const txtLink='Olá! Aqui é '+d.v_nome+'. Li e assinei a autorização de venda (PASSO 4 de 5). Toque no link para abrir o documento assinado:';
+ const f=$('#fim');f.classList.remove('oculto');
+ let blob=null;try{blob=await gerarPDF(d)}catch(e){}
+ const nome=nomeArq(d,'-assinada');
+ f.innerHTML=`<h2>Assinado com sucesso!</h2><p>Agora devolva o documento assinado ao corretor (PASSO 4 de 5). Ele vai conferir e te enviar o documento pronto (PASSO 5 de 5).</p>
+ ${url?`<a class="btn" id="envLink" href="${tel?'https://wa.me/'+tel+'?text='+encodeURIComponent(txtLink+'\n\n'+url):'#'}" target="_blank" rel="noopener">Enviar ao corretor pelo WhatsApp</a>`:''}
+ ${blob?`<button class="sec" id="env" type="button">${url?'Enviar também o PDF':'Enviar o PDF ao corretor'}</button><button class="sec" id="bx" type="button">Baixar o PDF</button>`:`<p class="nota">Não foi possível criar o PDF agora (verifique a internet).</p><button class="sec" id="imp" type="button">Salvar / imprimir</button>`}
+ <p class="nota">Guarde uma cópia: toque em “Baixar o PDF”.</p>`;
+ if(url&&!tel)$('#envLink').onclick=async e=>{e.preventDefault();try{await navigator.share({text:txtLink+'\n\n'+url})}catch(_){ if(await copiar(url))alert('Link copiado. Cole na conversa com o corretor.')}};
+ if(blob){
+  $('#bx').onclick=()=>{const x=document.createElement('a');x.href=URL.createObjectURL(blob);x.download=nome;document.body.appendChild(x);x.click();x.remove()};
   $('#env').onclick=async()=>{
-   const texto='Autorização de venda assinada por '+d.v_nome+' (PASSO 4 de 5). Segue para a sua conferência.';
-   try{
-    if(navigator.canShare&&navigator.canShare({files:[arq]})){await navigator.share({files:[arq],title:'Autorização de venda assinada',text:texto});return}
-   }catch(e){if(e.name==='AbortError')return}
-   baixar();
-   const tel=(d.k_tel||'').replace(/\D/g,'');
-   alert('O PDF foi baixado. Vou abrir o WhatsApp: anexe o arquivo baixado na conversa com o corretor.');
-   window.open('https://wa.me/'+numWA(tel)+'?text='+encodeURIComponent(texto+' Segue o PDF em anexo.'),'_blank');
+   const texto='Autorização de venda assinada por '+d.v_nome+' (PASSO 4 de 5).';
+   const ok=await compartilharPDF(blob,nome,texto);
+   if(!ok&&tel){alert('O PDF foi baixado. Vou abrir o WhatsApp: anexe o arquivo baixado na conversa com o corretor.');window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(texto+' Segue o PDF em anexo.'),'_blank')}
   };
+ }else $('#imp').onclick=()=>window.print();
+ f.scrollIntoView({behavior:'smooth'});
+}
+
+/* ---------- PASSO 5: o documento assinado volta ao corretor ---------- */
+async function telaRetorno(d){
+ const a=d.a||{};
+ const cod=(await sha(JSON.stringify(baseHash(d)))).slice(0,16).toUpperCase();
+ const confere=a.cod&&a.cod===cod;
+ const q=new Date(a.dt);
+ const assBase={vend:sigPng(a.v),conj:sigPng(a.c),data:isNaN(q)?'':fmtData(q),carimbo:textoCarimbo(a,cod,d.v_nome)};
+ let h=`<div class="card"><div class="topo"><img src="${LOGO}" alt="FCosta"><h1>Documento assinado chegou</h1></div>
+ <div class="aviso"><b>✔ ${esc(d.v_nome)} assinou${isNaN(q)?'':' em '+fmtData(q)+' às '+fmtHora(q)}</b> (PASSO 4 de 5 concluído).<br>${confere?'✔ Conferido: o texto é o mesmo que você enviou (código '+cod+').':'<b style="color:#b3261e">⚠ Atenção: o conteúdo não confere com o código da assinatura. Não use este documento: gere um link novo e peça para assinar de novo.</b>'}</div>
+ <p><b>PASSO 5 de 5:</b> se houver testemunhas, peça para assinarem abaixo, no seu celular. Depois toque em “Gerar documento final” e envie o PDF ao contratante.</p></div>
+ <h2>Documento</h2><div id="doc">${contrato(d,assBase)}</div>
+ <div class="card" id="areaT"><h2>Testemunhas (opcional)</h2><p class="nota">Cada testemunha confere o documento acima, escreve o nome e o CPF e assina com o dedo.</p>`;
+ [1,2].forEach(n=>{h+=`<label for="t${n}_nome">Testemunha ${n}: nome completo</label><input id="t${n}_nome" type="text" value="${esc(d['t'+n+'_nome']||'')}" autocomplete="off"><label for="t${n}_cpf">Testemunha ${n}: CPF</label><input id="t${n}_cpf" type="text" inputmode="numeric" data-mask="cpf" value="${esc(d['t'+n+'_cpf']||'')}" autocomplete="off">${htmlPad('padT'+n,true)}<button class="sec" id="limpaT${n}" type="button">Apagar a assinatura da testemunha ${n}</button>`});
+ h+=`<div id="msg" class="erro"></div><button id="final" type="button"${confere?'':' disabled'}>Gerar documento final</button></div><div id="fim" class="card oculto"></div>`;
+ $('#app').innerHTML=h;ativarMascaras();
+ const T={1:criarPad($('#padT1')),2:criarPad($('#padT2'))};
+ $('#limpaT1').onclick=()=>T[1].limpar();$('#limpaT2').onclick=()=>T[2].limpar();
+ $('#final').onclick=async()=>{
+  const m=$('#msg'),d2={...d},ass={...assBase},quem=[];
+  for(const n of [1,2]){
+   const nm=$('#t'+n+'_nome').value.trim(),cpf=$('#t'+n+'_cpf').value.trim(),tem=!T[n].vazio();
+   if(tem&&(!nm||!cpf)){m.textContent='Testemunha '+n+': escreva o nome e o CPF.';return}
+   d2['t'+n+'_nome']=nm;d2['t'+n+'_cpf']=cpf;
+   if(tem){ass['t'+n]=T[n].png(700);quem.push(nm)}
+  }
+  m.textContent='';
+  const ag=new Date();
+  if(quem.length)ass.carimbo+=`<br>${quem.length>1?'As testemunhas':'A testemunha'} ${quem.map(esc).join(' e ')} ${quem.length>1?'assinaram':'assinou'} com o dedo no celular do corretor em ${fmtData(ag)} às ${fmtHora(ag)}.`;
+  $('#doc').innerHTML=contrato(d2,ass);
+  $('#areaT').classList.add('oculto');
+  const f=$('#fim');f.classList.remove('oculto');f.innerHTML='<p>Gerando o PDF...</p>';
+  let blob=null;try{blob=await gerarPDF(d2)}catch(e){}
+  if(!blob){f.innerHTML='<h2>Pronto</h2><p>Não foi possível criar o PDF agora (verifique a internet).</p><button class="sec" id="imp" type="button">Salvar / imprimir</button>';$('#imp').onclick=()=>window.print();return}
+  const nome=nomeArq(d2,'-final'),tel=numWA(d.v_tel),primeiro=(d.v_nome||'').split(' ')[0];
+  const msg5=`Olá, ${primeiro}! Conferi o documento assinado e está tudo certo. Segue a sua autorização de venda pronta (PASSO 5 de 5). Obrigado pela confiança!`;
+  f.innerHTML=`<h2>Documento final pronto!</h2><p>Envie o PDF ao contratante (PASSO 5 de 5) e guarde uma cópia.</p><button id="env5" type="button">Enviar o PDF ao contratante</button><button class="sec" id="bx5" type="button">Baixar o PDF</button>${tel?`<a class="btn sec" href="https://wa.me/${tel}?text=${encodeURIComponent(msg5)}" target="_blank" rel="noopener">Abrir a conversa com ${esc(primeiro)} no WhatsApp</a>`:''}`;
+  $('#bx5').onclick=()=>{const x=document.createElement('a');x.href=URL.createObjectURL(blob);x.download=nome;document.body.appendChild(x);x.click();x.remove()};
+  $('#env5').onclick=async()=>{const ok=await compartilharPDF(blob,nome,msg5);if(!ok)alert('O PDF foi baixado. Abra a conversa com o contratante e anexe o arquivo.')};
   f.scrollIntoView({behavior:'smooth'});
- }catch(e){
-  $('#fim').classList.remove('oculto');
-  $('#fim').innerHTML=`<h2>Assinado</h2><p>Não foi possível criar o PDF agora (verifique a internet). Toque abaixo para imprimir ou salvar como PDF.</p><button id="imp" type="button">Salvar / imprimir</button>`;
-  $('#imp').onclick=()=>window.print();
- }
+ };
 }
 async function gerarPDF(d){
  const el=$('#doc'),clone=el.cloneNode(true);
@@ -770,10 +836,10 @@ async function gerarPDF(d){
 
 /* ---------- início ---------- */
 (function(){
- const m=location.hash.match(/^#([dfr])=(.+)$/);
+ const m=location.hash.match(/^#([dfra])=(.+)$/);
  if(m){try{const d=b64dec(m[2]);
    if(d.t&&d.t!==TIPO){location.replace((d.t==='exclusiva'?'autorizacao-exclusiva.html':'autorizacao-sem-exclusividade.html')+location.hash);return}
-   if(m[1]==='f')telaFicha(d);else if(m[1]==='r')telaCorretor(d);else telaVendedor(d);return}catch(e){$('#app').innerHTML='<div class="card"><h1>Link inválido</h1><p>Peça ao corretor para enviar o link novamente.</p></div>';return}}
+   if(m[1]==='f')telaFicha(d);else if(m[1]==='r')telaCorretor(d);else if(m[1]==='a')telaRetorno(d);else telaVendedor(d);return}catch(e){$('#app').innerHTML='<div class="card"><h1>Link inválido</h1><p>Peça ao corretor para enviar o link novamente.</p></div>';return}}
  telaCorretor();
 })();
 </script>
