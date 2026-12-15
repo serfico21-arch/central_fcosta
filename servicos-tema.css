@@ -1,0 +1,82 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&display=swap');
+/* SERVIÇOS FCOSTA — MESMO VISUAL DA HOME DA CENTRAL (15/12/2026)
+   Só aparência: painel escuro, títulos em caixa com bolinha acesa e botões em tecla iluminada.
+   Carregado por último em Mei.html, Receita.html, INSS.html e contas-de-consumo.html.
+   Cada página escolhe a cor da tecla em --cap1 e --cap2 (logo depois do link deste arquivo).
+   Para voltar ao visual antigo: apague o link deste arquivo na página. */
+:root{--cap1:#ffa0b0;--cap2:#ee3f5f;--k-ink:#1d0a10;--st-bg:#0b0d10;--st-pn:rgba(255,255,255,.04);--st-ln:rgba(255,255,255,.09);--st-tx:#e9edf2;--st-mu:#9aa5b2;--st-in:#12161b;--st-inb:#2b3036;--st-f:'Barlow Semi Condensed','Arial Narrow',system-ui,sans-serif}
+html body{background:radial-gradient(900px 520px at 50% 0%,#1d2229,transparent 70%),var(--st-bg)!important;background-attachment:fixed!important;color:var(--st-tx)!important;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
+
+/* cabeçalho = placa "CENTRAL FCOSTA" */
+html body>header{background:none!important;color:var(--st-tx)!important;padding:18px 16px 8px!important;border-bottom:1px solid var(--st-ln);max-width:820px;margin:0 auto}
+html body>header h1{font:700 clamp(24px,5vw,34px)/1.05 var(--st-f)!important;letter-spacing:.04em;text-transform:uppercase;color:var(--st-tx)!important;margin:4px 0 2px!important}
+html body>header p{color:var(--st-mu)!important;opacity:1!important;font-size:.85rem}
+html body>header a{display:inline-block;color:var(--st-tx)!important;text-decoration:none!important;background:#1a1e23!important;border:1px solid var(--st-inb);border-radius:9px!important;padding:6px 12px!important;margin:6px 6px 0 0;font:600 14px var(--st-f);letter-spacing:.03em}
+html body>header .top{opacity:1!important;color:var(--st-mu)}
+
+/* painéis (cartões) */
+html body :is(.card,.box){background:var(--st-pn)!important;border:0!important;border-radius:12px!important;box-shadow:inset 0 0 0 1px var(--st-ln)!important;color:var(--st-tx)!important}
+html body :is(.card,.box,section)>:is(h2,h3),html body section>h2{display:flex;align-items:center;gap:9px;font:600 14.5px/1.2 var(--st-f)!important;letter-spacing:.09em;text-transform:uppercase;color:#cfd6df!important;margin:2px 2px 12px}
+html body :is(.card,.box,section)>:is(h2,h3)::before,html body section>h2::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--cap1),var(--cap2));box-shadow:0 0 8px 1px color-mix(in srgb,var(--cap2) 70%,transparent)}
+html body :is(p,li,small,.info,.note,td,th){color:inherit}
+html body :is(label,.info,.note,small,.svc .t span){color:var(--st-mu)!important}
+html body .info b,html body label b{color:var(--st-tx)!important}
+html body a:not(.btn):not([class]){color:var(--cap1)}
+
+/* campos */
+html body :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea){background:var(--st-in)!important;color:var(--st-tx)!important;border:1px solid var(--st-inb)!important;border-radius:9px!important}
+html body :is(input,select,textarea):focus{outline:2px solid var(--cap2)!important;outline-offset:1px;border-color:transparent!important}
+html body option{background:#12161b;color:var(--st-tx)}
+html body input[type=file]{color:var(--st-mu)}
+html body :is(input[type=checkbox],input[type=radio]){accent-color:var(--cap2)}
+html body ::placeholder{color:#6b7581}
+
+/* tecla iluminada (igual às da home) */
+html body :is(button,a.btn,.btn,.tab,.chip,.tel a,nav button):not(.fcs-lk):not(#fcs-olho){
+ --depth:4px;position:relative;isolation:isolate;border:0!important;border-radius:10px!important;cursor:pointer;
+ color:var(--k-ink)!important;font:600 15px/1.15 var(--st-f)!important;letter-spacing:.01em;text-shadow:0 1px 0 rgba(255,255,255,.4);text-decoration:none!important;
+ background:radial-gradient(130% 120% at 30% 10%,var(--cap1),var(--cap2) 80%)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 0 0 1px rgba(255,255,255,.2),inset 0 -2px 3px rgba(0,0,0,.16),0 var(--depth) 0 color-mix(in srgb,var(--cap2) 50%,#000),0 calc(var(--depth) + 3px) 7px rgba(0,0,0,.6),0 0 0 4px #0c0e11!important;
+ transition:transform .09s ease,box-shadow .2s ease,filter .2s ease;margin:8px 6px 10px 0}
+html body :is(button,a.btn,.btn,.tab,.chip,.tel a,nav button):not(.fcs-lk):not(#fcs-olho)::before{content:"";position:absolute;z-index:-1;left:6%;right:6%;top:4%;height:44%;pointer-events:none;border-radius:40% 40% 60% 60%/60% 60% 40% 40%;background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0))}
+@media(hover:hover){html body :is(button,a.btn,.btn,.tab,.chip,.tel a,nav button):not(.fcs-lk):not(#fcs-olho):hover{filter:saturate(1.12) brightness(1.06)}}
+html body :is(button,a.btn,.btn,.tab,.chip,.tel a,nav button):not(.fcs-lk):not(#fcs-olho):active{transform:translateY(3px)}
+html body :is(button,a.btn,.btn):disabled{filter:grayscale(.6) brightness(.8);cursor:default}
+/* tecla prata (botões secundários) */
+html body :is(.alt,.fcs-alt,.b-cp,.chip:not(.on),.tel a,.tab:not(.on),#fcs-olho){--cap1:#e2e5e6;--cap2:#a3a8a9;--k-ink:#15181b}
+html body :is(.alt,.fcs-alt,.b-cp,.chip:not(.on),.tel a,#fcs-olho){background:radial-gradient(130% 120% at 30% 10%,var(--cap1),var(--cap2) 80%)!important;color:var(--k-ink)!important}
+/* WhatsApp continua verde */
+html body .b-wa{--cap1:#7ef0a8;--cap2:#1fae55;--k-ink:#032414}
+/* aba ou filtro aceso */
+html body :is(.tab.on,.chip.on,nav button.on){box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 0 12px rgba(255,255,255,.4),0 1px 0 color-mix(in srgb,var(--cap2) 60%,#000),0 0 0 4px color-mix(in srgb,var(--cap2) 45%,#0c0e11),0 0 16px 5px var(--cap2)!important;transform:translateY(3px)}
+html body .tab.on[data-c=enel]{--cap1:#ff8a9c;--cap2:#e4002b}html body .tab.on[data-c=edp]{--cap1:#8ee0a6;--cap2:#1b7f3b}html body .tab.on[data-c=sabesp]{--cap1:#8cc8ff;--cap2:#0a6fb8}
+html body .chip{display:inline-block;font-size:14px!important;padding:8px 14px!important;margin:4px 6px 10px 0}
+html body .tel a{display:inline-block;padding:10px 14px!important;font-size:15px!important;margin:4px 6px 8px 0}
+/* teclas grandes do início do MEI e menus */
+html body .tile{min-height:84px!important;font-size:16px!important}
+html body nav{gap:14px!important;margin:14px 0}
+html body nav button{margin:0 0 4px!important;min-height:54px}
+html body .grid{gap:16px!important}
+
+/* faixas, tabelas e detalhes */
+html body .aviso{background:rgba(255,196,36,.08)!important;border:1px solid rgba(255,196,36,.35)!important;color:#f3dfa8!important}
+html body .aviso b{color:#ffd76a}
+html body :is(td,th){border-color:var(--st-ln)!important}
+html body .svc{border-color:var(--st-ln)!important}
+html body #barraMei{background:#14181d!important;border:1px solid var(--st-inb)!important;box-shadow:0 8px 16px rgba(0,0,0,.5)}
+html body .meses label{border-color:var(--st-inb)!important;color:var(--st-tx)!important}
+html body progress{accent-color:var(--cap2)}
+html body :is(#toast,.toast){background:#f2f4f6!important;color:#0b0d10!important;font-weight:600}
+
+/* tela da senha (Serviços FCosta) */
+html body #fcs{color:var(--st-tx)}
+html body #fcs .fcs-c,html body #fcs-dlg{background:#14181d!important;border:1px solid var(--st-inb)!important;box-shadow:0 10px 30px rgba(0,0,0,.6)!important;color:var(--st-tx)}
+html body #fcs h2{font:700 24px/1.1 var(--st-f)!important;letter-spacing:.04em;text-transform:uppercase}
+html body #fcs small,html body #fcs label.fcs-ck{color:var(--st-mu)!important}
+html body #fcs .fcs-cod{background:#0b0d10!important;color:#fff;box-shadow:inset 0 0 0 1px var(--st-inb)}
+html body #fcs .fcs-lk{color:var(--cap1)!important;background:none!important;box-shadow:none!important}
+html body #fcs .fcs-msg{color:#ff8a9c}
+html body #fcs .fcs-mais{border-color:var(--st-ln)}
+html body #fcs-mail{border-radius:10px!important;color:var(--k-ink)!important;background:radial-gradient(130% 120% at 30% 10%,var(--cap1),var(--cap2) 80%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 4px 0 color-mix(in srgb,var(--cap2) 50%,#000),0 0 0 4px #0c0e11!important;font-family:var(--st-f)!important}
+@media(max-width:640px){html body :is(button,a.btn,.btn):not(.fcs-lk){font-size:14.5px!important}}
+@media(prefers-reduced-motion:reduce){html body :is(button,a.btn,.btn,.tab,.chip){transition:none!important}}
