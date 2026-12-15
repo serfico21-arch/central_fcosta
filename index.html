@@ -52,7 +52,7 @@
 <script src="aniversarios-igreja.js"></script>
 <script>try{document.documentElement.setAttribute('data-theme',JSON.parse(localStorage.getItem('painel_tema2'))||'light')}catch(e){}</script>
 <script>/* VERSÃO DA CENTRAL: a cada atualização do arquivo, aumente SÓ este número (ex.: 10 → 11). Ele aparece grande na tela inicial e também dispara a limpeza de cache nos aparelhos. */
-window.VERSAO_CENTRAL={n:153,d:'15/12/2026'};</script>
+window.VERSAO_CENTRAL={n:154,d:'15/12/2026'};</script>
 <style>
 :root{--bg:#1f2a3d;--card:#283550;--card2:#2e3c5b;--line:rgba(255,255,255,.13);--tx:#eef2fa;--texto-muted:#b3bfd6;--tx2:#d3dcef;--in:#1d283b;--inb:rgba(255,255,255,.2);--okbg:rgba(111,216,174,.12);--brand:#8ab4ff;--onbrand:#10203f;--cy:#6fd6e8;--em:#6fd8ae;--am:#f4cd7a;--vi:#bba8f5;--ro:#f5949f;--sk:#86b8f7;--or:#f6aa6c;--ac:var(--brand);--dock:92px;--hh:64px}
 [data-theme=light]{--bg:#f2f5fa;--card:#fff;--card2:#fff;--line:rgba(30,41,59,.1);--tx:#1e293b;--texto-muted:#64748b;--tx2:#334155;--in:#f3f6fb;--inb:rgba(30,41,59,.16);--okbg:#ecf8f2;--brand:#4c7ef3;--onbrand:#fff;--cy:#2aa6bd;--em:#2fa37a;--am:#d99a1c;--vi:#8b6fe0;--ro:#e0607a;--sk:#4c8df0;--or:#e8863a}
@@ -1777,6 +1777,13 @@ var FERRAMENTAS = [
   var NOTA_K = 'fc_bloco_anotacoes', NOTA_ANTES = 'fc_bloco_anotacoes_antes', notaTimer = null, notaLimpar = 0;
   function notaLer(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function notaHora(t) { var d = t ? new Date(+t) : new Date(); return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(',', ' às'); }
+  /* (15/12/2026, v154) Faixa grande WhatsApp + WeSeller no alto da Início.
+     O WeSeller é extensão do Chrome: ele aparece sozinho dentro do WhatsApp Web. target fixo = reaproveita a mesma aba. */
+  function ckWaHtml() {
+    var cel = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    return '<a class="ck-wa" href="' + (cel ? 'whatsapp://send' : 'https://web.whatsapp.com') + '" target="fc_whatsapp" rel="noopener"><i class="ti ti-brand-whatsapp"></i>' +
+      '<span><b>WhatsApp' + (cel ? '' : ' com WeSeller') + '</b><small>' + (cel ? 'Abre o WhatsApp do celular' : 'Abre o WhatsApp Web. O WeSeller aparece sozinho, no Chrome onde ele está instalado') + '</small></span><em>Abrir</em></a>';
+  }
   function ckNotaHtml() {
     var txt = notaLer(NOTA_K), t = notaLer(NOTA_K + '_t');
     return '<section class="ck-pn ck-nota" id="ck-nota" aria-label="Bloco de anotações">' +
@@ -1850,7 +1857,7 @@ var FERRAMENTAS = [
       '<line id="ck-h" x1="50" y1="50" x2="50" y2="28" stroke="#e9f0f5" stroke-width="4" stroke-linecap="round"/><line id="ck-m" x1="50" y1="50" x2="50" y2="17" stroke="#e9f0f5" stroke-width="2.5" stroke-linecap="round"/><line id="ck-s" x1="50" y1="56" x2="50" y2="14" stroke="#ff9d3c" stroke-width="1.5"/><circle cx="50" cy="50" r="3" fill="#ff9d3c"/></svg>' +
       '<div class="ck-plac">Central Fcosta<small id="ck-st">SISTEMAS: iniciando…</small></div>' + versaoHtml +
       '<div class="ck-lcd"><label for="ck-q">BUSCAR ▸</label><input id="ck-q" type="search" placeholder="nome ou assunto" autocomplete="off" value="' + esc(ckQ) + '"></div></header>' +
-      '<nav class="ck-pn ck-sw" aria-label="Selecionar sistema">' + sw + '</nav>' + ckNotaHtml() +
+      '<nav class="ck-pn ck-sw" aria-label="Selecionar sistema">' + sw + '</nav>' + ckWaHtml() + ckNotaHtml() +
       '<div class="ck-leg"><span class="lg-c">Corretor</span><span class="lg-p">Pastor</span><span class="lg-s">Pessoal</span><span class="lg-o">Atalhos e painel</span><span class="lg-h">Escondido</span></div>' +
       '<div class="ck-main">' + main + '</div>' +
       '<p class="ck-no ck-pn" id="ck-no">SEM SINAL: nenhuma ferramenta encontrada.</p>' +
@@ -4159,6 +4166,10 @@ body[data-view=inicio] main{max-width:1800px}
 .ck .ck-plac{font-weight:700;font-size:30px;letter-spacing:.14em;line-height:1;text-transform:uppercase;color:var(--tx)}
 .ck .ck-plac small{display:block;font:400 13px "Share Tech Mono",monospace;letter-spacing:.05em;color:#7fe0a5;margin-top:5px;text-transform:none}
 .ck .ck-clock{width:64px;height:64px;flex:none}
+.ck .ck-wa{display:flex;align-items:center;gap:14px;margin:10px 0;padding:14px 18px;border-radius:12px;background:#25D366;color:#06210f;text-decoration:none;box-shadow:0 6px 14px #0008}
+.ck .ck-wa>i{font-size:40px;flex:none}.ck .ck-wa span{flex:1;min-width:0}.ck .ck-wa b{display:block;font-size:22px;line-height:1.15}.ck .ck-wa small{display:block;font-size:14px;line-height:1.3;margin-top:3px}
+.ck .ck-wa em{font-style:normal;font-weight:700;font-size:16px;padding:10px 16px;border-radius:10px;background:#06210f;color:#fff;flex:none}
+.ck .ck-wa:hover{filter:brightness(1.06)}.ck .ck-wa:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .ck .selo-versao{margin:0;padding:6px 14px;border-radius:10px;border:1px solid #000;background:#05110a;color:#7fffb0;font-family:"Share Tech Mono",monospace;box-shadow:inset 0 0 14px #000}
 .ck .selo-versao small,.ck .selo-versao span{color:#3f9a64;font-size:11px}.ck .selo-versao b{color:#7fffb0;font-size:20px}
 .ck .ck-lcd{margin-left:auto;flex:1 1 260px;max-width:420px;display:flex;align-items:center;gap:10px;background:#05110a;border:2px solid #000;border-radius:8px;padding:7px 12px;box-shadow:inset 0 0 14px #000,0 1px 0 #4a5762}
