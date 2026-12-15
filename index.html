@@ -52,7 +52,7 @@
 <script src="aniversarios-igreja.js"></script>
 <script>try{document.documentElement.setAttribute('data-theme',JSON.parse(localStorage.getItem('painel_tema2'))||'light')}catch(e){}</script>
 <script>/* VERSÃO DA CENTRAL: a cada atualização do arquivo, aumente SÓ este número (ex.: 10 → 11). Ele aparece grande na tela inicial e também dispara a limpeza de cache nos aparelhos. */
-window.VERSAO_CENTRAL={n:135,d:'14/12/2026'};</script>
+window.VERSAO_CENTRAL={n:137,d:'14/12/2026'};</script>
 <style>
 :root{--bg:#1f2a3d;--card:#283550;--card2:#2e3c5b;--line:rgba(255,255,255,.13);--tx:#eef2fa;--texto-muted:#b3bfd6;--tx2:#d3dcef;--in:#1d283b;--inb:rgba(255,255,255,.2);--okbg:rgba(111,216,174,.12);--brand:#8ab4ff;--onbrand:#10203f;--cy:#6fd6e8;--em:#6fd8ae;--am:#f4cd7a;--vi:#bba8f5;--ro:#f5949f;--sk:#86b8f7;--or:#f6aa6c;--ac:var(--brand);--dock:92px;--hh:64px}
 [data-theme=light]{--bg:#f2f5fa;--card:#fff;--card2:#fff;--line:rgba(30,41,59,.1);--tx:#1e293b;--texto-muted:#64748b;--tx2:#334155;--in:#f3f6fb;--inb:rgba(30,41,59,.16);--okbg:#ecf8f2;--brand:#4c7ef3;--onbrand:#fff;--cy:#2aa6bd;--em:#2fa37a;--am:#d99a1c;--vi:#8b6fe0;--ro:#e0607a;--sk:#4c8df0;--or:#e8863a}
@@ -1716,7 +1716,7 @@ var FERRAMENTAS = [
     var st = (b.c ? '--c:' + b.c + ';' : '') + '--d:' + Math.min(ckN++ * 18, 1400) + 'ms';
     var tag = ov ? '<em class="al">Alterado</em>' : (b.b ? '<em>' + esc(b.b) + '</em>' : '');
     var inner = '<i class="ti ' + esc(x.i || 'ti-link') + '"></i><span class="t">' + esc(x.t) + '</span>' + tag;
-    var com = ' class="' + cls + '"' + (b.key ? ' data-ck="' + esc(b.key) + '"' : '') + ' data-t="' + esc(tok) + '" title="' + esc((x.s || '') + (b.oculto ? ' (oculto na Central)' : '')) + '" style="' + st + '"';
+    var com = ' class="' + cls + '"' + (b.key ? ' data-ck="' + esc(b.key) + '"' : '') + ' data-t="' + esc(tok) + '" title="' + esc((b.cat ? b.cat + ' · ' : '') + (x.s || '') + (b.oculto ? ' (oculto na Central)' : '')) + '" style="' + st + '"';
     if (b.act) return '<button type="button"' + com + ' ' + b.act + '>' + inner + '</button>';
     if (!ov && b.rede && !x.h) return '<button type="button"' + com + ' data-rede="editar:' + esc(b.rede) + '">' + inner + '</button>';
     if (!ov && b.pn) return '<button type="button"' + com + ' data-pn="abrir:' + esc(b.pn) + '">' + inner + '</button>';
@@ -1762,7 +1762,6 @@ var FERRAMENTAS = [
       { t: 'Calculadora de comissão', i: 'ti-calculator', act: 'data-open="comissao"' },
       { t: 'Mandar captação ao cliente', i: 'ti-home-plus', act: 'data-open="compartilhar" data-sh-pg="0"' },
       { t: 'Atalhos (janela)', i: 'ti-bolt', act: 'data-open="atalhos"' },
-      { t: 'Visual cockpit nas ferramentas: ' + (lerStorage('painel_skin_cockpit', '1') === '0' ? 'desligado' : 'ligado'), i: 'ti-palette', s: 'Toque para ligar ou desligar. Vale na próxima vez que abrir uma ferramenta.', act: 'data-ck-skin="1"' },
       { key: 'pn2|copias', t: 'Desfazer e cópias', i: 'ti-lifebuoy', h: 'copias.html' },
       { key: 'pn2|agenda', t: 'Agenda FCosta', i: 'ti-calendar-event', h: 'agenda-fcosta.html' },
       { key: 'pn2|maprepo', t: 'Mapa dos repositórios', i: 'ti-map-2', h: 'mapa-repositorios.html' },
@@ -1773,12 +1772,15 @@ var FERRAMENTAS = [
   function htmlCockpit(itens, versaoHtml) {
     ckN = 0; CK_IDX = {};
     var paineis = ckPaineis(itens), tk = '';
+    function ckFam(a) { return a === 'pastor' ? 'pastor' : a === 'pessoal' ? 'pessoal' : /^(sites|atalhos|painel)$/.test(a) ? 'outros' : 'corretor'; }
+    var ordF = { corretor: 0, pastor: 1, pessoal: 2, outros: 3 };
+    paineis = paineis.map(function (p, n) { return { p: p, n: n }; }).sort(function (x, y) { return ordF[ckFam(x.p.a)] - ordF[ckFam(y.p.a)] || x.n - y.n; }).map(function (x) { return x.p; });
     for (var i = 0; i < 12; i++) { var a = i * Math.PI / 6, l = i % 3 ? 4 : 8; tk += '<line x1="' + (50 + Math.sin(a) * 42).toFixed(1) + '" y1="' + (50 - Math.cos(a) * 42).toFixed(1) + '" x2="' + (50 + Math.sin(a) * (42 - l)).toFixed(1) + '" y2="' + (50 - Math.cos(a) * (42 - l)).toFixed(1) + '" stroke-width="' + (i % 3 ? 1 : 2) + '"/>'; }
     var areas = [['todas', 'Todos']].concat(ORDEM.map(function (m) { return [m, MUNDOS[m].n]; })).concat([['sites', 'Sites e Redes'], ['atalhos', 'Atalhos'], ['painel', 'Painel']]);
     var sw = areas.map(function (a) { return '<button type="button" data-ka="' + esc(a[0]) + '" aria-pressed="' + (a[0] === ckArea) + '">' + esc(a[1]) + '</button>'; }).join('') +
       '<button type="button" id="ck-ed" aria-pressed="' + ckEdit + '" style="margin-left:auto">Editar botões</button>';
     var main = paineis.map(function (p) {
-      return '<section class="ck-p" data-a="' + esc(p.a) + '" style="--c:' + p.c + '"><h2><i class="ti ' + esc(p.i) + '"></i>' + esc(p.n) + '</h2>' + (p.s ? '<p>' + esc(p.s) + '</p>' : '') + '<div class="ck-bt">' + p.items.map(ckBtn).join('') + '</div></section>';
+      return '<section class="ck-p" data-a="' + esc(p.a) + '" data-f="' + ckFam(p.a) + '" style="--c:' + p.c + '"><h2><i class="ti ' + esc(p.i) + '"></i>' + esc(p.n) + '</h2>' + (p.s ? '<p>' + esc(p.s) + '</p>' : '') + '<div class="ck-bt">' + p.items.map(function (b) { b.cat = p.n; return ckBtn(b); }).join('') + '</div></section>';
     }).join('');
     var h = '<div class="ck' + (ckPrimeira ? ' ck-boot' : '') + (ckEdit ? ' ck-editando' : '') + '" id="ck">' +
       '<header class="ck-pn ck-hd"><svg class="ck-clock" viewBox="0 0 100 100" aria-label="Relógio"><circle cx="50" cy="50" r="47" fill="#070a0d" stroke="#46535d" stroke-width="3"/><g stroke="#9fb2bf">' + tk + '</g>' +
@@ -1786,6 +1788,7 @@ var FERRAMENTAS = [
       '<div class="ck-plac">Central Fcosta<small id="ck-st">SISTEMAS: iniciando…</small></div>' + versaoHtml +
       '<div class="ck-lcd"><label for="ck-q">BUSCAR ▸</label><input id="ck-q" type="search" placeholder="nome ou assunto" autocomplete="off" value="' + esc(ckQ) + '"></div></header>' +
       '<nav class="ck-pn ck-sw" aria-label="Selecionar sistema">' + sw + '</nav>' +
+      '<div class="ck-leg"><span class="lg-c">Corretor</span><span class="lg-p">Pastor</span><span class="lg-s">Pessoal</span><span class="lg-o">Atalhos e painel</span><span class="lg-h">Escondido</span></div>' +
       '<div class="ck-main">' + main + '</div>' +
       '<p class="ck-no ck-pn" id="ck-no">SEM SINAL: nenhuma ferramenta encontrada.</p>' +
       '<p class="ck-foot">Todas as ferramentas da Central. Borda tracejada = botão escondido na Central. Em “Editar botões” você troca nome, link e ícone sem perder o original.</p>' +
@@ -3578,14 +3581,6 @@ var FERRAMENTAS = [
   }
   document.getElementById('visor-voltar').addEventListener('click', function () { if (visor.classList.contains('aberto')) fechar(); else if (window.__painel) window.__painel.ir('inicio'); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && visor.classList.contains('aberto')) { if (vM.classList.contains('on')) mFechar(); else if (vG.classList.contains('on')) gFechar(); else fechar(); } });
-  /* (14/12/2026) TEMA COCKPIT: toda ferramenta aberta aqui dentro ganha o visual do cockpit (arquivo cockpit-tema.js). Desliga em Início › Painel e Edição. */
-  frame.addEventListener('load', function () {
-    try {
-      var dc = frame.contentDocument; if (!dc || !dc.head || dc.location.href === 'about:blank' || dc.getElementById('ck-tema-js')) return;
-      if (localStorage.getItem('painel_skin_cockpit') === '0') return;
-      var sc = dc.createElement('script'); sc.id = 'ck-tema-js'; sc.src = 'cockpit-tema.js?v=' + ((window.VERSAO_CENTRAL || {}).n || ''); dc.head.appendChild(sc);
-    } catch (err) { }
-  });
   /* se alguma ferramenta tiver link para o próprio painel, apenas fecha o visor */
   frame.addEventListener('load', function () {
     if (!visor.classList.contains('aberto')) return;
@@ -4143,10 +4138,275 @@ body[data-view=inicio] main{max-width:1800px}
 @media(max-width:640px){.ck .ck-main{columns:1}.ck .ck-hd{padding:10px 22px}.ck .ck-plac{font-size:24px}}
 @media(prefers-reduced-motion:reduce){.ck *{animation:none!important;transition:none!important}}
 </style>
+<style id="ck-css2">
+/* ═══ COCKPIT v2 (14/12/2026): teclas quadradas num painel de metal, separadas por cor ═══ */
+.ck .ck-main{columns:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:16px 14px;padding:30px 24px;position:relative;background:linear-gradient(#3d4142,#2f3334);border:1px solid #151617;border-radius:10px;box-shadow:inset 0 0 0 3px #26292a,inset 0 3px 14px #000b,0 6px 14px #0008}
+.ck .ck-main::before{content:"";position:absolute;left:16px;top:10px;width:9px;height:9px;border-radius:50%;background:#6dff8d;box-shadow:0 0 8px #6dff8d,0 0 0 2px #1a1c1d}
+.ck .ck-main::after{content:"";position:absolute;right:16px;top:10px;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#9aa4a8,#3a4448 70%);box-shadow:0 0 0 1px #0008}
+.ck .ck-p{display:contents}
+.ck .ck-p::before,.ck .ck-p::after{display:none}
+.ck .ck-p>h2,.ck .ck-p>p{display:none}
+.ck .ck-bt{display:contents}
+.ck .ck-a{--k1:#f2e8cc;--k2:#d8caa6;flex-direction:column;justify-content:center;align-items:center;text-align:center;aspect-ratio:1/1;width:100%;gap:4px;padding:6px 5px;border-radius:9px;color:#1f1d18;background:linear-gradient(160deg,var(--k1),var(--k2));border:1px solid #0b0c0c;text-shadow:none;font:700 12.5px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;box-shadow:inset 0 2px 0 #fff9,inset 0 -3px 5px #0003,0 0 0 3px #1b1d1e,0 5px 0 3px #101112,0 9px 11px #000a}
+.ck .ck-a::before{display:none}
+.ck .ck-p[data-f=corretor] .ck-a{--k1:#9cc4ea;--k2:#6498c9}
+.ck .ck-p[data-f=pastor] .ck-a{--k1:#95d1a6;--k2:#5ea876}
+.ck .ck-p[data-f=pessoal] .ck-a{--k1:#f0c466;--k2:#d09a2c}
+.ck .ck-p[data-f] .ck-a.hid{--k1:#c8cbcb;--k2:#9ea2a2;border:1px dashed #333;opacity:.95}
+.ck .ck-a i{font-size:20px;color:#2b2820}
+.ck .ck-a .t{color:#1d1b17;font-weight:700;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word;hyphens:auto;max-width:100%}
+.ck .ck-a em{position:absolute;top:3px;right:3px;margin:0;font-size:8px;padding:0 3px;line-height:1.3}
+.ck .ck-a:hover{filter:brightness(1.07);background:linear-gradient(160deg,var(--k1),var(--k2))}
+.ck .ck-a:active{transform:translateY(4px);box-shadow:inset 0 2px 0 #fff9,inset 0 -3px 5px #0003,0 0 0 3px #1b1d1e,0 1px 0 3px #101112,0 3px 5px #000a}
+.ck.ck-editando .ck-a[data-ck]{outline:2px dashed #ff3d3d;outline-offset:4px}
+.ck .ck-leg{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;font:500 13px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.ck .ck-leg span::before{content:"";display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;border-radius:3px;border:1px solid #000;background:var(--lc)}
+.ck .lg-c{--lc:#6498c9}.ck .lg-p{--lc:#5ea876}.ck .lg-s{--lc:#d09a2c}.ck .lg-o{--lc:#d8caa6}.ck .lg-h{--lc:#9ea2a2}
+@media(max-width:640px){.ck .ck-main{grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:14px 10px;padding:26px 14px}.ck .ck-a{font-size:11.5px}}
+</style>
+<style id="vivo-css">
+/* ═══ INÍCIO VISUAL VIVO (14/12/2026) ═══
+   Botões realistas (em relevo) que ACENDEM ao clicar, com cores mais vivas para Corretor, Pessoal e Pastor.
+   Nada foi apagado: este bloco só se soma ao que já existe. Para voltar ao visual anterior,
+   apague tudo entre "INÍCIO VISUAL VIVO" e "FIM VISUAL VIVO" (este <style> e o <script id="vivo-js"> logo abaixo). */
+:root{--em:#17e394;--cy:#19d3f5;--pk:#ff4fc3;--am:#ffc424;--vi:#a07bff;--ro:#ff5470;--sk:#4aa6ff;--or:#ff8a2b;--li:#b4ec3a;--sl:#9fb0cc;--gold:#ffc83d;--brand:#6fa8ff}
+[data-theme=light]{--em:#00a96e;--cy:#0396c4;--pk:#e0179e;--am:#e08a00;--vi:#7a3ff0;--ro:#e01a4b;--sk:#1f64e8;--or:#f06a0a;--li:#5fa30a;--sl:#52627f;--gold:#d99200;--brand:#1f4fd8}
+
+/* tecla em relevo: cor própria de cada botão (--c) */
+body :is(.item-link,.acao,.mundo,.dock [data-go],.dock a,.vchip:not(.raiz):not(.add):not(.dest),.pill){
+ --kc:var(--c,var(--brand));--k-d:4px;--k-sh:rgba(0,0,0,.6);--k-gl:.26;
+ --k-top:color-mix(in srgb,var(--kc) 26%,var(--card2));
+ --k-bot:color-mix(in srgb,var(--kc) 8%,var(--bg));
+ --k-edge:color-mix(in srgb,var(--kc) 40%,#000);
+ position:relative;isolation:isolate;
+ background:linear-gradient(180deg,var(--k-top),var(--k-bot))!important;
+ border:1px solid color-mix(in srgb,var(--kc) 62%,transparent)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -3px 8px rgba(0,0,0,.26),0 var(--k-d) 0 var(--k-edge),0 calc(var(--k-d) + 7px) 14px -6px var(--k-sh)!important;
+ transition:transform .08s ease,box-shadow .2s ease,background .2s ease,filter .2s ease,color .2s ease;
+ touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+}
+body :is(.item-link,.acao,.mundo,.dock [data-go],.dock a,.vchip:not(.raiz):not(.add):not(.dest),.pill):is(.mundo){--k-d:6px}
+body :is(.item-link,.acao,.mundo,.dock [data-go],.dock a,.vchip:not(.raiz):not(.add):not(.dest),.pill):is(.dock [data-go],.dock a,.vchip,.pill){--k-d:3px}
+[data-theme=light] body :is(.item-link,.acao,.mundo,.dock [data-go],.dock a,.vchip:not(.raiz):not(.add):not(.dest),.pill){--k-top:color-mix(in srgb,var(--kc) 16%,#fff);--k-bot:color-mix(in srgb,var(--kc) 10%,#e8edf6);--k-edge:color-mix(in srgb,var(--kc) 62%,#16203a);--k-sh:rgba(20,33,61,.42);--k-gl:.85}
+body .item-link{min-height:68px}
+
+/* brilho do plástico no topo da tecla */
+body :is(.item-link,.acao,.mundo,.dock [data-go],.dock a,.vchip:not(.raiz):not(.add):not(.dest),.pill)::before{content:"";position:absolute;left:1px;right:1px;top:1px;height:48%;border-radius:inherit;border-bottom-left-radius:50% 38%;border-bottom-right-radius:50% 38%;background:linear-gradient(180deg,rgba(255,255,255,var(--k-gl)),rgba(255,255,255,0));pointer-events:none;z-index:-1}
+
+/* passar o mouse e apertar */
+body :is(.item-link,.acao,.mundo,.dock [data-go],.dock a,.vchip:not(.raiz):not(.add):not(.dest),.pill):hover{transform:translateY(-2px);filter:saturate(1.12) brightness(1.05);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -3px 8px rgba(0,0,0,.22),0 calc(var(--k-d) + 2px) 0 var(--k-edge),0 0 20px -2px color-mix(in srgb,var(--kc) 65%,transparent),0 calc(var(--k-d) + 9px) 16px -6px var(--k-sh)!important}
+body :is(.item-link,.acao,.mundo,.dock [data-go],.dock a,.vchip:not(.raiz):not(.add):not(.dest),.pill):active{transform:translateY(calc(var(--k-d) - 1px));box-shadow:inset 0 3px 8px rgba(0,0,0,.42),0 1px 0 var(--k-edge)!important}
+
+/* Corretor, Pessoal e Pastor na lateral: sempre vivos */
+body :is(.item-link,.acao,.mundo,.dock [data-go],.dock a,.vchip:not(.raiz):not(.add):not(.dest),.pill):is(.dock [data-go=corretor],.dock [data-go=pessoal],.dock [data-go=pastor]){--k-top:color-mix(in srgb,var(--kc) 55%,#fff);--k-bot:var(--kc);--k-edge:color-mix(in srgb,var(--kc) 55%,#000);color:#08101f!important}
+body :is(.item-link,.acao,.mundo,.dock [data-go],.dock a,.vchip:not(.raiz):not(.add):not(.dest),.pill):is(.dock [data-go=corretor],.dock [data-go=pessoal],.dock [data-go=pastor]) i{color:#08101f!important}
+
+/* ACESO: ao clicar (e na aba que está aberta) */
+body :is(.item-link,.acao,.mundo,.dock [data-go],.dock a,.vchip:not(.raiz):not(.add):not(.dest),.pill).aceso,body :is(.dock [data-go],.dock a,.vchip:not(.raiz):not(.add):not(.dest),.pill).on{
+ transform:translateY(calc(var(--k-d) - 1px));
+ background:linear-gradient(180deg,color-mix(in srgb,var(--kc) 56%,#fff),var(--kc) 74%)!important;
+ border-color:color-mix(in srgb,var(--kc) 45%,#fff)!important;color:#08101f!important;filter:none;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 0 18px rgba(255,255,255,.4),0 1px 0 color-mix(in srgb,var(--kc) 60%,#000),0 0 0 2px color-mix(in srgb,var(--kc) 60%,#fff),0 0 16px 3px var(--kc),0 0 44px 10px color-mix(in srgb,var(--kc) 46%,transparent)!important;
+}
+body :is(.item-link,.acao,.mundo,.dock [data-go],.dock a,.vchip:not(.raiz):not(.add):not(.dest),.pill).aceso .tx b,body :is(.dock [data-go],.dock a,.vchip:not(.raiz):not(.add):not(.dest),.pill).on .tx b,body :is(.item-link,.acao,.mundo,.dock [data-go],.dock a,.vchip:not(.raiz):not(.add):not(.dest),.pill).aceso .mn,body :is(.dock [data-go],.dock a,.vchip:not(.raiz):not(.add):not(.dest),.pill).on .mn,body :is(.item-link,.acao,.mundo,.dock [data-go],.dock a,.vchip:not(.raiz):not(.add):not(.dest),.pill).aceso i,body :is(.dock [data-go],.dock a,.vchip:not(.raiz):not(.add):not(.dest),.pill).on i,body :is(.item-link,.acao,.mundo,.dock [data-go],.dock a,.vchip:not(.raiz):not(.add):not(.dest),.pill).aceso .ic,body :is(.dock [data-go],.dock a,.vchip:not(.raiz):not(.add):not(.dest),.pill).on .ic{color:#08101f!important}
+body :is(.item-link,.acao,.mundo,.dock [data-go],.dock a,.vchip:not(.raiz):not(.add):not(.dest),.pill).aceso .tx small,body :is(.dock [data-go],.dock a,.vchip:not(.raiz):not(.add):not(.dest),.pill).on .tx small,body :is(.item-link,.acao,.mundo,.dock [data-go],.dock a,.vchip:not(.raiz):not(.add):not(.dest),.pill).aceso .md,body :is(.dock [data-go],.dock a,.vchip:not(.raiz):not(.add):not(.dest),.pill).on .md,body :is(.item-link,.acao,.mundo,.dock [data-go],.dock a,.vchip:not(.raiz):not(.add):not(.dest),.pill).aceso .mq,body :is(.dock [data-go],.dock a,.vchip:not(.raiz):not(.add):not(.dest),.pill).on .mq{color:rgba(8,16,31,.74)!important}
+body :is(.item-link,.acao,.mundo,.dock [data-go],.dock a,.vchip:not(.raiz):not(.add):not(.dest),.pill).aceso .ic,body :is(.dock [data-go],.dock a,.vchip:not(.raiz):not(.add):not(.dest),.pill).on .ic{background:rgba(255,255,255,.55)!important}
+body :is(.item-link,.acao,.mundo,.dock [data-go],.dock a,.vchip:not(.raiz):not(.add):not(.dest),.pill).aceso .tag,body :is(.dock [data-go],.dock a,.vchip:not(.raiz):not(.add):not(.dest),.pill).on .tag{color:#08101f!important;background:rgba(255,255,255,.55)!important}
+body :is(.item-link,.acao,.mundo,.dock [data-go],.dock a,.vchip:not(.raiz):not(.add):not(.dest),.pill).aceso .big,body :is(.dock [data-go],.dock a,.vchip:not(.raiz):not(.add):not(.dest),.pill).on .big{opacity:.2!important;color:#08101f!important}
+
+/* abas de cima (Corretor, Pessoal, Pastor): teclas vivas */
+body #visor-chips .vchip.raiz{
+ --kc:var(--c,var(--brand));position:relative;isolation:isolate;
+ background:linear-gradient(180deg,color-mix(in srgb,var(--kc) 55%,#fff),var(--kc) 55%,color-mix(in srgb,var(--kc) 82%,#000))!important;
+ border:1px solid color-mix(in srgb,var(--kc) 45%,#fff)!important;color:#08101f!important;text-shadow:0 1px 0 rgba(255,255,255,.35);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 4px 0 color-mix(in srgb,var(--kc) 55%,#000),0 0 16px -2px var(--kc),0 12px 16px -8px rgba(0,0,0,.6)!important;
+ transition:transform .08s ease,box-shadow .2s ease,filter .2s ease;
+}
+body #visor-chips .vchip.raiz i{color:#08101f!important}
+body #visor-chips .vchip.raiz:hover{filter:saturate(1.15) brightness(1.06);transform:translateY(-2px)}
+body #visor-chips .vchip.raiz:active{transform:translateY(3px);box-shadow:inset 0 3px 8px rgba(0,0,0,.35),0 1px 0 color-mix(in srgb,var(--kc) 55%,#000)!important}
+body #visor-chips .vchip.raiz.on,body #visor-chips .vchip.raiz.aceso{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 0 18px rgba(255,255,255,.4),0 1px 0 color-mix(in srgb,var(--kc) 55%,#000),0 0 0 2px color-mix(in srgb,var(--kc) 60%,#fff),0 0 18px 4px var(--kc),0 0 46px 12px color-mix(in srgb,var(--kc) 48%,transparent)!important}
+
+/* WhatsApp e destaques */
+body .wa-btn{transition:transform .08s ease,box-shadow .2s ease}
+body .wa-btn:active,body .wa-btn.aceso{transform:translateY(3px);box-shadow:0 0 0 3px rgba(255,255,255,.5),0 0 34px 8px rgba(37,211,102,.75)}
+body .destaque.aceso{box-shadow:0 0 0 2px var(--gold),0 0 30px 6px color-mix(in srgb,var(--gold) 55%,transparent)}
+
+@media (prefers-reduced-motion:reduce){body :is(.item-link,.acao,.mundo,.dock [data-go],.dock a,.vchip:not(.raiz):not(.add):not(.dest),.pill),body #visor-chips .vchip.raiz,body .wa-btn{transition:none}}
+/* ═══ FIM VISUAL VIVO ═══ */
+</style>
+<script id="vivo-js">
+/* ═══ INÍCIO VISUAL VIVO (script): acende o botão tocado por alguns segundos. Não impede nenhum clique. ═══ */
+(function () {
+  if (window.__vivoLigado) return;
+  window.__vivoLigado = true;
+  var SEL = '.item-link,.mundo,.acao,.dock [data-go],.dock a,.vchip,.pill,.wa-btn,.destaque';
+  function acender(e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var el = t.closest(SEL);
+    if (!el) return;
+    el.classList.add('aceso');
+    clearTimeout(el._vivoT);
+    el._vivoT = setTimeout(function () { el.classList.remove('aceso'); }, 1600);
+    if (e.type === 'pointerdown' && e.pointerType === 'touch') {
+      try { if (navigator.vibrate) navigator.vibrate(10); } catch (x) {}
+    }
+  }
+  document.addEventListener('pointerdown', acender, { capture: true, passive: true });
+  document.addEventListener('click', acender, { capture: true, passive: true });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') acender(e); }, true);
+})();
+/* ═══ FIM VISUAL VIVO (script) ═══ */
+</script>
+
 
 <button type="button" id="fc-sair" data-sair="1" aria-label="Sair do painel" title="Sair do painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9"/><path d="M6.6 6.6a8 8 0 1 0 10.8 0"/></svg><span>Sair</span></button>
 <script src="busca-indice.js?v=74"></script>
 <script src="meus-atalhos.js?v=74"></script>
 <script src="avisos-som.js?v=89"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
+<style id="teclas-central-css">
+/* ═══ BOTÕES IGUAIS AOS DA CENTRAL FCOSTA ═══
+   Para voltar ao visual anterior, apague daqui até "FIM TECLAS CENTRAL". */
+
+/* blocos por categoria */
+.ck .ck-main{display:block;columns:300px;column-gap:16px;padding:30px 16px 4px}
+.ck .ck-main .ck-p{display:block;break-inside:avoid;margin:0 0 16px;padding:10px 10px 14px;border:0;border-radius:12px;background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+.ck .ck-main .ck-p[hidden]{display:none}
+.ck .ck-main .ck-p>h2{display:flex;align-items:center;gap:9px;margin:0 2px 12px;padding:0;font:600 13.5px/1.2 'Barlow Semi Condensed','Arial Narrow',sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#cfd6df}
+.ck .ck-main .ck-p>h2 i{display:none}
+.ck .ck-main .ck-p>h2::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--cap1),var(--cap2));box-shadow:0 0 8px 1px color-mix(in srgb,var(--cap2) 70%,transparent)}
+.ck .ck-main .ck-p>h2 .qt{margin-left:auto;color:#9aa5b2;font-size:12.5px}
+.ck .ck-main .ck-bt{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:18px;padding:0 5px}
+.ck .ck-leg{display:none}
+
+/* 10 cores de categoria, as mesmas da Central */
+.tc0{--cap1:#a6d0ff;--cap2:#4f92f2;--k-ink:#04132e}
+.tc1{--cap1:#ffc088;--cap2:#f0771e;--k-ink:#2a1100}
+.tc2{--cap1:#8cf0ff;--cap2:#12b9de;--k-ink:#022832}
+.tc3{--cap1:#8cf7c3;--cap2:#1fc47a;--k-ink:#032414}
+.tc4{--cap1:#fff09a;--cap2:#eebb1a;--k-ink:#2b1d00}
+.tc5{--cap1:#ffa6df;--cap2:#ea4bb0;--k-ink:#3a0027}
+.tc6{--cap1:#cbb6ff;--cap2:#8b63ee;--k-ink:#12063a}
+.tc7{--cap1:#dcfa8a;--cap2:#92cc22;--k-ink:#1b2a00}
+.tc8{--cap1:#ffa0b0;--cap2:#ee3f5f;--k-ink:#3a0010}
+.tc9{--cap1:#9ff3e3;--cap2:#18b9a2;--k-ink:#022b25}
+
+/* a tecla */
+.ck .ck-main .ck-p .ck-a{--depth:4px;--poco:0 0 0 5px #0c0e11,0 -1px 0 5px #050607,0 1px 0 5px #2b3036;
+ position:relative;isolation:isolate;display:grid;place-items:center;aspect-ratio:auto;width:100%;min-width:0;min-height:56px;padding:8px 10px;margin:0;border:0;border-radius:10px;text-align:center;cursor:pointer;
+ color:var(--k-ink);font:600 14px/1.15 'Barlow Semi Condensed','Arial Narrow',sans-serif;letter-spacing:.01em;text-shadow:none;
+ background:radial-gradient(130% 120% at 30% 10%,var(--cap1),var(--cap2) 80%);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 0 0 1px rgba(255,255,255,.2),inset 0 -2px 3px rgba(0,0,0,.16),0 var(--depth) 0 color-mix(in srgb,var(--cap2) 50%,#000),0 calc(var(--depth) + 3px) 7px rgba(0,0,0,.6),var(--poco);
+ transition:transform .09s ease,box-shadow .2s ease,filter .2s ease;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-appearance:none;appearance:none}
+.ck .ck-main .ck-p .ck-a::before{content:"";display:block;position:absolute;z-index:1;left:6%;right:6%;top:4%;width:auto;height:44%;pointer-events:none;border-radius:40% 40% 60% 60%/60% 60% 40% 40%;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0));box-shadow:none;opacity:1;animation:none;transition:opacity .2s}
+.ck .ck-main .ck-p .ck-a::after{content:"";position:absolute;inset:0;z-index:0;border-radius:inherit;pointer-events:none;background:radial-gradient(120% 110% at 50% 20%,color-mix(in srgb,var(--cap1) 38%,#fff),color-mix(in srgb,var(--cap2) 72%,#fff) 88%);opacity:0;transition:opacity .2s}
+.ck .ck-main .ck-p .ck-a i{display:none}
+.ck .ck-main .ck-p .ck-a .t{position:relative;z-index:2;display:block;overflow:visible;color:var(--k-ink);font-weight:600;overflow-wrap:anywhere;hyphens:manual;text-shadow:0 1px 0 rgba(255,255,255,.4)}
+.ck .ck-main .ck-p .ck-a em{position:absolute;z-index:3;top:5px;right:6px;margin:0;width:7px;height:7px;padding:0;overflow:hidden;font-size:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b8,#ffb224 55%,#a85a00);box-shadow:0 0 0 1px rgba(0,0,0,.45),0 0 6px 2px rgba(255,170,30,.8)}
+.ck .ck-main .ck-p .ck-a em.al{width:auto;height:auto;padding:1px 5px;font-size:9px;border-radius:4px;background:#ffb347;color:#1b0f00}
+.ck .ck-main .ck-p .ck-a.hid{filter:saturate(.3) brightness(.9)}
+@media(hover:hover){.ck .ck-main .ck-p .ck-a:hover{filter:saturate(1.12) brightness(1.05);background:radial-gradient(130% 120% at 30% 10%,var(--cap1),var(--cap2) 80%)}}
+.ck .ck-main .ck-p .ck-a:active,.ck .ck-main .ck-p .ck-a.led{transform:translateY(calc(var(--depth) - 1px))}
+.ck .ck-main .ck-p .ck-a.led{z-index:2;filter:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 0 0 1px rgba(255,255,255,.3),inset 0 0 12px rgba(255,255,255,.4),0 1px 0 color-mix(in srgb,var(--cap2) 60%,#000),0 0 0 5px color-mix(in srgb,var(--cap2) 45%,#0c0e11),0 0 16px 6px var(--cap2),0 0 34px 10px color-mix(in srgb,var(--cap2) 55%,transparent)}
+.ck .ck-main .ck-p .ck-a.led::after{opacity:1}
+.ck .ck-main .ck-p .ck-a.led::before{opacity:.45}
+.ck .ck-main .ck-p .ck-a:focus-visible{outline:2px solid #fff;outline-offset:7px}
+.ck.ck-editando .ck-main .ck-p .ck-a[data-ck]{outline:2px dashed #ff3d3d;outline-offset:7px}
+.ck .ck-main .ck-p .ck-a[hidden]{display:none}
+@media(max-width:640px){.ck .ck-main{columns:1;padding:26px 8px 4px}.ck .ck-main .ck-bt{grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}.ck .ck-main .ck-p .ck-a{font-size:13.5px;padding:8px 6px}}
+
+/* botões das outras abas (mesma tecla, na cor de cada um) */
+html body .item-link.item-link.item-link.item-link.item-link{--cap2:var(--c,#4f92f2);--cap1:color-mix(in srgb,var(--cap2) 48%,#fff);
+ background:radial-gradient(130% 120% at 30% 10%,var(--cap1),var(--cap2) 80%)!important;border:0!important;color:#08101f!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 0 0 1px rgba(255,255,255,.2),inset 0 -2px 3px rgba(0,0,0,.16),0 4px 0 color-mix(in srgb,var(--cap2) 50%,#000),0 7px 7px rgba(0,0,0,.45),0 0 0 4px #0c0e11!important}
+html body .item-link.item-link .tx b,html body .item-link.item-link .tx small{color:#08101f!important}
+html body .item-link.item-link .ic{background:rgba(255,255,255,.55)!important}
+html body .item-link.item-link .ic i{color:#08101f!important}
+html body .item-link.item-link .tag{color:#08101f!important;background:rgba(255,255,255,.55)!important}
+html body .item-link.item-link.item-link.item-link.item-link.led{transform:translateY(3px);
+ background:radial-gradient(120% 110% at 50% 20%,color-mix(in srgb,var(--cap1) 38%,#fff),color-mix(in srgb,var(--cap2) 72%,#fff) 88%)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 0 12px rgba(255,255,255,.4),0 1px 0 color-mix(in srgb,var(--cap2) 60%,#000),0 0 0 4px color-mix(in srgb,var(--cap2) 45%,#0c0e11),0 0 16px 6px var(--cap2),0 0 34px 10px color-mix(in srgb,var(--cap2) 55%,transparent)!important}
+@media(prefers-reduced-motion:reduce){.ck .ck-main .ck-p .ck-a,.item-link{transition:none!important}}
+
+/* sem tema cockpit: tela inicial com o visual da Central */
+.ck{background:radial-gradient(900px 520px at 50% 0%,#1d2229,transparent 70%),#0b0d10;font-family:'Barlow Semi Condensed','Arial Narrow',sans-serif;padding:14px}
+.ck .ck-clock,.ck .ck-foot,.ck #ck-st{display:none}
+.ck .ck-pn.ck-hd,.ck .ck-pn.ck-sw{background:none;border:0;box-shadow:none;padding:4px 2px}
+.ck .ck-pn.ck-hd::before,.ck .ck-pn.ck-hd::after,.ck .ck-pn.ck-sw::before,.ck .ck-pn.ck-sw::after,.ck .ck-main::before,.ck .ck-main::after{display:none}
+.ck .ck-plac{font:700 clamp(26px,4.4vw,38px)/1.05 'Barlow Semi Condensed','Arial Narrow',sans-serif;letter-spacing:.04em;color:#e9edf2}
+.ck .selo-versao{background:none;border:1px solid #383e46;box-shadow:none;font-family:inherit}
+.ck .selo-versao small,.ck .selo-versao span{color:#9aa5b2}.ck .selo-versao b{color:#e9edf2}
+.ck .ck-lcd{background:#0e1114;border:1px solid #383e46;border-radius:10px;min-height:44px;box-shadow:inset 0 2px 5px rgba(0,0,0,.7)}
+.ck .ck-lcd label{display:none}
+.ck .ck-lcd input{color:#e9edf2;text-shadow:none;font:500 16px 'Barlow Semi Condensed','Arial Narrow',sans-serif}
+.ck .ck-lcd input::placeholder{color:#6f7a87}
+.ck .ck-lcd:focus-within{box-shadow:0 0 0 2px #fff}
+.ck .ck-sw button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #383e46;background:linear-gradient(#32373e,#23272c);color:#e9edf2;font:600 15px 'Barlow Semi Condensed','Arial Narrow',sans-serif;letter-spacing:0;text-transform:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 2px 0 #0e1013}
+.ck .ck-sw button::before{display:none}
+.ck .ck-sw button[aria-pressed=true]{background:#e9edf2;color:#0b0d10}
+.ck .ck-sw #tc-som{background:linear-gradient(#32373e,#23272c);color:#e9edf2}
+.ck .ck-main{border:0;border-radius:20px;padding:16px 16px 2px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.014) 0 1px,rgba(0,0,0,.025) 1px 3px),linear-gradient(155deg,#434950,#2a2e34 45%,#1b1e22);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(0,0,0,.55),0 0 0 2px #121417}
+@media(max-width:640px){.ck{padding:8px}.ck .ck-main{padding:12px 8px 2px}}
+</style>
+<script id="teclas-central-js">
+/* cor por categoria, contagem, luz que fica acesa, clique sonoro e "Apagar luzes" */
+(function () {
+  var COR = {"Clientes e Visitas":0,"Consultas: Imóvel e Locatário":1,"Avaliação e Vistoria":2,"Cálculos e Simulações":3,"Correspondente Bancário":4,"CDHU: Cessão e Venda de Imóvel":5,"Locação: Recibos e Aluguéis":6,"Finanças e Metas":7,"Serviços FCosta":8,"Utilidades e Sites":9,"Hospedagem e Bancos de Dados":0,"Endereços do Site FCosta":1,"Publicar e Anunciar":2,"Redes Sociais":3,"Textos, QR Code e Assinatura":4,"Fotos e Imagens":5,"Vídeos e Voz":6,"Venda e Autorizações":7,"Documentação e Arquivos":8,"Agentes de Atendimento":9,"Ferramentas de I.A.":0,"Cursos e Apostilas de I.A.":1,"Locação Residencial":2,"Locação Comercial":3,"Locação por Temporada":4,"Vaga de Garagem":5,"Apoio à Locação":6,"Agenda & Notas":2,"Casa e Contas":3,"Carro — Fiat Idea":1,"Cursos e Renda Extra":4,"Cuidado Pastoral":5,"Igreja":6,"Pregação & Vídeo":8,"Bíblia":4};
+  var LUZ = "central_luzes", SOM = "central_som", ac = null;
+  function ler(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function gravar(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  var acesos = {};
+  try { acesos = JSON.parse(ler(LUZ) || "{}") || {}; } catch (e) {}
+  var som = ler(SOM) !== "0";
+  function chave(b) { return b.getAttribute("data-ck") || b.getAttribute("href") || b.getAttribute("data-t") || b.textContent.trim(); }
+  function clique() {
+    if (!som) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === "suspended") ac.resume();
+      var t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+      o.type = "square"; o.frequency.setValueAtTime(1900, t); o.frequency.exponentialRampToValueAtTime(700, t + 0.03);
+      g.gain.setValueAtTime(0.04, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.05);
+    } catch (e) {}
+  }
+  function pintar() {
+    [].forEach.call(document.querySelectorAll(".ck-main .ck-p"), function (s, i) {
+      var h = s.querySelector("h2");
+      if (!h || h.querySelector(".qt")) return;
+      var nome = h.textContent.trim();
+      s.classList.add("tc" + (nome in COR ? COR[nome] : i % 10));
+      var q = document.createElement("span"); q.className = "qt"; q.textContent = s.querySelectorAll(".ck-a").length; h.appendChild(q);
+    });
+    [].forEach.call(document.querySelectorAll(".ck-a,.item-link"), function (b) {
+      var on = !!acesos[chave(b)];
+      if (b.classList.contains("led") !== on) b.classList.toggle("led", on);
+    });
+    var barra = document.querySelector(".ck-sw");
+    if (barra && !barra.querySelector("#tc-apagar")) {
+      [["tc-apagar", "Apagar luzes"], ["tc-som", som ? "Som ligado" : "Som desligado"]].forEach(function (x) {
+        var b = document.createElement("button"); b.type = "button"; b.id = x[0]; b.textContent = x[1]; barra.appendChild(b);
+      });
+    }
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest("#tc-apagar")) { acesos = {}; gravar(LUZ, "{}"); pintar(); return; }
+    var s = t.closest("#tc-som");
+    if (s) { som = !som; gravar(SOM, som ? "1" : "0"); s.textContent = som ? "Som ligado" : "Som desligado"; return; }
+    var b = t.closest(".ck-a,.item-link");
+    if (!b || document.querySelector(".ck-editando")) return;
+    acesos[chave(b)] = 1; gravar(LUZ, JSON.stringify(acesos)); b.classList.add("led"); clique();
+  });
+  var espera = 0;
+  new MutationObserver(function () { if (!espera) espera = requestAnimationFrame(function () { espera = 0; pintar(); }); })
+    .observe(document.body, { childList: true, subtree: true });
+  pintar();
+})();
+</script>
+<!-- FIM TECLAS CENTRAL -->
 </body>
 </html>
