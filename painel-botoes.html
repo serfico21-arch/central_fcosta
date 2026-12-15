@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#121314">
+<title>Painel de Botões — Central FCosta</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css" />
+<style>
+/* ═══════════════════════════════════════════════════════════════
+   PAINEL DE BOTÕES ILUMINADOS — Central FCosta
+   Os botões vêm sozinhos do catálogo do index.html (GRUPOS e
+   FERRAMENTAS). Não precisa mexer aqui para incluir ferramenta.
+   Som do clique: gravação real de um interruptor (domínio público,
+   Wikimedia Commons, "Clickick switch.ogg", autor Stephan / PDSounds).
+   ═══════════════════════════════════════════════════════════════ */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0b0c0d;color:#cfd3d6;font-family:"Segoe UI",Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{overflow:hidden}
+/* Moldura de metal escovado com parafusos */
+#chassi{position:fixed;inset:0;padding:14px;background:
+  repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px),
+  linear-gradient(180deg,#2a2c2e,#1b1c1e 40%,#151617);
+  display:flex;flex-direction:column}
+.paraf{position:absolute;width:14px;height:14px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#8a8f94,#3c3f42 55%,#1d1f21);
+  box-shadow:0 1px 1px rgba(255,255,255,.12),inset 0 -1px 2px rgba(0,0,0,.6);z-index:3}
+.paraf::after{content:"";position:absolute;left:2px;right:2px;top:6px;height:2px;background:#1a1b1c;transform:rotate(38deg);border-radius:1px}
+.paraf.a{top:4px;left:4px}.paraf.b{top:4px;right:4px}.paraf.c{bottom:4px;left:4px}.paraf.d{bottom:4px;right:4px}
+#face{flex:1;display:flex;flex-direction:column;min-height:0;border-radius:10px;background:
+  repeating-linear-gradient(90deg,rgba(255,255,255,.012) 0 1px,transparent 1px 2px),#181a1b;
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.85),inset 0 0 0 1px #000,0 1px 0 rgba(255,255,255,.06)}
+
+/* Barra de cima */
+#topo{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid #0a0a0a;box-shadow:0 1px 0 rgba(255,255,255,.05);flex-wrap:wrap}
+#marca{font-weight:800;letter-spacing:.18em;font-size:15px;color:#9aa0a5;text-shadow:0 -1px 0 #000,0 1px 0 rgba(255,255,255,.08);white-space:nowrap}
+#marca b{color:#d8b25a}
+#abas{display:flex;gap:10px;flex:1;justify-content:center}
+.aba{appearance:none;border:0;cursor:pointer;min-width:150px;padding:12px 18px 12px 26px;border-radius:7px;font:800 16px/1 "Segoe UI",Arial,sans-serif;letter-spacing:.14em;color:#8b9196;
+  background:linear-gradient(180deg,#2b2e30,#1c1e20);box-shadow:0 0 0 2px #070808,0 3px 0 #060606,inset 0 1px 0 rgba(255,255,255,.09);position:relative;transition:none}
+.aba::before{content:"";position:absolute;top:7px;left:10px;width:8px;height:8px;border-radius:50%;background:#2b1a12;box-shadow:inset 0 1px 1px rgba(0,0,0,.7)}
+.aba:active{transform:translateY(2px);box-shadow:0 0 0 2px #070808,0 1px 0 #060606,inset 0 1px 0 rgba(255,255,255,.06)}
+.aba.on{color:#fff;background:linear-gradient(180deg,var(--c2),var(--c1));text-shadow:0 0 8px var(--glow);box-shadow:0 0 0 2px #070808,0 3px 0 #060606,0 0 22px var(--glow),inset 0 1px 0 rgba(255,255,255,.35)}
+.aba.on::before{background:#fff;box-shadow:0 0 6px #fff,0 0 12px var(--glow)}
+.aba[data-m=corretor]{--c1:#0a5fb3;--c2:#2fa6ff;--glow:rgba(60,170,255,.75)}
+.aba[data-m=pastor]{--c1:#b3160f;--c2:#ff4a36;--glow:rgba(255,70,50,.75)}
+.aba[data-m=pessoal]{--c1:#b86a00;--c2:#ffb020;--glow:rgba(255,176,32,.75)}
+#lado{display:flex;align-items:center;gap:10px}
+#relogio{font:700 15px/1 Consolas,"Courier New",monospace;color:#ff9b3a;background:#0b0603;padding:8px 10px;border-radius:5px;box-shadow:inset 0 1px 3px #000,0 1px 0 rgba(255,255,255,.06);text-shadow:0 0 6px rgba(255,140,40,.7);white-space:nowrap}
+.mini{appearance:none;border:0;cursor:pointer;padding:9px 12px;border-radius:6px;font:700 13px/1 "Segoe UI",Arial,sans-serif;color:#c9ced2;background:linear-gradient(180deg,#34373a,#222426);box-shadow:0 0 0 1px #050505,0 2px 0 #050505,inset 0 1px 0 rgba(255,255,255,.08);text-decoration:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.mini:active{transform:translateY(1px)}
+.mini.off{color:#6d7276}
+#versao{font-size:11px;color:#5d6267;letter-spacing:.08em}
+
+/* Área dos módulos */
+#area{flex:1;overflow:auto;padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px;align-content:start;scrollbar-color:#3a3d40 #141516}
+.mod{border-radius:8px;padding:12px 12px 14px;background:linear-gradient(180deg,#1d1f21,#191b1c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05),0 0 0 1px #050505;position:relative}
+.mod h2{display:flex;align-items:center;gap:8px;font:800 13px/1.2 "Segoe UI",Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#a7adb2;margin:0 2px 12px;text-shadow:0 -1px 0 #000}
+.mod h2 .led{flex:none}
+.mod h2 small{font-weight:600;letter-spacing:.02em;text-transform:none;color:#6c7277;font-size:12px;margin-left:auto;text-align:right}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:14px 10px}
+
+.led{width:8px;height:8px;border-radius:50%;background:var(--ledoff,#3a1210);box-shadow:inset 0 1px 1px rgba(0,0,0,.8)}
+/* Tecla iluminada */
+.tec{appearance:none;border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:7px;color:inherit;font:inherit;padding:0;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.tec .led{margin-bottom:-1px}
+.aro{width:84px;height:84px;border-radius:9px;padding:6px;background:linear-gradient(180deg,#0c0d0e,#202325);box-shadow:0 0 0 1px #000,0 1px 0 rgba(255,255,255,.07),inset 0 2px 3px rgba(0,0,0,.9)}
+.cap{width:100%;height:100%;border-radius:6px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;
+  background:
+    radial-gradient(ellipse at 50% 40%,rgba(255,255,255,.10),transparent 65%),
+    linear-gradient(180deg,var(--d2),var(--d1));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -3px 5px rgba(0,0,0,.45),0 3px 0 #050505,0 4px 3px rgba(0,0,0,.6);
+  transform:translateY(-2px)}
+.cap::after{content:"";position:absolute;inset:0;border-radius:6px;background:linear-gradient(160deg,rgba(255,255,255,.18),transparent 38%);pointer-events:none}
+.cap i{font-size:34px;color:var(--ic);opacity:.78}
+.nome{font:700 13.5px/1.2 "Segoe UI",Arial,sans-serif;color:#b8bec3;text-align:center;max-width:108px;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere;min-height:2.4em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tec:hover .nome{color:#fff}
+.tec:focus-visible .aro{outline:2px solid #d8b25a;outline-offset:2px}
+/* Afundada (dedo/mouse em cima) */
+.tec.baixo .cap{transform:translateY(1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 -1px 3px rgba(0,0,0,.4),0 0 0 #050505,0 1px 1px rgba(0,0,0,.6)}
+/* ACESA: cor bem viva */
+.tec.acesa .cap{background:
+    radial-gradient(ellipse at 50% 45%,rgba(255,255,255,.75),transparent 60%),
+    linear-gradient(180deg,var(--v2),var(--v1));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -3px 6px rgba(0,0,0,.18),0 3px 0 #050505,0 0 18px var(--gl),0 0 42px var(--gl)}
+.tec.acesa.baixo .cap{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 0 #050505,0 0 18px var(--gl),0 0 42px var(--gl)}
+.tec.acesa .cap i{color:#fff;opacity:1;text-shadow:0 0 6px #fff,0 0 14px var(--gl)}
+.tec.acesa .led{background:var(--v2);box-shadow:0 0 6px var(--v2),0 0 12px var(--gl)}
+.tec.acesa .nome{color:#fff}
+.mod.tem-acesa > h2 .led{background:var(--v2);box-shadow:0 0 6px var(--v2),0 0 12px var(--gl)}
+
+/* Cores (apagada d1/d2, acesa v1/v2, brilho gl) */
+.cor-ver{--d1:#3a0b08;--d2:#6e1a12;--v1:#e0170c;--v2:#ff6a50;--gl:rgba(255,50,30,.85);--ic:#ff9a86;--ledoff:#3a1210}
+.cor-azu{--d1:#06284a;--d2:#0f4f86;--v1:#0a7ce6;--v2:#5fd0ff;--gl:rgba(40,160,255,.85);--ic:#8fd4ff;--ledoff:#0b2238}
+.cor-amb{--d1:#4a2a02;--d2:#8a5206;--v1:#ff9500;--v2:#ffd36a;--gl:rgba(255,170,20,.85);--ic:#ffd080;--ledoff:#3a2508}
+.cor-ver2{--d1:#063a22;--d2:#0d6b3e;--v1:#05c46b;--v2:#7dffb8;--gl:rgba(30,230,130,.8);--ic:#8ff0c0;--ledoff:#0b2a1b}
+.cor-cia{--d1:#053a3b;--d2:#0b6b6a;--v1:#00c2c0;--v2:#8bfff6;--gl:rgba(20,230,220,.8);--ic:#9ff5ef;--ledoff:#0a2b2b}
+.cor-vio{--d1:#2a0d45;--d2:#50208a;--v1:#9b3dff;--v2:#d6a8ff;--gl:rgba(170,90,255,.85);--ic:#d2b0ff;--ledoff:#221034}
+.cor-bra{--d1:#2c2f31;--d2:#4b4f52;--v1:#d9dde0;--v2:#ffffff;--gl:rgba(235,240,255,.8);--ic:#d4d8db;--ledoff:#262829}
+.cor-ros{--d1:#45081f;--d2:#83153d;--v1:#ff2d78;--v2:#ff9cc3;--gl:rgba(255,50,130,.85);--ic:#ffa3c6;--ledoff:#360b1b}
+
+/* Visor: abre a ferramenta por cima do painel */
+#visor{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;background:#111}
+#visor.on{display:flex}
+#visor-bar{display:flex;align-items:center;gap:10px;padding:8px 10px;background:linear-gradient(180deg,#2a2c2e,#1b1c1e);border-bottom:1px solid #000}
+#voltar{appearance:none;border:0;cursor:pointer;padding:12px 18px;border-radius:7px;font:800 16px/1 "Segoe UI",Arial,sans-serif;letter-spacing:.06em;color:#fff;background:linear-gradient(180deg,#ffd36a,#c98200);text-shadow:0 1px 1px rgba(0,0,0,.5);box-shadow:0 0 0 2px #070808,0 3px 0 #060606,0 0 16px rgba(255,170,20,.5)}
+#voltar:active{transform:translateY(2px)}
+#visor-nome{flex:1;font:700 16px/1.2 "Segoe UI",Arial,sans-serif;color:#d6dadd;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#visor iframe{flex:1;width:100%;border:0;background:#fff}
+#aviso{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:30;background:#0b0603;color:#ffb35c;font:700 15px/1.3 "Segoe UI",Arial,sans-serif;padding:12px 18px;border-radius:8px;box-shadow:0 0 0 1px #000,0 6px 18px rgba(0,0,0,.6);display:none;max-width:92vw;text-align:center}
+#carregando{grid-column:1/-1;text-align:center;padding:60px 10px;font:700 18px/1.4 "Segoe UI",Arial,sans-serif;color:#8b9196}
+
+/* Celular */
+@media (max-width:760px){
+  #chassi{padding:6px}
+  .paraf{display:none}
+  #topo{padding:8px;gap:8px}
+  #marca{font-size:12px;flex:1}
+  #abas{order:3;flex-basis:100%;gap:6px}
+  .aba{min-width:0;flex:1;padding:12px 4px;font-size:13px;letter-spacing:.06em}
+  .aba::before{top:5px;left:6px;width:6px;height:6px}
+  #relogio{font-size:13px;padding:6px 8px}
+  .mini .txt{display:none}
+  #versao{display:none}
+  #area{padding:8px;gap:10px;grid-template-columns:1fr}
+  .grade{grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:12px 6px}
+  .aro{width:72px;height:72px;padding:5px}
+  .cap i{font-size:30px}
+  .nome{font-size:12.5px;max-width:86px}
+  #voltar{padding:12px 12px;font-size:15px}
+}
+@media (min-width:1700px){
+  .aro{width:92px;height:92px}
+  .grade{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+  #area{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
+}
+</style>
+</head>
+<body>
+<div id="chassi">
+  <span class="paraf a"></span><span class="paraf b"></span><span class="paraf c"></span><span class="paraf d"></span>
+  <div id="face">
+    <div id="topo">
+      <div id="marca">CENTRAL <b>FCOSTA</b></div>
+      <div id="abas">
+        <button class="aba" data-m="corretor">CORRETOR</button>
+        <button class="aba" data-m="pastor">PASTOR</button>
+        <button class="aba" data-m="pessoal">PESSOAL</button>
+      </div>
+      <div id="lado">
+        <span id="relogio">--:--</span>
+        <button class="mini" id="b-som" title="Ligar ou desligar o som"><i class="ti ti-volume"></i><span class="txt">Som</span></button>
+        <button class="mini" id="b-tela" title="Tela cheia"><i class="ti ti-maximize"></i><span class="txt">Tela cheia</span></button>
+        <a class="mini" href="index.html" title="Voltar para a Central"><i class="ti ti-home"></i><span class="txt">Central</span></a>
+        <span id="versao"></span>
+      </div>
+    </div>
+    <div id="area"><div id="carregando">Ligando o painel…</div></div>
+  </div>
+</div>
+
+<div id="visor">
+  <div id="visor-bar">
+    <button id="voltar">◀ VOLTAR AO PAINEL</button>
+    <div id="visor-nome"></div>
+    <a class="mini" id="visor-aba" target="_blank" rel="noopener" title="Abrir em outra aba"><i class="ti ti-external-link"></i><span class="txt">Outra aba</span></a>
+  </div>
+  <iframe id="visor-frame" title="Ferramenta" allow="camera; microphone; clipboard-read; clipboard-write; fullscreen; geolocation; autoplay"></iframe>
+</div>
+<div id="aviso"></div>
+
+<script>
+(function () {
+  "use strict";
+  var VERSAO_PAINEL = 1;
+  /* Se abrir dentro da Central (visor), o painel toma a tela inteira */
+  if (window.top !== window.self) { try { window.top.location.href = location.href; return; } catch (e) {} }
+  var CORES = ['cor-azu', 'cor-ver', 'cor-amb', 'cor-ver2', 'cor-bra', 'cor-cia', 'cor-vio', 'cor-ros'];
+  var COR_ABA = { corretor: 0, pastor: 1, pessoal: 2 };
+  var COR_VAR = { '--am': 'cor-amb', '--cy': 'cor-cia', '--em': 'cor-ver2', '--sk': 'cor-azu', '--vi': 'cor-vio', '--ro': 'cor-ver', '--or': 'cor-amb', '--pk': 'cor-ros', '--li': 'cor-ver2' };
+
+  function ler(k, p) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : p; } catch (e) { return p; } }
+  function gravar(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function aviso(t) { var a = document.getElementById('aviso'); a.textContent = t; a.style.display = 'block'; clearTimeout(aviso.t); aviso.t = setTimeout(function () { a.style.display = 'none'; }, 3500); }
+
+  /* ── RELÓGIO ── */
+  function hora() { var d = new Date(); document.getElementById('relogio').textContent = d.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' }) + '  ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
+  hora(); setInterval(hora, 15000);
+
+  /* ── SOM REAL DO CLIQUE ──
+     Gravação de verdade de um interruptor sendo apertado e solto
+     (domínio público). Aperto = 1º estalo, soltar = 2º estalo.
+     Depois da 1ª vez fica guardado no aparelho e funciona sem internet. */
+  var SOM_URL = 'https://upload.wikimedia.org/wikipedia/commons/8/8e/Clickick_switch.ogg';
+  var SOM_CHAVE = 'painel_botoes_som_b64';
+  var VOLUME = 2.4; /* um pouco mais alto que a gravação original */
+  var somLigado = ler('painel_botoes_som', true);
+  var ctx = null, buf = null, aperto = null, solta = null;
+
+  function b64ParaBuf(b64) { var s = atob(b64), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; }
+  function bufParaB64(ab) { var u = new Uint8Array(ab), s = ''; for (var i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s); }
+
+  function achaEstalos(b) {
+    /* acha os dois estalos da gravação pelo volume */
+    var d = b.getChannelData(0), sr = b.sampleRate, w = Math.round(sr * 0.004), picos = [], ult = -1e9;
+    for (var i = 0; i < d.length; i += w) {
+      var m = 0; for (var j = i; j < i + w && j < d.length; j++) m = Math.max(m, Math.abs(d[j]));
+      if (m > 0.15 && i - ult > sr * 0.06) { picos.push(i / sr); ult = i; }
+    }
+    var a = picos[0] != null ? picos[0] : 0.06, s = picos[1] != null ? picos[1] : a + 0.14;
+    aperto = { ini: Math.max(0, a - 0.004), dur: Math.min(0.13, s - a - 0.006) };
+    solta = { ini: Math.max(0, s - 0.004), dur: 0.16 };
+  }
+  function prepararSom() {
+    if (buf || prepararSom.indo) return; prepararSom.indo = true;
+    try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+    var guardado = null; try { guardado = localStorage.getItem(SOM_CHAVE); } catch (e) {}
+    var pega = guardado ? Promise.resolve(b64ParaBuf(guardado)) : fetch(SOM_URL).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (ab) { try { localStorage.setItem(SOM_CHAVE, bufParaB64(ab)); } catch (e) {} return ab; });
+    pega.then(function (ab) { return new Promise(function (ok, erro) { ctx.decodeAudioData(ab, ok, erro); }); })
+      .then(function (b) { buf = b; achaEstalos(b); })
+      .catch(function () { prepararSom.indo = false; try { localStorage.removeItem(SOM_CHAVE); } catch (e) {} });
+  }
+  function tocar(parte) {
+    if (!somLigado || !buf || !parte) return;
+    if (ctx.state === 'suspended') ctx.resume();
+    var src = ctx.createBufferSource(), g = ctx.createGain(), comp = tocar.comp;
+    if (!comp) { comp = tocar.comp = ctx.createDynamicsCompressor(); comp.threshold.value = -3; comp.knee.value = 0; comp.ratio.value = 12; comp.attack.value = 0.001; comp.release.value = 0.05; comp.connect(ctx.destination); }
+    src.buffer = buf; g.gain.value = VOLUME;
+    src.connect(g); g.connect(comp);
+    src.start(0, parte.ini, parte.dur);
+  }
+  function acordarSom() { prepararSom(); if (ctx && ctx.state === 'suspended') ctx.resume(); }
+  document.addEventListener('pointerdown', acordarSom, { capture: true });
+  document.addEventListener('keydown', acordarSom, { capture: true });
+  prepararSom();
+
+  var bSom = document.getElementById('b-som');
+  function mostrarSom() { bSom.classList.toggle('off', !somLigado); bSom.querySelector('i').className = 'ti ' + (somLigado ? 'ti-volume' : 'ti-volume-off'); bSom.querySelector('.txt').textContent = somLigado ? 'Som' : 'Sem som'; }
+  bSom.addEventListener('click', function () { somLigado = !somLigado; gravar('painel_botoes_som', somLigado); mostrarSom(); if (somLigado) { tocar(aperto); setTimeout(function () { tocar(solta); }, 120); } });
+  mostrarSom();
+
+  /* ── TELA CHEIA ── */
+  document.getElementById('b-tela').addEventListener('click', function () {
+    var el = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
+    else if (el.requestFullscreen) el.requestFullscreen().catch(function () {});
+    else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+  });
+
+  /* ── CATÁLOGO (vem do index.html da Central) ── */
+  var CAT = { grupos: {}, itens: [] };
+  function carregarCatalogo() {
+    return fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (html) {
+      var vm = html.match(/VERSAO_CENTRAL\s*=\s*\{\s*n\s*:\s*(\d+)/);
+      if (vm) document.getElementById('versao').textContent = 'Central v' + vm[1];
+      var ini = html.indexOf('var GRUPOS = {'), f = html.indexOf('var FERRAMENTAS = [');
+      if (ini < 0 || f < 0) throw new Error('catálogo não achado');
+      var fim = html.indexOf('\n];', f);
+      var codigo = html.slice(ini, fim + 3);
+      var r = new Function(codigo + '\nreturn {GRUPOS: GRUPOS, FERRAMENTAS: FERRAMENTAS};')();
+      CAT.grupos = r.GRUPOS; CAT.itens = r.FERRAMENTAS;
+    });
+  }
+
+  function itensDaAba(m) {
+    var lista = CAT.itens.filter(function (x) { return !x.oculto && x.h && x.h.indexOf('painel-botoes.html') < 0; });
+    var extras = ler('painel_extras', []); if (Array.isArray(extras)) lista = lista.concat(extras.filter(function (x) { return x && x.h && x.t; }));
+    var modos = m === 'corretor' ? ['corretor', 'contratos'] : [m];
+    var mods = [], porChave = {};
+    modos.forEach(function (mo) {
+      (CAT.grupos[mo] || []).forEach(function (g) {
+        var k = mo + '|' + g.id;
+        porChave[k] = { k: k, n: g.n, s: g.s, c: g.c, itens: [] }; mods.push(porChave[k]);
+      });
+    });
+    var outros = { k: m + '|outros', n: 'Meus botões', s: 'Botões que você mesmo incluiu', itens: [] };
+    lista.forEach(function (x) {
+      if (modos.indexOf(x.m) < 0) return;
+      var md = porChave[x.m + '|' + x.g] || outros;
+      md.itens.push(x);
+    });
+    if (outros.itens.length) mods.push(outros);
+    mods = mods.filter(function (md) { return md.itens.length; });
+    mods.forEach(function (md) { md.itens.sort(function (a, b) { return String(a.t).localeCompare(String(b.t), 'pt-BR'); }); });
+    return mods;
+  }
+
+  /* ── DESENHAR O PAINEL ── */
+  var abaAtual = ler('painel_botoes_aba', 'corretor');
+  var acesas = ler('painel_botoes_acesas', {}); /* aba -> chave da última tecla apertada */
+  function chaveTec(x) { return x.m + '|' + x.t + '|' + x.h; }
+
+  function desenhar() {
+    document.querySelectorAll('.aba').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-m') === abaAtual); });
+    var mods = itensDaAba(abaAtual), area = document.getElementById('area'), acesa = acesas[abaAtual];
+    var base = COR_ABA[abaAtual] || 0;
+    area.innerHTML = mods.map(function (md, i) {
+      var cor = COR_VAR[md.c] || CORES[(base + i) % CORES.length];
+      var temAcesa = false;
+      var teclas = md.itens.map(function (x) {
+        var k = chaveTec(x), on = k === acesa; if (on) temAcesa = true;
+        return '<button class="tec' + (on ? ' acesa' : '') + '" data-k="' + esc(k) + '" data-h="' + esc(x.h) + '" data-t="' + esc(x.t) + '" title="' + esc(x.t + (x.s ? ' — ' + x.s : '')) + '">' +
+          '<span class="led"></span><span class="aro"><span class="cap"><i class="ti ' + esc(x.i || 'ti-point') + '"></i></span></span>' +
+          '<span class="nome">' + esc(x.t) + '</span></button>';
+      }).join('');
+      return '<section class="mod ' + cor + (temAcesa ? ' tem-acesa' : '') + '"><h2><span class="led"></span>' + esc(md.n) + (md.s ? '<small>' + esc(md.s) + '</small>' : '') + '</h2><div class="grade">' + teclas + '</div></section>';
+    }).join('') || '<div id="carregando">Nenhum botão nesta aba.</div>';
+    area.scrollTop = ler('painel_botoes_rolagem_' + abaAtual, 0);
+  }
+
+  document.getElementById('abas').addEventListener('click', function (e) {
+    var b = e.target.closest('.aba'); if (!b) return;
+    gravar('painel_botoes_rolagem_' + abaAtual, document.getElementById('area').scrollTop);
+    abaAtual = b.getAttribute('data-m'); gravar('painel_botoes_aba', abaAtual); desenhar();
+  });
+  document.getElementById('abas').addEventListener('pointerdown', function (e) { if (e.target.closest('.aba')) tocar(aperto); });
+  document.getElementById('abas').addEventListener('pointerup', function (e) { if (e.target.closest('.aba')) tocar(solta); });
+
+  /* ── APERTAR A TECLA ── */
+  var area = document.getElementById('area'), apertada = null;
+  area.addEventListener('pointerdown', function (e) {
+    var t = e.target.closest('.tec'); if (!t || e.button > 0) return;
+    apertada = t; t.classList.add('baixo'); tocar(aperto);
+  });
+  function soltar(e, abrirJa) {
+    if (!apertada) return; var t = apertada; apertada = null;
+    t.classList.remove('baixo'); tocar(solta);
+    if (!abrirJa) return;
+    area.querySelectorAll('.tec.acesa').forEach(function (x) { x.classList.remove('acesa'); });
+    area.querySelectorAll('.mod.tem-acesa').forEach(function (x) { x.classList.remove('tem-acesa'); });
+    t.classList.add('acesa'); t.closest('.mod').classList.add('tem-acesa');
+    acesas[abaAtual] = t.getAttribute('data-k'); gravar('painel_botoes_acesas', acesas);
+    gravar('painel_botoes_rolagem_' + abaAtual, area.scrollTop);
+    var h = t.getAttribute('data-h'), n = t.getAttribute('data-t');
+    setTimeout(function () { abrir(h, n); }, 260); /* dá tempo de ver a luz acender */
+  }
+  area.addEventListener('pointerup', function (e) { soltar(e, !!e.target.closest('.tec')); });
+  area.addEventListener('pointercancel', function (e) { soltar(e, false); });
+  area.addEventListener('pointerleave', function (e) { soltar(e, false); });
+  area.addEventListener('keydown', function (e) {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('.tec')) { e.preventDefault(); apertada = e.target.closest('.tec'); apertada.classList.add('baixo'); tocar(aperto); setTimeout(function () { soltar(e, true); }, 110); }
+  });
+  area.addEventListener('click', function (e) { if (e.target.closest('.tec')) e.preventDefault(); });
+
+  /* ── ABRIR A FERRAMENTA ── */
+  var visor = document.getElementById('visor'), frame = document.getElementById('visor-frame');
+  function externo(h) { return /^(https?:)?\/\//i.test(h) && h.indexOf(location.host) < 0; }
+  function abrir(h, nome) {
+    if (/^(mailto|tel|whatsapp|ms-[a-z-]+):/i.test(h)) { location.href = h; return; }
+    if (externo(h)) { var w = window.open(h, '_blank', 'noopener'); if (!w) aviso('Abra a outra aba: o navegador bloqueou.'); return; }
+    frame.src = h; document.getElementById('visor-nome').textContent = nome || '';
+    document.getElementById('visor-aba').href = h;
+    visor.classList.add('on'); history.pushState({ visor: 1 }, '');
+  }
+  function fecharVisor() { visor.classList.remove('on'); frame.src = 'about:blank'; }
+  document.getElementById('voltar').addEventListener('pointerdown', function () { tocar(aperto); });
+  document.getElementById('voltar').addEventListener('click', function () { tocar(solta); if (history.state && history.state.visor) history.back(); else fecharVisor(); });
+  window.addEventListener('popstate', function () { if (visor.classList.contains('on')) fecharVisor(); });
+
+  /* ── LIGAR ── */
+  carregarCatalogo().then(desenhar).catch(function () {
+    document.getElementById('area').innerHTML = '<div id="carregando">Não consegui ler os botões da Central. Confira a internet e aperte F5.</div>';
+  });
+})();
+</script>
+</body>
+</html>
