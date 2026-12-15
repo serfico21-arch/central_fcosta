@@ -28,25 +28,10 @@ progress{width:100%;height:16px}
 #barraMei{position:sticky;top:0;background:var(--v2);border:1px solid var(--v);border-radius:10px;padding:8px;margin-bottom:12px}
 #toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--t);color:#fff;padding:10px 16px;border-radius:8px;display:none}
 </style>
+<script src="servicos-cofre.js?v=1"></script>
 </head>
 <body>
 <header><h1>Central Fcosta - MEI</h1><p>Ferramenta particular de atendimento. Não é site do governo.</p><p><a style="color:#fff;margin-right:14px" href="Receita.html">Receita / IR</a><a style="color:#fff" href="INSS.html">INSS</a></p></header>
-<div id="trava"><div class="card"><h2 id="tTit">Entrar</h2><p id="tTxt"></p>
-<form id="tForm"><label>Senha mestra<input type="password" id="s1" autocomplete="off" required></label>
-<label id="l2">Repita a senha<input type="password" id="s2" autocomplete="off"></label>
-<label style="display:flex;gap:8px;align-items:center;color:var(--t)"><input type="checkbox" id="lembrar" checked style="width:auto"> Lembrar neste aparelho (não pedir a senha de novo)</label>
-<button>Entrar</button></form>
-<div id="esqueci"><button type="button" class="alt" id="bEsq">Esqueci a senha</button>
-<div id="areaRec" hidden><label>Código de recuperação (procure no seu e-mail)<input id="cod" autocomplete="off"></label><button type="button" id="bRec">Recuperar acesso</button>
-<p style="font-size:.85rem;margin-top:14px">Perdeu a senha e o código? Só resta começar do zero.</p><button type="button" class="alt" id="bZero">Começar do zero (apaga tudo)</button></div></div>
-<label>Restaurar cópia de segurança<input type="file" id="importar" accept=".json"></label></div></div>
-<div id="telaCod" class="card" hidden style="max-width:420px;margin:16px auto"><h2>Código de recuperação</h2>
-<p>Ele abre a central se você esquecer a senha. Envie para <b>serfico21@yahoo.com.br</b>.</p>
-<p id="codigoNovo" style="font:700 1.1rem monospace;text-align:center"></p>
-<a class="btn" id="bMail">Abrir e-mail pronto</a> <button type="button" class="alt" id="bCopCod">Copiar código</button>
-<p id="statusMail"></p>
-<p>Guarde também uma cópia em papel. Um código novo substitui o anterior.</p>
-<button type="button" id="bSegue">Já enviei ou anotei, continuar</button></div>
 <main hidden>
 <div id="barraMei"><label style="margin:0">Atendendo o MEI<select id="meiSel"></select></label></div>
 
@@ -76,8 +61,11 @@ progress{width:100%;height:16px}
 <div class="card"><h3>Cópia de segurança e senha</h3>
 <p>A cópia sai criptografada com a senha mestra. Baixe com frequência.</p>
 <button id="exportar">Baixar cópia</button>
-<button class="alt" id="trocar">Trocar senha / novo código</button>
-<button class="alt" id="sair">Travar agora</button></div>
+<button class="alt" id="trocar">Trocar senha</button>
+<button class="alt" id="novoCod">Novo código de recuperação</button>
+<button class="alt" id="sair">Travar agora</button>
+<label>Restaurar cópia de segurança<input type="file" id="importar" accept=".json"></label>
+<p><small>A senha é a mesma do MEI, da Receita e do INSS.</small></p></div>
 </section>
 
 <section id="acessos">
@@ -217,19 +205,19 @@ progress{width:100%;height:16px}
 const $=id=>document.getElementById(id);
 const CHAVE='fcostaCofre',ANTIGA='meiCentral';
 const novo=nome=>({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),dados:{nome},clientes:[],servicos:[],vendas:[],das:{},acessos:{}});
-let rec=null,cofre=null,db=null,chaveAes=null,sal=null,fila=Promise.resolve();
+let cofre=null,db=null,chaveAes=null,embrulho=null,fila=Promise.resolve();
 const ler=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const b64=u=>{let t='';for(let i=0;i<u.length;i++)t+=String.fromCharCode(u[i]);return btoa(t)};
 const bin=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
-const idb=(op,v)=>new Promise((ok,er)=>{const r=indexedDB.open('fcostaLembrar',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onerror=()=>er(r.error);
- r.onsuccess=()=>{const t=r.result.transaction('k',op==='get'?'readonly':'readwrite'),s=t.objectStore('k'),q=op==='get'?s.get('chave'):op==='set'?s.put(v,'chave'):s.delete('chave');
-  t.oncomplete=()=>{r.result.close();ok(q.result)};t.onerror=t.onabort=()=>er(t.error)}});
-async function guardarLembrar(){try{if($('lembrar').checked)await idb('set',chaveAes);else await idb('del')}catch(x){aviso('Este navegador não deixou lembrar a senha')}}
+const idbVelho=()=>new Promise((ok,er)=>{const r=indexedDB.open('fcostaLembrar',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onerror=()=>er(r.error);
+ r.onsuccess=()=>{const t=r.result.transaction('k','readonly'),q=t.objectStore('k').get('chave');t.oncomplete=()=>{r.result.close();ok(q.result)};t.onerror=t.onabort=()=>er(t.error)}});
+const importar=raw=>crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);
+const abrirBlob=async(k,g)=>JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bin(g.iv)},k,bin(g.c))));
 async function derivar(senha,s){const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(senha),'PBKDF2',false,['deriveKey']);
  return crypto.subtle.deriveKey({name:'PBKDF2',salt:s,iterations:600000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 async function cifrar(){const iv=crypto.getRandomValues(new Uint8Array(12));
  const c=await crypto.subtle.encrypt({name:'AES-GCM',iv},chaveAes,new TextEncoder().encode(JSON.stringify(cofre)));
- return JSON.stringify({rec,sal:b64(sal),iv:b64(iv),c:b64(new Uint8Array(c))})}
+ return JSON.stringify({v:2,w:embrulho,iv:b64(iv),c:b64(new Uint8Array(c))})}
 function salvar(){fila=fila.then(async()=>localStorage.setItem(CHAVE,await cifrar())).catch(()=>aviso('Não consegui salvar. Baixe uma cópia em Meus MEIs.'));return fila}
 function aviso(m){const t=$('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2500)}
 function copiar(txt){if(!txt)return aviso('Nada para copiar. Preencha primeiro.');
@@ -266,10 +254,11 @@ $('meiSel').onchange=e=>escolher(e.target.value);
 $('busca').oninput=painel;
 $('novoMei').onclick=()=>{const n=$('novoNome').value.trim();if(!n)return aviso('Informe o nome');const m=novo(n);cofre.meis.push(m);$('novoNome').value='';escolher(m.id);ir_para('dados')};
 $('excluirMei').onclick=()=>{if(!confirm(`Excluir ${nomeDe(db)} e todos os dados dele?`))return;cofre.meis=cofre.meis.filter(m=>m!==db);if(!cofre.meis.length)cofre.meis.push(novo('Novo MEI'));escolher(cofre.meis[0].id);ir_para('meis')};
-$('exportar').onclick=async()=>{await fila;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([await cifrar()],{type:'application/json'}));a.download='fcosta-copia.json';a.click()};
-$('importar').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const n=JSON.parse(t);if(!n.sal||!n.iv||!n.c)throw 0;if(ler(CHAVE)&&!confirm('Substituir os dados atuais por esta cópia?'))return;localStorage.setItem(CHAVE,t);location.reload()}).catch(()=>aviso('Arquivo inválido'))};
-$('trocar').onclick=()=>ir_tela('trocar');
-$('sair').onclick=async()=>{await fila;try{await idb('del')}catch(x){}location.reload()};
+$('exportar').onclick=async()=>{await fila;const g=JSON.parse(await cifrar());g.servicos=FCS.cabecalho();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(g)],{type:'application/json'}));a.download='fcosta-mei-copia.json';a.click()};
+$('importar').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(restaurar).catch(()=>aviso('Arquivo inválido'))};
+$('trocar').onclick=()=>FCS.trocarSenha();
+$('novoCod').onclick=()=>FCS.novoCodigo();
+$('sair').onclick=async()=>{await fila;FCS.travar()};
 
 const hoje=new Date();const iso=new Date(hoje-hoje.getTimezoneOffset()*60000).toISOString().slice(0,10);
 $('nData').value=iso;
@@ -353,47 +342,38 @@ function ir(){const r=+$('irRec').value||0,d=+$('irDesp').value||0,p=+$('irAtiv'
  const lucro=Math.max(0,r-d),isento=Math.min(lucro,r*p);
  $('irRes').innerHTML=`Rendimento isento: <b>${brl(isento)}</b><br>Rendimento tributável: <b>${brl(lucro-isento)}</b>`}
 ['irRec','irDesp','irAtiv'].forEach(i=>$(i).oninput=ir);
-let modo=ler(CHAVE)?'entrar':'criar';
-function ir_tela(m){modo=m;document.querySelector('main').hidden=true;$('trava').hidden=false;$('s1').value=$('s2').value='';
- $('tTit').textContent=m==='entrar'?'Entrar':m==='criar'?'Criar senha mestra':'Nova senha mestra';
- $('tTxt').textContent=m==='entrar'?'Digite sua senha mestra.':'Mínimo de 10 caracteres. Em seguida você recebe um código de recuperação.';
- $('l2').hidden=m==='entrar';$('esqueci').hidden=m!=='entrar';$('areaRec').hidden=true;$('cod').value='';$('importar').parentNode.hidden=m==='trocar'}
-$('tForm').onsubmit=async e=>{e.preventDefault();const s=$('s1').value;
- if(!window.crypto||!crypto.subtle)return aviso('Abra no Chrome, Edge ou Firefox atualizado');
- try{
-  if(modo==='entrar')await abrir(s);
-  else{if(s.length<10)return aviso('Use pelo menos 10 caracteres');if(s!==$('s2').value)return aviso('As senhas não conferem');
-   sal=crypto.getRandomValues(new Uint8Array(16));chaveAes=await derivar(s,sal);
-   if(!cofre){const v=ler(ANTIGA),m=Object.assign(novo('Novo MEI'),v||{});cofre={meis:[m],atual:m.id}}
-   const codigo=await novoCodigo(s);await salvar();if(ler(CHAVE))localStorage.removeItem(ANTIGA);await guardarLembrar();return mostrarCodigo(codigo)}
- }catch(x){return aviso('Senha incorreta ou dados danificados')}
- await guardarLembrar();entrarNaCentral()};
-function entrarNaCentral(){$('trava').hidden=$('telaCod').hidden=true;document.querySelector('main').hidden=false;$('s1').value=$('s2').value='';$('codigoNovo').textContent='';$('bMail').removeAttribute('href');escolher(cofre.atual)}
-async function abrir(s){const g=ler(CHAVE);rec=g.rec||null;sal=bin(g.sal);chaveAes=await derivar(s,sal);
- cofre=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bin(g.iv)},chaveAes,bin(g.c))))}
-async function abrirLembrado(){try{const k=await idb('get'),g=ler(CHAVE);if(!k||!g)return;
- const c=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bin(g.iv)},k,bin(g.c))));
- rec=g.rec||null;sal=bin(g.sal);chaveAes=k;cofre=c;entrarNaCentral()}catch(x){idb('del').catch(()=>{})}}
-const limpo=c=>c.toUpperCase().replace(/[^A-Z0-9]/g,'');
-async function novoCodigo(senha){const abc='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
- const codigo=Array.from(crypto.getRandomValues(new Uint8Array(20)),n=>abc[n%32]).join('').match(/.{5}/g).join('-');
- const rs=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
- const c=await crypto.subtle.encrypt({name:'AES-GCM',iv},await derivar(limpo(codigo),rs),new TextEncoder().encode(senha));
- rec={sal:b64(rs),iv:b64(iv),c:b64(new Uint8Array(c))};return codigo}
-function mostrarCodigo(codigo){$('trava').hidden=true;$('telaCod').hidden=false;$('s1').value=$('s2').value='';$('statusMail').textContent='';$('codigoNovo').textContent=codigo;
- $('bMail').href='mailto:serfico21@yahoo.com.br?subject='+encodeURIComponent('Central Fcosta - código de recuperação')+'&body='+encodeURIComponent('Código de recuperação: '+codigo+'\n\nSubstitui os anteriores. Não compartilhe.')}
-$('bMail').onclick=()=>{$('statusMail').textContent='E-mail preparado para o endereço padrão. Confirme o envio no seu programa de e-mail. Se nada abriu, copie o código e envie pelo Yahoo.'};
-$('bCopCod').onclick=()=>copiar($('codigoNovo').textContent);
-$('bSegue').onclick=entrarNaCentral;
-$('bEsq').onclick=()=>$('areaRec').hidden=false;
-$('bZero').onclick=async()=>{if(!confirm('Isso apaga tudo que está guardado neste aparelho e você cria uma senha nova. Quer mesmo?'))return;try{await idb('del')}catch(x){}localStorage.removeItem(CHAVE);location.reload()};
-$('bRec').onclick=async()=>{const r=(ler(CHAVE)||{}).rec;if(!r)return aviso('Ainda não há código de recuperação');
- try{const senha=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bin(r.iv)},await derivar(limpo($('cod').value),bin(r.sal)),bin(r.c)));
-  await abrir(senha);ir_tela('trocar')}catch(x){aviso('Código incorreto')}};
-let ocioso;const zerar=()=>{clearTimeout(ocioso);ocioso=setTimeout(async()=>{if(cofre){await fila;location.reload()}},600000)};
-['click','keydown','touchstart'].forEach(ev=>addEventListener(ev,zerar));
-addEventListener('storage',e=>{if(e.key===CHAVE)location.reload()});
-ir_tela(modo);if(modo==='entrar')abrirLembrado();
+/* ===== Cadeado único dos Serviços FCosta (servicos-cofre.js) ===== */
+async function abrirVelho(senha){const g=ler(CHAVE);return abrirBlob(await derivar(senha,bin(g.sal)),g)}
+async function trocarChave(dados){const P=crypto.getRandomValues(new Uint8Array(32));cofre=dados;chaveAes=await importar(P);try{indexedDB.deleteDatabase('fcostaLembrar')}catch(x){}return P}
+async function restaurar(t){const n=JSON.parse(t);
+ if(n.w&&n.iv&&n.c){const h=FCS.cabecalho();
+  if(ler(CHAVE)&&!confirm('Substituir os dados atuais do MEI por esta cópia?'))return;
+  if(!h){if(!n.servicos)throw 0;FCS.adotarCabecalho(n.servicos)}
+  else if(!n.servicos||n.servicos.id!==h.id){if(!chaveAes)return aviso('Entre primeiro e depois restaure.');
+   const p=await FCS.abrirOutraCopia(n.servicos,n.w);if(!p)return;n.w=await FCS.embrulhar(p)}
+  delete n.servicos;await fila;localStorage.setItem(CHAVE,JSON.stringify(n));return location.reload()}
+ if(!n.sal||!n.iv||!n.c)throw 0;
+ if(ler(CHAVE)&&!confirm('Substituir os dados atuais do MEI por esta cópia?'))return;
+ if(!chaveAes){localStorage.setItem(CHAVE,t);return location.reload()}
+ for(;;){const s=await FCS.pedirSenha('Senha antiga da cópia','Esta cópia é do tempo em que o MEI tinha senha própria. Digite aquela senha.');if(s===null)return;
+  try{cofre=await abrirBlob(await derivar(s,bin(n.sal)),n);break}catch(x){alert('Senha incorreta.')}}
+ await salvar();location.reload()}
+FCS.iniciar({nome:'MEI',
+ antigo:async()=>{const g=ler(CHAVE);return !!(g&&!g.w&&g.sal)},
+ migrar:async(s,tipo)=>{const g=ler(CHAVE);let senha=s;
+  if(tipo==='codigo'){if(!g.rec)throw 0;senha=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bin(g.rec.iv)},await derivar(FCS.limpo(s),bin(g.rec.sal)),bin(g.rec.c)))}
+  return trocarChave(await abrirVelho(senha))},
+ migrarSemSenha:async()=>{try{const k=await idbVelho(),g=ler(CHAVE);if(!k||!g||g.w)return null;return trocarChave(await abrirBlob(k,g))}catch(x){return null}},
+ lerEmbrulho:async()=>(ler(CHAVE)||{}).w||null,
+ gravarEmbrulho:async(w,P)=>{embrulho=w;chaveAes=await importar(P);
+  if(!cofre){const v=ler(ANTIGA),m=Object.assign(novo('Novo MEI'),v||{});cofre={meis:[m],atual:m.id}}
+  await salvar();if(ler(ANTIGA))localStorage.removeItem(ANTIGA)},
+ aoAbrir:async P=>{chaveAes=await importar(P);
+  if(!cofre){const g=ler(CHAVE);embrulho=g.w;cofre=await abrirBlob(chaveAes,g)}
+  escolher(cofre.atual)},
+ zerar:async()=>{localStorage.removeItem(CHAVE);cofre=null},
+ restaurar:t=>restaurar(t).catch(()=>aviso('Arquivo inválido'))});
+addEventListener('storage',e=>{if(e.key===CHAVE&&chaveAes)location.reload()});
 </script>
 </body>
 </html>

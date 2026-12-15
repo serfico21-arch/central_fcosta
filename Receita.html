@@ -15,22 +15,10 @@ label{display:block;font-size:.85rem;color:#5d6b65;margin-top:10px}
 input,select,textarea{width:100%;font:inherit;padding:9px;border:1px solid #d7dfdb;border-radius:8px;background:#fff;color:#17211d}
 .aviso{background:#fff6d9;border:1px solid #e3c766;border-radius:10px;padding:10px;font-size:.9rem;margin:10px 0}
 #toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#17211d;color:#fff;padding:10px 16px;border-radius:8px;display:none}
-</style></head><body>
+</style><script src="servicos-cofre.js?v=1"></script>
+</head><body>
 <header><h1>Central Fcosta - Receita</h1><p>Ferramenta particular de atendimento. Não é site do governo.</p>
 <a href="Mei.html">MEI</a><a href="Receita.html">Receita / IR</a><a href="INSS.html">INSS</a></header>
-
-<div id="trava"><div class="card"><h2 id="tTit">Entrar</h2><p id="tTxt"></p>
-<form id="tForm"><label>Senha mestra<input type="password" id="s1" autocomplete="off" required></label>
-<label id="l2">Repita a senha<input type="password" id="s2" autocomplete="off"></label><button>Entrar</button></form>
-<div id="esqueci"><button type="button" class="alt" id="bEsq">Esqueci a senha</button>
-<div id="areaRec" hidden><label>Código de recuperação<input id="cod" autocomplete="off"></label><button type="button" id="bRec">Recuperar acesso</button></div></div>
-<label id="lImp">Restaurar cópia de segurança<input type="file" id="importar" accept=".json"></label></div></div>
-
-<div id="telaCod" hidden><div class="card"><h2>Código de recuperação</h2>
-<p>Envie para <b>serfico21@yahoo.com.br</b> e guarde também em papel. Um código novo substitui o anterior.</p>
-<p id="codigoNovo" style="font:700 1.1rem monospace"></p>
-<a class="btn" id="bMail">Abrir e-mail pronto</a><button class="alt" id="bCopCod">Copiar código</button>
-<p id="statusMail"></p><button id="bSegue">Já enviei ou anotei, continuar</button></div></div>
 
 <main hidden>
 <nav><button data-ir="pf">👤 IR Pessoa Física</button><button data-ir="pj">🏢 Pessoa Jurídica</button><button data-ir="darf">💳 DARF</button><button data-ir="down">⬇️ Downloads</button><button data-ir="serv">🏛️ e-CAC e serviços</button><button data-ir="arquivo">📁 Arquivo</button><button data-ir="seg" class="alt">🔒 Cópia e senha</button></nav>
@@ -91,11 +79,13 @@ input,select,textarea{width:100%;font:inherit;padding:9px;border:1px solid #d7df
 
 <section id="seg"><div class="card"><h2>Cópia de segurança e senha</h2>
 <p>Os dados ficam só neste navegador. A cópia sai criptografada. Baixe ao fim de cada dia.</p>
-<button id="exportar">Baixar cópia</button><button class="alt" id="trocar">Trocar senha / novo código</button><button class="alt" id="sair">Travar agora</button></div></section>
+<button id="exportar">Baixar cópia</button><button class="alt" id="trocar">Trocar senha</button><button class="alt" id="novoCod">Novo código de recuperação</button><button class="alt" id="sair">Travar agora</button>
+<label>Restaurar cópia de segurança<input type="file" id="importar" accept=".json"></label>
+<p><small>A senha é a mesma do MEI, da Receita e do INSS.</small></p></div></section>
 </main>
 <div id="toast"></div>
 <script>
-const BANCO='fcostaReceita',NOME='Central Fcosta - Receita';
+const NOME_CURTO='Receita';const BANCO='fcostaReceita',NOME='Central Fcosta - Receita';
 const $=id=>document.getElementById(id),enc=new TextEncoder(),dec=new TextDecoder();
 let base,meta,chave,crua,regs=[],editando=null,modo;
 function aviso(m){const t=$('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',3000)}
@@ -118,26 +108,9 @@ async function embrulhar(segredo){const sal=sorte(16),iv=sorte(12);return{sal,iv
 async function desembrulhar(segredo,e){return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:e.iv},await derivar(segredo,e.sal),e.c))}
 const limpo=c=>c.toUpperCase().replace(/[^A-Z0-9]/g,'');
 
-function tela(m){modo=m;document.querySelector('main').hidden=true;$('telaCod').hidden=true;$('trava').hidden=false;$('s1').value=$('s2').value=$('cod').value='';
- $('tTit').textContent=m==='entrar'?'Entrar':m==='criar'?'Criar senha mestra':'Nova senha mestra';
- $('tTxt').textContent=m==='entrar'?'Digite sua senha mestra.':'Mínimo de 10 caracteres. Em seguida você recebe um código de recuperação.';
- $('l2').hidden=m==='entrar';$('esqueci').hidden=m!=='entrar';$('areaRec').hidden=true;$('lImp').hidden=m==='trocar'}
 async function entrar(){chave=await aes(crua,['encrypt','decrypt']);regs=[];
  for(const r of await todos('reg'))regs.push(JSON.parse(dec.decode(await decifrar(r))));
- $('trava').hidden=$('telaCod').hidden=true;document.querySelector('main').hidden=false;$('s1').value=$('s2').value='';$('codigoNovo').textContent='';$('bMail').removeAttribute('href');limpar();listar()}
-$('tForm').onsubmit=async e=>{e.preventDefault();const s=$('s1').value;
- if(modo==='entrar'){try{crua=await desembrulhar(s,meta.senha)}catch(x){return aviso('Senha incorreta')}return entrar()}
- if(s.length<10)return aviso('Use pelo menos 10 caracteres');if(s!==$('s2').value)return aviso('As senhas não conferem');
- if(modo==='criar')crua=sorte(32);
- const abc='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',codigo=Array.from(sorte(20),n=>abc[n%32]).join('').match(/.{5}/g).join('-');
- meta={id:'meta',senha:await embrulhar(s),rec:await embrulhar(limpo(codigo))};await gravar(o=>o('meta').put(meta));
- $('trava').hidden=true;$('telaCod').hidden=false;$('s1').value=$('s2').value='';$('statusMail').textContent='';$('codigoNovo').textContent=codigo;
- $('bMail').href='mailto:serfico21@yahoo.com.br?subject='+encodeURIComponent(NOME+' - código de recuperação')+'&body='+encodeURIComponent('Código de recuperação ('+NOME+'): '+codigo+'\n\nNão compartilhe.')};
-$('bMail').onclick=()=>$('statusMail').textContent='E-mail preparado para o endereço padrão. Confirme o envio no seu programa de e-mail. Se nada abriu, copie o código e envie pelo Yahoo.';
-$('bCopCod').onclick=()=>copiar($('codigoNovo').textContent);
-$('bSegue').onclick=()=>entrar();
-$('bEsq').onclick=()=>$('areaRec').hidden=false;
-$('bRec').onclick=async()=>{try{crua=await desembrulhar(limpo($('cod').value),meta.rec)}catch(x){return aviso('Código incorreto')}tela('trocar')};
+ limpar();listar()}
 
 function ir(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id))}
 document.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>ir(b.dataset.ir));
@@ -168,14 +141,31 @@ function listar(){const q=$('busca').value.toLowerCase(),l=$('lista');l.replaceC
 $('busca').oninput=listar;
 
 const texto=o=>JSON.stringify(o,(k,v)=>v instanceof ArrayBuffer||v instanceof Uint8Array?{$b:b64(v)}:v);
-$('exportar').onclick=async()=>baixar(new Blob([texto({banco:BANCO,meta,reg:await todos('reg'),arq:await todos('arq')})]),BANCO+'-copia.json');
-$('importar').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(async t=>{const n=JSON.parse(t,(k,v)=>v&&v.$b!==undefined?bin(v.$b):v);
+$('exportar').onclick=async()=>baixar(new Blob([texto({banco:BANCO,meta,servicos:FCS.cabecalho(),reg:await todos('reg'),arq:await todos('arq')})]),BANCO+'-copia.json');
+async function restaurar(t){const n=JSON.parse(t,(k,v)=>v&&v.$b!==undefined?bin(v.$b):v);
  if(n.banco!==BANCO||!n.meta||!Array.isArray(n.reg)||!Array.isArray(n.arq))throw 0;
- if(meta&&!confirm('Substituir tudo o que está salvo por esta cópia?'))return;
- await gravar(o=>{['reg','arq'].forEach(s=>o(s).clear());o('meta').put(n.meta);n.reg.forEach(x=>o('reg').put(x));n.arq.forEach(x=>o('arq').put(x))});location.reload()}).catch(()=>aviso('Arquivo inválido para esta página'))};
-$('trocar').onclick=()=>tela('trocar');$('sair').onclick=()=>location.reload();
-let ocioso;const zerar=()=>{clearTimeout(ocioso);ocioso=setTimeout(()=>{if(crua)location.reload()},600000)};
-['click','keydown','touchstart'].forEach(v=>addEventListener(v,zerar));
+ if((regs.length||meta)&&!confirm('Substituir tudo o que está salvo por esta cópia?'))return;
+ let m=n.meta;
+ if(m.w){const h=FCS.cabecalho();
+  if(!h){if(!n.servicos)throw 0;FCS.adotarCabecalho(n.servicos)}
+  else if(!n.servicos||n.servicos.id!==h.id){if(!crua)return aviso('Entre primeiro e depois restaure.');
+   const p=await FCS.abrirOutraCopia(n.servicos,m.w);if(!p)return;m={id:'meta',w:await FCS.embrulhar(p)}}}
+ else if(crua){let p=null;
+  for(;;){const s=await FCS.pedirSenha('Senha antiga da cópia','Esta cópia é do tempo em que o '+NOME_CURTO+' tinha senha própria. Digite aquela senha (ou o código antigo).');if(s===null)return;
+   try{p=await desembrulhar(s,m.senha)}catch(x){try{p=await desembrulhar(FCS.limpo(s),m.rec)}catch(y){}}
+   if(p)break;alert('Senha incorreta.')}
+  m={id:'meta',w:await FCS.embrulhar(p)}}
+ await gravar(o=>{['reg','arq','meta'].forEach(x=>o(x).clear());o('meta').put(m);n.reg.forEach(x=>o('reg').put(x));n.arq.forEach(x=>o('arq').put(x))});location.reload()}
+$('importar').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(restaurar).catch(()=>aviso('Arquivo inválido para esta página'))};
+$('trocar').onclick=()=>FCS.trocarSenha();$('novoCod').onclick=()=>FCS.novoCodigo();$('sair').onclick=()=>FCS.travar();
 $('dCop').onclick=()=>copiar(`CPF/CNPJ: ${$('dDoc').value}\nCódigo da receita: ${$('dCod').value}\nPeríodo de apuração: ${dataBr($('dPer').value)}\nVencimento: ${dataBr($('dVen').value)}\nValor principal: ${brl(+$('dVal').value||0)}`);
-(async()=>{try{base=await abrirBanco();meta=await pedir(base.transaction('meta').objectStore('meta').get('meta'));tela(meta?'entrar':'criar')}catch(x){$('tTxt').textContent='Este navegador bloqueou o armazenamento. Use Chrome, Edge ou Firefox fora da janela anônima.'}})();
+(async()=>{try{base=await abrirBanco();meta=await pedir(base.transaction('meta').objectStore('meta').get('meta'))}catch(x){}
+ FCS.iniciar({nome:NOME_CURTO,
+  antigo:async()=>!!(meta&&meta.senha&&!meta.w),
+  migrar:async(s,tipo)=>tipo==='senha'?desembrulhar(s,meta.senha):desembrulhar(FCS.limpo(s),meta.rec),
+  lerEmbrulho:async()=>meta&&meta.w||null,
+  gravarEmbrulho:async(w,P)=>{crua=P;meta={id:'meta',w};await gravar(o=>o('meta').put(meta))},
+  aoAbrir:async P=>{crua=P;await entrar()},
+  zerar:async()=>{await gravar(o=>['reg','arq','meta'].forEach(x=>o(x).clear()));meta=null},
+  restaurar:t=>restaurar(t).catch(()=>aviso('Arquivo inválido para esta página'))})})();
 </script></body></html>
