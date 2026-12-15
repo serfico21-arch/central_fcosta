@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><script src="nuvem-sync.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Levar a chave para o site — FCosta</title>
+<style>
+body{margin:0;font:17px/1.45 system-ui,sans-serif;background:#f4f7fb;color:#1b2635;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;text-align:center}
+.c{background:#fff;border-radius:16px;padding:22px;max-width:380px;box-shadow:0 2px 12px #0002}
+h1{font-size:20px;color:#1E3A5F;margin:0 0 8px}.ok{color:#16a34a}.er{color:#dc2626}
+a{color:#1E3A5F;font-weight:600}
+</style></head><body>
+<div class="c"><h1>🔑 Cofre de Chaves</h1><p id="m">Esperando o site pedir a chave…</p></div>
+<script>
+/* v147 (15/12/2026): o site fcostacorretor.com (PTAM PRO e Studio I.A.) abre esta janelinha para
+   pegar a chave do Google guardada no Cofre (chaves-google.html). A chave só é entregue ao próprio
+   site do Sérgio (lista abaixo) e nunca vai para o GitHub. */
+(function () {
+  var SITES = ['https://fcostacorretor.com', 'https://www.fcostacorretor.com'];
+  var m = document.getElementById('m');
+  function cofre() { try { return JSON.parse(localStorage.getItem('fcosta_chaves_google')) || {}; } catch (e) { return {}; } }
+  function tem(d) { for (var n in d) if (d[n] && d[n].k) return true; return false; }
+  var feito = false;
+  window.addEventListener('message', function (e) {
+    if (feito || !e.data || e.data.t !== 'fc-pedir-chaves') return;
+    if (SITES.indexOf(e.origin) < 0) { m.className = 'er'; m.textContent = 'Pedido de um endereço desconhecido. Nada foi enviado.'; return; }
+    feito = true;
+    var tentativas = 0;
+    (function enviar() {
+      var d = cofre();
+      if (!tem(d) && tentativas++ < 8) { m.textContent = 'Procurando a chave na nuvem…'; return setTimeout(enviar, 600); }
+      if (!tem(d)) {
+        e.source.postMessage({ t: 'fc-chaves', vazio: true }, e.origin);
+        m.className = 'er'; m.innerHTML = 'O Cofre está vazio neste aparelho. Abra a <a href="chaves-google.html">Central › Chaves Google</a>, cole a chave e tente de novo.';
+        return;
+      }
+      e.source.postMessage({ t: 'fc-chaves', d: d }, e.origin);
+      m.className = 'ok'; m.textContent = '✔ Chave entregue ao site. Pode fechar esta janela.';
+      setTimeout(function () { try { window.close(); } catch (x) {} }, 1500);
+    })();
+  });
+  setTimeout(function () { if (!feito && !window.opener) m.innerHTML = 'Esta janela abre sozinha pelo site, no botão “Trazer a chave da Central”.'; }, 2500);
+})();
+</script></body></html>
