@@ -379,6 +379,13 @@ header{box-shadow:0 2px 14px -8px rgba(23,51,43,.25)}
         <div id="prec-g-fontes" style="font-size:13px;margin-top:8px;overflow-wrap:anywhere"></div>
       </div>
 
+      <div class="comp-box" style="border:2px solid #1a73e8">
+        <div class="comp-box-titulo"><i class="ti ti-chart-bar"></i>Preço do m² na região</div>
+        <p style="margin:0 0 10px;font-size:14px">O Google pesquisa o preço médio do m² no bairro do endereço acima (índices e portais), mostrando a fonte e a data de cada valor. Só entra na média o que a busca confirmou.</p>
+        <button type="button" class="btn" id="prec-m2-btn" style="background:#1a73e8" onclick="pesquisarM2Regiao(this)"><i class="ti ti-search"></i>Pesquisar o m² da região</button>
+        <div id="prec-m2-res" style="font-size:14px;margin-top:10px;overflow-wrap:anywhere"></div>
+      </div>
+
       <div class="comp-box">
         <div class="comp-box-titulo"><i class="ti ti-building"></i>Comparável 1</div>
         <div class="campo"><label>Endereço / rua</label><input type="text" id="prec-endereco1" placeholder="ex: Rua X, nº 45 - mesmo bairro" /></div>
@@ -671,6 +678,51 @@ function buscarComparaveisGoogle(btn) {
       box.innerHTML = '<b>Fontes (abra e confira):</b><br>' + l.map(function (a, i) { const u = String(a.url || ''); return (i + 1) + ') ' + (/^https?:\/\//.test(u) ? '<a href="' + u.replace(/"/g, '%22') + '" target="_blank" rel="noopener">' + u.replace(/&/g, '&amp;').replace(/</g, '&lt;').slice(0, 90) + '</a>' : 'sem link'); }).join('<br>');
     })
     .catch(function (e) { alert(e.message); })
+    .then(function () { btn.disabled = false; btn.innerHTML = txt; });
+}
+
+/* (15/12/2026) Preço do m² na região pela Busca do Google (chave do Cofre). Nunca inventa:
+   cada valor vem com fonte, link e data; só entra na média o que a busca abriu de verdade. */
+function pesquisarM2Regiao(btn) {
+  if (!window.FCG) { alert('Atualize a página e tente de novo.'); return; }
+  const end = document.getElementById('prec-endereco-alvo').value.trim();
+  if (!end) { alert('Escreva primeiro o endereço do imóvel avaliado.'); return; }
+  const tipo = document.getElementById('prec-g-tipo').value, area = parseFloat(document.getElementById('prec-area-alvo').value);
+  const box = document.getElementById('prec-m2-res'), txt = btn.innerHTML;
+  const E = x => String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const brl = n => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const dom = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+  btn.disabled = true; btn.innerHTML = '⏳ Pesquisando no Google (pode levar 1 minuto)…'; box.textContent = '';
+  FCG.gemini('Pesquise na Busca do Google o PREÇO MÉDIO DO METRO QUADRADO para venda de ' + tipo + ' no bairro e na cidade deste endereço: ' + end + '. ' +
+    'Procure em índices e portais (FipeZap, Zap Imóveis, VivaReal, Imovelweb, QuintoAndar, Loft, Agente Imóvel, Chaves na Mão). ' +
+    'Se não houver dado do bairro, use bairros vizinhos ou a cidade e diga isso no campo "abrangencia". ' +
+    'NÃO invente nem calcule valores: só números escritos na página que você abriu, com o mês/ano que a página informa. ' +
+    'Responda SÓ com JSON: {"bairro":"bairro e cidade","referencias":[{"fonte":"nome do site","url":"link da página","data":"mês/ano do dado","abrangencia":"bairro, região ou cidade","tipo":"casa, apartamento ou geral","valor_m2":número em reais}]} com até 5 referências.',
+    { busca: true, json: true, fontes: true })
+    .then(function (x) {
+      const r = x.resposta || {}, abertos = x.fontes.map(f => (f.title || '').replace(/^www\./, '').toLowerCase());
+      const l = (Array.isArray(r.referencias) ? r.referencias : []).filter(a => +a.valor_m2 > 100 && +a.valor_m2 < 100000).map(function (a) {
+        const d = dom(a.url).toLowerCase(), fonte = String(a.fonte || '').toLowerCase();
+        a.ok = !!d && abertos.some(t => t && (d.indexOf(t) >= 0 || t.indexOf(d) >= 0)) || abertos.some(t => t && fonte && (t.indexOf(fonte.split(' ')[0]) >= 0));
+        if (!a.data) a.ok = false;
+        return a;
+      });
+      if (!l.length) { box.innerHTML = '<b style="color:#b45309">Não achei dado confiável do m² para esta região.</b> Tente só com o bairro e a cidade, ou use os comparáveis abaixo.'; return; }
+      const bons = l.filter(a => a.ok).map(a => +a.valor_m2).sort((p, q) => p - q);
+      let h = '<b>' + E(r.bairro || end) + '</b> — pesquisado em ' + new Date().toLocaleDateString('pt-BR') + '<br>';
+      h += l.map(function (a) {
+        const u = String(a.url || ''), link = /^https?:\/\//.test(u) ? '<a href="' + E(u) + '" target="_blank" rel="noopener">' + E(a.fonte || dom(u)) + '</a>' : E(a.fonte || 'sem link');
+        return '<div style="margin:6px 0;' + (a.ok ? '' : 'opacity:.6') + '">' + (a.ok ? '✔ ' : '⚠ ') + '<b>' + brl(+a.valor_m2) + '/m²</b> · ' + link +
+          ' · ' + E(a.data || 'sem data') + ' · ' + E(a.abrangencia || '') + (a.tipo ? ' (' + E(a.tipo) + ')' : '') + (a.ok ? '' : ' — <i>não confirmado, fora da média</i>') + '</div>';
+      }).join('');
+      if (bons.length) {
+        const meio = Math.floor(bons.length / 2), med = bons.length % 2 ? bons[meio] : (bons[meio - 1] + bons[meio]) / 2;
+        h += '<div style="margin-top:8px;padding:10px;border-radius:10px;background:#eef5ff"><b>Mediana das fontes confirmadas: ' + brl(med) + '/m²</b> (' + bons.length + ' fonte' + (bons.length > 1 ? 's' : '') + ', de ' + brl(bons[0]) + ' a ' + brl(bons[bons.length - 1]) + ')' +
+          (area > 0 ? '<br>Para ' + area + ' m²: cerca de <b>' + brl(med * area) + '</b>' : '') + '<br><small>Média de mercado (anúncios e índices), não é avaliação. Abra as fontes e confira.</small></div>';
+      } else h += '<div style="margin-top:8px;color:#b45309"><b>Nenhum valor foi confirmado pela busca.</b> Abra os links e confira antes de usar.</div>';
+      box.innerHTML = h;
+    })
+    .catch(function (e) { box.textContent = e.message; })
     .then(function () { btn.disabled = false; btn.innerHTML = txt; });
 }
 

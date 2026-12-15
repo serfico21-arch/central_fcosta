@@ -38,8 +38,14 @@
       }
       var t = ((((j.candidates || [])[0] || {}).content || {}).parts || []).filter(function (p) { return !p.thought; }).map(function (p) { return p.text || ''; }).join('').trim();
       if (!t) throw new Error('O Google não devolveu resposta. Tente de novo.');
-      if (o.json) { try { return JSON.parse(o.busca ? t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1) : t.replace(/^```(json)?|```$/g, '')); } catch (e) { throw new Error('Resposta do Google veio diferente. Tente de novo.'); } }
-      return t;
+      var res = t;
+      if (o.json) { try { res = JSON.parse(o.busca ? t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1) : t.replace(/^```(json)?|```$/g, '')); } catch (e) { throw new Error('Resposta do Google veio diferente. Tente de novo.'); } }
+      /* v148: com {fontes:true} devolve também os sites que a Busca do Google abriu de verdade */
+      if (o.fontes) {
+        var gm = (((j.candidates || [])[0] || {}).groundingMetadata) || {};
+        return { resposta: res, fontes: (gm.groundingChunks || []).map(function (c) { return c.web || {}; }).filter(function (w) { return w.uri; }) };
+      }
+      return res;
     });
   }
   function enderecos(txt) {
