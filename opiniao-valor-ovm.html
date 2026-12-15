@@ -164,6 +164,7 @@ body{font-family:"DM Sans",sans-serif;background:var(--off);color:var(--text);fo
 </style>
 <script src="juntar.js?v=146" defer></script>
 <script src="ajuda.js?v=146" defer></script>
+<script src="chave-google-barra.js?v=151" defer></script>
 </head>
 <body>
 
@@ -255,6 +256,20 @@ body{font-family:"DM Sans",sans-serif;background:var(--off);color:var(--text);fo
   <div class="card noprint">
     <div class="shd"><div><div class="stit">Valor do m² da região</div><div class="ssub" id="hintM2">Informe o valor de referência praticado na região</div></div><span class="badge">M² REGIÃO</span></div>
     <div style="margin-bottom:16px;display:flex;gap:8px;flex-wrap:wrap"><a class="rbtn" href="https://proprietario.quintoandar.com.br/novo-imovel/calculadora-de-venda" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none">🏠 Calcular valor do imóvel no QuintoAndar ↗</a><button class="rbtn alt" type="button" onclick="toggleComp()">📊 Calcular por comparáveis</button></div>
+    <div id="chave-barra"></div>
+    <div class="aibox" id="aiBox">
+      <div class="aih">🔎 Pesquisar o m² da região no Google (com I.A.)</div>
+      <div class="ssub" style="margin-bottom:9px">Digite o CEP ou o endereço e toque em Pesquisar. A I.A. procura anúncios parecidos na região. Confira sempre os links antes de usar.</div>
+      <input type="password" id="aiKey" autocomplete="off" style="display:none">
+      <input type="checkbox" id="aiKeep" checked style="display:none">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <input type="text" id="cepBusca" placeholder="CEP (00000-000) ou endereço" onblur="resolverCep()" style="flex:1;min-width:200px;padding:9px 10px;border:1px solid var(--border);border-radius:7px">
+        <button class="rbtn" type="button" id="aiBtn" onclick="pesquisarM2()">🔎 Pesquisar</button>
+      </div>
+      <div class="hint" id="cepHint"></div>
+      <div class="aist" id="aiStatus"></div>
+      <div id="aiRes"></div>
+    </div>
     <div class="aibox cmp" id="compBox" style="display:none">
       <div class="aih">📊 Calcular o m² por imóveis comparáveis</div>
       <div class="ssub" style="margin-bottom:9px">Informe de 3 a 8 imóveis semelhantes na região (preço e área). A mediana do R$/m² vira o valor do m² do cálculo. Conforme você preenche, todos os imóveis entram automaticamente no documento final, na seção "Imóveis referenciais / comparáveis considerados" — os que ficarem muito fora da mediana (com 4+ amostras) aparecem marcados como não usados no cálculo, mas continuam listados. Clique em "Usar" para também aplicar a mediana ao valor do m².</div>
@@ -654,7 +669,7 @@ function mediana(a){const s=[...a].sort((x,y)=>x-y),m=Math.floor(s.length/2);ret
 async function pesquisarM2(){
   const btn=$('aiBtn'),st=$('aiStatus'),key=$('aiKey').value.trim();
   st.className='aist';
-  if(!key){st.className='aist err';st.textContent='Cole a chave do Google AI Studio no campo acima.';$('aiKey').focus();return;}
+  if(!key){st.className='aist err';st.textContent='Falta a chave do Google. Cole a chave no quadro 🔑 Chave do Google, logo acima, e toque em Salvar.';$('aiKey').focus();return;}
   if(!/^[A-Za-z0-9._\-]{20,}$/.test(key)){st.className='aist err';st.textContent='Isso não parece uma chave do Google AI Studio (deve começar com AQ. ou AIza).';return;}
   const campo=v('cepBusca');
   if(ehCep(campo)&&(!CEP_LAST||CEP_LAST.cep!==fmtCep(campo)))await resolverCep();
