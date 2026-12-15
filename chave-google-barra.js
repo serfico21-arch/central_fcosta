@@ -7,7 +7,21 @@
 (function () {
   var K = 'fcosta_chaves_google';
   function dados() { try { return JSON.parse(localStorage.getItem(K)) || {}; } catch (e) { return {}; } }
-  function atual() { return (window.FCK && window.FCK.chave('gemini')) || ''; }
+  /* v152: AUTOMÁTICO — se o Cofre está vazio, procura a chave que outra ferramenta já guardou
+     neste aparelho e põe no Cofre sozinha (não apaga nada). */
+  function achar() {
+    var nomes = ['ak', 'esb_chave', 'esboco_api_key', 'fc-gemini-key', 'vistoria-app-apikey', 'tv2ai_key', 'rv_key', 'pp:gkey', 'ta1_gkey', 'vg1_gkey'], i, n, v;
+    for (i = 0; i < localStorage.length; i++) { n = localStorage.key(i); if (/^_fc_chave_antiga_/.test(n)) nomes.push(n); }
+    for (i = 0; i < nomes.length; i++) { v = (localStorage.getItem(nomes[i]) || '').trim(); if (/^AIza[0-9A-Za-z_\-]{30,}$/.test(v)) return v; }
+    return '';
+  }
+  function atual() {
+    var k = (window.FCK && window.FCK.chave('gemini')) || '';
+    if (k) return k;
+    k = achar();
+    if (k) { var D = dados(); if (!D.gemini || !D.gemini.k) { D.gemini = { k: k, ok: false, msg: 'achada sozinha' }; try { localStorage.setItem(K, JSON.stringify(D)); } catch (e) {} } }
+    return k;
+  }
   function fim(k) { return k ? k.slice(0, 4) + '…' + k.slice(-4) : ''; }
   function testar(k) {
     return fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(k))
@@ -23,7 +37,7 @@
     box.style.cssText = 'border:2px solid ' + (k ? '#27ae60' : '#e67e22') + ';background:' + (k ? '#eafaf1' : '#fff4e6') + ';border-radius:10px;padding:12px 14px;margin:0 0 14px;font-size:15px;line-height:1.45;color:#1a2b3c';
     box.innerHTML =
       '<div style="font-weight:700;font-size:16px">🔑 Chave do Google</div>' +
-      (k ? '<div>✅ Chave achada no Cofre (<code>' + fim(k) + '</code>). Já está ligada. Não precisa fazer nada.</div>'
+      (k ? '<div>✅ Chave do Google ligada sozinha (<code>' + fim(k) + '</code>). Não precisa fazer nada.</div>'
          : '<div>⚠️ Ainda não tem chave. Cole a chave abaixo e toque em <b>Salvar</b>. Ela fica guardada no Cofre e vale para todas as ferramentas.</div>') +
       '<div id="cgb-linha" style="display:' + (k ? 'none' : 'flex') + ';gap:8px;flex-wrap:wrap;margin-top:8px">' +
       '<input id="cgb-in" type="password" autocomplete="off" placeholder="Cole aqui a chave (começa com AIza)" style="flex:1;min-width:200px;padding:10px;border:1px solid #aab;border-radius:7px;font-size:15px">' +
