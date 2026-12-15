@@ -651,13 +651,16 @@ function $(i){return document.getElementById(i);}
 function toast(m){var e=$('msg');e.textContent=m;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('on');},2200);}
 function loadLocal(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')||[];}catch(e){return [];}}
 function saveLocal(a){try{localStorage.setItem(KEY,JSON.stringify(a));}catch(e){toast('Não foi possível salvar neste aparelho.');}}
+/* (15/12/2026, v141) os vídeos v-*.mp4 saíram da Central e ficam na Cloudinary.
+   O nome continua o mesmo (links e favoritos antigos seguem valendo); só o endereço muda. */
+function nuvemVideo(u){var m=/^(?:\.\/)?(v-[a-z0-9]+\.mp4)$/i.exec(u);return m?'https://res.cloudinary.com/dm0egn0ks/video/upload/tv-fcosta/'+m[1]:u;}
 function hash36(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h).toString(36);}
 function parse(u){
   var m;u=(u||'').trim();
   if(m=u.match(/^local:(\w+)$/))return{k:'local',id:'l'+m[1],lid:m[1],open:'',emb:''};
   if(m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/))return{k:'yt',vert:/shorts\//.test(u),id:m[1],open:'https://www.youtube.com/watch?v='+m[1],emb:'https://www.youtube-nocookie.com/embed/'+m[1]};
   if(m=u.match(/vimeo\.com\/(?:video\/)?(\d+)/))return{k:'vm',id:m[1],open:'https://vimeo.com/'+m[1],emb:'https://player.vimeo.com/video/'+m[1]};
-  if(/\.(mp4|webm|ogg)(\?|$)/i.test(u))return{k:'file',id:hash36(u),open:u,emb:u};
+  if(/\.(mp4|webm|ogg)(\?|$)/i.test(u)){var nv=nuvemVideo(u);return{k:'file',id:hash36(u),open:nv,emb:nv};}
   if(/^https?:\/\//i.test(u))return{k:'web',id:hash36(u),open:u,emb:''};
   return null;
 }
@@ -1233,6 +1236,14 @@ function ghSend(tok,files,prog,cb){
     enviar(0);
   })();
 }
+function nuvemEnviar(blob,nome,cb){
+  try{
+    if(!/^v-[a-z0-9]+\.mp4$/i.test(nome))return cb(false);
+    toastP('Enviando o vídeo para a nuvem (Cloudinary)…');
+    var fd=new FormData();fd.append('upload_preset','fcosta_imoveis');fd.append('public_id','tv-fcosta/'+nome.replace(/\.mp4$/i,''));fd.append('file',blob,nome);
+    fetch('https://api.cloudinary.com/v1_1/dm0egn0ks/video/upload',{method:'POST',body:fd}).then(function(r){return r.json().then(function(j){cb(!!(r.ok&&j&&j.secure_url));});}).catch(function(){cb(false);});
+  }catch(e){cb(false);}
+}
 function waitLive(url,needle,cb){
   var t0=Date.now();
   (function tick(){
@@ -1278,7 +1289,8 @@ function pubFile(){
     if(p.k==='local'){return idbGet(p.lid,function(vb){
       if(!vb){o.skip=1;return nextImg(i+1,done);}
       var fn='v-'+hash36(p.lid)+'.'+(/webm/.test(vb.type)?'webm':'mp4');o.oid='l'+p.lid;conv[o.oid]=1;o.u=fn;if(vb.size>25e6)big.push(Math.round(vb.size/1e6));
-      push(fn,vb,function(){nextImg(i,done);});});}
+      // (v141) vídeo novo vai para a Cloudinary (a Central fica leve). Se falhar, vai para o GitHub como antes.
+      nuvemEnviar(vb,fn,function(ok){if(ok)return nextImg(i,done);push(fn,vb,function(){nextImg(i,done);});});});}
     var key=o.oid||p.id,sn='v-'+sid(p);
     function og(src){bakeOG(src,o,function(b){if(!b)return nextImg(i+1,done);push(sn+'-og.jpg',b,function(){o.og=sn+'-og.jpg?v='+lh();nextImg(i+1,done);});});}
     idbGet('img:'+key,function(bl){
