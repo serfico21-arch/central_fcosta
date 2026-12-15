@@ -419,6 +419,12 @@ header{box-shadow:0 2px 14px -8px rgba(23,51,43,.25)}
       <div class="resultado" id="resultado-descricao" style="display:none; white-space:pre-line;"></div>
       <div class="acoes" id="acoes-descricao" style="display:none;">
         <button class="btn secundario" onclick="copiar(document.getElementById('resultado-descricao').textContent, this)"><i class="ti ti-copy"></i>Copiar</button>
+        <button class="btn secundario" onclick="traduzirDescricao('en', this)"><i class="ti ti-language"></i>Em inglês</button>
+        <button class="btn secundario" onclick="traduzirDescricao('es', this)"><i class="ti ti-language"></i>Em espanhol</button>
+      </div>
+      <div class="resultado" id="traducao-descricao" style="display:none; white-space:pre-line;"></div>
+      <div class="acoes" id="acoes-traducao" style="display:none;">
+        <button class="btn secundario" onclick="copiar(document.getElementById('traducao-descricao').textContent, this)"><i class="ti ti-copy"></i>Copiar tradução</button>
       </div>
     </div>
 
@@ -580,5 +586,19 @@ function gerarComGoogle(btn) {
 <!-- /fc-voltar-painel -->
 <script src="fcosta-google.js" defer></script><script src="fcosta-ficha.js" defer></script>
 <script src="juntar.js" defer></script>
+<script>
+/* v147: tradução do anúncio para investidores (chave do Cofre) */
+function traduzirDescricao(idioma, btn) {
+  var t = (document.getElementById('resultado-descricao').textContent || '').trim();
+  var box = document.getElementById('traducao-descricao'), ac = document.getElementById('acoes-traducao');
+  if (!t) return;
+  if (!window.FCG) { box.style.display = 'block'; box.textContent = 'Aguarde a página carregar e tente de novo.'; return; }
+  var rot = btn.innerHTML; btn.disabled = true; btn.textContent = 'Traduzindo…';
+  box.style.display = 'block'; box.textContent = 'Traduzindo com o Google…'; ac.style.display = 'none';
+  FCG.traduzir(t, idioma).then(function (r) { box.textContent = r; ac.style.display = ''; })
+    .catch(function (e) { box.textContent = (e && e.message) || 'Não deu para traduzir agora.'; })
+    .then(function () { btn.disabled = false; btn.innerHTML = rot; });
+}
+</script>
 </body>
 </html>

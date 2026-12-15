@@ -28,7 +28,7 @@ input{flex:1;min-width:200px;padding:11px;border:2px solid #cbd5e1;border-radius
 <div class="c" id="c_todas" style="border-color:#16a34a"><h2>🔑 Uma chave para tudo</h2><small>Cole aqui a chave do Google Cloud. Ela é testada em todos os serviços abaixo e já fica salva em cada um.</small>
 <div class="r"><input id="i_todas" placeholder="Cole a chave AIza... aqui" autocomplete="off"><button class="v" id="b_todas">Validar em todos</button></div><div class="m" id="m_todas"></div></div>
 <div id="L"></div>
-<p class="s">As chaves ficam salvas neste aparelho (nome: fcosta_chaves_google) e as outras ferramentas da Central leem daqui. Se você entrou na nuvem ☁️ da Central, elas vão <b>trancadas</b> para o seu celular também. Nunca ficam no GitHub.</p>
+<p class="s">As chaves ficam salvas neste aparelho (nome: fcosta_chaves_google) e as outras ferramentas da Central leem daqui. Se você entrou na nuvem ☁️ da Central, elas vão <b>trancadas</b> para o seu celular também. Nunca ficam no GitHub.<br><b>No site</b> (PTAM PRO e Studio I.A.): toque em <i>Trazer a chave da Central</i> lá; uma janelinha leva a chave daqui para o site.</p>
 <script>
 var K='fcosta_chaves_google',CR='https://console.cloud.google.com/apis/credentials',LIB='https://console.cloud.google.com/apis/library/';
 var S=[
@@ -36,7 +36,7 @@ var S=[
 {id:'maps',n:'Mapas — Maps + Geocoding + Places + Street View',u:'Raio-X do Endereço, Tour Aéreo (satélite e fachada), mapa nas páginas. Ative as 4 APIs com a mesma chave.',ap:[LIB+'maps-backend.googleapis.com',LIB+'geocoding-backend.googleapis.com',LIB+'places.googleapis.com',LIB+'street-view-image-backend.googleapis.com'],al:['1. Ativar Maps JavaScript','2. Ativar Geocoding','3. Ativar Places (New)','4. Ativar Street View Static']},
 {id:'tts',n:'Texto em Voz (Cloud Text-to-Speech)',u:'Narração dos vídeos de tour e Texto em Voz.',ap:[LIB+'texttospeech.googleapis.com'],al:['Ativar Text-to-Speech']},
 {id:'vision',n:'Vision — ler fotos e documentos',u:'Ler matrícula/IPTU fotografados e reconhecer ambientes nas fotos.',ap:[LIB+'vision.googleapis.com'],al:['Ativar Vision']},
-{id:'translate',n:'Tradução',u:'Anúncio em inglês/espanhol para investidores.',ap:[LIB+'translate.googleapis.com'],al:['Ativar Tradução']},
+{id:'translate',n:'Tradução',u:'Anúncio em inglês/espanhol para investidores (Descrição de Imóvel › Em inglês / Em espanhol). Sem ela, a tradução sai pelo Gemini.',ap:[LIB+'translate.googleapis.com'],al:['Ativar Tradução']},
 {id:'youtube',n:'YouTube Data',u:'Trazer seus vídeos do canal para o TV FCosta e o site.',ap:[LIB+'youtube.googleapis.com'],al:['Ativar YouTube Data']}];
 var D={};try{D=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
 function sv(){try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}}

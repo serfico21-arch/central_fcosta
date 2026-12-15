@@ -4,7 +4,8 @@
      FCG.chave('gemini'|'maps'|'tts')       → a chave salva (ou '')
      FCG.gemini(texto, {foto:dataURL, json:true, busca:true}) → Promise com a resposta do Gemini (texto ou objeto)
      FCG.enderecos(texto)                    → Promise com sugestões de endereço do Google (Places New)
-     FCG.autoEndereco(input)                 → liga a lista de sugestões de endereço num campo */
+     FCG.autoEndereco(input)                 → liga a lista de sugestões de endereço num campo
+     FCG.traduzir(texto, 'en'|'es')          → Promise com o texto traduzido (Translation ou Gemini) */
 (function () {
   if (window.FCG) return;
   function dados() { try { return JSON.parse(localStorage.getItem('fcosta_chaves_google')) || {}; } catch (e) { return {}; } }
@@ -84,5 +85,31 @@
     });
     el.addEventListener('blur', function () { setTimeout(fechar, 200); });
   }
-  window.FCG = { chave: chave, gemini: gemini, enderecos: enderecos, autoEndereco: autoEndereco };
+  /* v147 (15/12/2026): tradução do anúncio. Usa a Cloud Translation do Cofre; se ela não estiver
+     ativada na chave, traduz pelo Gemini (mesma chave). */
+  function traduzir(texto, idioma) {
+    var nome = { en: 'inglês', es: 'espanhol' }[idioma] || idioma;
+    function peloGemini() {
+      return gemini('Traduza para o ' + nome + ' este anúncio de imóvel, com tom profissional e as mesmas quebras de linha. ' +
+        'Não traduza nomes próprios, endereços, CRECI, CNAI nem telefones. Responda só com a tradução.\n\n' + texto);
+    }
+    var k = chave('translate');
+    if (!k) return peloGemini();
+    return fetch('https://translation.googleapis.com/language/translate/v2?key=' + encodeURIComponent(k), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ q: texto, source: 'pt', target: idioma, format: 'text' })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      var t = j && j.data && j.data.translations && j.data.translations[0] && j.data.translations[0].translatedText;
+      if (!t) throw new Error('sem tradução');
+      return t;
+    }).catch(peloGemini);
+  }
+  /* v147: sugestões de endereço do Google aparecem sozinhas nos campos de endereço das ferramentas
+     (Vistoria, Precificação, Opinião de Valor). Só liga quando o Cofre tem a chave de Mapas. */
+  var CAMPOS_END = /^(f-endereco|prec-endereco-alvo|prec-endereco\d|endereco)$/;
+  document.addEventListener('focusin', function (e) {
+    var el = e.target;
+    if (el && el.tagName === 'INPUT' && CAMPOS_END.test(el.id || '')) autoEndereco(el);
+  });
+  window.FCG = { chave: chave, gemini: gemini, enderecos: enderecos, autoEndereco: autoEndereco, traduzir: traduzir };
 })();
