@@ -207,9 +207,9 @@
   function telaNovaSenha(M, tit) {
     tela({
       tit: tit, rot: 'Senha nova', botao: 'Salvar senha', lembrar: true, ver: true,
-      txt: 'Pelo menos 8 letras ou números. Vale para ' + PAGINAS + '.',
+      txt: 'Pode ser só números, com pelo menos 4 (fácil de lembrar). Vale para ' + PAGINAS + '.',
       enviar: async function (s) {
-        if (s.length < 8) return 'Use pelo menos 8 letras ou números.';
+        if (s.length < 4) return 'Use pelo menos 4 números ou letras.';
         var h = cab(); h.s = await trancarCom(s, M); localStorage.setItem(LS_CAB, JSON.stringify(h));
         return abrirPagina();
       }
@@ -221,14 +221,14 @@
       tit: temAntigo ? 'Uma senha só para tudo' : 'Crie sua senha',
       txt: temAntigo
         ? 'Agora ' + PAGINAS + ' usam <b>uma senha só</b>. Digite a senha que você já usava aqui no ' + esc(cfg.nome) + '. Ela passa a valer para os três.'
-        : 'Uma senha só para ' + PAGINAS + '. Pelo menos 8 letras ou números.',
+        : 'Uma senha só para ' + PAGINAS + '. Pode ser só números, com pelo menos 4 (fácil de lembrar).',
       rot: temAntigo ? 'Senha que você usava no ' + cfg.nome : 'Senha nova', botao: 'Continuar', lembrar: true, ver: !temAntigo,
       mais: temAntigo ? [['Esqueci a senha antiga', function () { telaCodigoAntigo(true); }]] : fresco(),
       enviar: async function (s) {
         if (temAntigo) {
           try { P = await cfg.migrar(s, 'senha'); } catch (e) { return 'Senha incorreta.'; }
-          if (s.length < 8) { var p0 = P; return telaNovaCriar(p0, 'Sua senha antiga é curta. Crie uma nova com pelo menos 8 letras ou números.'); }
-        } else if (s.length < 8) return 'Use pelo menos 8 letras ou números.';
+          if (s.length < 4) { var p0 = P; return telaNovaCriar(p0, 'Sua senha antiga é curta. Crie uma nova com pelo menos 4 números ou letras.'); }
+        } else if (s.length < 4) return 'Use pelo menos 4 números ou letras.';
         else P = sorte(32);
         var codigo = await criarCabecalho(s);
         await gravarP();
@@ -240,7 +240,7 @@
     tela({
       tit: 'Crie a senha única', txt: txt, rot: 'Senha nova', botao: 'Continuar', lembrar: true, ver: true,
       enviar: async function (s) {
-        if (s.length < 8) return 'Use pelo menos 8 letras ou números.';
+        if (s.length < 4) return 'Use pelo menos 4 números ou letras.';
         P = p; var codigo = await criarCabecalho(s);
         await gravarP();
         telaCodigo(codigo, entrar);
@@ -341,9 +341,9 @@
       var s = await pedirSenha('Trocar senha', 'Primeiro, digite a senha de agora.');
       if (s === null) return;
       var M; try { M = await abrirCom(s, cab().s); } catch (e) { return alert('Senha incorreta.'); }
-      var n = await pedirSenha('Senha nova', 'Digite a senha nova (pelo menos 8 letras ou números). Vale para ' + PAGINAS + '. O código de recuperação continua o mesmo.');
+      var n = await pedirSenha('Senha nova', 'Digite a senha nova (pelo menos 4 números ou letras). Vale para ' + PAGINAS + '. O código de recuperação continua o mesmo.');
       if (n === null) return;
-      if (n.length < 8) return alert('Use pelo menos 8 letras ou números.');
+      if (n.length < 4) return alert('Use pelo menos 4 números ou letras.');
       var h = cab(); h.s = await trancarCom(n, M); localStorage.setItem(LS_CAB, JSON.stringify(h));
       alert('Senha trocada para ' + PAGINAS + '.');
     },
