@@ -355,6 +355,7 @@
       var main = document.querySelector('main'); telaCodigo(codigo, function () { document.getElementById('fcs').hidden = true; main.hidden = false; });
     },
     /* usados pelas páginas na migração */
+    desembrulhar: function (w) { var h = cab(); if (!kM || !h || !w || w.id !== h.id) return Promise.reject(new Error('outra senha')); return desembrulhar(w); },
     abrirCom: abrirCom, limpo: limpo, b64: b64, bin: bin, sorte: sorte
   };
 })();

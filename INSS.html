@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="nuvem-sync.js"></script>
 <title>Central Fcosta - INSS</title>
 <style>
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -15,7 +16,7 @@ label{display:block;font-size:.85rem;color:#5d6b65;margin-top:10px}
 input,select,textarea{width:100%;font:inherit;padding:9px;border:1px solid #d7dfdb;border-radius:8px;background:#fff;color:#17211d}
 .aviso{background:#fff6d9;border:1px solid #e3c766;border-radius:10px;padding:10px;font-size:.9rem;margin:10px 0}
 #toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#17211d;color:#fff;padding:10px 16px;border-radius:8px;display:none}
-</style><script src="servicos-cofre.js?v=1"></script>
+</style><script src="servicos-cofre.js?v=2"></script>
 </head><body>
 <header><h1>Central Fcosta - INSS</h1><p>Ferramenta particular de atendimento. Não é site do governo.</p>
 <a href="Mei.html">MEI</a><a href="Receita.html">Receita / IR</a><a href="INSS.html">INSS</a></header>
@@ -112,9 +113,27 @@ async function embrulhar(segredo){const sal=sorte(16),iv=sorte(12);return{sal,iv
 async function desembrulhar(segredo,e){return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:e.iv},await derivar(segredo,e.sal),e.c))}
 const limpo=c=>c.toUpperCase().replace(/[^A-Z0-9]/g,'');
 
-async function entrar(){chave=await aes(crua,['encrypt','decrypt']);regs=[];
+async function entrar(){const juntou=await puxarNuvem();chave=await aes(crua,['encrypt','decrypt']);regs=[];
  for(const r of await todos('reg'))regs.push(JSON.parse(dec.decode(await decifrar(r))));
- limpar();listar()}
+ limpar();listar();const n=lerNuvem();if(juntou||!n||!meta.t||n.t<meta.t)empurrarNuvem()}
+/* CÓPIA NA NUVEM (15/12/2026): os registros (já trancados) vão para o localStorage e o nuvem-sync.js
+   leva para a nuvem e para os outros aparelhos. Os anexos (PDF etc.) ficam só no aparelho onde foram salvos. */
+const NUVEM=BANCO+'Nuvem';
+function lerNuvem(){try{return JSON.parse(localStorage.getItem(NUVEM),(k,v)=>v&&v.$b!==undefined?bin(v.$b):v)}catch(x){return null}}
+async function empurrarNuvem(){try{meta.t=Date.now();await gravar(o=>o('meta').put(meta));
+ localStorage.setItem(NUVEM,texto({t:meta.t,w:meta.w,del:meta.del||[],reg:await todos('reg')}))}catch(x){}}
+async function puxarNuvem(){const n=lerNuvem();if(!n||!n.w||!Array.isArray(n.reg)||!(n.t>(meta&&meta.t||0)))return false;
+ let p;try{p=await FCS.desembrulhar(n.w)}catch(x){return false}
+ const meuDel=meta.del||[],del=new Set([...(n.del||[]),...meuDel]),ids=new Set(n.reg.map(r=>r.id));
+ let extra=(await todos('reg')).filter(r=>!ids.has(r.id)&&!del.has(r.id));const arqs=[];
+ if(b64(p)!==b64(crua)){const velha=await aes(crua,['decrypt']),nova=await aes(p,['encrypt']);
+  const troca=async a=>{try{const d=await crypto.subtle.decrypt({name:'AES-GCM',iv:a.iv},velha,a.c),iv=sorte(12);return{id:a.id,iv,c:await crypto.subtle.encrypt({name:'AES-GCM',iv},nova,d)}}catch(x){return null}};
+  extra=(await Promise.all(extra.map(troca))).filter(Boolean);
+  for(const a of await todos('arq')){const x=await troca(a);if(x)arqs.push(x)}}
+ crua=p;meta={id:'meta',w:n.w,t:n.t,del:[...del].slice(-500)};
+ const fica=n.reg.filter(r=>!meuDel.includes(r.id)).concat(extra);
+ await gravar(o=>{o('reg').clear();fica.forEach(x=>o('reg').put(x));o('meta').put(meta);if(arqs.length){o('arq').clear();arqs.forEach(x=>o('arq').put(x))}});
+ return extra.length>0||fica.length!==n.reg.length}
 
 function ir(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id))}
 document.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>ir(b.dataset.ir));
@@ -129,7 +148,7 @@ $('fReg').onsubmit=async e=>{e.preventDefault();const novos=[...$('fArq').files]
   const anexos=[];for(const f of novos){const id=crypto.randomUUID();anexos.push({id,...await cifrar(await f.arrayBuffer())});r.arquivos.push({id,nome:f.name})}
   const reg={id:r.id,...await cifrar(enc.encode(JSON.stringify(r)))};
   await gravar(o=>{o('reg').put(reg);anexos.forEach(a=>o('arq').put(a))});
-  regs=regs.filter(x=>x.id!==r.id).concat(r);limpar();listar();aviso('Salvo')
+  regs=regs.filter(x=>x.id!==r.id).concat(r);limpar();listar();aviso('Salvo');empurrarNuvem()
  }catch(x){aviso('Não consegui salvar. Verifique o espaço do navegador.')}finally{if(b)b.disabled=false}};
 function baixar(blob,nome){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 function el(tag,texto,pai,acao){const x=document.createElement(tag);x.textContent=texto;if(acao){x.type='button';x.className='alt';x.onclick=acao}pai.appendChild(x);return x}
@@ -138,10 +157,10 @@ function listar(){const q=$('busca').value.toLowerCase(),l=$('lista');l.replaceC
  if(!v.length)return el('p','Nenhum registro.',l);
  for(const r of v){const d=el('div','',l);d.className='card';el('b',r.cliente+' · '+r.tipo+' · '+r.ref,d);
   el('div',[r.doc,r.sit,dataBr(r.data),r.recibo&&'Recibo '+r.recibo,r.valor&&brl(+r.valor),r.obs].filter(Boolean).join(' · '),d);
-  for(const a of r.arquivos)el('button','⬇ '+a.nome,d,async()=>{const x=await pedir(base.transaction('arq').objectStore('arq').get(a.id));baixar(new Blob([await decifrar(x)]),a.nome)});
+  for(const a of r.arquivos)el('button','⬇ '+a.nome,d,async()=>{const x=await pedir(base.transaction('arq').objectStore('arq').get(a.id));if(!x)return aviso('Este arquivo está guardado só no outro aparelho.');baixar(new Blob([await decifrar(x)]),a.nome)});
   const acoes=el('div','',d);
   el('button','Editar',acoes,()=>{limpar();editando=r;for(const k in CAMPOS)$(CAMPOS[k]).value=r[k];$('fTit').textContent='Editando registro';$('fTit').scrollIntoView()});
-  el('button','Excluir',acoes,async()=>{if(!confirm('Excluir este registro e seus anexos?'))return;await gravar(o=>{o('reg').delete(r.id);r.arquivos.forEach(a=>o('arq').delete(a.id))});regs=regs.filter(x=>x.id!==r.id);limpar();listar()})}}
+  el('button','Excluir',acoes,async()=>{if(!confirm('Excluir este registro e seus anexos?'))return;await gravar(o=>{o('reg').delete(r.id);r.arquivos.forEach(a=>o('arq').delete(a.id))});meta.del=(meta.del||[]).concat(r.id).slice(-500);regs=regs.filter(x=>x.id!==r.id);limpar();listar();empurrarNuvem()})}}
 $('busca').oninput=listar;
 
 const texto=o=>JSON.stringify(o,(k,v)=>v instanceof ArrayBuffer||v instanceof Uint8Array?{$b:b64(v)}:v);
@@ -159,7 +178,7 @@ async function restaurar(t){const n=JSON.parse(t,(k,v)=>v&&v.$b!==undefined?bin(
    try{p=await desembrulhar(s,m.senha)}catch(x){try{p=await desembrulhar(FCS.limpo(s),m.rec)}catch(y){}}
    if(p)break;alert('Senha incorreta.')}
   m={id:'meta',w:await FCS.embrulhar(p)}}
- await gravar(o=>{['reg','arq','meta'].forEach(x=>o(x).clear());o('meta').put(m);n.reg.forEach(x=>o('reg').put(x));n.arq.forEach(x=>o('arq').put(x))});location.reload()}
+ m=Object.assign({},m,{t:Date.now()});await gravar(o=>{['reg','arq','meta'].forEach(x=>o(x).clear());o('meta').put(m);n.reg.forEach(x=>o('reg').put(x));n.arq.forEach(x=>o('arq').put(x))});location.reload()}
 $('importar').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(restaurar).catch(()=>aviso('Arquivo inválido para esta página'))};
 $('trocar').onclick=()=>FCS.trocarSenha();$('novoCod').onclick=()=>FCS.novoCodigo();$('sair').onclick=()=>FCS.travar();
 document.querySelectorAll('[data-servico]').forEach(b=>b.onclick=()=>copiar(b.dataset.servico));
