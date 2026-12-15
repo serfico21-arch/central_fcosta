@@ -77,8 +77,32 @@
     fila[k] = { v: v, t: m[k] };
     agendar();
   }
+  /* (15/12/2026, v140) AVISO QUANDO NÃO SALVA: se o navegador recusar a gravação
+     (memória cheia), mostra uma faixa vermelha. Antes o erro sumia calado. */
+  var avisoT = 0;
+  function avisoNaoSalvou(k) {
+    try {
+      if (Date.now() - avisoT < 15000) return; avisoT = Date.now();
+      var mostrar = function () {
+        var d = document.getElementById('fc-nao-salvou');
+        if (!d) {
+          d = document.createElement('div'); d.id = 'fc-nao-salvou'; d.setAttribute('role', 'alert');
+          d.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#b00020;color:#fff;font:600 18px/1.4 system-ui,Arial,sans-serif;padding:14px 16px;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.35)';
+          document.body.appendChild(d);
+        }
+        d.innerHTML = '⚠️ <b>Não consegui salvar!</b> A memória deste navegador está cheia. O que você digitou agora pode se perder. ' +
+          'Abra a Central › Início › 🛟 Desfazer e cópias e baixe uma cópia, ou chame o Claude. ' +
+          '<button type="button" style="margin-left:8px;font:inherit;padding:4px 12px;border-radius:8px;border:0;cursor:pointer">Entendi</button>';
+        d.querySelector('button').onclick = function () { d.remove(); };
+      };
+      if (document.body) mostrar(); else document.addEventListener('DOMContentLoaded', mostrar);
+      if (window.console) console.warn('[FCosta] não salvou a chave', k);
+    } catch (e) {}
+  }
+  window.__fcAvisoNaoSalvou = avisoNaoSalvou;
   Storage.prototype.setItem = function (k, v) {
-    setOrig.call(this, k, v);
+    try { setOrig.call(this, k, v); }
+    catch (e) { if (this === LS) avisoNaoSalvou(String(k)); throw e; }
     if (this === LS) { marcar(String(k), String(v)); anotar(String(k), true); }
   };
   Storage.prototype.removeItem = function (k) {
