@@ -23,7 +23,7 @@
   function gemini(texto, o, i) {
     o = o || {}; i = i || 0;
     var k = chave('gemini');
-    if (!k) return Promise.reject(new Error('Falta a chave do Google. Abra a Central › Chaves Google e cole a chave.'));
+    if (!k) return Promise.reject(new Error('Falta a chave do Google. Cole a chave no quadro 🔑 Chave do Google desta página (ou na Central › Chaves Google).'));
     var partes = [{ text: texto }];
     if (o.foto) { var m = /^data:([^;]+);base64,(.*)$/.exec(o.foto); if (m) partes.push({ inline_data: { mime_type: m[1], data: m[2] } }); }
     var corpo = { contents: [{ parts: partes }] };
