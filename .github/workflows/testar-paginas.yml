@@ -1,0 +1,32 @@
+# TESTE AUTOMÁTICO DAS PÁGINAS (15/12/2026, Central v140)
+# A cada mudança, um robô confere a escrita do código de todas as páginas e
+# abre cada uma num Chrome invisível. Se alguma der erro, o robô fica vermelho
+# e o GitHub manda e-mail. Não muda nenhum arquivo.
+name: Testar páginas
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: testar-paginas-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Instalar o Chrome de teste
+        run: |
+          npm install --no-save --no-package-lock playwright@1
+          npx playwright install --with-deps chromium
+      - name: Conferir e abrir todas as páginas
+        run: node .github/scripts/testar_paginas.mjs
