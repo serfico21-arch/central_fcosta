@@ -80,3 +80,13 @@ html body #fcs .fcs-mais{border-color:var(--st-ln)}
 html body #fcs-mail{border-radius:10px!important;color:var(--k-ink)!important;background:radial-gradient(130% 120% at 30% 10%,var(--cap1),var(--cap2) 80%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 4px 0 color-mix(in srgb,var(--cap2) 50%,#000),0 0 0 4px #0c0e11!important;font-family:var(--st-f)!important}
 @media(max-width:640px){html body :is(button,a.btn,.btn):not(.fcs-lk){font-size:14.5px!important}}
 @media(prefers-reduced-motion:reduce){html body :is(button,a.btn,.btn,.tab,.chip){transition:none!important}}
+
+/* ═══ PAINEL DE CONTROLE (15/12/2026): tecla apagada mais escura, tecla ACESA com luz forte de verdade ═══ */
+html body :is(button,a.btn,.btn,.tab,.chip,.tel a,nav button):not(.fcs-lk):not(#fcs-olho){filter:brightness(.86) saturate(.92)}
+html body :is(button,a.btn,.btn,.tab,.chip,.tel a,nav button):not(.fcs-lk):not(#fcs-olho):is(.led,.led-fixo){
+ transform:translateY(3px);filter:brightness(1.12) saturate(1.25)!important;color:var(--k-ink)!important;text-shadow:0 0 6px rgba(255,255,255,.95),0 0 1px #fff;
+ background:radial-gradient(110% 95% at 50% 38%,#fff 0%,color-mix(in srgb,var(--cap1) 45%,#fff) 22%,var(--cap1) 52%,var(--cap2) 100%)!important;
+ box-shadow:inset 0 0 14px 4px rgba(255,255,255,.75),inset 0 1px 0 #fff,0 1px 0 color-mix(in srgb,var(--cap2) 60%,#000),0 0 0 4px color-mix(in srgb,var(--cap2) 55%,#0c0e11),0 0 12px 5px var(--cap1),0 0 34px 12px var(--cap2),0 0 80px 26px color-mix(in srgb,var(--cap2) 55%,transparent)!important;
+ animation:fc-zumbido 2.2s ease-in-out infinite;z-index:2}
+@keyframes fc-zumbido{0%,100%{filter:brightness(1.12) saturate(1.25)}50%{filter:brightness(1.22) saturate(1.3)}}
+@media(prefers-reduced-motion:reduce){html body :is(button,a.btn,.btn,.tab,.chip,.tel a,nav button):not(.fcs-lk):not(#fcs-olho):is(.led,.led-fixo){animation:none}}
