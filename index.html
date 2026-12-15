@@ -52,7 +52,7 @@
 <script src="aniversarios-igreja.js"></script>
 <script>try{document.documentElement.setAttribute('data-theme',JSON.parse(localStorage.getItem('painel_tema2'))||'light')}catch(e){}</script>
 <script>/* VERSÃO DA CENTRAL: a cada atualização do arquivo, aumente SÓ este número (ex.: 10 → 11). Ele aparece grande na tela inicial e também dispara a limpeza de cache nos aparelhos. */
-window.VERSAO_CENTRAL={n:149,d:'15/12/2026'};</script>
+window.VERSAO_CENTRAL={n:150,d:'15/12/2026'};</script>
 <style>
 :root{--bg:#1f2a3d;--card:#283550;--card2:#2e3c5b;--line:rgba(255,255,255,.13);--tx:#eef2fa;--texto-muted:#b3bfd6;--tx2:#d3dcef;--in:#1d283b;--inb:rgba(255,255,255,.2);--okbg:rgba(111,216,174,.12);--brand:#8ab4ff;--onbrand:#10203f;--cy:#6fd6e8;--em:#6fd8ae;--am:#f4cd7a;--vi:#bba8f5;--ro:#f5949f;--sk:#86b8f7;--or:#f6aa6c;--ac:var(--brand);--dock:92px;--hh:64px}
 [data-theme=light]{--bg:#f2f5fa;--card:#fff;--card2:#fff;--line:rgba(30,41,59,.1);--tx:#1e293b;--texto-muted:#64748b;--tx2:#334155;--in:#f3f6fb;--inb:rgba(30,41,59,.16);--okbg:#ecf8f2;--brand:#4c7ef3;--onbrand:#fff;--cy:#2aa6bd;--em:#2fa37a;--am:#d99a1c;--vi:#8b6fe0;--ro:#e0607a;--sk:#4c8df0;--or:#e8863a}
@@ -1772,6 +1772,66 @@ var FERRAMENTAS = [
     ] });
     return out;
   }
+  /* ═══ (15/12/2026, v150) BLOCO DE ANOTAÇÕES na Início: salva sozinho neste aparelho (chave fc_bloco_anotacoes)
+     e o nuvem-sync.js leva para a nuvem e para os outros aparelhos. "Limpar" guarda o texto antigo em fc_bloco_anotacoes_antes. ═══ */
+  var NOTA_K = 'fc_bloco_anotacoes', NOTA_ANTES = 'fc_bloco_anotacoes_antes', notaTimer = null, notaLimpar = 0;
+  function notaLer(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function notaHora(t) { var d = t ? new Date(+t) : new Date(); return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(',', ' às'); }
+  function ckNotaHtml() {
+    var txt = notaLer(NOTA_K), t = notaLer(NOTA_K + '_t');
+    return '<section class="ck-pn ck-nota" id="ck-nota" aria-label="Bloco de anotações">' +
+      '<div class="ck-nota-hd"><h2><i class="ti ti-notebook"></i>Bloco de anotações</h2><span id="ck-nota-st" class="ck-nota-st">' + (t ? 'Salvo em ' + esc(notaHora(t)) : 'Escreva aqui: salva sozinho') + '</span></div>' +
+      '<textarea id="ck-nota-tx" class="ck-nota-tx" placeholder="Anote aqui telefones, recados, ideias, o que fazer hoje… Salva sozinho e aparece no celular e no PC." spellcheck="true">' + esc(txt) + '</textarea>' +
+      '<div class="ck-nota-bt">' +
+      '<button type="button" data-nota="data"><i class="ti ti-calendar-plus"></i>Pôr data e hora</button>' +
+      '<button type="button" data-nota="copiar"><i class="ti ti-copy"></i>Copiar</button>' +
+      '<button type="button" data-nota="zap" class="zap"><i class="ti ti-brand-whatsapp"></i>Mandar no WhatsApp</button>' +
+      (notaLer(NOTA_ANTES) ? '<button type="button" data-nota="voltar"><i class="ti ti-arrow-back-up"></i>Trazer o texto anterior</button>' : '') +
+      '<button type="button" data-nota="limpar" class="limpar"><i class="ti ti-eraser"></i>Limpar</button>' +
+      '</div></section>';
+  }
+  function notaSt(msg) { var el = document.getElementById('ck-nota-st'); if (el) el.textContent = msg; }
+  function notaSalvar(v) {
+    try { localStorage.setItem(NOTA_K, v); localStorage.setItem(NOTA_K + '_t', String(Date.now())); notaSt('Salvo em ' + notaHora()); }
+    catch (e) { notaSt('Não consegui salvar neste aparelho'); }
+  }
+  document.addEventListener('input', function (e) {
+    if (!e.target || e.target.id !== 'ck-nota-tx') return;
+    var v = e.target.value; notaSt('Salvando…');
+    clearTimeout(notaTimer); notaTimer = setTimeout(function () { notaSalvar(v); }, 500);
+  });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('#ck-nota [data-nota]'); if (!b) return;
+    var tx = document.getElementById('ck-nota-tx'); if (!tx) return;
+    var a = b.getAttribute('data-nota');
+    if (a !== 'limpar' && notaLimpar) { notaLimpar = 0; var lb = document.querySelector('#ck-nota [data-nota=limpar]'); if (lb) lb.innerHTML = '<i class="ti ti-eraser"></i>Limpar'; }
+    if (a === 'data') {
+      var c = '\n— ' + notaHora() + ' —\n', p = tx.selectionStart != null ? tx.selectionEnd : tx.value.length;
+      if (!tx.value) c = c.replace(/^\n/, '');
+      tx.value = tx.value.slice(0, p) + c + tx.value.slice(p); tx.focus(); tx.selectionStart = tx.selectionEnd = p + c.length; notaSalvar(tx.value);
+    } else if (a === 'copiar') {
+      var ok = function () { notaSt('Copiado ✓'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(tx.value).then(ok, function () { tx.select(); try { document.execCommand('copy'); ok(); } catch (er) {} });
+      else { tx.select(); try { document.execCommand('copy'); ok(); } catch (er) {} }
+    } else if (a === 'zap') {
+      if (!tx.value.trim()) { notaSt('Escreva algo primeiro'); return; }
+      window.open('https://wa.me/?text=' + encodeURIComponent(tx.value), '_blank', 'noopener');
+    } else if (a === 'limpar') {
+      if (!tx.value) return;
+      if (!notaLimpar) { notaLimpar = 1; b.innerHTML = '<i class="ti ti-alert-triangle"></i>Toque de novo para limpar'; setTimeout(function () { if (notaLimpar) { notaLimpar = 0; b.innerHTML = '<i class="ti ti-eraser"></i>Limpar'; } }, 4000); return; }
+      notaLimpar = 0;
+      try { localStorage.setItem(NOTA_ANTES, tx.value); } catch (er) {}
+      tx.value = ''; notaSalvar('');
+      var box = document.getElementById('ck-nota'); if (box) box.outerHTML = ckNotaHtml();
+      notaSt('Limpo. O texto anterior ficou guardado');
+    } else if (a === 'voltar') {
+      var antes = notaLer(NOTA_ANTES); if (!antes) return;
+      var atual = tx.value;
+      tx.value = atual ? antes + '\n\n' + atual : antes; notaSalvar(tx.value);
+      try { localStorage.removeItem(NOTA_ANTES); } catch (er) {}
+      b.remove(); notaSt('Texto anterior de volta ✓');
+    }
+  });
   function htmlCockpit(itens, versaoHtml) {
     ckN = 0; CK_IDX = {};
     var paineis = ckPaineis(itens), tk = '';
@@ -1790,7 +1850,7 @@ var FERRAMENTAS = [
       '<line id="ck-h" x1="50" y1="50" x2="50" y2="28" stroke="#e9f0f5" stroke-width="4" stroke-linecap="round"/><line id="ck-m" x1="50" y1="50" x2="50" y2="17" stroke="#e9f0f5" stroke-width="2.5" stroke-linecap="round"/><line id="ck-s" x1="50" y1="56" x2="50" y2="14" stroke="#ff9d3c" stroke-width="1.5"/><circle cx="50" cy="50" r="3" fill="#ff9d3c"/></svg>' +
       '<div class="ck-plac">Central Fcosta<small id="ck-st">SISTEMAS: iniciando…</small></div>' + versaoHtml +
       '<div class="ck-lcd"><label for="ck-q">BUSCAR ▸</label><input id="ck-q" type="search" placeholder="nome ou assunto" autocomplete="off" value="' + esc(ckQ) + '"></div></header>' +
-      '<nav class="ck-pn ck-sw" aria-label="Selecionar sistema">' + sw + '</nav>' +
+      '<nav class="ck-pn ck-sw" aria-label="Selecionar sistema">' + sw + '</nav>' + ckNotaHtml() +
       '<div class="ck-leg"><span class="lg-c">Corretor</span><span class="lg-p">Pastor</span><span class="lg-s">Pessoal</span><span class="lg-o">Atalhos e painel</span><span class="lg-h">Escondido</span></div>' +
       '<div class="ck-main">' + main + '</div>' +
       '<p class="ck-no ck-pn" id="ck-no">SEM SINAL: nenhuma ferramenta encontrada.</p>' +
@@ -4150,6 +4210,22 @@ body[data-view=inicio] main{max-width:1800px}
 .ck-antiga{margin-top:6px}
 @media(max-width:640px){.ck .ck-main{columns:1}.ck .ck-hd{padding:10px 22px}.ck .ck-plac{font-size:24px}}
 @media(prefers-reduced-motion:reduce){.ck *{animation:none!important;transition:none!important}}
+/* (v150) Bloco de anotações na Início */
+.ck .ck-nota{padding:12px 22px 14px}
+.ck .ck-nota-hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.ck .ck-nota-hd h2{margin:0;display:flex;align-items:center;gap:8px;font:700 20px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#f0b94f}
+.ck .ck-nota-hd h2 .ti{font-size:22px}
+.ck .ck-nota-st{margin-left:auto;font:400 14px "Share Tech Mono",monospace;color:#7fe0a5}
+.ck .ck-nota-tx{display:block;width:100%;min-height:150px;resize:vertical;background:#05110a;border:2px solid #000;border-radius:8px;padding:12px 14px;margin:0;color:#e9fff1;font:400 18px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:inset 0 0 14px #000,0 1px 0 #4a5762;outline:0}
+.ck .ck-nota-tx::placeholder{color:#4f8f68}
+.ck .ck-nota-tx:focus{box-shadow:inset 0 0 14px #000,0 0 0 2px #f0b94f}
+.ck .ck-nota-bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ck .ck-nota-bt button{display:inline-flex;align-items:center;gap:6px;min-height:44px;font:600 16px "Barlow Condensed",sans-serif;letter-spacing:.04em;color:#d8e2ea;background:linear-gradient(#1c232a,#0f1418);border:1px solid #000;border-radius:8px;padding:6px 14px;cursor:pointer;box-shadow:inset 0 1px 0 #2b353d,0 2px 0 #000}
+.ck .ck-nota-bt button .ti{font-size:19px;color:#f0b94f}
+.ck .ck-nota-bt button.zap .ti{color:#25D366}
+.ck .ck-nota-bt button.limpar{margin-left:auto}.ck .ck-nota-bt button.limpar .ti{color:#ff8a7a}
+.ck .ck-nota-bt button:active{transform:translateY(1px);box-shadow:inset 0 1px 0 #2b353d}
+@media(max-width:560px){.ck .ck-nota{padding:10px 12px 12px}.ck .ck-nota-bt button{flex:1 1 calc(50% - 8px);justify-content:center}.ck .ck-nota-bt button.limpar{margin-left:0}}
 </style>
 <style id="ck-css2">
 /* ═══ COCKPIT v2 (14/12/2026): teclas quadradas num painel de metal, separadas por cor ═══ */
