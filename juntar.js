@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════
-   juntar.js — Central FCosta v71 (10/12/2026)
+   juntar.js — Central FCosta v71 (10/12/2026), grupos novos na v146
    Junta ferramentas que faziam a mesma coisa num botão só.
    Cada página do grupo ganha uma faixa no alto com abas para as outras.
    NÃO MEXE EM NENHUM DADO: cada página continua com os seus dados
@@ -14,7 +14,12 @@
     { n: 'Voz', p: [['texto-em-voz.html', '🔊 Texto em Voz'], ['narrador-google.html', '🎙️ Narrador Google']] },
     { n: 'Anúncio', p: [['descricao-imovel.html', '📝 Descrição do Imóvel'], ['anuncio-ia.html', '✨ Anúncio com IA']] },
     { n: 'Vistoria', p: [['vistoria_pro.html', '📸 Vistoria e Laudo'], ['checklist-vistoria.html', '✅ Checklist']] },
-    { n: 'Documentos', p: [['documentacao-imoveis.html', '📂 Documentação Imobiliária'], ['documentos-compra-imovel.html', '📄 Para Comprar Imóvel']] }
+    { n: 'Documentos', p: [['documentacao-imoveis.html', '📂 Documentação Imobiliária'], ['documentos-compra-imovel.html', '📄 Para Comprar Imóvel']] },
+    /* v146 (15/12/2026): mais grupos juntados a pedido do Sérgio */
+    { n: 'Divulgação', p: [['publicacao.html', '📣 Publicador'], ['divulgar-tudo.html', '🚀 Divulgar em Tudo'], ['painel-divulgacao.html', '📅 Divulgar Hoje'], ['marketplace.html', '🛒 Marketplace'], ['conectar-meta.html', '📘 Meta (Face + Insta)'], ['divulgacao.html', '🔄 Sincronizar']] },
+    { n: 'CDHU', p: [['cdhu-corretor.html', '🏘️ Painel CDHU'], ['guia-venda-imovel-cdhu.html', '🧭 Guia de Venda'], ['regras-cdhu-sp.html', '📘 Regras CDHU-SP']] },
+    { n: 'Valor', p: [['opiniao-valor-ovm.html', '📊 Opinião de Valor'], ['precificacao-imovel.html', '🏷️ Precificação rápida']] },
+    { n: 'Aéreo', p: [['tour-aereo.html', '🛰️ Tour Aéreo'], ['voo-globo.html', '🌍 Voo do Globo']] }
   ];
   var aqui = (location.pathname.split('/').pop() || '').toLowerCase();
   var g = null;

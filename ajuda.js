@@ -16,13 +16,11 @@
     'divulgar-tudo.html': { o: 'Divulga um imóvel em todos os lugares, um toque por rede.', p: ['Espere carregar os imóveis.', 'Escolha o imóvel.', 'Toque em cada rede. O texto já vai pronto.'] },
     'painel-divulgacao.html': { o: 'Mostra o que divulgar hoje e guarda as artes e os links.', p: ['Abra a aba "Hoje" e veja o imóvel do dia.', 'Use "Publicar" para postar e "Artes" para baixar imagens.', '"Google Meu Negócio" ajuda a postar no Google.'] },
     'marketplace.html': { o: 'Ajuda a anunciar imóvel no Marketplace do Facebook.', p: ['Escolha o imóvel.', 'Salve as fotos e copie o texto.', 'Abra o Marketplace e cole.'] },
-    'anunciar.html': { o: 'Lista de sites, portais e redes onde anunciar.', p: ['Toque no site desejado.', 'Ele abre em outra aba.'] },
     'conectar-meta.html': { o: 'Posta no Facebook e Instagram juntos pelo Meta Business Suite.', p: ['Toque em "Postar no Facebook + Instagram".', 'No Meta Business Suite, escolha a foto, cole o texto e publique.'] },
     'trafego.html': { o: 'Central de Tráfego Pago: monta campanha paga e lê os resultados com ajuda da I.A.', p: ['Preencha "O imóvel" e "Quanto quer gastar".', 'Toque em "Montar campanha com I.A.".', 'Depois de 2 ou 3 dias, cole os números e toque em "I.A., leia meus números".'] },
     'portfolio-fcosta.html': { o: 'Vitrine com os imóveis à venda para mandar ao cliente.', p: ['Espere carregar os imóveis.', 'Copie o link da página e mande ao cliente.'], d: 'Os imóveis vêm do Painel ADM do site.' },
     'captacao-fcosta.html': { o: 'Página onde o dono do imóvel manda os dados e as fotos para você.', p: ['Mande este link ao proprietário.', 'Ele preenche, escolhe as fotos e envia.', 'Os dados chegam para você.'] },
     'portfolio-admin.html': { o: 'Portfólio: cadastra imóveis e gera a vitrine para o cliente.', p: ['Abra "Portfólio editor".', 'Preencha o imóvel e toque em "Salvar imóvel".', 'Use "Exportar portfólio" para gerar a vitrine.'], d: 'Faça "Backup (JSON)" de vez em quando.' },
-    'portfolio.html': { o: 'Cópia antiga do Portfólio.', p: ['Use o "Portfólio editor" da Central.'] },
 
     /* ---------- Fotos e vídeos ---------- */
     'foto-editor.html': { o: 'Põe a sua logo nas fotos, monta o book 9:16 e baixa tudo.', p: ['Escolha as fotos.', 'Toque em "Usar a logo oficial FCosta".', 'Toque em "Baixar todas" ou "Enviar ao imóvel".'] },
@@ -73,7 +71,7 @@
     'alugar-ou-financiar.html': { o: 'Compara alugar com financiar.', p: ['Preencha aluguel, valor, entrada, prazo e juros.', 'Toque em "Comparar".'], d: 'É uma conta simples, só para conversar com o cliente.' },
     'valor-por-extenso.html': { o: 'Escreve o valor por extenso para contratos.', p: ['Digite o valor.', 'Toque em "Converter" e "Copiar".'] },
     'simulador-financiamento-fcosta.html': { o: 'Simula financiamento MCMV ou SBPE, Price ou SAC.', p: ['Preencha dados do imóvel e do cliente.', 'Veja o resultado da simulação.'], d: 'As taxas podem ser mudadas em "Regras de taxa".' },
-    'financiamento-sac.html': { o: 'Simulador SAC rápido (antigo).', p: ['Preencha e toque em "Simular (tabela SAC)".'], d: 'Hoje o Simulador de Financiamento faz isso.' },
+    'financiamento-sac.html': { o: 'Simulador SAC rápido (antigo).', p: ['Preencha e toque em "Simular (tabela SAC)".'], d: 'Use as abas no alto para ir ao Simulador completo.' },
     'honorarios.html': { o: 'Tabela de honorários do CRECI-SP e calculadoras.', p: ['Escolha a aba: Corretagem, Estruturador ou Avaliação.', 'Consulte o percentual.'] },
     'construtoras.html': { o: 'Construtoras, unidades e simulador.', p: ['Preencha "Meus dados".', 'Cadastre construtoras e unidades.', 'Use o "Simulador".'] },
     'fluxo-metrocasa.html': { o: 'Fluxo de pagamento da Metrocasa.', p: ['Preencha os valores.', 'Toque em "Imprimir ou salvar PDF".'] },
@@ -101,7 +99,6 @@
     'regras-cdhu-sp.html': { o: 'Regras da CDHU-SP: venda, gaveta, quitação e contatos.', p: ['Leia o assunto que precisa.'] },
     'modelo-cessao-direitos-editavel.html': { o: 'Contrato de cessão de direitos CDHU em branco.', p: ['Toque em "Carregar exemplo" ou preencha.', 'Toque em "Conferir pendências".', 'Toque em "Imprimir / Salvar em PDF".'], d: 'Peça para um advogado conferir.' },
     'contrato-francisco-veloso-19-editavel.html': { o: 'Contrato de cessão do imóvel da Francisco Veloso, 19.', p: ['Confira os dados.', 'Toque em "Conferir pendências".', 'Toque em "Imprimir / Salvar em PDF".'] },
-    'contrato-cessao-preenchido.html': { o: 'Cópia do contrato da Francisco Veloso, 19.', p: ['Use o botão "Contrato de Cessão — Francisco Veloso, 19".'] },
     'recibos-cessao-francisco-veloso-19.html': { o: 'Recibos e termos do imóvel da Francisco Veloso, 19.', p: ['Escolha o recibo.', 'Toque em "Imprimir / PDF".'] },
     'carne-parcelamento.html': { o: 'Termo de parcelamento e carnê com recibo.', p: ['Preencha os dados.', 'Escolha "Termo" ou "Carnê".', 'Toque em "Imprimir / PDF".'] },
 
@@ -122,8 +119,8 @@
     'guia-ias-gratuitas.html': { o: 'Lista de I.A.s grátis e gerador de prompts.', p: ['Escolha a I.A.', 'Use "Gerador de prompts" para pedir melhor.'] },
     'gerador-senhas.html': { o: 'Cria e guarda senhas.', p: ['Toque em "Gerar senha".', 'Toque em "Salvar no cofre".'] },
     'imoveis-rapido.html': { o: 'Muda preço, descrição e vídeo do imóvel do site.', p: ['Toque em "Entrar".', 'Escolha o imóvel.', 'Mude e toque em "Salvar no site".'] },
-    'Apostila_Claude_na_Pratica.html': { o: 'Apostila de 4 aulas sobre o Claude.', p: ['Use "Sumário" para escolher o assunto.', 'Use "Buscar" para achar uma palavra.'] },
-    'apostila-claude.html': { o: 'Apostila do Claude, do básico ao avançado.', p: ['Escolha o módulo.', 'Toque em "Salvar em PDF" se quiser.'] },
+    'Apostila_Claude_na_Pratica.html': { o: 'Apostila completa do Claude: 4 aulas e 17 módulos com prompts prontos.', p: ['Use "Sumário" para escolher o assunto.', 'Use "Buscar" para achar uma palavra.', 'Nos prompts, toque em "Copiar" e cole no Claude.'], d: 'Os 17 módulos ficam no fim, antes dos Materiais de apoio.' },
+    
     'academy-corretor.html': { o: 'Dicas rápidas para o corretor.', p: ['Leia o assunto que precisa.'] },
     'mapa-repositorios.html': { o: 'Mostra onde fica cada parte dos sites no GitHub.', p: ['Leia e toque no link.'] },
     'repositorios-github.html': { o: 'Links dos repositórios do GitHub.', p: ['Toque no repositório.'] },
