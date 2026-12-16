@@ -596,6 +596,44 @@ function telaFicha(f){
  };
 }
 
+/* ---------- EM BRANCO: o vendedor preenche, assina e devolve (1 link só) ---------- */
+const FIXO_K=['n_com','n_pag','n_prazo','n_prot'];
+function gerarBranco(){
+ const d=coletar(),m=$('#msg');
+ if(!d.k_nome||!d.k_creci){m.textContent='Preencha seu nome e CRECI (campos com *) antes de enviar.';$('#k_nome').focus();return}
+ m.textContent='';
+ const base=obterBase();if(!base)return;
+ LS.set('fcosta_corr',JSON.stringify(Object.fromEntries(Object.entries(d).filter(([k])=>/^k_|^n_(com|pag|prazo|prot|foro)$/.test(k)))));
+ const f={};Object.entries(d).forEach(([k,v])=>{if(v&&!/^t[12]_/.test(k))f[k]=v});f.t=TIPO;f.b=1;
+ const url=base+'#b='+b64enc(f);
+ const nome=(d.v_nome||'').split(' ')[0];
+ const msg=`Olá${nome?', '+nome:''}! Aqui é o corretor ${d.k_nome}. Segue a autorização de venda ${EX?'com':'sem'} exclusividade do seu imóvel.\n\nÉ tudo num link só:\n1) Toque no link abaixo.\n2) Preencha os seus dados e os do imóvel.\n3) Toque em “Continuar”, leia o documento e assine com o dedo.\n4) No fim, toque em “Enviar ao corretor pelo WhatsApp” para me devolver assinado.\n\nDepois me mande também FOTOS nítidas de: RG e CPF (ou CNH), certidão de casamento, comprovante de residência, matrícula do imóvel e carnê do IPTU.\n\nQualquer dúvida, me chame aqui.`;
+ painelEnvio($('#saida2'),'📄 Autorização EM BRANCO: envie ao vendedor',url,msg,d.v_tel);
+ $('#saida2').insertAdjacentHTML('beforeend','<p class="nota">Quando ele assinar, vai te devolver um link pelo WhatsApp. Toque nele: o documento assinado abre aqui para você conferir, colher testemunhas (se quiser) e gerar o PDF final.</p>');
+}
+function telaBranco(f){
+ document.body.classList.add('modo-cliente');window.scrollTo(0,0);
+ const grupos=CAMPOS.filter(([t,l])=>l.some(c=>/^[vcin]_/.test(c[0])));
+ let h=`<div class="card"><div class="topo"><img src="${LOGO}" alt="FCosta"><h1>Autorização de Venda ${EX?'com':'sem'} exclusividade</h1></div><div class="aviso"><b>É tudo nesta página, em 3 passos:</b><br>1) Preencha os seus dados e os do imóvel.<br>2) Toque em “Continuar”, leia o documento e assine com o dedo.<br>3) Devolva ao corretor${f.k_nome?' <b>'+esc(f.k_nome)+'</b>':''} pelo WhatsApp.</div><p>Os campos com <b>*</b> são obrigatórios. Não precisa ter pressa.</p>`;
+ grupos.forEach(([t,l])=>{h+=`<h2>${t}</h2>`;l.forEach(c=>{const id=c[0],val=f[id]!==undefined?f[id]:(c[2]==='select'?c[3][0]:(c[3]||''));
+   if(FIXO_K.includes(id)&&f[id]!==undefined){h+=`<label>${c[1]}</label><input id="${id}" type="text" value="${esc(val)}" readonly style="background:#eef2f7">`;return}
+   h+=campoHTML(c,val,OBRIG.includes(id))})});
+ h+=`<div id="msg" class="erro"></div><button id="seguir" type="button">Continuar: ler o documento e assinar</button></div>`;
+ $('#app').innerHTML=h;ativarMascaras();
+ $('#seguir').onclick=()=>{
+  const d={...f},m=$('#msg');
+  grupos.forEach(([t,l])=>l.forEach(([id])=>{const e=document.getElementById(id);if(e)d[id]=e.value.trim()}));
+  const falta=OBRIG.filter(k=>!d[k]);
+  if(falta.length){m.textContent='Preencha os campos com asterisco (*). Faltam '+falta.length+'.';const e=document.getElementById(falta[0]);if(e)e.focus();return}
+  if(avisoNumero(semNumero(d,['v_end','i_end'])))return;
+  m.textContent='';d.t=TIPO;d.b=1;
+  telaVendedor(d);
+  const vt=document.createElement('button');vt.className='sec';vt.type='button';vt.textContent='← Voltar e corrigir meus dados';vt.onclick=()=>telaBranco(d);
+  const card=document.querySelector('#app .card');if(card)card.appendChild(vt);
+  window.scrollTo(0,0);
+ };
+}
+
 /* ---------- tela do corretor ---------- */
 let dadosAtuais=null;
 function telaCorretor(pre){
@@ -611,13 +649,13 @@ function telaCorretor(pre){
  });
  h+=`${NA_INTERNET?'':`<h2>Endereço da página publicada *</h2><div class="aviso">Esta tela está aberta fora da internet (por exemplo, no visualizador do chat). O link só funciona para o vendedor se tiver o endereço do site publicado. Cole abaixo o endereço do GitHub Pages.</div><label for="site">Endereço da página (ex.: https://seuusuario.github.io/seurepositorio/${ARQUIVO})</label><input id="site" type="url" value="${esc(LS.get('fcosta_site')||'')}" autocomplete="off">`}
  <h2>Sua assinatura</h2><p class="nota">Sua assinatura já está fixa e sai automaticamente no documento.</p><img src="${ASSIN_FIXA}" alt="assinatura" style="max-width:220px;display:block;margin:0 0 12px"><div style="display:none"><h2>Seu nome escrito (opcional)</h2><p class="nota">Se escrever seu nome aqui, ele já vai no documento que o vendedor receber.</p>${htmlPad('padK',true,'Escreva seu nome ou assine aqui')}<button class="sec" id="limpaK" type="button">Apagar minha assinatura</button></div>
- <div id="msg" class="erro"></div><button class="sec" id="prever" type="button">Ver documento</button>${pre?'':'<button class="sec" id="ficha" type="button">PASSO 1: Enviar formulário ao contratante</button>'}<button id="gerar" type="button">PASSO 3: Gerar link para assinatura</button></div><div id="saida2" class="card oculto"></div>
+ <div id="msg" class="erro"></div><button class="sec" id="prever" type="button">Ver documento</button>${pre?'':'<button class="sec" id="ficha" type="button">PASSO 1: Enviar formulário ao contratante</button><button class="sec" id="branco" type="button" style="border:3px solid #1a7f37;color:#1a7f37;font-weight:800">📄 Enviar EM BRANCO: o vendedor preenche, assina e me devolve</button>'}<button id="gerar" type="button">PASSO 3: Gerar link para assinatura</button></div><div id="saida2" class="card oculto"></div>
  <div id="saida" class="card oculto"></div><div id="previa"></div>`;
  $('#app').innerHTML=h;
  ativarMascaras();
  const padK=criarPad($('#padK'));$('#limpaK').onclick=()=>padK.limpar();
  $('#gerar').onclick=()=>gerarLink(padK);
- $('#prever').onclick=()=>prever(padK);if($('#ficha'))$('#ficha').onclick=gerarFicha;
+ $('#prever').onclick=()=>prever(padK);if($('#ficha'))$('#ficha').onclick=gerarFicha;if($('#branco'))$('#branco').onclick=gerarBranco;
 }
 function arguments_sel(id,lista){return lista.find(x=>x[0]===id)[3]}
 function coletar(){const d={};CAMPOS.forEach(([t,l])=>l.forEach(([id])=>d[id]=$('#'+id).value.trim()));return d}
@@ -692,7 +730,7 @@ function gerarLink(padK){
 let tamanho=18;
 function telaVendedor(d){
  document.body.classList.add('modo-cliente');
-  let h=`<div class="card"><div class="topo"><img src="${LOGO}" alt="FCosta"><h1>Autorização de Venda ${EX?'com':'sem'} exclusividade</h1></div><div class="aviso"><b>PASSO 4 de 5: ler, assinar e devolver ao corretor.</b><br>1) Leia o documento inteiro, com calma.<br>2) No fim da página, toque no quadro e assine com o dedo.<br>3) Marque “Li e entendi” e toque em “Confirmar e assinar”.<br>4) Toque em “Enviar ao corretor pelo WhatsApp” para devolver o documento assinado.<br>Depois, o corretor confere e envia o documento pronto para você (passo 5).</div>
+  let h=`<div class="card"><div class="topo"><img src="${LOGO}" alt="FCosta"><h1>Autorização de Venda ${EX?'com':'sem'} exclusividade</h1></div><div class="aviso"><b>${d.b?'Agora: ler, assinar e devolver ao corretor.':'PASSO 4 de 5: ler, assinar e devolver ao corretor.'}</b><br>1) Leia o documento inteiro, com calma.<br>2) No fim da página, toque no quadro e assine com o dedo.<br>3) Marque “Li e entendi” e toque em “Confirmar e assinar”.<br>4) Toque em “Enviar ao corretor pelo WhatsApp” para devolver o documento assinado.<br>Depois, o corretor confere e envia o documento pronto para você (passo 5).</div>
  <div class="zoom"><button class="sec" id="menos" type="button">A−  Letra menor</button><button class="sec" id="mais" type="button">A+  Letra maior</button></div></div>
  <h2>Documento</h2><div id="doc">${contrato(d)}</div>
  <div class="card" id="areaAss">
@@ -771,7 +809,7 @@ async function telaRetorno(d){
  const q=new Date(a.dt);
  const assBase={vend:sigPng(a.v),conj:sigPng(a.c),data:isNaN(q)?'':fmtData(q),carimbo:textoCarimbo(a,cod,d.v_nome)};
  let h=`<div class="card"><div class="topo"><img src="${LOGO}" alt="FCosta"><h1>Documento assinado chegou</h1></div>
- <div class="aviso"><b>✔ ${esc(d.v_nome)} assinou${isNaN(q)?'':' em '+fmtData(q)+' às '+fmtHora(q)}</b> (PASSO 4 de 5 concluído).<br>${confere?'✔ Conferido: o texto é o mesmo que você enviou (código '+cod+').':'<b style="color:#b3261e">⚠ Atenção: o conteúdo não confere com o código da assinatura. Não use este documento: gere um link novo e peça para assinar de novo.</b>'}</div>
+ <div class="aviso"><b>✔ ${esc(d.v_nome)} assinou${isNaN(q)?'':' em '+fmtData(q)+' às '+fmtHora(q)}</b> (PASSO 4 de 5 concluído).<br>${confere?(d.b?'✔ Enviado EM BRANCO: o vendedor preencheu os dados e assinou. Confira os dados com as fotos dos documentos. ✔ O texto não foi mexido depois da assinatura (código '+cod+').':'✔ Conferido: o texto é o mesmo que você enviou (código '+cod+').'):'<b style="color:#b3261e">⚠ Atenção: o conteúdo não confere com o código da assinatura. Não use este documento: gere um link novo e peça para assinar de novo.</b>'}</div>
  <p><b>PASSO 5 de 5:</b> se houver testemunhas, peça para assinarem abaixo, no seu celular. Depois toque em “Gerar documento final” e envie o PDF ao contratante.</p></div>
  <h2>Documento</h2><div id="doc">${contrato(d,assBase)}</div>
  <div class="card" id="areaT"><h2>Testemunhas (opcional)</h2><p class="nota">Cada testemunha confere o documento acima, escreve o nome e o CPF e assina com o dedo.</p>`;
@@ -836,10 +874,10 @@ async function gerarPDF(d){
 
 /* ---------- início ---------- */
 (function(){
- const m=location.hash.match(/^#([dfra])=(.+)$/);
+ const m=location.hash.match(/^#([dfrab])=(.+)$/);
  if(m){try{const d=b64dec(m[2]);
    if(d.t&&d.t!==TIPO){location.replace((d.t==='exclusiva'?'autorizacao-exclusiva.html':'autorizacao-sem-exclusividade.html')+location.hash);return}
-   if(m[1]==='f')telaFicha(d);else if(m[1]==='r')telaCorretor(d);else if(m[1]==='a')telaRetorno(d);else telaVendedor(d);return}catch(e){$('#app').innerHTML='<div class="card"><h1>Link inválido</h1><p>Peça ao corretor para enviar o link novamente.</p></div>';return}}
+   if(m[1]==='f')telaFicha(d);else if(m[1]==='b')telaBranco(d);else if(m[1]==='r')telaCorretor(d);else if(m[1]==='a')telaRetorno(d);else telaVendedor(d);return}catch(e){$('#app').innerHTML='<div class="card"><h1>Link inválido</h1><p>Peça ao corretor para enviar o link novamente.</p></div>';return}}
  telaCorretor();
 })();
 </script>
