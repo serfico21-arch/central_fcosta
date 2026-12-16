@@ -65,6 +65,7 @@ async function main() {
   console.log("IMÓVEL DO DIA: " + i.codigo + " · " + i.titulo + "\nFOTOS:\n" + fotos.join("\n") + "\n\n===== FACEBOOK =====\n" + fb + "\n\n===== INSTAGRAM =====\n" + ig + "\n");
   const hoje = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10), fs = await import("node:fs"), ARQ = "divulgar/robo-ultimo-dia.txt";
   if (!TESTE && !process.env.PEDIDO && process.env.GITHUB_EVENT_NAME === "schedule" && fs.existsSync(ARQ) && fs.readFileSync(ARQ, "utf8").trim() === hoje) { console.log("Hoje (" + hoje + ") já foi postado. Nada a fazer."); return }
+  if (!TOKEN && process.env.SO_PREVIA !== "sim" && !process.env.PEDIDO) { console.log("::error::SECRET META_PAGE_TOKEN ausente ou vazio. Crie em Settings > Secrets and variables > Actions. Nada foi postado."); process.exit(1) }
   if (TESTE) { console.log(TOKEN ? "Só prévia: nada foi postado." : "Sem a chave da Meta ainda: só prévia."); return }
 
   // As chaves podem ser de USUÁRIO (vida longa) ou de PÁGINA: o robô descobre sozinho as chaves de cada Página
@@ -72,9 +73,9 @@ async function main() {
   const chaves = {};
   for (const tk of TOKENS) { TOKEN = tk;
     try { const c = await api("/me/accounts", { fields: "id,name,access_token", limit: "100" }, "GET"); (c.data || []).forEach(p => { if (!chaves[p.id]) chaves[p.id] = p.access_token }) }
-    catch (e) { try { const eu = await api("/me", { fields: "id,name" }, "GET"); if (!chaves[eu.id]) chaves[eu.id] = tk } catch (e2) { console.log("::error::Chave inválida: " + String(e2.message).slice(0, 300)) } } }
+    catch (e) { try { const eu = await api("/me", { fields: "id,name" }, "GET"); if (!chaves[eu.id]) chaves[eu.id] = tk } catch (e2) { console.log("::error::SECRET " + (tk === process.env.META_PAGE_TOKEN ? "META_PAGE_TOKEN" : "META_PAGE_TOKEN_2") + " vencido ou cancelado pelo Facebook. Gere uma chave nova e troque o secret. Detalhe: " + String(e2.message).slice(0, 300)) } } }
   let erros = 0, feitas = 0;
-  for (const pg of PAGINAS) { if (!chaves[pg.id]) { console.log("ℹ️ Sem chave para a Página " + pg.nome); continue }
+  for (const pg of PAGINAS) { if (!chaves[pg.id]) { console.log("::error::Nada postado na Página " + pg.nome + ": nenhuma chave válida para ela."); continue }
     TOKEN = chaves[pg.id]; try { await postar(pg, fotos, fb, ig); feitas++ } catch (e) { erros++; console.error("❌ " + pg.nome + ": " + e.message); console.log("::error::" + pg.nome + ": " + String(e.message).replace(/EAA[A-Za-z0-9]+/g, "[chave]").slice(0, 900)) } }
   if (feitas && !process.env.PEDIDO) { fs.mkdirSync("divulgar", { recursive: true }); fs.writeFileSync(ARQ, hoje + "\n") } /* pedido do botão "Divulgar em tudo" não conta como o imóvel do dia */
   if (erros || !feitas) process.exit(1);
