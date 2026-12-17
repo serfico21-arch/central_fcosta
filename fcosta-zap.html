@@ -234,6 +234,7 @@ body.fcz-escuro #fcz-sug{background:#1f2c33;border-color:#128C4C}
 .fcz-imi{flex:1;min-width:0}.fcz-imi b{display:block}.fcz-imi small{display:block;color:var(--fcz-t2)}
 .fcz-imbt{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.fcz-imbt .fcz-btn{width:auto;margin:0;padding:6px 14px}
 .fcz-btn.sec{background:#fff;color:var(--fcz-ve);border:2px solid var(--fcz-v)}.fcz-btn:disabled{opacity:.45;cursor:default}
+#fcz-sug .fcz-sgim{display:inline-flex;align-items:center;gap:4px;background:#25D366!important;color:#fff!important}#fcz-sug .fcz-sgim svg{stroke:#fff}
 </style>
 <style id="demo-celular">
 /* Só na demonstração: modo celular para o Sérgio testar tudo no próprio telefone (17/12/2026) */
@@ -366,7 +367,7 @@ $('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.
   if (window.__fcZap) return;
   window.__fcZap = true;
 
-  var VERSAO = '2.3.0';
+  var VERSAO = '2.4.0';
   var ROBO = 'https://ephemeral-kitten-41b175.netlify.app/.netlify/functions/whatsapp-robo';
   var MEU_NUMERO = '5511993509109';
   /* Mensagens rápidas e fluxos que o Claude mantém no repositório (sem chave, só texto público) */
@@ -753,7 +754,12 @@ $('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.
   function sugestao(sug, left, top) {
     if (dados.config.sugerir === false) { sug.hidden = true; return; }
     var pf = perfilConversa(), rs = dados.respostas.filter(function (r) { return r.cat === pf; }).slice(0, 4);
-    var h = '<span class="fcz-sgl">Como <b>' + esc(pf) + '</b></span>' + rs.map(function (r) { return '<button type="button" data-sug="' + esc(r.atalho) + '" title="' + esc(montarTexto(r.texto)) + '">/' + esc(r.atalho) + '</button>'; }).join('');
+    var ult = ultimaRecebida();
+    if (!cacheImoveis && !carregandoIm) { carregandoIm = true; carregarImoveis(function () { carregandoIm = false; }); }
+    if (sug._ult !== ult || sug._ims !== cacheImoveisT) { sug._ult = ult; sug._ims = cacheImoveisT; sug._ped = entenderPedido(ult, cacheImoveis); }
+    var ped = sug._ped || { imoveis: [] };
+    var h = (ped.imoveis.length ? '<button type="button" class="fcz-sgim" data-sugim="1" title="Põe na caixa o texto com ' + ped.imoveis.length + ' imóvel(is) do site que combinam com o pedido">' + ico('casa', 15) + ' ' + esc(ped.imoveis.map(function (o) { return o.codigo || 'imóvel'; }).join(', ')) + '</button>' : '') +
+      '<span class="fcz-sgl">Como <b>' + esc(pf) + '</b></span>' + rs.map(function (r) { return '<button type="button" data-sug="' + esc(r.atalho) + '" title="' + esc(montarTexto(r.texto)) + '">/' + esc(r.atalho) + '</button>'; }).join('');
     if (sug._h !== h) { sug.innerHTML = h; sug._h = h; }
     sug.hidden = false; sug.style.left = left + 'px'; sug.style.top = top + 'px';
   }
@@ -766,7 +772,16 @@ $('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.
     if (!main || !caixaMensagem()) { [lado, baixo, raio, sug].forEach(function (x) { if (x) x.hidden = true; }); return; }
     if (!sug) {
       sug = document.createElement('div'); sug.id = 'fcz-sug'; document.body.appendChild(sug);
-      sug.onclick = function (e) { var x = e.target.closest('[data-sug]'); if (!x) return; var r = dados.respostas.filter(function (y) { return y.atalho === x.dataset.sug; })[0]; if (r) usarResposta(r); };
+      sug.onclick = function (e) {
+        if (e.target.closest('[data-sugim]')) {
+          var ped = sug._ped, nome = conversaAtual(); if (!ped || !ped.imoveis.length || !nome) return;
+          var fc = ficha(nome); if (ped.imoveis.length === 1 && ped.imoveis[0].codigo) fc.imovel = String(ped.imoveis[0].codigo).toUpperCase();
+          if (ped.quer === 'aluguel' && (fc.etiquetas || []).indexOf('Lead de locação') < 0) { fc.etiquetas = (fc.etiquetas || []).concat('Lead de locação'); }
+          fc.atualizado = Date.now(); salvar();
+          if (escreverNaCaixa(textoVariosImoveis(ped.imoveis, nome))) aviso('Imóveis colocados na caixa. Confira e envie.');
+          return;
+        }
+        var x = e.target.closest('[data-sug]'); if (!x) return; var r = dados.respostas.filter(function (y) { return y.atalho === x.dataset.sug; })[0]; if (r) usarResposta(r); };
     }
     var r = main.getBoundingClientRect(), ft = el('footer', main), rf = ft ? ft.getBoundingClientRect() : { top: r.bottom - 62 };
     if (!lado) {
@@ -1261,7 +1276,7 @@ $('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.
 
   /* Links, Iniciar conversa, Atalhos Google */
   /* ---------- Imóveis do site: põe o link (com prévia da foto) e/ou as fotos na conversa. Não envia. ---------- */
-  var cacheImoveis = null, cacheImoveisT = 0;
+  var cacheImoveis = null, cacheImoveisT = 0, carregandoIm = false;
   function carregarImoveis(cb) {
     if (cacheImoveis && Date.now() - cacheImoveisT < 600000) { cb(cacheImoveis); return; }
     fetch(FB_IMOVEIS).then(function (r) { return r.json(); }).then(function (d) {
@@ -1297,6 +1312,44 @@ $('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.
       (o.bairro ? '\n' + o.bairro + (o.cidade ? ' - ' + o.cidade : '') : '') + (c.length ? '\n' + c.join(' | ') : '') + (pr ? '\n' + pr : '') +
       '\n\nFotos e vídeo: ' + linkImovel(o) + '\n\nQuer marcar uma visita?';
   }
+  /* Entende o pedido do cliente: código (FCV009), bairro do site, comprar/alugar e tipo (casa, apto...).
+     Devolve os imóveis do site que combinam. Só sugere: quem envia é o Sérgio. */
+  var TIPOS = [['apartamento', /\b(apartamento|apto|ap)\b/], ['casa', /\bcasa\b/], ['sobrado', /\bsobrado\b/], ['terreno', /\b(terreno|lote)\b/], ['salao', /\b(salao|comercial|loja|galpao)\b/], ['kitnet', /\b(kitnet|kit|studio)\b/]];
+  function entenderPedido(texto, lista) {
+    var t = ' ' + semAcento(texto).replace(/[^a-z0-9]+/g, ' ') + ' ', r = { codigos: [], bairros: [], quer: '', tipo: '', imoveis: [] };
+    if (!lista || !t.trim()) return r;
+    lista.forEach(function (o) { var c = semAcento(o.codigo).replace(/[^a-z0-9]/g, ''); if (c && t.indexOf(' ' + c + ' ') >= 0 && r.codigos.indexOf(o) < 0) r.codigos.push(o); });
+    if (/ alug| locac| locar /.test(t)) r.quer = 'aluguel'; else if (/ compr| adquir| financ/.test(t)) r.quer = 'venda';
+    var tps = TIPOS.filter(function (x) { return x[1].test(t); }); r.tipo = tps.length === 1 ? tps[0][0] : '';
+    var bs = {};
+    var GEN = /^(jardim|jd|vila|vl|parque|pq|cidade|conjunto|residencial|chacara|bairro|nova|novo|sao|santa|santo|centro|alto|recanto)$/;
+    lista.forEach(function (o) {
+      var b = semAcento(o.bairro).replace(/[^a-z0-9]+/g, ' ').trim(); if (b.length < 4) return;
+      if (t.indexOf(' ' + b + ' ') >= 0 || b.split(' ').some(function (w) { return w.length >= 4 && !GEN.test(w) && t.indexOf(' ' + w + ' ') >= 0; })) bs[b] = 1;
+    });
+    r.bairros = Object.keys(bs);
+    if (r.codigos.length) { r.imoveis = r.codigos.slice(0, 3); return r; }
+    if (!r.bairros.length && !(r.quer && r.tipo)) return r;
+    r.imoveis = lista.filter(function (o) {
+      var b = semAcento(o.bairro).replace(/[^a-z0-9]+/g, ' ').trim(), tx = semAcento([o.tipo, o.titulo].join(' '));
+      if (r.bairros.length && r.bairros.indexOf(b) < 0) return false;
+      if (r.quer === 'aluguel' && o.status !== 'aluguel') return false;
+      if (r.quer === 'venda' && o.status === 'aluguel') return false;
+      if (r.tipo && tx.indexOf(r.tipo === 'apartamento' ? 'ap' : r.tipo) < 0) return false;
+      return true;
+    }).slice(0, 3);
+    return r;
+  }
+  function textoVariosImoveis(l, nome) {
+    var site = 'Meu site com todos os imóveis: https://fcostacorretor.com\n\n';
+    if (l.length === 1) return site + textoImovel(l[0], nome);
+    var pn = primeiroNome(nome);
+    return site + (pn ? pn + ', separei' : 'Separei') + ' estas opções para você:\n\n' + l.map(function (o, i) {
+      var pr = precoImovel(o);
+      return (i + 1) + '. *' + (o.titulo || 'Imóvel') + '*' + (o.codigo ? ' (' + o.codigo + ')' : '') + (o.bairro ? ' - ' + o.bairro : '') + (pr ? '\n' + pr : '') + '\n' + linkImovel(o);
+    }).join('\n\n') + '\n\nGostou de alguma? Posso marcar uma visita.';
+  }
+
   /* cola as fotos na caixa como se fosse Ctrl+V: o WhatsApp abre a tela de envio de foto e o Sérgio confere e envia */
   function colarFotos(urls) {
     var cx = caixaMensagem(); if (!cx) { aviso('Abra uma conversa primeiro.'); return; }
