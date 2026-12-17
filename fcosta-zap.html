@@ -368,7 +368,7 @@ $('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.
   if (window.__fcZap) return;
   window.__fcZap = true;
 
-  var VERSAO = '2.6.0';
+  var VERSAO = '2.6.3';
   var ROBO = 'https://ephemeral-kitten-41b175.netlify.app/.netlify/functions/whatsapp-robo';
   var MEU_NUMERO = '5511993509109';
   /* Mensagens rápidas e fluxos que o Claude mantém no repositório (sem chave, só texto público) */
@@ -1620,17 +1620,50 @@ $('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.
   }
 
   /* ---------- todos os contatos ---------- */
-  function listaConversas() { return el('#pane-side') || el('#side [aria-label][role="grid"]') || el('#side'); }
-  /* Leva os contatos (com etiquetas, imóvel e nota) para o WFC no celular: abre a página dele com os dados
-     no fim do link (#imp=, não vai para servidor nenhum); ela guarda e a nuvem da Central leva ao celular. */
+  function listaConversas() {
+    if (listaConversas._c && listaConversas._c.isConnected && listaConversas._c.scrollHeight > listaConversas._c.clientHeight) return listaConversas._c;
+    var base = el('#pane-side') || el('#side [aria-label][role="grid"]') || el('#side'); if (!base) return null;
+    /* o WhatsApp muda onde fica a rolagem: pega o primeiro que realmente rola */
+    var cands = [base].concat([].slice.call(base.querySelectorAll('div')));
+    for (var i = 0; i < cands.length && i < 400; i++) { var c = cands[i]; if (c.scrollHeight > c.clientHeight + 50) { var ov = getComputedStyle(c).overflowY; if (ov === 'auto' || ov === 'scroll' || c === base) return (listaConversas._c = c); } }
+    return base;
+  }
+  /* Nome de cada conversa: 1º título de cada linha (o 2º costuma ser a última mensagem) */
+  function lerNomesLista(lista) {
+    var nomes = [], linhas = lista.querySelectorAll('[role="listitem"], [role="row"]');
+    if (linhas.length) linhas.forEach(function (l) { var s = l.querySelector('span[title]'); if (s) nomes.push((s.getAttribute('title') || '').trim()); });
+    else lista.querySelectorAll('span[dir="auto"][title]').forEach(function (s) { nomes.push((s.getAttribute('title') || '').trim()); });
+    return nomes;
+  }
+  /* Leva os contatos (com etiquetas, imóvel e nota) para o WFC no celular SEM depender da nuvem:
+     monta link(s) wfc-celular.html#imp=... (os dados vão no fim do link, não passam por servidor),
+     põe na conversa com ele mesmo; ele envia e toca no link no celular. Listas grandes vão em partes. */
+  function linksParaCelular() {
+    var nomes = Object.keys(dados.contatos), partes = [], atual = {}, tam = 0;
+    function fecha() { if (!Object.keys(atual).length) return; partes.push('https://serfico21-arch.github.io/central_fcosta/wfc-celular.html#imp=' + btoa(unescape(encodeURIComponent(JSON.stringify({ v: 1, c: atual })))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')); atual = {}; tam = 0; }
+    nomes.forEach(function (n) {
+      var f = dados.contatos[n] || {}, x = {}; if (f.tel) x.t = f.tel; if (f.etiquetas && f.etiquetas.length) x.e = f.etiquetas; if (f.imovel) x.i = f.imovel; if (f.nota) x.o = String(f.nota).slice(0, 200); if (f.lembrete) x.l = f.lembrete;
+      var t = JSON.stringify(n).length + JSON.stringify(x).length + 2;
+      if (tam + t > 15000) fecha();
+      atual[n] = x; tam += t;
+    });
+    fecha(); return partes;
+  }
   function mandarParaCelular() {
-    var nomes = Object.keys(dados.contatos);
-    if (!nomes.length) { aviso('Primeiro clique em "Puxar todas as conversas".'); return; }
-    var o = {};
-    nomes.forEach(function (n) { var f = dados.contatos[n] || {}, x = {}; if (f.tel) x.t = f.tel; if (f.etiquetas && f.etiquetas.length) x.e = f.etiquetas; if (f.imovel) x.i = f.imovel; if (f.nota) x.o = String(f.nota).slice(0, 300); if (f.lembrete) x.l = f.lembrete; o[n] = x; });
-    var b64 = btoa(unescape(encodeURIComponent(JSON.stringify({ v: 1, c: o })))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-    window.open('https://serfico21-arch.github.io/central_fcosta/wfc-celular.html#imp=' + b64, '_blank', 'noopener');
-    aviso(nomes.length + ' contatos enviados para o WFC no celular. Abra no celular e espere a nuvem sincronizar.');
+    var partes = linksParaCelular(), i = 0;
+    if (!partes.length) { aviso('Primeiro clique em "Puxar todas as conversas".'); return; }
+    abrirModal('Mandar contatos para o celular', 'user', function (c) {
+      c.innerHTML = '<p class="fcz-dica"><b>1.</b> Feche esta janela e abra a <b>conversa com você mesmo</b> (procure seu nome ou número na busca do WhatsApp).<br><b>2.</b> Clique no botão verde abaixo: o link entra na caixa. Aperte <b>Enviar</b>.<br><b>3.</b> No celular, abra essa conversa e <b>toque no link</b>. Ou: segure o dedo na mensagem › Copiar, e no WFC Celular toque em <b>Importar do computador</b>.</p>' +
+        '<p class="fcz-dica">' + Object.keys(dados.contatos).length + ' contatos' + (partes.length > 1 ? ', em ' + partes.length + ' partes (mande uma de cada vez e toque em todas no celular)' : '') + '.</p>' +
+        '<button type="button" class="fcz-btn" id="fcz-celpor"></button><button type="button" class="fcz-btn sec" id="fcz-celcop">Só copiar o link</button>';
+      function rot() { el('#fcz-celpor').textContent = partes.length > 1 ? 'Pôr a parte ' + (i + 1) + ' de ' + partes.length + ' na conversa' : 'Pôr o link na conversa aberta'; }
+      rot();
+      el('#fcz-celpor').onclick = function () {
+        if (!caixaMensagem()) { aviso('Abra primeiro a conversa com você mesmo.'); return; }
+        if (escreverNaCaixa((partes.length > 1 ? 'Contatos WFC parte ' + (i + 1) + '/' + partes.length + ':\n' : 'Contatos WFC:\n') + partes[i], true)) { aviso('Link na caixa. Aperte Enviar.'); i = (i + 1) % partes.length; rot(); if (i === 0) fecharModal(); }
+      };
+      el('#fcz-celcop').onclick = function () { copiar(partes[i]); aviso('Link copiado. Cole na conversa com você mesmo.'); };
+    });
   }
   function puxarConversas(botao) {
     var lista = listaConversas(); if (!lista) { aviso('Não achei a lista de conversas.'); return; }
@@ -1638,11 +1671,11 @@ $('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.
     var achados = {}, parado = 0, ultimoTopo = -1, antes = Object.keys(dados.contatos).length;
     lista.scrollTop = 0;
     var iv = setInterval(function () {
-      lista.querySelectorAll('span[dir="auto"][title]').forEach(function (s) { var n = (s.getAttribute('title') || '').trim(); if (n && n.length < 80 && !/^(~|\d{1,2}:\d{2}$)/.test(n)) achados[n] = 1; });
+      lerNomesLista(lista).forEach(function (n) { if (n && n.length < 80 && !/^(~|\d{1,2}:\d{2}$)/.test(n)) achados[n] = 1; });
       botao.textContent = 'Puxando... ' + Object.keys(achados).length;
       lista.scrollTop += Math.max(300, lista.clientHeight * 0.8);
       if (lista.scrollTop === ultimoTopo) parado++; else parado = 0; ultimoTopo = lista.scrollTop;
-      if (parado >= 3) {
+      if (parado >= 5) {
         clearInterval(iv); lista.scrollTop = 0;
         Object.keys(achados).forEach(function (n) { if (!dados.contatos[n]) { var num = soNumero(n); dados.contatos[n] = { etiquetas: [], nota: '', lembrete: '', imovel: '', tel: (ehNumero(n) && num.length >= 12) ? num : '', status: '', fixo: false, atualizado: 0 }; } });
         salvar(); botao.disabled = false; botao.textContent = 'Puxar todas as conversas';
@@ -1778,6 +1811,5 @@ $('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.
     setInterval(function () { sinal(); copiaAutomatica(); }, 30000);
   });
 })();
-
 </script>
 </body></html>

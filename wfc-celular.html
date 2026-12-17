@@ -332,7 +332,7 @@ function itemContato(n){var c=d.contatos[n];return'<div class="card cont" data-c
 function telaContatos(){
  var q=busca.toLowerCase();
  var lista=nomesOrdenados().filter(function(n){var c=d.contatos[n];return(!filtroEt||(c.etiquetas||[]).indexOf(filtroEt)>=0)&&(!q||(n+' '+(c.tel||'')+' '+(c.nota||'')+' '+(c.imovel||'')).toLowerCase().indexOf(q)>=0)});
- var h='<input class="campo" id="busca" type="search" placeholder="Procurar contato, telefone, nota" value="'+esc(busca)+'"><div class="linha"><button type="button" class="b v" data-k="novo">+ Novo contato</button><button type="button" class="b ve" data-k="agenda">Trazer da agenda do celular</button></div><div style="margin-top:10px">'+
+ var h='<input class="campo" id="busca" type="search" placeholder="Procurar contato, telefone, nota" value="'+esc(busca)+'"><div class="linha"><button type="button" class="b v" data-k="novo">+ Novo contato</button><button type="button" class="b ve" data-k="agenda">Trazer da agenda do celular</button><button type="button" class="b ve" data-k="dopc">Importar do computador</button></div><div style="margin-top:10px">'+
   '<span class="chip'+(filtroEt?'':' on')+'" data-et="" style="border-color:#128C4C;'+(filtroEt?'color:#128C4C':'background:#128C4C')+'">Todos</span>'+
   d.etiquetas.map(function(e){var on=filtroEt===e.nome;return'<span class="chip'+(on?' on':'')+'" data-et="'+esc(e.nome)+'" style="border-color:'+e.cor+';'+(on?'background:'+e.cor:'color:'+e.cor)+'">'+esc(e.nome)+'</span>'}).join('')+'</div>';
  h+=lista.length?lista.slice(0,150).map(itemContato).join('')+(lista.length>150?'<p class="dica">Mostrando 150 de '+lista.length+'. Use a busca para achar os outros.</p>':''):'<p class="dica">Nenhum contato'+(filtroEt?' com essa etiqueta':'')+'. Toque em "Trazer da agenda do celular".</p>';
@@ -341,6 +341,7 @@ function telaContatos(){
  $('tela').onclick=function(ev){var et=ev.target.closest('[data-et]');if(et){filtroEt=et.dataset.et;telaContatos();return}
   if(ev.target.closest('[data-k="novo"]')){fichaContato('');return}
   if(ev.target.closest('[data-k="agenda"]')){janelaTrazer();return}
+  if(ev.target.closest('[data-k="dopc"]')){janelaDoPC();return}
   var c=ev.target.closest('[data-c]');if(c)fichaContato(c.dataset.c)};
 }
 function fichaContato(n){
@@ -474,11 +475,24 @@ window.addEventListener('storage',function(ev){if(ev.key===K){carregar();desenha
 document.addEventListener('visibilitychange',function(){if(!document.hidden){carregar();desenhar()}});
 carregar();
 /* contatos vindos do WFC do computador (botão "Mandar para o celular" no CRM): só acrescenta, nunca apaga */
-(function(){var h=location.hash;if(h.indexOf('#imp=')!==0)return;try{history.replaceState(null,'',location.pathname)}catch(e){}
- try{var b=h.slice(5).replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';var j=JSON.parse(decodeURIComponent(escape(atob(b)))),n=0,c=j.c||{};
+function importarCodigo(cod){var b=cod.replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';var j=JSON.parse(decodeURIComponent(escape(atob(b)))),n=0,c=j.c||{};
   Object.keys(c).forEach(function(k){var x=c[k]||{},a=d.contatos[k];if(!a){a=d.contatos[k]={tel:'',etiquetas:[],nota:'',lembrete:'',imovel:'',atualizado:0};n++}
    if(!a.tel&&x.t)a.tel=soNum(x.t);if(!a.imovel&&x.i)a.imovel=x.i;if(!a.nota&&x.o)a.nota=x.o;if(!a.lembrete&&x.l)a.lembrete=x.l;(x.e||[]).forEach(function(e){if(a.etiquetas.indexOf(e)<0)a.etiquetas.push(e)})});
-  salvar();aba='contatos';setTimeout(function(){aviso(n+' contato(s) novo(s) vieram do computador. Eles vão para o celular pela nuvem da Central.')},300)}catch(e){setTimeout(function(){aviso('Não consegui ler os contatos do computador.')},300)}})();
+  return n}
+/* lê um ou mais links (partes) colados; só junta, nunca apaga */
+function importarTexto(t){var m=String(t||'').match(/#imp=[A-Za-z0-9_\-]+/g);if(!m)return -1;var n=0,ok=0;m.forEach(function(x){try{n+=importarCodigo(x.slice(5));ok++}catch(e){}});if(!ok)return -1;salvar();return n}
+function importarHash(){var h=location.hash;if(h.indexOf('#imp=')!==0)return;try{history.replaceState(null,'',location.pathname)}catch(e){}
+ var n=importarTexto(h);aba='contatos';setTimeout(function(){aviso(n<0?'Não consegui ler os contatos do computador.':n+' contato(s) novo(s) vieram do computador.')},300)}
+function janelaDoPC(){
+ abrirJanela('<h2>Importar do computador</h2><div class="card"><h3>Como fazer</h3><p>1) No <b>computador</b>, no WFC: <b>CRM</b> › <b>Puxar todas as conversas</b> › <b>Mandar para o celular</b>. O link vai para a conversa com você mesmo.<br>2) Aqui no celular, abra o <b>WhatsApp</b>, nessa conversa <b>segure o dedo na mensagem</b> › <b>Copiar</b>.<br>3) Volte aqui e toque em <b>Colar e importar</b>.</p></div>'+
+  '<textarea class="campo" id="pc-txt" rows="3" placeholder="Ou cole aqui a mensagem com o link"></textarea>'+
+  '<div class="linha"><button type="button" class="b v" id="pc-colar">Colar e importar</button><button type="button" class="b" data-fechar>Fechar</button></div>');
+ function fazer(t){var n=importarTexto(t);if(n<0){aviso('Não achei o link dos contatos. Copie a mensagem "Contatos WFC" e tente de novo.');return}fechar();aba='contatos';desenhar();aviso(n+' contato(s) novo(s) vieram do computador.')}
+ $('pc-colar').onclick=function(){var t=$('pc-txt').value;if(t.trim()){fazer(t);return}
+  if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(function(x){$('pc-txt').value=x;fazer(x)}).catch(function(){aviso('O celular não deixou colar sozinho. Segure o dedo na caixa e toque em Colar.')});
+  else aviso('Segure o dedo na caixa e toque em Colar.')};
+}
+importarHash();window.addEventListener('hashchange',function(){importarHash();desenhar()});
 desenhar();buscarConteudo(false);
 /* carrega os imóveis do site cedo, para o {link} usar a página certa */
 fetch(FB).then(function(r){return r.json()}).then(function(dd){if(IMS)return;IMS=[];Object.keys(dd||{}).forEach(function(k){var o=dd[k];if(!o||typeof o!=='object')return;if(o.status==='panfleto'||o.status==='vendido'||o.publicado===false)return;o._id=k;IMS.push(o)});IMS.sort(function(a,b){return String(a.codigo||'')<String(b.codigo||'')?-1:1});if(aba==='respostas')desenhar()}).catch(function(){});
