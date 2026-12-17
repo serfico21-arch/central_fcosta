@@ -174,7 +174,7 @@ function telaRespostas(){
  d.respostas.filter(function(r){return(!q||(r.atalho+' '+r.texto+' '+(r.cat||'')).toLowerCase().indexOf(q)>=0)&&(q||pf==='Todas'||r.cat===pf)}).forEach(function(r){var c=r.cat||'Outras';(cats[c]=cats[c]||[]).push(r)});
  var h='<input class="campo" id="busca" type="search" placeholder="Procurar resposta" value="'+esc(busca)+'">'+
   '<div style="margin-top:10px"><span class="dica" style="margin:0 6px 0 2px">Responder como:</span>'+['Corretor','Pastor','Pessoal','Todas'].map(function(x){var on=(perfil||perfilAgora())===x;return'<span class="chip'+(on?' on':'')+'" data-perfil="'+x+'" style="border-color:#128C4C;'+(on?'background:#128C4C':'color:#128C4C')+'">'+x+'</span>'}).join('')+'</div>'+
-  '<div class="linha"><button type="button" class="b l" data-r="nova">+ Nova resposta</button></div>';
+  '<div class="linha"><button type="button" class="b v" data-r="imoveis">Mandar imóvel do site</button><button type="button" class="b l" data-r="nova">+ Nova resposta</button></div>';
  var n=alvo();
  Object.keys(cats).forEach(function(c){h+='<p class="cat">'+esc(c)+'</p>';cats[c].forEach(function(r){var i=d.respostas.indexOf(r);
   h+='<div class="card"><h3>/'+esc(r.atalho)+(r.origem==='claude'?' <small style="color:#8696a0;font-weight:400;font-size:13px">do Claude</small>':'')+'</h3><p>'+esc(montar(r.texto,n))+'</p><div class="linha"><button type="button" class="b v" data-r="zap" data-i="'+i+'">Mandar no WhatsApp</button><button type="button" class="b peq" data-r="copiar" data-i="'+i+'">Copiar</button><button type="button" class="b peq" data-r="editar" data-i="'+i+'">Mudar</button></div></div>'})});
@@ -182,6 +182,7 @@ function telaRespostas(){
  $('tela').innerHTML=h;
  var bu=$('busca');bu.oninput=function(){busca=bu.value;var p=bu.selectionStart;telaRespostas();var nb=$('busca');nb.focus();try{nb.setSelectionRange(p,p)}catch(e){}};
  $('tela').onclick=function(ev){var pp=ev.target.closest('[data-perfil]');if(pp){perfil=pp.dataset.perfil;telaRespostas();return}var b=ev.target.closest('[data-r]');if(!b)return;var r=d.respostas[+b.dataset.i];
+  if(b.dataset.r==='imoveis'){janelaImoveis();return}
   if(b.dataset.r==='nova')editarResposta(-1);
   else if(b.dataset.r==='editar')editarResposta(+b.dataset.i);
   else if(b.dataset.r==='copiar')copiar(montar(r.texto,alvo()));
@@ -196,6 +197,41 @@ function editarResposta(i){
  $('jok').onclick=function(){var a=$('ja').value.trim().replace(/^\//,'').replace(/\s+/g,''),t=$('jt').value.trim();if(!a||!t){aviso('Preencha o atalho e o texto.');return}
   var novo={atalho:a,cat:$('jc').value.trim()||'Outras',texto:t};if(i>=0)d.respostas[i]=novo;else d.respostas.push(novo);salvar();fechar();telaRespostas();aviso('Resposta salva.')};
  if($('japagar'))$('japagar').onclick=function(){if(confirm('Apagar a resposta /'+r.atalho+'?')){d.respostas.splice(i,1);salvar();fechar();telaRespostas()}};
+}
+
+/* ---------- Imóveis do site (Firebase, só leitura) ---------- */
+var FB='https://fcosta2026-847c3-default-rtdb.firebaseio.com/fcosta_imoveis.json', IMS=null;
+function semAc(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+function linkIm(o){if(o.slug){var sl=String(o.slug);return'https://fcostacorretor.com'+(sl.charAt(0)==='/'?'':'/')+sl}return'https://fcostacorretor.com/imovel?id='+encodeURIComponent(o._id)}
+function fotosIm(o){var a=[];if(o.fotoDestaque&&/^http/.test(o.fotoDestaque))a.push(o.fotoDestaque);if(o.fotos)(Array.isArray(o.fotos)?o.fotos:Object.values(o.fotos)).forEach(function(u){if(u&&typeof u==='object')u=u.url||u.src;if(u&&/^http/.test(u)&&a.indexOf(u)<0)a.push(u)});return a}
+function precoIm(o){var p=o.preco;if(p==null||p==='')return'';var n=typeof p==='number'?p:Number(String(p).replace(/[^\d,]/g,'').replace(',','.'));var t=n?'R$ '+n.toLocaleString('pt-BR',{maximumFractionDigits:0}):String(p);if(o.status==='aluguel'&&!/m[eê]s/i.test(t))t+='/mês';return t}
+function textoIm(o,nome){var c=[];if(+o.quartos)c.push(o.quartos+' quarto(s)');if(+o.banheiros)c.push(o.banheiros+' banheiro(s)');if(+o.vagas)c.push(o.vagas+' vaga(s)');if(o.area)c.push(String(o.area).replace(/\s*m.*$/i,'')+' m²');
+ var pr=precoIm(o),pn=primeiro(nome);return(pn?pn+', olha':'Olha')+' este imóvel:\n\n*'+(o.titulo||'Imóvel')+'*'+(o.codigo?' ('+o.codigo+')':'')+(o.bairro?'\n'+o.bairro+(o.cidade?' - '+o.cidade:''):'')+(c.length?'\n'+c.join(' | '):'')+(pr?'\n'+pr:'')+'\n\nFotos e vídeo: '+linkIm(o)+'\n\nQuer marcar uma visita?'}
+function janelaImoveis(){
+ var q='';
+ abrirJanela('<h2>Imóveis do site</h2><p class="dica">"Mandar link" abre o WhatsApp com o texto e o link (aparece a foto). "Mandar fotos" escolhe o WhatsApp e manda as fotos.</p><input class="campo" id="imq" type="search" placeholder="Código, bairro ou título"><div id="iml"><p class="dica">Carregando...</p></div><div class="linha"><button type="button" class="b" data-fechar>Fechar</button></div>');
+ function lista(){var box=$('iml');if(!box)return;if(!IMS){box.innerHTML='<p class="dica">Não consegui abrir os imóveis agora. Confira a internet.</p>';return}
+  var qq=semAc(q),f=IMS.filter(function(o){return!qq||semAc([o.codigo,o.titulo,o.bairro,o.cidade,o.tipo].join(' ')).indexOf(qq)>=0}).slice(0,40);
+  box.innerHTML=f.length?f.map(function(o){var i=IMS.indexOf(o),fo=fotosIm(o);return'<div class="card"><div class="cont">'+(fo[0]?'<img src="'+esc(fo[0])+'" alt="" loading="lazy" style="width:96px;height:72px;border-radius:10px;object-fit:cover;flex:none">':'')+'<div><b>'+esc((o.codigo?o.codigo+' · ':'')+(o.titulo||'Imóvel'))+'</b><small>'+esc([o.bairro,precoIm(o)].filter(Boolean).join(' · '))+' · '+fo.length+' foto(s)</small></div></div><div class="linha"><button type="button" class="b v" data-iml="'+i+'">Mandar link</button>'+(fo.length?'<button type="button" class="b l" data-imf="'+i+'">Mandar fotos</button>':'')+'</div></div>'}).join(''):'<p class="dica">Nenhum imóvel encontrado.</p>'}
+ $('imq').oninput=function(){q=this.value;lista()};
+ $('iml').onclick=function(ev){var b=ev.target.closest('[data-iml],[data-imf]');if(!b)return;var o=IMS[+(b.dataset.iml||b.dataset.imf)],n=alvo();
+  if(n&&o.codigo){var c=contato(n);if(c){c.imovel=String(o.codigo).toUpperCase();salvar()}}
+  if(b.dataset.iml){zap(textoIm(o,n),n);return}
+  mandarFotos(o,n,b)};
+ if(IMS){lista();return}
+ fetch(FB).then(function(r){return r.json()}).then(function(dd){IMS=[];Object.keys(dd||{}).forEach(function(k){var o=dd[k];if(!o||typeof o!=='object')return;if(o.status==='panfleto'||o.status==='vendido'||o.publicado===false)return;o._id=k;IMS.push(o)});IMS.sort(function(a,b){return String(a.codigo||'')<String(b.codigo||'')?-1:1});lista()}).catch(function(){IMS=null;lista()});
+}
+/* fotos: usa o "Compartilhar" do celular (escolha WhatsApp ou Business e o cliente). Se o celular não deixar, manda o link. */
+function mandarFotos(o,n,b){
+ var urls=fotosIm(o).slice(0,10),txt=textoIm(o,n);
+ if(!navigator.share||!navigator.canShare){aviso('Este celular não deixa mandar fotos daqui. Vou mandar o link (ele mostra a foto).');zap(txt,n);return}
+ b.disabled=true;b.textContent='Baixando fotos...';
+ Promise.all(urls.map(function(u,i){return fetch(u).then(function(r){return r.blob()}).then(function(bl){var t=bl.type&&bl.type.indexOf('image/')===0?bl.type:'image/jpeg';return new File([bl],'imovel-'+(o.codigo||'')+'-'+(i+1)+'.jpg',{type:t})}).catch(function(){return null})})).then(function(fs){
+  fs=fs.filter(Boolean);b.disabled=false;b.textContent='Mandar fotos';
+  if(!fs.length||!navigator.canShare({files:fs})){aviso('Não deu para mandar as fotos. Vou mandar o link.');zap(txt,n);return}
+  copiar(txt);
+  navigator.share({files:fs,text:txt}).then(function(){aviso('Pronto. O texto também ficou copiado, se precisar colar.')}).catch(function(){});
+ });
 }
 
 /* ---------- Contatos ---------- */

@@ -195,3 +195,8 @@ body[class*="fcz-p-"] #side img:hover,body[class*="fcz-p-"] #pane-side span:hove
 #fcz-sug .fcz-sgl{flex:none;font-size:12.5px;color:#54656f;padding:0 4px}#fcz-sug .fcz-sgl b{color:#128C4C}
 #fcz-sug button{flex:none;border:0;border-radius:999px;background:#e7fbef;color:#128C4C;font:600 13px Inter,system-ui,sans-serif;padding:5px 10px;cursor:pointer}#fcz-sug button:hover{background:#25D366;color:#fff}
 body.fcz-escuro #fcz-sug{background:#1f2c33;border-color:#128C4C}
+.fcz-imc{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--fcz-b)}
+.fcz-imc img,.fcz-imsem{flex:none;width:96px;height:72px;border-radius:10px;object-fit:cover;background:var(--fcz-f3);display:grid;place-items:center;color:var(--fcz-t3)}
+.fcz-imi{flex:1;min-width:0}.fcz-imi b{display:block}.fcz-imi small{display:block;color:var(--fcz-t2)}
+.fcz-imbt{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.fcz-imbt .fcz-btn{width:auto;margin:0;padding:6px 14px}
+.fcz-btn.sec{background:#fff;color:var(--fcz-ve);border:2px solid var(--fcz-v)}.fcz-btn:disabled{opacity:.45;cursor:default}

@@ -1,5 +1,5 @@
 WFC - extensão pessoal para o WhatsApp Web (no lugar do WaSeller; antes se chamava FCosta Zap)
-Versão 2.2.0 - funciona no WhatsApp normal e no WhatsApp Business (pelo WhatsApp Web no Chrome).
+Versão 2.3.0 - funciona no WhatsApp normal e no WhatsApp Business (pelo WhatsApp Web no Chrome).
 
 COMO INSTALAR (uma vez só, no Chrome do computador)
 1. Descompacte o arquivo fcosta-zap.zip numa pasta (ex.: Documentos\WFC).
@@ -28,6 +28,11 @@ COMO ESTÁ ARRUMADO (igual ao WaSeller, com a marca WFC)
 - Em cima das conversas: abas de etiquetas com o número de contatos.
 - Configurações: liga e desliga cada botão, modo escuro, privacidade
   (desfocar fotos e nomes), assinatura, cópia de segurança.
+
+IMÓVEIS DO SITE
+- Botão da casinha na barra da esquerda: escolha o imóvel e clique em
+  "Link" (texto com o link, aparece a foto) ou "Fotos" (as fotos entram na conversa).
+  Confira e aperte Enviar.
 
 RESPOSTAS
 - Barrinha "Como Corretor / Pastor / Pessoal" ao lado da caixa de texto:
