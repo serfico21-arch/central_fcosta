@@ -641,7 +641,8 @@ function janelaTeste(){
 /* ---------- Mais (trocar com o computador) ---------- */
 function telaMais(){
  var ap=appZap();
- $('tela').innerHTML='<div class="card"><h3>Testar tudo no meu celular</h3><p>Faça de conta que é o cliente e veja as respostas. Nada vai para ninguém.</p><div class="linha"><button type="button" class="b l" id="mais-teste">🧪 Abrir o teste</button></div></div>'+
+ $('tela').innerHTML='<div class="card"><h3>Caixa de conversas (WhatsApp oficial)</h3><p>Ver e responder clientes sem abrir o WhatsApp. Funciona quando o número oficial estiver ligado.</p><div class="linha"><a class="b v" href="caixa-fcosta.html" style="text-align:center;text-decoration:none">Abrir a Caixa</a></div></div>'+
+ '<div class="card"><h3>Testar tudo no meu celular</h3><p>Faça de conta que é o cliente e veja as respostas. Nada vai para ninguém.</p><div class="linha"><button type="button" class="b l" id="mais-teste">🧪 Abrir o teste</button></div></div>'+
  '<div class="card"><h3>Qual WhatsApp abrir?</h3><p>Se você tem o WhatsApp normal e o Business no celular, escolha qual a WFC abre. Assim ele não pergunta toda vez.</p><div class="seg" id="app-zap" style="margin-top:12px">'+[['','Perguntar'],['normal','WhatsApp'],['business','Business']].map(function(x){return'<button type="button" class="'+(ap===x[0]?'on':'')+'" data-app="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div></div>'+
  '<div class="card"><h3>Igual no celular e no PC</h3><p>Esta página guarda tudo na nuvem da Central. Abra a WFC Celular no PC ou no celular e os dados são os mesmos (precisa ter entrado na nuvem da Central uma vez em cada aparelho).</p></div>'+
  '<div class="card"><h3>Trazer meus contatos</h3><p>Da agenda do celular ou de um arquivo (.vcf ou .csv do Google).</p><div class="linha"><button type="button" class="b v" id="tz">Trazer contatos</button></div></div>'+
