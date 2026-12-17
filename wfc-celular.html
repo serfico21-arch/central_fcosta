@@ -234,10 +234,14 @@ function linkCodigo(cod){var o=(IMS||[]).filter(function(x){return String(x.codi
 function montar(t,n){var c=contato(n)||{},im=String(c.imovel||'').toUpperCase(),pn=primeiro(n);t=pn?String(t).replace(/\{nome\}/g,pn):semNome(t);
  return t.replace(/\{imovel\}/g,im).replace(/\{link\}/g,im?linkCodigo(im):'https://fcostacorretor.com/comprar.html').replace(/ ,/g,',').replace(/ ([!?.])/g,'$1')}
 /* abre o WhatsApp (ou o Business) com o texto pronto; quem envia é o Sérgio */
+function appZap(){try{return localStorage.getItem('wfc_celular_app')||''}catch(e){return''}}
 function zap(texto,nome){
  var c=nome?contato(nome):null,num=c&&soNum(c.tel);
  var url='https://wa.me/'+(num||'')+'?text='+encodeURIComponent(texto||'');
  if(c){c.atualizado=Date.now();salvar()}
+ /* Android: abre direto no app escolhido (WhatsApp normal ou Business), sem perguntar */
+ var ap=appZap(),pk=ap==='business'?'com.whatsapp.w4b':ap==='normal'?'com.whatsapp':'';
+ if(pk&&/Android/i.test(navigator.userAgent)){url='intent://send/?'+(num?'phone='+num+'&':'')+'text='+encodeURIComponent(texto||'')+'#Intent;scheme=whatsapp;package='+pk+';S.browser_fallback_url='+encodeURIComponent(url)+';end'}
  window.location.href=url;
 }
 function copiar(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){aviso('Copiado. Cole no WhatsApp.')},function(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');aviso('Copiado. Cole no WhatsApp.')}catch(e){}a.remove()})}
@@ -551,7 +555,9 @@ function telaFluxos(){
 
 /* ---------- Mais (trocar com o computador) ---------- */
 function telaMais(){
- $('tela').innerHTML='<div class="card"><h3>Igual no celular e no PC</h3><p>Esta página guarda tudo na nuvem da Central. Abra a WFC Celular no PC ou no celular e os dados são os mesmos (precisa ter entrado na nuvem da Central uma vez em cada aparelho).</p></div>'+
+ var ap=appZap();
+ $('tela').innerHTML='<div class="card"><h3>Qual WhatsApp abrir?</h3><p>Se você tem o WhatsApp normal e o Business no celular, escolha qual a WFC abre. Assim ele não pergunta toda vez.</p><div class="seg" id="app-zap" style="margin-top:12px">'+[['','Perguntar'],['normal','WhatsApp'],['business','Business']].map(function(x){return'<button type="button" class="'+(ap===x[0]?'on':'')+'" data-app="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div></div>'+
+ '<div class="card"><h3>Igual no celular e no PC</h3><p>Esta página guarda tudo na nuvem da Central. Abra a WFC Celular no PC ou no celular e os dados são os mesmos (precisa ter entrado na nuvem da Central uma vez em cada aparelho).</p></div>'+
  '<div class="card"><h3>Trazer meus contatos</h3><p>Da agenda do celular ou de um arquivo (.vcf ou .csv do Google).</p><div class="linha"><button type="button" class="b v" id="tz">Trazer contatos</button></div></div>'+
  '<div class="card"><h3>Trazer da extensão WFC do computador</h3><p>No WhatsApp Web: Configurações › Geral › Criar backup. Depois toque aqui e escolha o arquivo. Junta tudo, não apaga nada.</p><div class="linha"><label class="b v" style="text-align:center">Escolher arquivo<input type="file" id="imp" accept=".json,application/json" hidden></label></div></div>'+
  '<div class="card"><h3>Levar para a extensão WFC</h3><p>Baixe o arquivo e, no WhatsApp Web, use Configurações › Geral › Importar backup.</p><div class="linha"><button type="button" class="b l" id="exp">Baixar arquivo</button></div></div>'+
@@ -561,7 +567,8 @@ function telaMais(){
  $('imp').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{juntar(JSON.parse(r.result))}catch(e){aviso('Esse arquivo não é um backup da WFC.')}};r.readAsText(f)};
  $('exp').onclick=function(){var x=copia(d);x.config=Object.assign({},x.config);var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(x,null,2)],{type:'application/json'}));var t=new Date();a.download='wfc-celular-backup_'+String(t.getDate()).padStart(2,'0')+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+t.getFullYear()+'.json';document.body.appendChild(a);a.click();a.remove()};
  $('att').onclick=function(){buscarConteudo(true)};
- $('tz').onclick=janelaTrazer;
+ $('tz').onclick=janelaOrigem;
+ $('app-zap').onclick=function(ev){var b=ev.target.closest('[data-app]');if(!b)return;try{b.dataset.app?localStorage.setItem('wfc_celular_app',b.dataset.app):localStorage.removeItem('wfc_celular_app')}catch(e){}telaMais();aviso(b.dataset.app?'Pronto: a WFC vai abrir o '+(b.dataset.app==='business'?'WhatsApp Business':'WhatsApp normal')+'.':'Pronto: o celular vai perguntar qual abrir.')};
 }
 /* junta um backup da extensão: acrescenta o que falta, contato existente ganha os campos vazios e etiquetas novas */
 function juntar(b){
