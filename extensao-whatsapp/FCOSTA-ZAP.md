@@ -136,3 +136,4 @@ Desde a 2.0.0 a **disposição dos botões segue o WaSeller** (pedido do Sérgio
 - "Mandar para o celular" não depende mais da nuvem: monta link(s) `wfc-celular.html#imp=...` e põe na conversa aberta (a conversa com ele mesmo). Ele envia e toca no link no celular. Listas grandes vão em partes (~15 mil caracteres cada). Botão "Só copiar o link" também.
 - `wfc-celular.html`: importa também quando o link muda (hashchange). Só junta, nunca apaga.
 - "Puxar todas as conversas" mais firme: acha sozinho a parte da lista que rola, lê só o 1º título de cada linha (nome, não a última mensagem) e espera 5 voltas paradas antes de terminar.
+- 2.6.3: WFC Celular ganhou botão **Importar do computador** (aba Contatos): cola a mensagem "Contatos WFC" (uma ou várias partes) e junta os contatos.

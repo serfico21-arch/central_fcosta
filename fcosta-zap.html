@@ -368,7 +368,7 @@ $('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.
   if (window.__fcZap) return;
   window.__fcZap = true;
 
-  var VERSAO = '2.6.2';
+  var VERSAO = '2.6.3';
   var ROBO = 'https://ephemeral-kitten-41b175.netlify.app/.netlify/functions/whatsapp-robo';
   var MEU_NUMERO = '5511993509109';
   /* Mensagens rápidas e fluxos que o Claude mantém no repositório (sem chave, só texto público) */
@@ -1653,7 +1653,7 @@ $('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.
     var partes = linksParaCelular(), i = 0;
     if (!partes.length) { aviso('Primeiro clique em "Puxar todas as conversas".'); return; }
     abrirModal('Mandar contatos para o celular', 'user', function (c) {
-      c.innerHTML = '<p class="fcz-dica"><b>1.</b> Feche esta janela e abra a <b>conversa com você mesmo</b> (procure seu nome ou número na busca do WhatsApp).<br><b>2.</b> Clique no botão verde abaixo: o link entra na caixa. Aperte <b>Enviar</b>.<br><b>3.</b> No celular, abra essa conversa e <b>toque no link</b>. Os contatos entram na WFC do celular.</p>' +
+      c.innerHTML = '<p class="fcz-dica"><b>1.</b> Feche esta janela e abra a <b>conversa com você mesmo</b> (procure seu nome ou número na busca do WhatsApp).<br><b>2.</b> Clique no botão verde abaixo: o link entra na caixa. Aperte <b>Enviar</b>.<br><b>3.</b> No celular, abra essa conversa e <b>toque no link</b>. Ou: segure o dedo na mensagem › Copiar, e no WFC Celular toque em <b>Importar do computador</b>.</p>' +
         '<p class="fcz-dica">' + Object.keys(dados.contatos).length + ' contatos' + (partes.length > 1 ? ', em ' + partes.length + ' partes (mande uma de cada vez e toque em todas no celular)' : '') + '.</p>' +
         '<button type="button" class="fcz-btn" id="fcz-celpor"></button><button type="button" class="fcz-btn sec" id="fcz-celcop">Só copiar o link</button>';
       function rot() { el('#fcz-celpor').textContent = partes.length > 1 ? 'Pôr a parte ' + (i + 1) + ' de ' + partes.length + ' na conversa' : 'Pôr o link na conversa aberta'; }
