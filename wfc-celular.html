@@ -172,6 +172,17 @@ nav button.on svg{stroke:#032414}
 .ts-b{align-self:flex-end;background:#0f5a3c;color:#e8fff3;border-top-right-radius:3px;box-shadow:0 0 0 1px #1fc47a55}
 .ts-w{align-self:flex-end;background:#0d4e66;color:#e6fbff;border-top-right-radius:3px;box-shadow:0 0 0 1px #12b9de55}
 .ts-ex{display:flex;flex-wrap:wrap;padding:2px 4px}
+.ts-top{display:flex;align-items:center;gap:10px;margin-top:12px;padding:8px 10px;background:#1f2c34;border-radius:12px 12px 0 0}
+.ts-top b{display:block;color:#e9edf2}.ts-top small{color:#8ee6b4;font-size:13px}
+.ts-top+.ts-chat{margin-top:0;border-radius:0 0 12px 12px}
+.ts-chat{background:#0b141a!important}
+.ts-c{align-self:flex-end!important;background:#005c4b!important;color:#e9edef!important;border-radius:10px 3px 10px 10px!important;box-shadow:none!important}
+.ts-w{align-self:flex-start!important;background:#202c33!important;color:#e9edef!important;border-radius:3px 10px 10px 10px!important;box-shadow:none!important}
+.ts-h{display:block;text-align:right;font-size:11px;color:#8696a0;margin-top:2px}
+.ts-dig{color:#8ee6b4!important;font-style:italic}
+.ts-dig span{animation:tsd 1.2s infinite}.ts-dig span:nth-child(2){animation-delay:.2s}.ts-dig span:nth-child(3){animation-delay:.4s}
+@keyframes tsd{0%,60%,100%{opacity:.2}30%{opacity:1}}
+.ts-exd{margin-top:12px;color:var(--mu)}.ts-exd summary{cursor:pointer;padding:6px 2px;font-size:16px}
 /* ═══ FIM TECLAS ═══ */
 </style></head><body>
 <header><a class="logo" href="index.html" aria-label="Voltar para a Central">WFC</a><h1>WFC Celular<small id="sub">Respostas e clientes no WhatsApp do celular</small></h1></header>
@@ -300,7 +311,7 @@ function telaRespostas(){
  d.respostas.filter(function(r){return(!q||(r.atalho+' '+r.texto+' '+(r.cat||'')).toLowerCase().indexOf(q)>=0)&&(q||pf==='Todas'||r.cat===pf)}).forEach(function(r){var c=r.cat||'Outras';(cats[c]=cats[c]||[]).push(r)});
  var h='<div class="card destaque"><h3><span class="num">1</span> O que o cliente disse?</h3><textarea class="campo" id="disse" rows="2" placeholder="Cole ou escreva aqui a mensagem dele">'+esc(disse)+'</textarea><div id="sugh"></div></div>'+
   '<div class="linha"><button type="button" class="b ve grande" data-r="imoveis">'+ico('casa')+' Mandar imóvel do site</button></div>'+
-  '<div class="linha"><button type="button" class="b l grande" data-r="testar">🧪 Testar no meu celular</button></div>'+
+  '<div class="linha"><button type="button" class="b l grande" data-r="testar">🧪 Conversar com o robô (teste)</button></div>'+
   '<h2 class="tit"><span class="num">2</span> Respostas prontas</h2>'+
   '<div class="seg">'+['Corretor','Pastor','Pessoal','Todas'].map(function(x){var on=(perfil||perfilAgora())===x;return'<button type="button" class="'+(on?'on':'')+'" data-perfil="'+x+'">'+x+'</button>'}).join('')+'</div>'+
   '<input class="campo" id="busca" type="search" placeholder="Procurar resposta" value="'+esc(busca)+'" style="margin-top:10px">'+
@@ -577,20 +588,24 @@ function tsPerfil(texto,dt){var t=' '+semAc(texto)+' ';if(/ paz | pastor /.test(
 function tsSaud(){return'Olá! 👋 Aqui é o Sérgio Costa, corretor de imóveis (FCosta — CRECI-SP 294791-F).\nObrigado pelo contato!\nMe diga: quer comprar, alugar ou vender? Em qual bairro?\n\nVeja os imóveis com fotos e vídeo: https://fcostacorretor.com/'}
 function tsAus(){return'Olá! Agora não consigo atender. 🙏\nDeixe seu nome e o que procura, que eu respondo assim que puder.\n\nEnquanto isso, veja os imóveis: https://fcostacorretor.com/\n\nSérgio Costa — CRECI-SP 294791-F'}
 function tsCliente(texto){
- texto=String(texto||'').trim();if(!texto)return;var dt=tsData(),pf=tsPerfil(texto,dt),primeira=!TS.msgs.some(function(m){return m.q==='c'});
+ texto=String(texto||'').trim();if(!texto||TS.ocupado)return;var dt=tsData(),pf=tsPerfil(texto,dt),primeira=!TS.msgs.some(function(m){return m.q==='c'});
  TS.msgs.push({q:'c',t:texto});
- var m=dt.getHours()*60+dt.getMinutes(),dentro=dt.getDay()>=1&&dt.getDay()<=6&&m>=540&&m<1080;
- if(primeira&&dentro)TS.msgs.push({q:'b',r:'Business: saudação automática',t:tsSaud()});
- if(!dentro&&pf!=='Pastor')TS.msgs.push({q:'b',r:'Business: ausência automática (fora do horário)',t:tsAus()});
+ var m=dt.getHours()*60+dt.getMinutes(),dentro=dt.getDay()>=1&&dt.getDay()<=6&&m>=540&&m<1080,resp=[];
+ /* o robô responde como numa conversa de verdade: uma resposta, sem mensagens prontas à mostra */
  window.__tsHora=TS.h==='agora'?null:dt.getHours();
  var ped=IMS?entenderPedido(texto,IMS):{imoveis:[]},h=respostaHumana(texto,'',pf,ped.imoveis);window.__tsHora=null;
- if(ped.imoveis.length)TS.msgs.push({q:'w',r:'WFC sugere ('+pf+'): link do site + imóveis',t:textoVariosImoveis(ped.imoveis,'')});
- if(h)TS.msgs.push({q:'w',r:'WFC sugere ('+pf+')'+(h.r?' · '+h.r:''),t:h.t});
- if(!h&&!ped.imoveis.length)TS.msgs.push({q:'w',r:'WFC ('+pf+')',t:'(Sem sugestão para esta frase: escolha uma resposta pronta.)'});
- tsDesenhar();
+ if(!dentro&&pf!=='Pastor'&&primeira)resp.push(tsAus());
+ else if(ped.imoveis.length)resp.push(textoVariosImoveis(ped.imoveis,''));
+ else if(h)resp.push(h.t);
+ else if(primeira&&dentro)resp.push(tsSaud());
+ else resp.push(umDe(['Entendi! Me conta um pouco mais: você quer comprar, alugar ou vender? Em qual bairro?','Certo! Para eu te ajudar melhor: procura imóvel para comprar ou alugar, e em qual região?'],texto));
+ TS.ocupado=true;tsDesenhar(true);
+ var i=0;(function vai(){setTimeout(function(){TS.msgs.push({q:'w',t:resp[i++]});if(i<resp.length){tsDesenhar(true);vai()}else{TS.ocupado=false;tsDesenhar(false)}},1100+Math.min(1500,resp[i].length*8))})();
 }
-function tsDesenhar(){var c=$('ts-chat');if(!c)return;
- c.innerHTML=TS.msgs.length?TS.msgs.map(function(m,i){return'<div class="ts-m ts-'+m.q+'">'+(m.r?'<small>'+esc(m.r)+'</small>':'<small>Cliente (você fingindo)</small>')+esc(m.t)+(m.q==='w'?'<div class="linha" style="margin-top:8px;padding:0"><button type="button" class="b peq" data-tscop="'+i+'">Copiar</button></div>':'')+'</div>'}).join(''):'<p class="dica" style="text-align:center">Toque num exemplo ou escreva como se fosse o cliente.</p>';
+function tsDesenhar(digitando){var c=$('ts-chat');if(!c)return;
+ var hh=new Date(),hr=(TS.h==='dia'?'10':TS.h==='noite'?'21':String(hh.getHours()).padStart(2,'0'))+':'+String(hh.getMinutes()).padStart(2,'0');
+ c.innerHTML=(TS.msgs.length?TS.msgs.map(function(m){return'<div class="ts-m ts-'+m.q+'">'+esc(m.t)+'<span class="ts-h">'+hr+(m.q==='c'?' ✓✓':'')+'</span></div>'}).join(''):'<p class="dica" style="text-align:center">Escreva como se fosse o cliente. O robô responde sozinho.</p>')+
+  (digitando?'<div class="ts-m ts-w ts-dig">digitando<span>.</span><span>.</span><span>.</span></div>':'');
  c.scrollTop=c.scrollHeight}
 function tsChecagem(){
  var ok=function(b){return b?'✅':'❌'},seg=new Date(2026,11,14,10,0),sab=new Date(2026,11,19,20,0),dom=new Date(2026,11,20,11,0),l=[];
@@ -605,21 +620,20 @@ function tsChecagem(){
  l.push((appZap()?'✅ Abre direto no '+(appZap()==='business'?'Business':'WhatsApp normal'):'⚪ O celular pergunta qual WhatsApp abrir (Mais › Qual WhatsApp abrir?)'));
  return l}
 function janelaTeste(){
- TS.msgs=[];
+ TS.msgs=[];TS.ocupado=false;
  var ex=['Olá','A paz do Senhor, pastor','Quero alugar uma casa no Itaim Paulista','Tem o FCV003?','Bom dia, quero comprar apartamento','Obrigado!'];
- abrirJanela('<h2>Testar no meu celular</h2><p class="dica" style="margin-top:0">Você faz de conta que é o <b>cliente</b>. Veja o que o <b>Business</b> responde sozinho e o que o <b>WFC</b> sugere. Nada vai para ninguém.</p>'+
+ abrirJanela('<h2>Conversar com o robô</h2><p class="dica" style="margin-top:0">Você é o <b>cliente</b>. Escreva e o robô responde sozinho, como no WhatsApp. Nada vai para ninguém.</p>'+
   '<div class="seg" id="ts-h">'+[['agora','Agora'],['dia','Dia útil 10h'],['noite','Noite 21h']].map(function(x){return'<button type="button" class="'+(TS.h===x[0]?'on':'')+'" data-tsh="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>'+
-  '<div id="ts-chat" class="ts-chat"></div>'+
-  '<div class="ts-ex">'+ex.map(function(x){return'<button type="button" class="chip" data-tsex="'+esc(x)+'">'+esc(x)+'</button>'}).join('')+'</div>'+
+  '<div class="ts-top"><span class="av">S</span><div><b>Sérgio Costa</b><small>'+(TS.h==='noite'?'fora do horário':'online')+' · robô de teste</small></div></div><div id="ts-chat" class="ts-chat"></div>'+
   '<div class="linha" style="flex-wrap:nowrap"><input class="campo" id="ts-txt" placeholder="Escreva como o cliente"><button type="button" class="b v" id="ts-env" style="flex:none">Enviar</button></div>'+
+  '<details class="ts-exd"><summary>Sem ideia do que escrever? Exemplos</summary><div class="ts-ex">'+ex.map(function(x){return'<button type="button" class="chip" data-tsex="'+esc(x)+'">'+esc(x)+'</button>'}).join('')+'</div></details>'+
   '<div class="linha"><button type="button" class="b ve" id="ts-tudo">Testar tudo</button><button type="button" class="b" id="ts-limpar">Limpar</button><button type="button" class="b" data-fechar>Fechar</button></div><div id="ts-res"></div>');
  tsDesenhar();
- $('ts-h').onclick=function(ev){var b=ev.target.closest('[data-tsh]');if(!b)return;TS.h=b.dataset.tsh;[].forEach.call($('ts-h').children,function(x){x.classList.toggle('on',x===b)});aviso(b.textContent+': agora o teste finge esse horário.')};
- $('ts-chat').onclick=function(ev){var b=ev.target.closest('[data-tscop]');if(b)copiar(TS.msgs[+b.dataset.tscop].t)};
+ $('ts-h').onclick=function(ev){var b=ev.target.closest('[data-tsh]');if(!b)return;TS.h=b.dataset.tsh;[].forEach.call($('ts-h').children,function(x){x.classList.toggle('on',x===b)});var tp=document.querySelector('.ts-top small');if(tp)tp.textContent=(TS.h==='noite'?'fora do horário':'online')+' · robô de teste';aviso(b.textContent+': agora o teste finge esse horário.')};
  document.querySelector('.ts-ex').onclick=function(ev){var b=ev.target.closest('[data-tsex]');if(b)tsCliente(b.dataset.tsex)};
  $('ts-env').onclick=function(){tsCliente($('ts-txt').value);$('ts-txt').value=''};
  $('ts-txt').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();$('ts-env').click()}};
- $('ts-limpar').onclick=function(){TS.msgs=[];tsDesenhar()};
+ $('ts-limpar').onclick=function(){if(TS.ocupado)return;TS.msgs=[];tsDesenhar()};
  $('ts-tudo').onclick=function(){$('ts-res').innerHTML='<div class="card"><h3>Resultado</h3><p style="color:var(--tx)!important">'+tsChecagem().map(esc).join('\n')+'</p></div>';$('ts-res').scrollIntoView({behavior:'smooth'})};
  if(!IMS)fetch(FB).then(function(r){return r.json()}).then(function(dd){if(IMS)return;IMS=[];Object.keys(dd||{}).forEach(function(k){var o=dd[k];if(!o||typeof o!=='object')return;if(o.status==='panfleto'||o.status==='vendido'||o.publicado===false)return;o._id=k;IMS.push(o)})}).catch(function(){});
 }
