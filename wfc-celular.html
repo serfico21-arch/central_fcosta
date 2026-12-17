@@ -207,14 +207,52 @@ function fotosIm(o){var a=[];if(o.fotoDestaque&&/^http/.test(o.fotoDestaque))a.p
 function precoIm(o){var p=o.preco;if(p==null||p==='')return'';var n=typeof p==='number'?p:Number(String(p).replace(/[^\d,]/g,'').replace(',','.'));var t=n?'R$ '+n.toLocaleString('pt-BR',{maximumFractionDigits:0}):String(p);if(o.status==='aluguel'&&!/m[eê]s/i.test(t))t+='/mês';return t}
 function textoIm(o,nome){var c=[];if(+o.quartos)c.push(o.quartos+' quarto(s)');if(+o.banheiros)c.push(o.banheiros+' banheiro(s)');if(+o.vagas)c.push(o.vagas+' vaga(s)');if(o.area)c.push(String(o.area).replace(/\s*m.*$/i,'')+' m²');
  var pr=precoIm(o),pn=primeiro(nome);return(pn?pn+', olha':'Olha')+' este imóvel:\n\n*'+(o.titulo||'Imóvel')+'*'+(o.codigo?' ('+o.codigo+')':'')+(o.bairro?'\n'+o.bairro+(o.cidade?' - '+o.cidade:''):'')+(c.length?'\n'+c.join(' | '):'')+(pr?'\n'+pr:'')+'\n\nFotos e vídeo: '+linkIm(o)+'\n\nQuer marcar uma visita?'}
+/* mesmo jeito da extensão de entender o pedido (código, bairro, comprar/alugar, tipo) */
+  var TIPOS = [['apartamento', /\b(apartamento|apto|ap)\b/], ['casa', /\bcasa\b/], ['sobrado', /\bsobrado\b/], ['terreno', /\b(terreno|lote)\b/], ['salao', /\b(salao|comercial|loja|galpao)\b/], ['kitnet', /\b(kitnet|kit|studio)\b/]];
+  function entenderPedido(texto, lista) {
+    var t = ' ' + semAc(texto).replace(/[^a-z0-9]+/g, ' ') + ' ', r = { codigos: [], bairros: [], quer: '', tipo: '', imoveis: [] };
+    if (!lista || !t.trim()) return r;
+    lista.forEach(function (o) { var c = semAc(o.codigo).replace(/[^a-z0-9]/g, ''); if (c && t.indexOf(' ' + c + ' ') >= 0 && r.codigos.indexOf(o) < 0) r.codigos.push(o); });
+    if (/ alug| locac| locar /.test(t)) r.quer = 'aluguel'; else if (/ compr| adquir| financ/.test(t)) r.quer = 'venda';
+    var tps = TIPOS.filter(function (x) { return x[1].test(t); }); r.tipo = tps.length === 1 ? tps[0][0] : '';
+    var bs = {};
+    var GEN = /^(jardim|jd|vila|vl|parque|pq|cidade|conjunto|residencial|chacara|bairro|nova|novo|sao|santa|santo|centro|alto|recanto)$/;
+    lista.forEach(function (o) {
+      var b = semAc(o.bairro).replace(/[^a-z0-9]+/g, ' ').trim(); if (b.length < 4) return;
+      if (t.indexOf(' ' + b + ' ') >= 0 || b.split(' ').some(function (w) { return w.length >= 4 && !GEN.test(w) && t.indexOf(' ' + w + ' ') >= 0; })) bs[b] = 1;
+    });
+    r.bairros = Object.keys(bs);
+    if (r.codigos.length) { r.imoveis = r.codigos.slice(0, 3); return r; }
+    if (!r.bairros.length && !(r.quer && r.tipo)) return r;
+    r.imoveis = lista.filter(function (o) {
+      var b = semAc(o.bairro).replace(/[^a-z0-9]+/g, ' ').trim(), tx = semAc([o.tipo, o.titulo].join(' '));
+      if (r.bairros.length && r.bairros.indexOf(b) < 0) return false;
+      if (r.quer === 'aluguel' && o.status !== 'aluguel') return false;
+      if (r.quer === 'venda' && o.status === 'aluguel') return false;
+      if (r.tipo && tx.indexOf(r.tipo === 'apartamento' ? 'ap' : r.tipo) < 0) return false;
+      return true;
+    }).slice(0, 3);
+    return r;
+  }
+  function textoVariosImoveis(l, nome) {
+    var site = 'Meu site com todos os imóveis: https://fcostacorretor.com\n\n';
+    if (l.length === 1) return site + textoIm(l[0], nome);
+    var pn = primeiro(nome);
+    return site + (pn ? pn + ', separei' : 'Separei') + ' estas opções para você:\n\n' + l.map(function (o, i) {
+      var pr = precoIm(o);
+      return (i + 1) + '. *' + (o.titulo || 'Imóvel') + '*' + (o.codigo ? ' (' + o.codigo + ')' : '') + (o.bairro ? ' - ' + o.bairro : '') + (pr ? '\n' + pr : '') + '\n' + linkIm(o);
+    }).join('\n\n') + '\n\nGostou de alguma? Posso marcar uma visita.';
+  }
+
 function janelaImoveis(){
  var q='';
- abrirJanela('<h2>Imóveis do site</h2><p class="dica">"Mandar link" abre o WhatsApp com o texto e o link (aparece a foto). "Mandar fotos" escolhe o WhatsApp e manda as fotos.</p><input class="campo" id="imq" type="search" placeholder="Código, bairro ou título"><div id="iml"><p class="dica">Carregando...</p></div><div class="linha"><button type="button" class="b" data-fechar>Fechar</button></div>');
+ abrirJanela('<h2>Imóveis do site</h2><p class="dica">"Mandar link" abre o WhatsApp com o texto e o link (aparece a foto). "Mandar fotos" escolhe o WhatsApp e manda as fotos.</p><input class="campo" id="imq" type="search" placeholder="Cole ou escreva o pedido: ex. comprar casa no Itaim"><div id="iml"><p class="dica">Carregando...</p></div><div class="linha"><button type="button" class="b" data-fechar>Fechar</button></div>');
  function lista(){var box=$('iml');if(!box)return;if(!IMS){box.innerHTML='<p class="dica">Não consegui abrir os imóveis agora. Confira a internet.</p>';return}
-  var qq=semAc(q),f=IMS.filter(function(o){return!qq||semAc([o.codigo,o.titulo,o.bairro,o.cidade,o.tipo].join(' ')).indexOf(qq)>=0}).slice(0,40);
-  box.innerHTML=f.length?f.map(function(o){var i=IMS.indexOf(o),fo=fotosIm(o);return'<div class="card"><div class="cont">'+(fo[0]?'<img src="'+esc(fo[0])+'" alt="" loading="lazy" style="width:96px;height:72px;border-radius:10px;object-fit:cover;flex:none">':'')+'<div><b>'+esc((o.codigo?o.codigo+' · ':'')+(o.titulo||'Imóvel'))+'</b><small>'+esc([o.bairro,precoIm(o)].filter(Boolean).join(' · '))+' · '+fo.length+' foto(s)</small></div></div><div class="linha"><button type="button" class="b v" data-iml="'+i+'">Mandar link</button>'+(fo.length?'<button type="button" class="b l" data-imf="'+i+'">Mandar fotos</button>':'')+'</div></div>'}).join(''):'<p class="dica">Nenhum imóvel encontrado.</p>'}
+  var qq=semAc(q),ped=entenderPedido(q,IMS),f=ped.imoveis.length?ped.imoveis:IMS.filter(function(o){return!qq||semAc([o.codigo,o.titulo,o.bairro,o.cidade,o.tipo].join(' ')).indexOf(qq)>=0}).slice(0,40);
+  var junto=ped.imoveis.length>1?'<div class="linha"><button type="button" class="b ve" data-junto="1">Mandar os '+ped.imoveis.length+' juntos</button></div>':'';
+  box.innerHTML=junto+(f.length?f.map(function(o){var i=IMS.indexOf(o),fo=fotosIm(o);return'<div class="card"><div class="cont">'+(fo[0]?'<img src="'+esc(fo[0])+'" alt="" loading="lazy" style="width:96px;height:72px;border-radius:10px;object-fit:cover;flex:none">':'')+'<div><b>'+esc((o.codigo?o.codigo+' · ':'')+(o.titulo||'Imóvel'))+'</b><small>'+esc([o.bairro,precoIm(o)].filter(Boolean).join(' · '))+' · '+fo.length+' foto(s)</small></div></div><div class="linha"><button type="button" class="b v" data-iml="'+i+'">Mandar link</button>'+(fo.length?'<button type="button" class="b l" data-imf="'+i+'">Mandar fotos</button>':'')+'</div></div>'}).join(''):'<p class="dica">Nenhum imóvel encontrado.</p>');box._ped=ped}
  $('imq').oninput=function(){q=this.value;lista()};
- $('iml').onclick=function(ev){var b=ev.target.closest('[data-iml],[data-imf]');if(!b)return;var o=IMS[+(b.dataset.iml||b.dataset.imf)],n=alvo();
+ $('iml').onclick=function(ev){if(ev.target.closest('[data-junto]')){var pd=$('iml')._ped;zap(textoVariosImoveis(pd.imoveis,alvo()),alvo());return}var b=ev.target.closest('[data-iml],[data-imf]');if(!b)return;var o=IMS[+(b.dataset.iml||b.dataset.imf)],n=alvo();
   if(n&&o.codigo){var c=contato(n);if(c){c.imovel=String(o.codigo).toUpperCase();salvar()}}
   if(b.dataset.iml){zap(textoIm(o,n),n);return}
   mandarFotos(o,n,b)};

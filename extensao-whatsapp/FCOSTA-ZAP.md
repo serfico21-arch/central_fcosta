@@ -115,3 +115,8 @@ Desde a 2.0.0 a **disposição dos botões segue o WaSeller** (pedido do Sérgio
 - "Fotos": baixa até 10 fotos (Cloudinary) e cola na caixa como Ctrl+V (`colarFotos()`); o WhatsApp Web abre a tela de foto e o Sérgio envia.
 - Manifest: host_permissions do Firebase e do res.cloudinary.com.
 - WFC no celular: botão "Mandar imóvel do site" (Respostas). "Mandar link" = wa.me; "Mandar fotos" = Compartilhar do celular (`navigator.share` com arquivos), texto também vai copiado.
+
+## Entende o pedido do cliente (2.4.0, Central v165, 17/12/2026)
+- `entenderPedido(texto, imoveis)`: código (FCV009...), bairro do site (nome todo ou palavra própria, ex. "itaim", "miray"), comprar/alugar, tipo (casa, apto, terreno, sobrado, salão, kitnet; só filtra se citar um tipo). Até 3 imóveis.
+- Na barrinha `#fcz-sug` aparece o botão verde com os códigos. Clicar põe na caixa o texto (`textoVariosImoveis`): **primeiro o link do site** (pedido do Sérgio), depois os imóveis com preço e link. Alugar = etiqueta "Lead de locação". NÃO envia sozinho.
+- WFC no celular: em "Mandar imóvel do site", escreva ou cole o pedido; com 2+ imóveis aparece "Mandar os N juntos".
