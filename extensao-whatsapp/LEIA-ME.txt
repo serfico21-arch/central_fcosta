@@ -1,22 +1,37 @@
 FCOSTA ZAP - extensão pessoal para o WhatsApp Web (no lugar do WaSeller)
+Versão 1.1.0 - funciona no WhatsApp normal e no WhatsApp Business (pelo WhatsApp Web no Chrome).
 
 COMO INSTALAR (uma vez só, no Chrome do computador)
 1. Descompacte o arquivo fcosta-zap.zip numa pasta (ex.: Documentos\FCosta Zap).
 2. No Chrome, abra: chrome://extensions
 3. Ligue "Modo do desenvolvedor" (canto de cima, à direita).
 4. Clique em "Carregar sem compactação" e escolha a pasta FCosta Zap.
-5. Abra o WhatsApp Web. Vai aparecer um botão redondo "F" no canto direito.
+5. Abra o WhatsApp Web (web.whatsapp.com). Vai aparecer um botão redondo "F" no canto direito.
+
+COMO ATUALIZAR (quando sair versão nova)
+1. Baixe o fcosta-zap.zip de novo e troque os arquivos da pasta FCosta Zap.
+2. Em chrome://extensions, clique na seta redonda da FCosta Zap.
+   Seus contatos, etiquetas e respostas continuam guardados.
 
 O QUE TEM
+- Barra de etiquetas em cima das conversas, com o número de contatos em cada uma.
 - Respostas: clique para pôr o texto na conversa, ou digite /oi e aperte Tab.
-  {nome} vira o primeiro nome do cliente.
-- Contato: etiquetas, anotação e data para lembrar de chamar.
-- Funil: todos os contatos por etiqueta e quem chamar hoje.
-- Imóvel: manda os dados para o robô, que deixa um rascunho no Painel ADM.
-- Cópia: salva e traz de volta tudo (respostas, etiquetas e contatos).
+  {nome} = primeiro nome do cliente. {imovel} e {link} = imóvel do cliente no site.
+- Contato: etiquetas, código do imóvel, anotação e lembrete (amanhã, 3 dias, 7 dias).
+- Funil: arraste o contato de uma etapa para outra. Mostra quem chamar hoje
+  e quem está parado há alguns dias.
+- Agenda: agende uma mensagem para dia e hora. Na hora o F fica vermelho;
+  você clica e o texto entra na conversa.
+- Imóvel: manda os dados para o robô (rascunho no Painel ADM). Pode também
+  ler sozinho suas mensagens "Imóvel ..." na conversa com você mesmo.
+  Mostra os últimos envios com botão Reenviar.
+- Mais: conversar com número não salvo, link de WhatsApp com mensagem pronta,
+  puxar TODOS os contatos (lista de conversas ou arquivo do Google Contatos)
+  e cópia de segurança (automática todo dia + arquivo).
 
 IMPORTANTE
-- Nada é enviado sozinho: o texto entra na caixa e você aperta Enviar.
-- Os dados ficam guardados no seu Chrome. Salve uma cópia de vez em quando.
+- Nada é enviado sozinho para cliente: o texto entra na caixa e você aperta Enviar.
+- Não tem envio em massa (o WhatsApp pode bloquear o número).
+- Os dados ficam guardados no seu Chrome. Salve uma cópia em arquivo de vez em quando.
 - Não apague a pasta FCosta Zap depois de instalar.
-- Se o WaSeller continuar ligado, os dois aparecem juntos. Pode desligar o WaSeller em chrome://extensions.
+- Desligue o WaSeller em chrome://extensions para não aparecerem os dois juntos.
