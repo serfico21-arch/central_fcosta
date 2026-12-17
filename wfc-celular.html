@@ -168,7 +168,22 @@ function desenharAlvo(){
  if(n&&c){a.className='alvo';a.innerHTML='<span class="av">'+esc(n.replace('+55 ','')[0]||'?')+'</span><b>Para: '+esc(n)+'</b><button type="button" class="b peq" data-x="trocar">Trocar</button><button type="button" class="b peq" data-x="limpar" aria-label="Tirar contato">✕</button>'}
  else{if(n)setAlvo('');a.className='alvo vazio';a.innerHTML='<b>Sem contato escolhido: o WhatsApp pergunta para quem mandar.</b><button type="button" class="b peq l" data-x="trocar">Escolher</button>'}
 }
-$('alvo').onclick=function(ev){var b=ev.target.closest('[data-x]');if(!b)return;if(b.dataset.x==='limpar')setAlvo('');else{aba='contatos';desenhar()}};
+$('alvo').onclick=function(ev){var b=ev.target.closest('[data-x]');if(!b)return;if(b.dataset.x==='limpar')setAlvo('');else janelaEscolher()};
+/* Escolher para quem mandar: janela com busca + digitar um número novo */
+function janelaEscolher(){
+ abrirJanela('<h2>Para quem mandar?</h2><input class="campo" id="es-busca" type="search" placeholder="Procurar nome ou telefone"><div id="es-lista" style="max-height:45vh;overflow:auto;margin:8px 0"></div>'+
+  '<div class="card"><h3>Ou digite o número</h3><input class="campo" id="es-tel" type="tel" inputmode="tel" placeholder="(11) 99999-9999"><div class="linha"><button type="button" class="b v" id="es-ok">Usar este número</button></div></div>'+
+  '<div class="linha"><button type="button" class="b" data-fechar>Fechar</button></div>');
+ function sa(x){return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
+ function lista(){var q=sa($('es-busca').value),nomes=Object.keys(d.contatos).filter(function(n){var c=d.contatos[n]||{};return !q||sa(n+' '+(c.tel||'')+' '+(c.nota||'')).indexOf(q)>-1}).sort(function(a,b){return sa(a)<sa(b)?-1:1});
+  $('es-lista').innerHTML=nomes.length?nomes.slice(0,100).map(function(n){return'<button type="button" class="card cont" data-es="'+esc(n)+'" style="width:100%;text-align:left;cursor:pointer"><span class="av">'+esc(n.replace('+55 ','')[0]||'?')+'</span><div><b>'+esc(n)+'</b>'+(d.contatos[n].tel?'<small>'+esc(d.contatos[n].tel)+'</small>':'')+'</div></button>'}).join('')+(nomes.length>100?'<p class="dica">Mostrando 100 de '+nomes.length+'. Use a busca.</p>':''):'<p class="dica">Nenhum contato achado. Digite o número abaixo.</p>'}
+ lista();$('es-busca').oninput=lista;
+ $('es-lista').onclick=function(ev){var b=ev.target.closest('[data-es]');if(!b)return;var n=b.dataset.es;fechar();setAlvo(n);
+  if(!(d.contatos[n]||{}).tel)aviso(n+' escolhido. Ele ainda não tem telefone: o WhatsApp vai perguntar para quem mandar.');else aviso('As respostas agora vão para '+n+'.')};
+ $('es-ok').onclick=function(){var t=soNum($('es-tel').value);if(t.length===10||t.length===11)t='55'+t;if(t.length<12){aviso('Número incompleto. Coloque DDD + número.');return}
+  var nome='+'+t;Object.keys(d.contatos).forEach(function(k){if(soNum(d.contatos[k].tel)===t)nome=k});
+  if(!d.contatos[nome])addContato(nome,t);salvar();fechar();setAlvo(nome);aviso('As respostas agora vão para '+nome+'.')};
+}
 
 function desenhar(){desenharNav();desenharAlvo();({respostas:telaRespostas,contatos:telaContatos,funil:telaFunil,hoje:telaHoje,fluxos:telaFluxos,mais:telaMais})[aba]()}
 
