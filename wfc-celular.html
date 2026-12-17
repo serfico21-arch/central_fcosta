@@ -66,6 +66,25 @@ textarea.campo{min-height:110px;resize:vertical}
 #fc-nuvem{bottom:calc(84px + env(safe-area-inset-bottom))!important}
 #aviso{position:fixed;left:12px;right:12px;bottom:140px;z-index:60;background:#111b21;color:#fff;border-radius:12px;padding:12px 14px;display:none;font-size:16px}
 #aviso.on{display:block}
+.passo .n{flex:none}
+.alvo{padding:12px 14px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.alvo b small{display:block;font-weight:400;color:var(--t2);font-size:14px}
+.alvo .b{padding:10px 18px}
+.tit{font-size:20px;margin:22px 2px 8px;display:flex;align-items:center;gap:8px}
+.num{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ve);color:#fff;font-size:15px;font-weight:800}
+.card.destaque{border:2px solid var(--v);box-shadow:0 2px 10px rgba(37,211,102,.12)}
+.card.destaque h3{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.b.grande{display:flex;align-items:center;justify-content:center;gap:8px;padding:15px 16px;font-size:18px}
+.b.grande svg{width:24px;height:24px}
+.seg{display:flex;background:#e9edef;border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:none;border-radius:9px;padding:9px 4px;font-size:15.5px;font-weight:600;color:var(--t2);cursor:pointer}
+.seg button.on{background:#fff;color:var(--ve);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.card.resp p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card.resp .linha .b.v{flex:2 1 auto}
+.filtro{display:flex;align-items:center;gap:8px;margin-top:10px}
+.filtro span{font-size:16px;color:var(--t2);flex:none}
+.filtro select{padding:10px 12px}
+nav button{font-size:14px}
 label.rot{display:block;font-weight:700;margin:12px 0 4px;font-size:16px}
 .passo{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--b)}
 .passo span{flex:1;white-space:pre-line;font-size:16px}
@@ -152,6 +171,8 @@ function copiar(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise
 /* ---------- ícones (traço fino) ---------- */
 var IC={
  respostas:'<path d="M13 3L4 14h7l-1 7 9-11h-7l1-7z"/>',
+ casa:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+ pc:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
  contatos:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7"/><path d="M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-4-6"/>',
  funil:'<rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="11" rx="1"/><rect x="17" y="4" width="4" height="7" rx="1"/>',
  hoje:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
@@ -159,14 +180,14 @@ var IC={
  mais:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
 };
 function ico(k){return'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[k]+'</svg>'}
-var ABAS=[['respostas','Respostas'],['contatos','Contatos'],['funil','Funil'],['hoje','Hoje'],['fluxos','Fluxos'],['mais','Mais']];
+var ABAS=[['respostas','Responder'],['contatos','Contatos'],['funil','Clientes'],['fluxos','Conversa'],['mais','Mais']];
 function desenharNav(){$('nav').innerHTML=ABAS.map(function(a){return'<button type="button" data-aba="'+a[0]+'" class="'+(aba===a[0]?'on':'')+'">'+ico(a[0])+a[1]+'</button>'}).join('')}
 $('nav').onclick=function(ev){var b=ev.target.closest('[data-aba]');if(!b)return;aba=b.dataset.aba;busca='';desenhar();window.scrollTo(0,0)};
 
 function desenharAlvo(){
  var n=alvo(),c=n&&contato(n),a=$('alvo');
  if(n&&c){a.className='alvo';a.innerHTML='<span class="av">'+esc(n.replace('+55 ','')[0]||'?')+'</span><b>Para: '+esc(n)+'</b><button type="button" class="b peq" data-x="trocar">Trocar</button><button type="button" class="b peq" data-x="limpar" aria-label="Tirar contato">✕</button>'}
- else{if(n)setAlvo('');a.className='alvo vazio';a.innerHTML='<b>Sem contato escolhido: o WhatsApp pergunta para quem mandar.</b><button type="button" class="b peq l" data-x="trocar">Escolher</button>'}
+ else{if(n)setAlvo('');a.className='alvo vazio';a.innerHTML='<span class="av" style="background:#f0f2f5;color:#8696a0">?</span><b>Para quem? <small>ninguém escolhido</small></b><button type="button" class="b v" data-x="trocar">Escolher</button>'}
 }
 $('alvo').onclick=function(ev){var b=ev.target.closest('[data-x]');if(!b)return;if(b.dataset.x==='limpar')setAlvo('');else janelaEscolher()};
 /* Escolher para quem mandar: janela com busca + digitar um número novo */
@@ -185,20 +206,22 @@ function janelaEscolher(){
   if(!d.contatos[nome])addContato(nome,t);salvar();fechar();setAlvo(nome);aviso('As respostas agora vão para '+nome+'.')};
 }
 
-function desenhar(){desenharNav();desenharAlvo();({respostas:telaRespostas,contatos:telaContatos,funil:telaFunil,hoje:telaHoje,fluxos:telaFluxos,mais:telaMais})[aba]()}
+function desenhar(){if(aba==='hoje')aba='funil';desenharNav();desenharAlvo();({respostas:telaRespostas,contatos:telaContatos,funil:telaFunil,hoje:telaHoje,fluxos:telaFluxos,mais:telaMais})[aba]()}
 
 /* ---------- Respostas ---------- */
 function telaRespostas(){
  var q=busca.toLowerCase(),cats={};
  var pf=perfil||perfilAgora();
  d.respostas.filter(function(r){return(!q||(r.atalho+' '+r.texto+' '+(r.cat||'')).toLowerCase().indexOf(q)>=0)&&(q||pf==='Todas'||r.cat===pf)}).forEach(function(r){var c=r.cat||'Outras';(cats[c]=cats[c]||[]).push(r)});
- var h='<input class="campo" id="busca" type="search" placeholder="Procurar resposta" value="'+esc(busca)+'">'+
-  '<div style="margin-top:10px"><span class="dica" style="margin:0 6px 0 2px">Responder como:</span>'+['Corretor','Pastor','Pessoal','Todas'].map(function(x){var on=(perfil||perfilAgora())===x;return'<span class="chip'+(on?' on':'')+'" data-perfil="'+x+'" style="border-color:#128C4C;'+(on?'background:#128C4C':'color:#128C4C')+'">'+x+'</span>'}).join('')+'</div>'+
-  '<div class="card" style="border-color:#25D366"><h3>O que o cliente disse?</h3><textarea class="campo" id="disse" rows="2" placeholder="Cole ou escreva aqui a mensagem dele">'+esc(disse)+'</textarea><div id="sugh"></div></div>'+
-  '<div class="linha"><button type="button" class="b v" data-r="imoveis">Mandar imóvel do site</button><button type="button" class="b l" data-r="nova">+ Nova resposta</button></div>';
+ var h='<div class="card destaque"><h3><span class="num">1</span> O que o cliente disse?</h3><textarea class="campo" id="disse" rows="2" placeholder="Cole ou escreva aqui a mensagem dele">'+esc(disse)+'</textarea><div id="sugh"></div></div>'+
+  '<div class="linha"><button type="button" class="b ve grande" data-r="imoveis">'+ico('casa')+' Mandar imóvel do site</button></div>'+
+  '<h2 class="tit"><span class="num">2</span> Respostas prontas</h2>'+
+  '<div class="seg">'+['Corretor','Pastor','Pessoal','Todas'].map(function(x){var on=(perfil||perfilAgora())===x;return'<button type="button" class="'+(on?'on':'')+'" data-perfil="'+x+'">'+x+'</button>'}).join('')+'</div>'+
+  '<input class="campo" id="busca" type="search" placeholder="Procurar resposta" value="'+esc(busca)+'" style="margin-top:10px">'+
+  '<div class="linha"><button type="button" class="b l" data-r="nova">+ Nova resposta</button></div>';
  var n=alvo();
  Object.keys(cats).forEach(function(c){h+='<p class="cat">'+esc(c)+'</p>';cats[c].forEach(function(r){var i=d.respostas.indexOf(r);
-  h+='<div class="card"><h3>/'+esc(r.atalho)+(r.origem==='claude'?' <small style="color:#8696a0;font-weight:400;font-size:13px">do Claude</small>':'')+'</h3><p>'+esc(montar(r.texto,n))+'</p><div class="linha"><button type="button" class="b v" data-r="zap" data-i="'+i+'">Mandar no WhatsApp</button><button type="button" class="b peq" data-r="copiar" data-i="'+i+'">Copiar</button><button type="button" class="b peq" data-r="editar" data-i="'+i+'">Mudar</button></div></div>'})});
+  h+='<div class="card resp"><h3>/'+esc(r.atalho)+(r.origem==='claude'?' <small style="color:#8696a0;font-weight:400;font-size:13px">do Claude</small>':'')+'</h3><p>'+esc(montar(r.texto,n))+'</p><div class="linha"><button type="button" class="b v" data-r="zap" data-i="'+i+'">Mandar</button><button type="button" class="b peq" data-r="copiar" data-i="'+i+'">Copiar</button><button type="button" class="b peq" data-r="editar" data-i="'+i+'">Mudar</button></div></div>'})});
  if(!Object.keys(cats).length)h+='<p class="dica">'+(q?'Nada encontrado.':'Ainda não tem resposta de '+esc(pf)+'. Toque em "Todas" ou crie uma com a categoria '+esc(pf)+'.')+'</p>';
  $('tela').innerHTML=h;
  function mostraSug(){var box=$('sugh');if(!box)return;if(!disse.trim()){box.innerHTML='';return}
@@ -347,14 +370,16 @@ function itemContato(n){var c=d.contatos[n];return'<div class="card cont" data-c
 function telaContatos(){
  var q=busca.toLowerCase();
  var lista=nomesOrdenados().filter(function(n){var c=d.contatos[n];return(!filtroEt||(c.etiquetas||[]).indexOf(filtroEt)>=0)&&(!q||(n+' '+(c.tel||'')+' '+(c.nota||'')+' '+(c.imovel||'')).toLowerCase().indexOf(q)>=0)});
- var h='<input class="campo" id="busca" type="search" placeholder="Procurar contato, telefone, nota" value="'+esc(busca)+'"><div class="linha"><button type="button" class="b v" data-k="novo">+ Novo contato</button><button type="button" class="b ve" data-k="agenda">Trazer da agenda do celular</button><button type="button" class="b ve" data-k="dopc">Importar do computador</button></div><div style="margin-top:10px">'+
+ var h='<input class="campo" id="busca" type="search" placeholder="Procurar contato, telefone, nota" value="'+esc(busca)+'"><div class="linha"><button type="button" class="b v" data-k="novo">+ Novo</button><button type="button" class="b ve" data-k="trazer">Trazer contatos</button></div><div class="filtro"><span>Mostrar:</span><select class="campo" id="filtro-et"><option value="">Todos ('+Object.keys(d.contatos).length+')</option>'+d.etiquetas.map(function(e){return'<option value="'+esc(e.nome)+'"'+(filtroEt===e.nome?' selected':'')+'>'+esc(e.nome)+'</option>'}).join('')+'</select></div><div style="display:none">'+
   '<span class="chip'+(filtroEt?'':' on')+'" data-et="" style="border-color:#128C4C;'+(filtroEt?'color:#128C4C':'background:#128C4C')+'">Todos</span>'+
   d.etiquetas.map(function(e){var on=filtroEt===e.nome;return'<span class="chip'+(on?' on':'')+'" data-et="'+esc(e.nome)+'" style="border-color:'+e.cor+';'+(on?'background:'+e.cor:'color:'+e.cor)+'">'+esc(e.nome)+'</span>'}).join('')+'</div>';
- h+=lista.length?lista.slice(0,150).map(itemContato).join('')+(lista.length>150?'<p class="dica">Mostrando 150 de '+lista.length+'. Use a busca para achar os outros.</p>':''):'<p class="dica">Nenhum contato'+(filtroEt?' com essa etiqueta':'')+'. Toque em "Trazer da agenda do celular".</p>';
+ h+=lista.length?lista.slice(0,150).map(itemContato).join('')+(lista.length>150?'<p class="dica">Mostrando 150 de '+lista.length+'. Use a busca para achar os outros.</p>':''):'<p class="dica">Nenhum contato'+(filtroEt?' com essa etiqueta':'')+'. Toque em "Trazer contatos".</p>';
  $('tela').innerHTML=h;
+ $('filtro-et').onchange=function(){filtroEt=this.value;telaContatos()};
  var bu=$('busca');bu.oninput=function(){busca=bu.value;var p=bu.selectionStart;telaContatos();var nb=$('busca');nb.focus();try{nb.setSelectionRange(p,p)}catch(e){}};
  $('tela').onclick=function(ev){var et=ev.target.closest('[data-et]');if(et){filtroEt=et.dataset.et;telaContatos();return}
   if(ev.target.closest('[data-k="novo"]')){fichaContato('');return}
+  if(ev.target.closest('[data-k="trazer"]')){janelaOrigem();return}
   if(ev.target.closest('[data-k="agenda"]')){janelaTrazer();return}
   if(ev.target.closest('[data-k="dopc"]')){janelaDoPC();return}
   var c=ev.target.closest('[data-c]');if(c)fichaContato(c.dataset.c)};
@@ -389,6 +414,13 @@ function fichaContato(n){
 function addContato(nome,tel){nome=String(nome||'').trim();tel=soNum(tel);if(!nome&&!tel)return 0;nome=nome||('+'+tel);var c=d.contatos[nome];
  if(!c){d.contatos[nome]={tel:tel,etiquetas:[],nota:'',lembrete:'',imovel:'',atualizado:0};return 1}
  if(!c.tel&&tel)c.tel=tel;return 0}
+/* Trazer contatos: escolher de onde (2 caminhos grandes) */
+function janelaOrigem(){
+ abrirJanela('<h2>Trazer contatos</h2><button type="button" class="b v grande" id="or-pc" style="width:100%">'+ico('pc')+' Do computador (WhatsApp)</button><p class="dica">Os contatos do WhatsApp que o WFC do computador puxou.</p>'+
+  '<button type="button" class="b ve grande" id="or-ag" style="width:100%;margin-top:6px">'+ico('contatos')+' Da agenda do celular</button><p class="dica">Escolher na agenda ou por arquivo .vcf.</p>'+
+  '<div class="linha"><button type="button" class="b" data-fechar>Fechar</button></div>');
+ $('or-pc').onclick=function(){fechar();janelaDoPC()};$('or-ag').onclick=function(){fechar();janelaTrazer()};
+}
 function janelaTrazer(){
  var pode=!!(navigator.contacts&&navigator.contacts.select);
  abrirJanela('<h2>Trazer meus contatos</h2>'+
@@ -411,33 +443,33 @@ function lerCSVc(t){var out=[],lin=[],campo='',aspas=false;for(var i=0;i<t.lengt
 /* ---------- Funil ---------- */
 function telaFunil(){
  var etapas=d.etiquetas.filter(function(e){return e.funil});
- var h='<p class="dica">Toque no contato para mudar a etapa, anotar ou abrir a conversa.</p>';
+ var h=htmlHoje()+'<h2 class="tit">Funil de vendas</h2><p class="dica">Toque no contato para mudar a etapa, anotar ou abrir a conversa.</p>';
  etapas.forEach(function(e){var ns=nomesOrdenados().filter(function(n){return(d.contatos[n].etiquetas||[]).indexOf(e.nome)>=0});
   h+='<p class="etapa" style="border-color:'+e.cor+'">'+esc(e.nome)+' <span style="color:#8696a0;font-weight:400">'+ns.length+'</span></p>'+(ns.length?ns.map(itemContato).join(''):'<p class="vazio-txt">Ninguém aqui.</p>')});
  $('tela').innerHTML=h;
- $('tela').onclick=function(ev){var c=ev.target.closest('[data-c]');if(c)fichaContato(c.dataset.c)};
+ $('tela').onclick=cliqueHoje;
 }
 
 /* ---------- Hoje (lembretes e follow-up) ---------- */
-function telaHoje(){
+function htmlHoje(){
  var h0=hoje(),venc=[],parados=[],lim=Date.now()-3*864e5;
  nomesOrdenados().forEach(function(n){var c=d.contatos[n];if(c.lembrete&&c.lembrete<=h0)venc.push(n);else if((c.etiquetas||[]).indexOf('Fechado')<0&&c.atualizado&&c.atualizado<lim)parados.push(n)});
  var r=d.respostas.filter(function(x){return x.atalho==='retorno'})[0];
- var h='<p class="cat">Lembretes de hoje e atrasados</p>'+(venc.length?venc.map(function(n){return itemContato(n)+'<div class="linha" style="margin-top:-4px"><button type="button" class="b v peq" data-ret="'+esc(n)+'">Mandar retorno</button><button type="button" class="b peq" data-feito="'+esc(n)+'">Feito</button></div>'}).join(''):'<p class="vazio-txt">Nada para hoje.</p>')+
+ return '<h2 class="tit">Hoje</h2><p class="cat">Lembretes de hoje e atrasados</p>'+(venc.length?venc.map(function(n){return itemContato(n)+'<div class="linha" style="margin-top:-4px"><button type="button" class="b v peq" data-ret="'+esc(n)+'">Mandar retorno</button><button type="button" class="b peq" data-feito="'+esc(n)+'">Feito</button></div>'}).join(''):'<p class="vazio-txt">Nada para hoje.</p>')+
   '<p class="cat">Sem conversa há mais de 3 dias</p>'+(parados.length?parados.slice(0,30).map(function(n){return itemContato(n)+'<div class="linha" style="margin-top:-4px"><button type="button" class="b v peq" data-ret="'+esc(n)+'">Mandar retorno</button></div>'}).join(''):'<p class="vazio-txt">Ninguém parado.</p>');
- $('tela').innerHTML=h;
- $('tela').onclick=function(ev){var b;
-  if((b=ev.target.closest('[data-ret]'))){var n=b.dataset.ret;zap(montar(r?r.texto:'Oi {nome}, tudo bem? Posso te ajudar?',n),n);return}
-  if((b=ev.target.closest('[data-feito]'))){d.contatos[b.dataset.feito].lembrete='';salvar();telaHoje();return}
-  var c=ev.target.closest('[data-c]');if(c)fichaContato(c.dataset.c)};
 }
+function telaHoje(){$('tela').innerHTML=htmlHoje();$('tela').onclick=cliqueHoje}
+function cliqueHoje(ev){var b,r=d.respostas.filter(function(x){return x.atalho==='retorno'})[0];
+  if((b=ev.target.closest('[data-ret]'))){var n=b.dataset.ret;zap(montar(r?r.texto:'Oi {nome}, tudo bem? Posso te ajudar?',n),n);return}
+  if((b=ev.target.closest('[data-feito]'))){d.contatos[b.dataset.feito].lembrete='';salvar();desenhar();return}
+  var c=ev.target.closest('[data-c]');if(c)fichaContato(c.dataset.c)}
 
 /* ---------- Fluxos ---------- */
 var FK='wfc_celular_passos';
 function feitos(){try{return JSON.parse(sessionStorage.getItem(FK)||'{}')}catch(e){return{}}}
 function telaFluxos(){
  var n=alvo(),f=feitos();
- var h='<p class="dica">Um passo de cada vez: toque em "Mandar", envie no WhatsApp e volte aqui para o próximo.'+(n?'':' Escolha o contato antes (em cima).')+'</p>';
+ var h='<h2 class="tit">Conversa passo a passo</h2><p class="dica">Um passo de cada vez: toque em "Mandar", envie no WhatsApp e volte aqui para o próximo.'+(n?'':' Escolha o contato antes (em cima).')+'</p>';
  d.fluxos.forEach(function(fl,i){h+='<div class="card"><h3>'+esc(fl.nome)+'</h3>'+fl.passos.map(function(p,j){var k=i+'.'+j+'.'+n,ok=f[k];return'<div class="passo'+(ok?' feito':'')+'"><span class="n">'+(j+1)+'</span><span>'+esc(montar(p,n))+'</span><button type="button" class="b '+(ok?'peq':'v peq')+'" data-f="'+i+'" data-p="'+j+'">'+(ok?'De novo':'Mandar')+'</button></div>'}).join('')+'</div>'});
  $('tela').innerHTML=h;
  $('tela').onclick=function(ev){var b=ev.target.closest('[data-f]');if(!b)return;var fl=d.fluxos[+b.dataset.f],j=+b.dataset.p,ff=feitos();ff[b.dataset.f+'.'+j+'.'+n]=1;try{sessionStorage.setItem(FK,JSON.stringify(ff))}catch(e){}zap(montar(fl.passos[j],n),n)};
@@ -503,6 +535,8 @@ function janelaDoPC(){
   '<textarea class="campo" id="pc-txt" rows="3" placeholder="Ou cole aqui a mensagem com o link"></textarea>'+
   '<div class="linha"><button type="button" class="b v" id="pc-colar">Colar e importar</button><button type="button" class="b" data-fechar>Fechar</button></div>');
  function fazer(t){var n=importarTexto(t);if(n<0){aviso('Não achei o link dos contatos. Copie a mensagem "Contatos WFC" e tente de novo.');return}fechar();aba='contatos';desenhar();aviso(n+' contato(s) novo(s) vieram do computador.')}
+ /* tenta colar sozinho: se ele já copiou a mensagem, importa direto */
+ try{if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(function(x){if(/#imp=/.test(x||''))fazer(x)}).catch(function(){})}catch(e){}
  $('pc-colar').onclick=function(){var t=$('pc-txt').value;if(t.trim()){fazer(t);return}
   if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(function(x){$('pc-txt').value=x;fazer(x)}).catch(function(){aviso('O celular não deixou colar sozinho. Segure o dedo na caixa e toque em Colar.')});
   else aviso('Segure o dedo na caixa e toque em Colar.')};

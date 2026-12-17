@@ -368,7 +368,7 @@ $('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.
   if (window.__fcZap) return;
   window.__fcZap = true;
 
-  var VERSAO = '2.6.3';
+  var VERSAO = '2.7.0';
   var ROBO = 'https://ephemeral-kitten-41b175.netlify.app/.netlify/functions/whatsapp-robo';
   var MEU_NUMERO = '5511993509109';
   /* Mensagens rápidas e fluxos que o Claude mantém no repositório (sem chave, só texto público) */
@@ -1638,31 +1638,49 @@ $('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.
   /* Leva os contatos (com etiquetas, imóvel e nota) para o WFC no celular SEM depender da nuvem:
      monta link(s) wfc-celular.html#imp=... (os dados vão no fim do link, não passam por servidor),
      põe na conversa com ele mesmo; ele envia e toca no link no celular. Listas grandes vão em partes. */
-  function linksParaCelular() {
+  function linksParaCelular(limite) {
+    limite = limite || 15000;
     var nomes = Object.keys(dados.contatos), partes = [], atual = {}, tam = 0;
     function fecha() { if (!Object.keys(atual).length) return; partes.push('https://serfico21-arch.github.io/central_fcosta/wfc-celular.html#imp=' + btoa(unescape(encodeURIComponent(JSON.stringify({ v: 1, c: atual })))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')); atual = {}; tam = 0; }
     nomes.forEach(function (n) {
       var f = dados.contatos[n] || {}, x = {}; if (f.tel) x.t = f.tel; if (f.etiquetas && f.etiquetas.length) x.e = f.etiquetas; if (f.imovel) x.i = f.imovel; if (f.nota) x.o = String(f.nota).slice(0, 200); if (f.lembrete) x.l = f.lembrete;
       var t = JSON.stringify(n).length + JSON.stringify(x).length + 2;
-      if (tam + t > 15000) fecha();
+      if (tam + t > limite) fecha();
       atual[n] = x; tam += t;
     });
     fecha(); return partes;
   }
+  /* aperta o botão Enviar do WhatsApp (só usado na conversa com ele mesmo, a pedido dele) */
+  function clicarEnviar() {
+    var b = el('footer button[aria-label="Enviar"]') || el('footer button[aria-label="Send"]') || el('footer [data-icon="send"]') || el('footer [data-icon="wds-ic-send-filled"]');
+    if (b) { (b.closest('button') || b).click(); return true; }
+    var cx = caixaMensagem(); if (!cx) return false;
+    cx.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true })); return true;
+  }
+  /* Um clique: 1) abre o WFC Celular no PC com os contatos (a nuvem leva ao celular);
+     2) abre a conversa com ele mesmo e ENVIA o link sozinho (reserva, se a nuvem falhar). */
   function mandarParaCelular() {
-    var partes = linksParaCelular(), i = 0;
+    var partes = linksParaCelular();
     if (!partes.length) { aviso('Primeiro clique em "Puxar todas as conversas".'); return; }
+    function vai(num) {
+      var tudo = linksParaCelular(1e9)[0];
+      try { window.open(tudo, '_blank'); } catch (e) {}
+      var msgs = partes.map(function (l, i) { return (partes.length > 1 ? 'Contatos WFC parte ' + (i + 1) + '/' + partes.length : 'Contatos WFC') + ' (toque no link no celular):\n' + l; });
+      if (location.hostname !== 'web.whatsapp.com') { if (escreverNaCaixa(msgs[0], true)) { clicarEnviar(); aviso('Pronto! (demonstração)'); } return; }
+      try { sessionStorage.setItem('fczap_depois', msgs[0]); sessionStorage.setItem('fczap_enviar', JSON.stringify(msgs.slice(1))); } catch (e) {}
+      location.href = 'https://web.whatsapp.com/send?phone=' + num;
+    }
+    var meu = soNumero(dados.config.meuNumero || '');
+    if (meu.length >= 12) { aviso('Mandando os contatos para o seu WhatsApp...'); vai(meu); return; }
     abrirModal('Mandar contatos para o celular', 'user', function (c) {
-      c.innerHTML = '<p class="fcz-dica"><b>1.</b> Feche esta janela e abra a <b>conversa com você mesmo</b> (procure seu nome ou número na busca do WhatsApp).<br><b>2.</b> Clique no botão verde abaixo: o link entra na caixa. Aperte <b>Enviar</b>.<br><b>3.</b> No celular, abra essa conversa e <b>toque no link</b>. Ou: segure o dedo na mensagem › Copiar, e no WFC Celular toque em <b>Importar do computador</b>.</p>' +
-        '<p class="fcz-dica">' + Object.keys(dados.contatos).length + ' contatos' + (partes.length > 1 ? ', em ' + partes.length + ' partes (mande uma de cada vez e toque em todas no celular)' : '') + '.</p>' +
-        '<button type="button" class="fcz-btn" id="fcz-celpor"></button><button type="button" class="fcz-btn sec" id="fcz-celcop">Só copiar o link</button>';
-      function rot() { el('#fcz-celpor').textContent = partes.length > 1 ? 'Pôr a parte ' + (i + 1) + ' de ' + partes.length + ' na conversa' : 'Pôr o link na conversa aberta'; }
-      rot();
-      el('#fcz-celpor').onclick = function () {
-        if (!caixaMensagem()) { aviso('Abra primeiro a conversa com você mesmo.'); return; }
-        if (escreverNaCaixa((partes.length > 1 ? 'Contatos WFC parte ' + (i + 1) + '/' + partes.length + ':\n' : 'Contatos WFC:\n') + partes[i], true)) { aviso('Link na caixa. Aperte Enviar.'); i = (i + 1) % partes.length; rot(); if (i === 0) fecharModal(); }
+      c.innerHTML = '<p class="fcz-dica">Só desta vez: qual é o <b>seu número</b> do WhatsApp? Depois é só um clique.</p>' +
+        '<input class="fcz-campo" id="fcz-meunum" type="tel" placeholder="(11) 99999-9999">' +
+        '<button type="button" class="fcz-btn" id="fcz-celvai">Mandar agora</button>';
+      el('#fcz-celvai').onclick = function () {
+        var n = soNumero(el('#fcz-meunum').value); if (n.length === 10 || n.length === 11) n = '55' + n;
+        if (n.length < 12) { aviso('Coloque DDD + número.'); return; }
+        dados.config.meuNumero = n; salvar(); fecharModal(); vai(n);
       };
-      el('#fcz-celcop').onclick = function () { copiar(partes[i]); aviso('Link copiado. Cole na conversa com você mesmo.'); };
     });
   }
   function puxarConversas(botao) {
@@ -1804,7 +1822,14 @@ $('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.
     criarBarraEsq(); criarPainelDir(); aplicarLayout(); atualizarBarra(); sinal(); copiaAutomatica(); relogio();
     try {
       var dep = sessionStorage.getItem('fczap_depois');
-      if (dep) { sessionStorage.removeItem('fczap_depois'); var t0 = Date.now(); var iv = setInterval(function () { if (caixaMensagem()) { clearInterval(iv); setTimeout(function () { escreverNaCaixa(dep, true); aviso('Texto colocado. Confira e envie.'); }, 800); } else if (Date.now() - t0 > 60000) clearInterval(iv); }, 500); }
+      if (dep) { sessionStorage.removeItem('fczap_depois'); var t0 = Date.now(); var iv = setInterval(function () { if (caixaMensagem()) { clearInterval(iv); setTimeout(function () {
+        var resto = null; try { resto = JSON.parse(sessionStorage.getItem('fczap_enviar') || 'null'); sessionStorage.removeItem('fczap_enviar'); } catch (e) {}
+        escreverNaCaixa(dep, true);
+        if (!resto) { aviso('Texto colocado. Confira e envie.'); return; }
+        /* contatos para o celular: envia sozinho na conversa com ele mesmo */
+        var fila = resto.slice();
+        (function envia() { setTimeout(function () { clicarEnviar(); if (fila.length) { setTimeout(function () { escreverNaCaixa(fila.shift(), true); envia(); }, 1500); } else aviso('Pronto! Os contatos foram para o seu WhatsApp. No celular, toque no link.'); }, 900); })();
+      }, 800); } else if (Date.now() - t0 > 60000) clearInterval(iv); }, 500); }
     } catch (e) {}
     setInterval(relogio, 1000);
     window.addEventListener('resize', botoesConversa);
