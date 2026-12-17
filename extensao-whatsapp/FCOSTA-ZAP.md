@@ -108,3 +108,10 @@ Desde a 2.0.0 a **disposição dos botões segue o WaSeller** (pedido do Sérgio
 - A assinatura (se ligada) muda junto: Pastor = "*Pastor Sérgio Costa* - O Brasil para Cristo, Jd. São Fernando"; Pessoal = "*Sérgio Costa*"; Corretor = a do Perfil.
 - Respostas por categoria (`cat`): "Corretor", "Pastor", "Pessoal" (no `zap-conteudo.json` versao 3). Para a barrinha achar, a categoria tem que ser exatamente essa.
 - WFC no celular: chips "Responder como" (escolhe pelo horário; contato da igreja = Pastor).
+
+## Imóveis do site (2.3.0, Central v164, 17/12/2026)
+- Menu da esquerda "Imóveis do site" (`telaImoveis()`): lê `fcosta_imoveis.json` do Firebase (leitura pública; tira vendido/panfleto/despublicado).
+- "Link": põe na caixa o texto com o link da página do imóvel (`slug` → página estática com foto de prévia; sem slug → `imovel?id=`). Grava o código no contato.
+- "Fotos": baixa até 10 fotos (Cloudinary) e cola na caixa como Ctrl+V (`colarFotos()`); o WhatsApp Web abre a tela de foto e o Sérgio envia.
+- Manifest: host_permissions do Firebase e do res.cloudinary.com.
+- WFC no celular: botão "Mandar imóvel do site" (Respostas). "Mandar link" = wa.me; "Mandar fotos" = Compartilhar do celular (`navigator.share` com arquivos), texto também vai copiado.
