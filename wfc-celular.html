@@ -15,9 +15,10 @@
 -->
 <html lang="pt-BR"><head><meta charset="utf-8">
 <script src="copias-seguranca.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
 <script src="nuvem-sync.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#128C4C">
+<meta name="theme-color" content="#0f1216">
 <title>WFC Celular</title>
 <meta name="claude:search" content="WFC no celular: respostas rápidas, contatos, etiquetas, funil, lembretes e fluxos que abrem o WhatsApp ou WhatsApp Business com o texto pronto.">
 <style>
@@ -92,6 +93,79 @@ label.rot{display:block;font-weight:700;margin:12px 0 4px;font-size:16px}
 .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--vc);color:var(--ve);font-weight:800;display:grid;place-items:center;font-size:15px}
 @media(min-width:760px){main,.alvo{max-width:720px;margin-left:auto;margin-right:auto}.alvo{margin-top:10px}}
 @media(prefers-reduced-motion:no-preference){.b:active{transform:scale(.98)}}
+
+/* ═══ TECLAS REALISTAS (igual à Início da Central, 17/12/2026) ═══
+   Para voltar ao visual anterior, apague daqui até "FIM TECLAS". */
+:root{--pn:#0b0d10;--tx:#e9edf2;--mu:#9aa5b2;--kf:'Barlow Semi Condensed','Arial Narrow',sans-serif}
+html,body{background:radial-gradient(900px 520px at 50% 0%,#1d2229,transparent 70%),#0b0d10 fixed;color:var(--tx)}
+header{background:#0f1216;border-bottom:1px solid #23282f;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+header h1{font:700 23px/1.1 var(--kf);letter-spacing:.04em;text-transform:uppercase;color:var(--tx)}
+header small{color:var(--mu);text-transform:none;letter-spacing:0;font-family:Inter,system-ui,sans-serif}
+.logo{background:radial-gradient(130% 120% at 30% 10%,#8cf7c3,#1fc47a 80%);color:#032414;box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 3px 0 #0e6b40,0 0 0 4px #0c0e11,0 0 14px rgba(31,196,122,.5)}
+/* blocos (como as categorias da Início) */
+.card,.alvo{background:rgba(255,255,255,.035)!important;border:0!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)!important;border-radius:12px;color:var(--tx)}
+.alvo.vazio{box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)!important}
+.card h3,.tit,.cat,#janela h2,.etapa{font-family:var(--kf);text-transform:uppercase;letter-spacing:.07em;color:#cfd6df}
+.card h3{font-size:16px;display:flex;align-items:center;gap:9px}
+.card h3::before,.tit::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8cf7c3,#1fc47a);box-shadow:0 0 8px 1px rgba(31,196,122,.7)}
+.card.destaque h3::before,.tit:has(.num)::before{display:none}
+.tit{font-size:18px;color:#e9edf2}
+.cat{color:#8cf7c3;font-size:14px}
+.card p,.dica,.vazio-txt,.cont small,.card.resp p{color:var(--mu)!important}
+.dica[style*="color:#111b21"]{color:var(--tx)!important}
+.card.destaque{box-shadow:inset 0 0 0 2px #1fc47a,0 0 18px rgba(31,196,122,.25)!important}
+.num{background:radial-gradient(circle at 35% 30%,#8cf7c3,#1fc47a);color:#032414;box-shadow:0 0 8px rgba(31,196,122,.7)}
+.av{background:radial-gradient(130% 120% at 30% 10%,#a6d0ff,#4f92f2 80%);color:#04132e;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 0 0 3px #0c0e11}
+.alvo .av[style]{background:#20252c!important;color:var(--mu)!important}
+.alvo b small{color:var(--mu)}
+/* campos escuros (como o Bloco de anotações) */
+.campo{background:#0f1418;border:1px solid #2b3036;color:#e9edf2;box-shadow:inset 0 2px 6px rgba(0,0,0,.6)}
+.campo::placeholder{color:#6f7c88}
+.campo:focus{border-color:#1fc47a;box-shadow:inset 0 2px 6px rgba(0,0,0,.6),0 0 0 2px rgba(31,196,122,.35)}
+select.campo option{background:#14181d;color:#e9edf2}
+label.rot{color:#cfd6df}
+/* A TECLA */
+.b,.seg button,.chip{--cap1:#d5dbe3;--cap2:#8e99a8;--k-ink:#10151c;--depth:4px;
+ position:relative;isolation:isolate;border:0!important;border-radius:10px;cursor:pointer;color:var(--k-ink)!important;
+ font:700 17px/1.15 var(--kf);letter-spacing:.02em;text-shadow:0 1px 0 rgba(255,255,255,.4);
+ background:radial-gradient(130% 120% at 30% 10%,var(--cap1),var(--cap2) 80%)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 0 0 1px rgba(255,255,255,.2),inset 0 -2px 3px rgba(0,0,0,.16),0 var(--depth) 0 color-mix(in srgb,var(--cap2) 50%,#000),0 calc(var(--depth) + 3px) 7px rgba(0,0,0,.6),0 0 0 5px #0c0e11,0 1px 0 5px #2b3036;
+ transition:transform .09s ease,box-shadow .2s ease,filter .2s ease;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.b::before,.seg button::before{content:"";position:absolute;z-index:-1;left:6%;right:6%;top:5%;height:44%;pointer-events:none;border-radius:40% 40% 60% 60%/60% 60% 40% 40%;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0))}
+.b svg{stroke:currentColor}
+.b.v{--cap1:#8cf7c3;--cap2:#1fc47a;--k-ink:#032414}
+.b.ve{--cap1:#8cf0ff;--cap2:#12b9de;--k-ink:#022832}
+.b.l{--cap1:#fff09a;--cap2:#eebb1a;--k-ink:#2b1d00}
+.b.peq{--depth:3px;font-size:16px}
+.linha{gap:16px;margin-top:16px;padding:4px 5px}
+.seg{background:none;gap:14px;padding:6px 5px}
+.seg button{--cap1:#cbb6ff;--cap2:#8b63ee;--k-ink:#12063a;padding:11px 4px;font-size:16px}
+.chip{--depth:3px;padding:5px 12px;margin:6px 10px 6px 4px;font-size:15px;box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 3px 0 rgba(0,0,0,.6),0 0 0 3px #0c0e11!important}
+/* apertar e ACENDER */
+@media(hover:hover){.b:hover,.seg button:hover{filter:saturate(1.12) brightness(1.05)}}
+.b:active,.seg button:active,.b.led,.seg button.led,.seg button.on,.chip.on,.chip.led{transform:translateY(calc(var(--depth) - 1px))}
+.b.led,.seg button.led,.seg button.on,.chip.on,.chip.led{
+ background:radial-gradient(120% 110% at 50% 20%,color-mix(in srgb,var(--cap1) 38%,#fff),color-mix(in srgb,var(--cap2) 72%,#fff) 88%)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 0 12px rgba(255,255,255,.4),0 1px 0 color-mix(in srgb,var(--cap2) 60%,#000),0 0 0 5px color-mix(in srgb,var(--cap2) 45%,#0c0e11),0 0 16px 6px var(--cap2),0 0 34px 10px color-mix(in srgb,var(--cap2) 55%,transparent)!important}
+.chip.on{color:#08101f!important}
+/* contatos em lista: placas escuras que acendem */
+.card.cont{transition:box-shadow .2s ease,transform .09s ease}
+.card.cont.led,.card.cont:active{box-shadow:inset 0 0 0 2px #4f92f2,0 0 18px 4px rgba(79,146,242,.45)!important}
+.passo{border-bottom-color:#23282f}.passo span{color:var(--tx)}.passo.feito span{color:#6f7c88}
+.n{background:radial-gradient(circle at 35% 30%,#8cf7c3,#1fc47a);color:#032414}
+/* barra de baixo: teclas */
+nav{background:#0f1216;border-top:1px solid #23282f;gap:6px;padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+nav button{--cap1:#3a424c;--cap2:#20262d;border-radius:10px;color:#cfd6df;font:600 14px/1.1 var(--kf);letter-spacing:.03em;padding:7px 2px 6px;
+ background:radial-gradient(130% 120% at 30% 10%,var(--cap1),var(--cap2) 80%);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 3px 0 #05070a,0 0 0 2px #0c0e11;transition:transform .09s ease,box-shadow .2s ease}
+nav button:active{transform:translateY(2px)}
+nav button.on{--cap1:#8cf7c3;--cap2:#1fc47a;color:#032414;transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 1px 0 #0e6b40,0 0 0 2px #0c0e11,0 0 14px 3px rgba(31,196,122,.6)}
+nav button.on svg{stroke:#032414}
+/* janela */
+#janela .jn{background:#14181d;color:var(--tx);border-top:1px solid #2b3036;box-shadow:0 -10px 30px rgba(0,0,0,.6)}
+#janela h2{color:#8cf7c3;font-size:22px}
+#aviso{background:#1fc47a;color:#032414;font-weight:600;box-shadow:0 0 20px rgba(31,196,122,.5)}
+@media(prefers-reduced-motion:reduce){.b,.seg button,.chip,nav button{transition:none}}
+/* ═══ FIM TECLAS ═══ */
 </style></head><body>
 <header><a class="logo" href="index.html" aria-label="Voltar para a Central">WFC</a><h1>WFC Celular<small id="sub">Respostas e clientes no WhatsApp do celular</small></h1></header>
 <div class="alvo vazio" id="alvo"></div>
@@ -546,5 +620,12 @@ desenhar();buscarConteudo(false);
 /* carrega os imóveis do site cedo, para o {link} usar a página certa */
 fetch(FB).then(function(r){return r.json()}).then(function(dd){if(IMS)return;IMS=[];Object.keys(dd||{}).forEach(function(k){var o=dd[k];if(!o||typeof o!=='object')return;if(o.status==='panfleto'||o.status==='vendido'||o.publicado===false)return;o._id=k;IMS.push(o)});IMS.sort(function(a,b){return String(a.codigo||'')<String(b.codigo||'')?-1:1});if(aba==='respostas')desenhar()}).catch(function(){});
 })();
+</script>
+<script>
+/* TECLAS: acende o botão tocado por 1,6 s e vibra de leve (não impede nenhum clique) */
+(function(){var SEL='.b,.seg button,.chip,.card.cont,nav button';
+ function acender(e){var t=e.target&&e.target.closest&&e.target.closest(SEL);if(!t)return;t.classList.add('led');clearTimeout(t._ledT);t._ledT=setTimeout(function(){t.classList.remove('led')},1600);
+  if(e.type==='pointerdown'&&e.pointerType==='touch'){try{navigator.vibrate&&navigator.vibrate(10)}catch(x){}}}
+ document.addEventListener('pointerdown',acender,{capture:true,passive:true});})();
 </script>
 </body></html>
