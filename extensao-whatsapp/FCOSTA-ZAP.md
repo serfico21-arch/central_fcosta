@@ -75,3 +75,11 @@ Desde a 2.0.0 a **disposição dos botões segue o WaSeller** (pedido do Sérgio
 - Textos em português do Brasil, simples. Visual claro e verde (ele não gostou do fundo escuro), logo WFC própria: não copiar marca nem desenho do WaSeller. Sem emojis como ícone.
 - Não colocar senhas nem chaves no código.
 - Cuidar da LGPD: os dados dos contatos ficam só no Chrome dele.
+
+## Mensagens e fluxos feitos pelo Claude (desde 2.1.0)
+
+- Arquivo `extensao-whatsapp/zap-conteudo.json` (público no GitHub Pages). A extensão lê ao abrir o WhatsApp e a cada 30 min (`buscarConteudo()`).
+- Para mandar mensagem rápida ou fluxo novo: editar o JSON e **subir `versao`**. Itens chegam com `origem:'claude'`.
+- Itens do Claude podem ser atualizados ou apagados (`apagar_respostas`, `apagar_fluxos`). Itens criados pelo Sérgio **nunca** são trocados nem apagados, mesmo com o mesmo atalho.
+- Arquivo público: nunca pôr nome, telefone ou dado de cliente. Nenhuma chave.
+- Sérgio deu controle total ao Claude para criar mensagens rápidas e fluxos e publicar (17/12/2026).

@@ -1,5 +1,5 @@
 FCOSTA ZAP - extensão pessoal para o WhatsApp Web (no lugar do WaSeller)
-Versão 2.0.0 - funciona no WhatsApp normal e no WhatsApp Business (pelo WhatsApp Web no Chrome).
+Versão 2.1.0 - funciona no WhatsApp normal e no WhatsApp Business (pelo WhatsApp Web no Chrome).
 
 COMO INSTALAR (uma vez só, no Chrome do computador)
 1. Descompacte o arquivo fcosta-zap.zip numa pasta (ex.: Documentos\FCosta Zap).
@@ -30,6 +30,8 @@ COMO ESTÁ ARRUMADO (igual ao WaSeller, com a marca WFC)
   (desfocar fotos e nomes), assinatura, cópia de segurança.
 
 RESPOSTAS
+- Mensagens e fluxos novos feitos pelo Claude chegam sozinhos (aviso na tela).
+  As que você criou nunca são trocadas.
 - Clique na seta para pôr o texto na conversa, ou digite /oi e aperte Tab.
   {nome} = primeiro nome do cliente. {imovel} e {link} = imóvel do cliente no site.
 

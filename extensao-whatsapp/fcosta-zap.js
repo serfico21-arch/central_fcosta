@@ -12,9 +12,11 @@
   if (window.__fcZap) return;
   window.__fcZap = true;
 
-  var VERSAO = '2.0.0';
+  var VERSAO = '2.1.0';
   var ROBO = 'https://ephemeral-kitten-41b175.netlify.app/.netlify/functions/whatsapp-robo';
   var MEU_NUMERO = '5511993509109';
+  /* Mensagens rápidas e fluxos que o Claude mantém no repositório (sem chave, só texto público) */
+  var CONTEUDO = 'https://serfico21-arch.github.io/central_fcosta/extensao-whatsapp/zap-conteudo.json';
   var SITE_IMOVEL = 'https://fcostacorretor.com/imovel.html?id=';
   var LARG_DIR = 340;
 
@@ -1146,7 +1148,34 @@
     botoesConversa(); marcarLista(); vigiarImovel();
   }
 
+  /* Junta o que o Claude publicou: acrescenta e atualiza só os itens do Claude; os do Sérgio nunca são trocados nem apagados */
+  function buscarConteudo(forcar) {
+    try {
+      fetch(CONTEUDO + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        if (!j || !j.versao) return;
+        if (!forcar && j.versao <= (dados.config.conteudoVersao || 0)) return;
+        var novos = 0;
+        function juntar(lista, chave, itens) {
+          (itens || []).forEach(function (it) {
+            if (!it || !it[chave]) return;
+            var a = lista.filter(function (x) { return x[chave] === it[chave]; })[0];
+            var item = JSON.parse(JSON.stringify(it)); item.origem = 'claude';
+            if (!a) { lista.push(item); novos++; }
+            else if (a.origem === 'claude' && JSON.stringify(a) !== JSON.stringify(item)) { lista[lista.indexOf(a)] = item; novos++; }
+          });
+        }
+        juntar(dados.respostas, 'atalho', j.respostas);
+        juntar(dados.fluxos, 'nome', j.fluxos);
+        (j.apagar_respostas || []).forEach(function (at) { dados.respostas = dados.respostas.filter(function (x) { return !(x.atalho === at && x.origem === 'claude'); }); });
+        (j.apagar_fluxos || []).forEach(function (n) { dados.fluxos = dados.fluxos.filter(function (x) { return !(x.nome === n && x.origem === 'claude'); }); });
+        dados.config.conteudoVersao = j.versao; salvar(); redesenhar();
+        if (novos) aviso(novos + ' mensagem(ns) ou fluxo(s) novos chegaram do Claude.');
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
   carregar(function () {
+    buscarConteudo(false); setInterval(function () { buscarConteudo(false); }, 30 * 60 * 1000);
     criarBarraEsq(); criarPainelDir(); aplicarLayout(); atualizarBarra(); sinal(); copiaAutomatica(); relogio();
     try {
       var dep = sessionStorage.getItem('fczap_depois');

@@ -2,13 +2,14 @@
   "manifest_version": 3,
   "name": "FCosta Zap",
   "short_name": "FCosta Zap",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Respostas rápidas, etiquetas, funil, agenda, follow-up e cadastro de imóvel dentro do WhatsApp Web (normal ou Business). Uso pessoal do Sérgio Costa.",
   "permissions": [
     "storage"
   ],
   "host_permissions": [
-    "https://ephemeral-kitten-41b175.netlify.app/*"
+    "https://ephemeral-kitten-41b175.netlify.app/*",
+    "https://serfico21-arch.github.io/*"
   ],
   "content_scripts": [
     {
