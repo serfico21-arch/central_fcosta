@@ -1783,7 +1783,11 @@ var FERRAMENTAS = [
   function ckWaHtml() {
     var cel = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
     return '<a class="ck-wa" href="' + (cel ? 'whatsapp://send' : 'https://web.whatsapp.com') + '" target="fc_whatsapp" rel="noopener"><i class="ti ti-brand-whatsapp"></i>' +
-      '<span><b>WhatsApp' + (cel ? '' : ' com WeSeller') + '</b><small>' + (cel ? 'Abre o WhatsApp do celular' : 'Abre o WhatsApp Web. O WeSeller aparece sozinho, no Chrome onde ele está instalado') + '</small></span><em>Abrir</em></a>';
+      '<span><b>WhatsApp' + (cel ? '' : ' com WeSeller') + '</b><small>' + (cel ? 'Abre o WhatsApp do celular' : 'Abre o WhatsApp Web. O WeSeller aparece sozinho, no Chrome onde ele está instalado') + '</small></span><em>Abrir</em></a>' +
+      /* (17/12/2026, v160) segundo botão: WFC, a extensão própria (antigo FCosta Zap) */
+      (cel ? '' : '<a class="ck-wa ck-wfc" href="https://web.whatsapp.com" target="fc_whatsapp" rel="noopener"><span class="ck-wfc-logo">WFC</span>' +
+      '<span><b>WhatsApp com WFC</b><small>Abre o WhatsApp Web com a WFC. Ligue só uma extensão por vez no Chrome</small></span><em>Abrir</em></a>' +
+      '<a class="ck-wfc-ins" href="fcosta-zap.html">Instalar ou atualizar a WFC</a>');
   }
   function ckNotaHtml() {
     var txt = notaLer(NOTA_K), t = notaLer(NOTA_K + '_t');
@@ -4171,6 +4175,8 @@ body[data-view=inicio] main{max-width:1800px}
 .ck .ck-wa>i{font-size:40px;flex:none}.ck .ck-wa span{flex:1;min-width:0}.ck .ck-wa b{display:block;font-size:22px;line-height:1.15}.ck .ck-wa small{display:block;font-size:14px;line-height:1.3;margin-top:3px}
 .ck .ck-wa em{font-style:normal;font-weight:700;font-size:16px;padding:10px 16px;border-radius:10px;background:#06210f;color:#fff;flex:none}
 .ck .ck-wa:hover{filter:brightness(1.06)}.ck .ck-wa:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.ck .ck-wfc{background:#fff;color:#0b3d22;border:3px solid #25D366}.ck .ck-wfc em{background:#128C4C}.ck .ck-wa span.ck-wfc-logo{flex:none;width:52px;height:52px;border-radius:12px;background:#25D366;color:#fff;font:900 16px/52px Inter,Arial,sans-serif;text-align:center}
+.ck .ck-wfc-ins{display:inline-block;margin:-2px 0 10px 4px;font-size:16px;color:#25D366;text-decoration:underline}
 .ck .selo-versao{margin:0;padding:6px 14px;border-radius:10px;border:1px solid #000;background:#05110a;color:#7fffb0;font-family:"Share Tech Mono",monospace;box-shadow:inset 0 0 14px #000}
 .ck .selo-versao small,.ck .selo-versao span{color:#3f9a64;font-size:11px}.ck .selo-versao b{color:#7fffb0;font-size:20px}
 .ck .ck-lcd{margin-left:auto;flex:1 1 260px;max-width:420px;display:flex;align-items:center;gap:10px;background:#05110a;border:2px solid #000;border-radius:8px;padding:7px 12px;box-shadow:inset 0 0 14px #000,0 1px 0 #4a5762}
