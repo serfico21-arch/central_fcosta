@@ -9,35 +9,33 @@ Substitui o WaSeller (pago). Grátis: roda só no Chrome do Sérgio, sem servido
 |---|---|
 | `extensao-whatsapp/manifest.json` | Dados da extensão (nome, versão, permissões) |
 | `extensao-whatsapp/fcosta-zap.js` | Toda a lógica (respostas, etiquetas, funil, imóvel, cópia) |
-| `extensao-whatsapp/fcosta-zap.css` | Visual claro e verde (desde 1.2.0, pedido do Sérgio): fundo branco, verde `#25D366`, verde escuro `#128C4C` |
+| `extensao-whatsapp/fcosta-zap.css` | Visual claro e verde (desde 1.2.0), layout igual ao WaSeller desde 2.0.0: fundo branco, verde `#25D366`, verde escuro `#128C4C` |
 | `extensao-whatsapp/icone-16.png`, `icone-48.png`, `icone-128.png` | Logo verde "WFC" (quadrado verde com letras brancas, desenho próprio) |
 | `extensao-whatsapp/LEIA-ME.txt` | Passo a passo de instalação para o Sérgio |
 | `fcosta-zap.zip` | Extensão pronta para baixar (é a pasta acima compactada, dentro de uma pasta "FCosta Zap") |
 | `fcosta-zap.html` | Página de demonstração (imitação do WhatsApp com a extensão rodando) |
 | `index.html` | Botão "FCosta Zap (WhatsApp Web)" na lista de itens, categoria `clientes` |
 
-## O que a extensão faz (versão 1.2.0, 17/12/2026)
+## O que a extensão faz (versão 2.0.0, 17/12/2026)
 
 Funciona no WhatsApp Web do Chrome, com conta normal ou **WhatsApp Business** (é a mesma página).
+Desde a 2.0.0 a **disposição dos botões segue o WaSeller** (pedido do Sérgio), com marca própria WFC (logo, cores e ícones nossos; não copiar marca/desenho deles).
 
-- **Barra de etiquetas** em cima da lista de conversas (`#side`), com contador. Clicar filtra o Funil por aquela etiqueta.
-- Botão verde **"WFC"** abre o painel com 6 abas. Bolinha vermelha = agendamento ou lembrete vencido.
+- **Barra verde da esquerda** (`#fcz-esq`, 60px): logo WFC (abre/fecha o painel da direita), CRM, Funil, Central de agendamentos, Fluxo de mensagens, Filtro, Follow up, Robô (imóvel), Respostas, Links, Iniciar conversa, Atalhos Google; embaixo sino (bolinha vermelha = vencido), Configurações, avatar "SC" e versão.
+- **Painel da direita** (`#fcz-dir`, 340px): Perfil do contato, Respostas rápidas (busca, +, filtros Tudo/Por categoria/Mais usadas; linha com ⋯, olho, seta), Notas, Caixa (agendamentos/lembretes vencidos), Configurações.
+- **Topo da conversa** (`#fcz-topo`, dentro de `#main header`): Fluxo, Fixar, Respostas, Traduzir (abre Google Tradutor), Abas, Etiqueta, Encerrar, Status (Aberto/Aguardando/Urgente/Resolvido).
+- **Botões redondos ao lado** (`#fcz-lado`): Imóvel (robô), Perfil, Agendadas, Google Agenda (link de modelo), Nota, Lembrete.
+- **Barrinha de baixo** (`#fcz-baixo`): Assinatura, Robô, Respostas, Agendar. Botão raio (`#fcz-raio`) abre as respostas.
+- **Abas de etiquetas** em cima da lista de conversas (`#fcz-barra`), com contador; filtra a lista.
+- **Configurações** (janela): Geral (modo escuro, abas, backup criar/importar/automático, exportar CSV, etiquetas), Perfil (nome, CRECI, assinatura), Privacidade (desfocar fotos, nomes, mídia, etc.), Notificações, Funcionalidades do Menu e do Chat (liga/desliga cada botão, `data-ch="grupo.k"`).
+- Marcadores nas respostas: `{nome}`, `{imovel}`, `{link}` (`https://fcostacorretor.com/imovel.html?id=CÓDIGO`). `/atalho` + **Tab** também funciona.
 
-1. **Respostas** — respostas rápidas. Clicar põe o texto na caixa. `/atalho` + **Tab** também. Marcadores: `{nome}`, `{imovel}` (código do imóvel do contato), `{link}` (`https://fcostacorretor.com/imovel.html?id=CÓDIGO`).
-2. **Contato** — etiquetas, código do imóvel de interesse, anotação, lembrete (botões Amanhã/3/7 dias), "Agendar mensagem". Gerenciar etiquetas: criar, renomear, cor, ordem (setas), marcar como etapa do funil.
-3. **Funil** — etiquetas com `funil:true` viram etapas; arrastar o nome muda de etapa. Mostra "Chamar hoje" (lembretes) e "Sem resposta há N dias" (follow-up, N em Mais). Busca por nome, nota, código ou telefone.
-4. **Agenda** — mensagens agendadas (dia e hora). Na hora: aviso + bolinha vermelha; "Abrir e pôr na caixa" abre a conversa e coloca o texto (não envia).
-5. **Imóvel** — manda para o robô. Lista dos últimos 30 envios com o código de resposta e **Reenviar**. Opção "Ler minhas mensagens Imóvel": na conversa marcada como "conversa comigo", mensagens minhas novas (até 15 min, pela hora do WhatsApp) que começam com Imóvel/Cadastrar/Cadastro vão para o robô. Mensagens antigas são marcadas como vistas e nunca vão.
-6. **Mais** — conversar com número não salvo; link `wa.me` com mensagem pronta; **puxar todas as conversas** (rola a lista `#pane-side` e guarda os nomes); trazer contatos de um **CSV do Google Contatos**; ligar/desligar a barra; dias do follow-up; cópia de segurança (arquivo `fcosta-zap-backup_DD-MM-AAAA_HH-MM.json`, e cópia automática diária dentro do Chrome, guarda 7).
-
-As etiquetas e o código do imóvel do contato também aparecem no topo da conversa aberta.
-
-**Regra importante:** a extensão **nunca envia mensagem para cliente sozinha**. Só põe o texto na caixa; o Sérgio aperta Enviar. Envio em massa, auto atendimento, fluxo e robô de resposta ficaram de fora de propósito (risco de bloqueio do número). O único envio automático é para o **robô de cadastro** (Netlify), só com as mensagens dele mesmo na conversa com ele mesmo, e só se ele ligar a opção.
+**Regra importante:** a extensão **nunca envia mensagem para cliente sozinha**. Só põe o texto na caixa; o Sérgio aperta Enviar. **Ficaram de fora de propósito:** envio em massa, auto atendimento, resposta automática e status automático (risco de bloqueio do número). O único envio automático é para o **robô de cadastro** (Netlify), só com as mensagens dele mesmo na conversa com ele mesmo, e só se ele ligar a opção. Nenhuma chave de API fica no código.
 
 ## Onde ficam os dados
 
 - No próprio Chrome: `chrome.storage.local`, chave `fczap`. Cópias automáticas: chave `fczap_copias`.
-- Formato: `{ respostas:[{atalho,texto}], etiquetas:[{nome,cor,funil}], contatos:{ "Nome": {etiquetas:[], nota, lembrete:"AAAA-MM-DD", imovel, tel, atualizado} }, agendados:[{id,nome,texto,quando:"AAAA-MM-DDTHH:MM",feito}], envios:[...], vistos:[ids], config:{eu, autoImovel, followDias, barra}, versao:2 }`
+- Formato: `{ respostas:[{atalho,texto,cat}], etiquetas:[{nome,cor,funil}], contatos:{ "Nome": {etiquetas:[], nota, lembrete:"AAAA-MM-DD", imovel, tel, status, fixo, atualizado} }, agendados:[{id,nome,texto,quando:"AAAA-MM-DDTHH:MM",feito}], envios:[...], vistos:[ids], fluxos:[...], usos:{}, config:{eu, autoImovel, followDias, barra, escuro, dirAberto, assinatura, assinaturaTexto, nome, creci, menu:{}, chat:{}, priv:{}}, versao:3 }`
 - Quem tinha a versão 1 ganha as etiquetas e respostas novas sozinho (`atualizarDados()`), sem perder nada.
 - O contato é identificado pelo **nome que aparece no topo da conversa** (ou o número, se não estiver salvo). `tel` guarda o número quando se sabe (contatos sem nome, CSV), para abrir a conversa direto.
 - Na demonstração (`fcosta-zap.html`) os dados ficam no `localStorage`, chaves `fczap_demo_fczap` e `fczap_demo_fczap_copias`.
@@ -57,7 +55,7 @@ As etiquetas e o código do imóvel do contato também aparecem no topo da conve
 - **Respostas e etiquetas que vêm prontas:** objeto `PADRAO` no começo do arquivo. Só vale para quem instala pela primeira vez; quem já usa muda pelo painel.
 - **Número do WhatsApp do Sérgio:** `MEU_NUMERO`.
 - **Endereço do robô:** `ROBO` (e também em `host_permissions` do `manifest.json`).
-- **Nova aba:** criar o botão em `criarTela()` (`data-aba="nome"`), criar a função `telaNome(c)` e incluir em `mostrar()`.
+- **Novo botão no menu da esquerda:** incluir em `MENU`, tratar em `acaoMenu()` e criar a janela `telaNome()` (usa `abrirModal()`). Botões da conversa: `CHAT_TOPO`/`CHAT_LADO`/`CHAT_BAIXO` + `acaoChat()`. Abas do painel da direita: `criarPainelDir()` + `mostrarDir()`.
 - **Etiquetas e respostas novas para quem já usa:** pôr no `PADRAO` e subir `versao` (ver `atualizarDados()`).
 - **Ler mensagens da conversa:** `minhasMensagens()` (`#main [data-id^="true_"]`, texto em `span.selectable-text`, hora em `[data-pre-plain-text]`).
 - **Lista de conversas:** `puxarConversas()` (`#pane-side span[dir="auto"][title]`) e `atualizarBarra()` (`#side`).
@@ -68,7 +66,7 @@ As etiquetas e o código do imóvel do contato também aparecem no topo da conve
 
 1. Aumentar `version` no `manifest.json` (ex.: 1.0.0 → 1.0.1).
 2. Testar a sintaxe: `node --check extensao-whatsapp/fcosta-zap.js`.
-3. Refazer a demonstração `fcosta-zap.html`: ela leva uma cópia do CSS (do comentário `/* FCosta Zap — visual claro e verde (logo WFC) */` até `</style>`) e do JS (último `<script>`). Na demo, o envio ao robô é simulado e não manda nada.
+3. Refazer a demonstração `fcosta-zap.html`: ela leva uma cópia do CSS (do comentário `/* FCosta Zap — visual claro e verde (marca WFC) */` até `</style>`) e do JS (último `<script>`). Na demo, o envio ao robô é simulado e não manda nada.
 4. Refazer o `fcosta-zap.zip` (pasta "FCosta Zap" com o conteúdo de `extensao-whatsapp/`).
 5. O Sérgio atualiza no Chrome: `chrome://extensions` → botão de recarregar (seta circular) na FCosta Zap. Se baixou o zip novo, trocar os arquivos da pasta antes.
 
