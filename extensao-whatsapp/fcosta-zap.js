@@ -12,7 +12,7 @@
   if (window.__fcZap) return;
   window.__fcZap = true;
 
-  var VERSAO = '2.7.1';
+  var VERSAO = '2.8.0';
   var ROBO = 'https://ephemeral-kitten-41b175.netlify.app/.netlify/functions/whatsapp-robo';
   var MEU_NUMERO = '5511993509109';
   /* Mensagens rápidas e fluxos que o Claude mantém no repositório (sem chave, só texto público) */
@@ -311,6 +311,7 @@
       MENU.filter(function (x) { return m[x.k]; }).map(function (x) { return botao('fcz-eb' + (x.k === 'filtro' && filtroEt ? ' on' : ''), x.ico, x.nome, x.k); }).join('') +
       '<span class="fcz-esp"></span>' +
       '<button type="button" class="fcz-eb" data-acao="caixa" title="Notificações e lembretes" aria-label="Notificações e lembretes">' + ico('sino') + '<span id="fcz-bolinha" hidden></span></button>' +
+      '<button type="button" class="fcz-eb" data-acao="chatbot" title="Chatbot FCosta (responder sozinho)" aria-label="Chatbot FCosta">' + ico('robo') + '<span id="fcz-robo-on" class="fcz-robo-on"' + (dados.config.chatbot ? '' : ' hidden') + '>ON</span></button>' +
       botao('fcz-eb', 'engrenagem', 'Configurações', 'config') +
       '<button type="button" class="fcz-avatar" data-acao="perfilmeu" title="Meu perfil">SC</button>' +
       '<small class="fcz-ver">' + VERSAO + '</small>';
@@ -320,6 +321,7 @@
     if (k === 'painel') { dados.config.dirAberto = !dados.config.dirAberto; salvar(); aplicarLayout(); return; }
     if (k === 'caixa') { abrirDir('caixa'); return; }
     if (k === 'config') { abrirConfig('geral'); return; }
+    if (k === 'chatbot') { abrirConfig('chatbot'); return; }
     if (k === 'perfilmeu') { abrirConfig('perfil'); return; }
     if (k === 'resposta') { abrirDir('respostas'); return; }
     if (k === 'filtro') { menuFiltro(x); return; }
@@ -1129,7 +1131,7 @@
   }
 
   /* ================= CONFIGURAÇÕES ================= */
-  var SECOES = [['geral', 'Geral', 'engrenagem'], ['perfil', 'Perfil', 'user'], ['privacidade', 'Privacidade', 'escudo'], ['notificacoes', 'Notificações', 'sino'], ['menu', 'Funcionalidades do Menu', 'ajustes'], ['chat', 'Funcionalidades do Chat', 'chat']];
+  var SECOES = [['geral', 'Geral', 'engrenagem'], ['perfil', 'Perfil', 'user'], ['privacidade', 'Privacidade', 'escudo'], ['notificacoes', 'Notificações', 'sino'], ['menu', 'Funcionalidades do Menu', 'ajustes'], ['chat', 'Funcionalidades do Chat', 'chat'], ['chatbot', 'Chatbot FCosta', 'robo']];
   var secCfg = 'geral';
   function abrirConfig(sec) {
     secCfg = sec || 'geral';
@@ -1138,7 +1140,7 @@
       c.innerHTML = '<nav class="fcz-cnav">' + SECOES.map(function (s) { return '<button type="button" data-sec="' + s[0] + '" class="' + (s[0] === secCfg ? 'on' : '') + '">' + ico(s[2], 16) + s[1] + '</button>'; }).join('') + '</nav><div class="fcz-cconteudo" id="fcz-cc"></div>';
       c.querySelector('.fcz-cnav').onclick = function (e) { var b = e.target.closest('[data-sec]'); if (b) { secCfg = b.dataset.sec; redesenhar(); } };
       var cc = el('#fcz-cc');
-      ({ geral: cfgGeral, perfil: cfgPerfil, privacidade: cfgPriv, notificacoes: dirCaixa, menu: cfgMenu, chat: cfgChat })[secCfg](cc);
+      ({ geral: cfgGeral, perfil: cfgPerfil, privacidade: cfgPriv, notificacoes: dirCaixa, menu: cfgMenu, chat: cfgChat, chatbot: cfgChatbot })[secCfg](cc);
     }, true);
   }
   function chave(id, on) { return '<label class="fcz-chave"><input type="checkbox" data-ch="' + id + '"' + (on ? ' checked' : '') + '><span></span></label>'; }
@@ -1156,7 +1158,7 @@
   }
   function cfgMenu(c) {
     c.innerHTML = '<div class="fcz-chead">' + ico('ajustes', 20) + '<div><b>Funcionalidades do Menu</b><span>Ligue ou desligue os ícones da barra da esquerda.</span></div></div>' + cartoes(MENU, 'menu', true) +
-      '<p class="fcz-dica">Ficaram de fora de propósito: Envio em massa, Auto atendimento e Status automático (o WhatsApp pode bloquear o número).</p>';
+      '<p class="fcz-dica">Ficaram de fora de propósito: Envio em massa e Status automático (o WhatsApp pode bloquear o número). O robô que responde sozinho fica em Configurações › Chatbot FCosta.</p>';
     ligarChaves(c);
     c.onclick = function (e) { var b = e.target.closest('[data-abre]'); if (b) { fecharModal(); acaoMenu(b.dataset.abre, el('#fcz-esq [data-acao="' + b.dataset.abre + '"]') || el('#fcz-esq')); } };
   }
@@ -1289,6 +1291,98 @@
   /* Leva os contatos (com etiquetas, imóvel e nota) para o WFC no celular SEM depender da nuvem:
      monta link(s) wfc-celular.html#imp=... (os dados vão no fim do link, não passam por servidor),
      põe na conversa com ele mesmo; ele envia e toca no link no celular. Listas grandes vão em partes. */
+
+  /* ---------- CHATBOT FCOSTA (escolha do Sérgio, 17/12/2026: "No PC, igual WaSeller") ----------
+     Responde SOZINHO quem manda mensagem nova, pelo WhatsApp Web, só com o PC ligado e esta aba aberta.
+     Ele foi avisado: o WhatsApp não permite robôs assim e pode bloquear o número.
+     Cuidados: começa DESLIGADO; 1 resposta por contato a cada X horas; no máximo N por hora;
+     espera ele ficar 1 minuto sem mexer; pausa de 3 a 8 segundos antes de enviar; pula grupos
+     e quem tem a etiqueta "Sem robô". Guarda a lista do que respondeu. */
+  var botOcupado = false, ultimoMexer = 0;
+  ['keydown', 'mousedown', 'touchstart', 'wheel'].forEach(function (ev) { document.addEventListener(ev, function (e) { if (e.isTrusted) ultimoMexer = Date.now(); }, true); });
+  function botDados() { if (!dados.bot || typeof dados.bot !== 'object') dados.bot = { resp: {}, log: [] }; if (!dados.bot.resp) dados.bot.resp = {}; if (!Array.isArray(dados.bot.log)) dados.bot.log = []; return dados.bot; }
+  function linhasLista() { var l = listaConversas(); return l ? [].slice.call(l.querySelectorAll('[role="listitem"], [role="row"], .conv')) : []; }
+  function naoLida(linha) {
+    var x = linha.querySelectorAll('[aria-label]');
+    for (var i = 0; i < x.length; i++) if (/n[aã]o lida|unread/i.test(x[i].getAttribute('aria-label') || '')) return true;
+    return false;
+  }
+  function ehGrupo(linha) { return !!linha.querySelector('[data-icon*="group"]'); }
+  function nomeLinha(linha) { var s = linha.querySelector('span[title]'); return s ? (s.getAttribute('title') || '').trim() : ''; }
+  function clicarLinha(linha) {
+    var alvo = linha.querySelector('[role="gridcell"]') || linha;
+    ['mousedown', 'mouseup', 'click'].forEach(function (t) { alvo.dispatchEvent(new MouseEvent(t, { bubbles: true, cancelable: true, view: window })); });
+  }
+  function textoDoRobo(txt, nome) {
+    var pf = perfilConversa(), ped = entenderPedido(txt, cacheImoveis || []);
+    if (ped.imoveis.length && pf !== 'Pastor') return textoVariosImoveis(ped.imoveis, nome);
+    var h = respostaHumana(txt, nome, pf, []);
+    if (h) return h.t;
+    var pn = primeiroNome(nome);
+    if (pf === 'Corretor') return periodoDia() + (pn ? ', ' + pn : '') + '! Aqui é o Sérgio Costa, corretor de imóveis (' + dados.config.creci + '). Recebi sua mensagem. Você procura imóvel para comprar, alugar ou quer vender? Veja os imóveis com fotos: https://fcostacorretor.com';
+    return periodoDia() + (pn ? ', ' + pn : '') + '! Vi sua mensagem e logo te respondo. Abraço, Sérgio Costa.';
+  }
+  function botPasso() {
+    var c = dados.config;
+    if (!c.chatbot || botOcupado || !caixaOuLista()) return;
+    if (Date.now() - ultimoMexer < 60000) return;
+    var b = botDados(), hora = Date.now() - 3600000, intervalo = (c.botHoras || 12) * 3600000;
+    if (b.log.filter(function (x) { return x.q > hora; }).length >= (c.botMax || 20)) return;
+    var alvo = null;
+    linhasLista().some(function (l) {
+      if (!naoLida(l) || ehGrupo(l)) return false;
+      var n = nomeLinha(l); if (!n) return false;
+      var f = dados.contatos[n];
+      if (f && (f.etiquetas || []).indexOf('Sem robô') >= 0) return false;
+      if (b.resp[n] && Date.now() - b.resp[n] < intervalo) return false;
+      alvo = { l: l, n: n }; return true;
+    });
+    if (!alvo) return;
+    botOcupado = true;
+    if (!cacheImoveis && Date.now() - imFalhou > 300000) carregarImoveis(function (l) { if (!l) imFalhou = Date.now(); });
+    clicarLinha(alvo.l);
+    var t0 = Date.now();
+    (function espera() {
+      if (conversaAtual() !== alvo.n || !caixaMensagem()) { if (Date.now() - t0 > 8000) { botOcupado = false; return; } setTimeout(espera, 400); return; }
+      setTimeout(function () {
+        var txt = ultimaRecebida();
+        if (!txt.trim()) { b.resp[alvo.n] = Date.now(); salvar(); botOcupado = false; return; }
+        var resp = textoDoRobo(txt, alvo.n);
+        if (Date.now() - ultimoMexer < 60000 || !dados.config.chatbot) { botOcupado = false; return; }
+        if (!escreverNaCaixa(resp, true)) { botOcupado = false; return; }
+        setTimeout(function () {
+          if (Date.now() - ultimoMexer < 8000 || !dados.config.chatbot) { botOcupado = false; aviso('Robô parou: você mexeu. O texto ficou na caixa.'); return; }
+          clicarEnviar();
+          b.resp[alvo.n] = Date.now(); b.log.unshift({ q: Date.now(), n: alvo.n, c: txt.slice(0, 120), r: resp.slice(0, 200) }); b.log = b.log.slice(0, 50);
+          var f = ficha(alvo.n); f.atualizado = Date.now();
+          salvar(); botOcupado = false; aviso('Robô respondeu ' + alvo.n + '.'); sinalRobo();
+        }, 3000 + Math.floor(Math.random() * 5000));
+      }, 1500);
+    })();
+  }
+  function caixaOuLista() { return !!listaConversas(); }
+  function sinalRobo() { var x = el('#fcz-robo-on'); if (x) x.hidden = !dados.config.chatbot; }
+  function cfgChatbot(c) {
+    var b = botDados(), cf = dados.config;
+    c.innerHTML = '<div class="fcz-chead">' + ico('robo', 20) + '<div><b>Chatbot FCosta</b><span>Responde sozinho quem manda mensagem nova. Só funciona com o computador ligado e o WhatsApp Web aberto.</span></div></div>' +
+      '<div class="fcz-ccard" style="max-width:none"><b>' + (cf.chatbot ? 'Robô LIGADO' : 'Robô desligado') + '</b>' + chave('config.chatbot', cf.chatbot) + '</div>' +
+      '<p class="fcz-dica" style="color:#b45309">⚠ O WhatsApp não permite robôs pelo WhatsApp Web e pode bloquear o número. Para diminuir o risco: 1 resposta por contato, pausa antes de enviar, limite por hora. Se o WhatsApp avisar algo, desligue aqui.</p>' +
+      '<p class="fcz-rot">Responder o mesmo contato de novo só depois de</p><select class="fcz-campo" id="fcz-bh">' + [6, 12, 24, 48].map(function (h) { return '<option value="' + h + '"' + ((cf.botHoras || 12) === h ? ' selected' : '') + '>' + h + ' horas</option>'; }).join('') + '</select>' +
+      '<p class="fcz-rot">No máximo por hora</p><select class="fcz-campo" id="fcz-bm">' + [5, 10, 20, 30].map(function (h) { return '<option value="' + h + '"' + ((cf.botMax || 20) === h ? ' selected' : '') + '>' + h + ' respostas</option>'; }).join('') + '</select>' +
+      '<p class="fcz-dica">Quem você não quer que o robô responda: ponha a etiqueta <b>Sem robô</b> no contato. Grupos nunca são respondidos. Se você estiver mexendo no WhatsApp, o robô espera 1 minuto.</p>' +
+      '<p class="fcz-rot">O que o robô respondeu</p>' + (b.log.length ? b.log.slice(0, 15).map(function (x) { return '<div class="fcz-etl"><b>' + esc(x.n) + '</b> · ' + new Date(x.q).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + '<br><small>Cliente: ' + esc(x.c) + '</small><br><small>Robô: ' + esc(x.r) + '</small></div>'; }).join('') : '<p class="fcz-dica">Nada ainda.</p>');
+    c.onchange = function (e) {
+      var i = e.target.closest('[data-ch="config.chatbot"]');
+      if (i) {
+        if (i.checked && !confirm('Ligar o Chatbot FCosta?\n\nEle vai responder sozinho quem mandar mensagem nova.\nO WhatsApp pode bloquear o número por usar robô.\n\nOK = ligar')) { i.checked = false; return; }
+        cf.chatbot = i.checked; if (cf.chatbot && dados.etiquetas && !dados.etiquetas.some(function (x) { return x.nome === 'Sem robô'; })) dados.etiquetas.push({ nome: 'Sem robô', cor: '#64748b' });
+        salvar(); sinalRobo(); aviso(cf.chatbot ? 'Chatbot LIGADO. Deixe o WhatsApp Web aberto.' : 'Chatbot desligado.'); redesenhar(); return;
+      }
+      if (e.target.id === 'fcz-bh') { cf.botHoras = +e.target.value; salvar(); aviso('Salvo.'); }
+      if (e.target.id === 'fcz-bm') { cf.botMax = +e.target.value; salvar(); aviso('Salvo.'); }
+    };
+  }
+
   function linksParaCelular(limite) {
     limite = limite || 15000;
     var nomes = Object.keys(dados.contatos), partes = [], atual = {}, tam = 0;
@@ -1485,5 +1579,6 @@
     setInterval(relogio, 1000);
     window.addEventListener('resize', botoesConversa);
     setInterval(function () { sinal(); copiaAutomatica(); }, 30000);
+    setInterval(botPasso, 15000);
   });
 })();

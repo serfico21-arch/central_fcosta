@@ -147,3 +147,10 @@ Desde a 2.0.0 a **disposição dos botões segue o WaSeller** (pedido do Sérgio
 - v176: WFC Celular '🧪 Testar no meu celular' (Responder e Mais): simulador, ele finge ser o cliente; mostra saudação/ausência do Business + sugestão do WFC por horário (Agora/Dia útil 10h/Noite 21h); 'Testar tudo' com ✅/❌ (regras, imóveis, link primeiro, contatos, app).
 - v177 (WFC 2.7.1): tratamento por perfil (pedido do Sérgio): Pastor = 'irmão/irmã Nome' (ehMulher pelo nome; sem nome 'irmão(ã)'); Corretor = nome do cliente; Pessoal = nome ou só você. Simulador não usa mais 'Cliente Teste' e respeita o horário escolhido (Bom dia/Boa noite).
 - v178: simulador virou 'Conversar com o robô': parece o WhatsApp (ele = cliente à direita, robô responde sozinho à esquerda com 'digitando...'), sem etiquetas nem mensagens prontas à mostra; exemplos escondidos em 'Sem ideia do que escrever?'.
+
+## 2.8.0 (17/12/2026, Central v179) — Chatbot FCosta no PC
+- Escolha do Sérgio (cartão, opção "No PC, igual WaSeller"), avisado do risco de bloqueio do número.
+- Configurações › Chatbot FCosta (ou botão do robô na barra da esquerda, selo ON). Começa DESLIGADO; ligar pede confirmação.
+- A cada 15 s: se ele não mexeu há 1 min, acha conversa com bolinha de não lida (aria-label "não lida"/"unread"), pula grupos (data-icon *group*) e etiqueta "Sem robô", abre, lê a última mensagem, monta resposta (imóveis do site > respostaHumana > padrão por perfil), espera 3–8 s e envia (clicarEnviar).
+- Limites: 1 resposta por contato a cada botHoras (6/12/24/48, padrão 12), botMax por hora (padrão 20). Log em dados.bot.log (50).
+- Demo: clienteEscreve(nome, texto) cria mensagem não lida.
