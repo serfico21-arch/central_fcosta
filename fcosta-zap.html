@@ -368,7 +368,7 @@ $('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.
   if (window.__fcZap) return;
   window.__fcZap = true;
 
-  var VERSAO = '2.5.1';
+  var VERSAO = '2.6.0';
   var ROBO = 'https://ephemeral-kitten-41b175.netlify.app/.netlify/functions/whatsapp-robo';
   var MEU_NUMERO = '5511993509109';
   /* Mensagens rápidas e fluxos que o Claude mantém no repositório (sem chave, só texto público) */
@@ -793,7 +793,7 @@ $('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.
     if (dados.config.sugerir === false) { sug.hidden = true; return; }
     var pf = perfilConversa(), rs = dados.respostas.filter(function (r) { return r.cat === pf; }).slice(0, 4);
     var ult = ultimaRecebida();
-    if (!cacheImoveis && !carregandoIm) { carregandoIm = true; carregarImoveis(function () { carregandoIm = false; }); }
+    if (!cacheImoveis && !carregandoIm && Date.now() - imFalhou > 300000) { carregandoIm = true; carregarImoveis(function (l) { carregandoIm = false; if (!l) imFalhou = Date.now(); }); }
     if (sug._ult !== ult || sug._ims !== cacheImoveisT) { sug._ult = ult; sug._ims = cacheImoveisT; sug._ped = entenderPedido(ult, cacheImoveis); }
     var ped = sug._ped || { imoveis: [] };
     if (sug._hk !== ult + pf) { sug._hk = ult + pf; sug._hum = respostaHumana(ult, conversaAtual(), pf, ped.imoveis); }
@@ -1117,12 +1117,13 @@ $('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.
         return l.slice(0, 200);
       }
       c.innerHTML = '<div class="fcz-linha"><div class="fcz-busca">' + ico('lupa', 16) + '<input id="fcz-cbusca" placeholder="Procurar em ' + nomes.length + ' contatos" value="' + esc(qCRM) + '"></div></div>' +
-        '<div class="fcz-linha"><button type="button" class="fcz-btn" id="fcz-puxar">Puxar todas as conversas</button><label class="fcz-btn fcz-linha2">Trazer do Google Contatos (.csv)<input type="file" id="fcz-csv" accept=".csv,text/csv" hidden></label></div>' +
+        '<div class="fcz-linha"><button type="button" class="fcz-btn" id="fcz-puxar">Puxar todas as conversas</button><button type="button" class="fcz-btn" id="fcz-cel">Mandar para o celular</button><label class="fcz-btn fcz-linha2">Trazer do Google Contatos (.csv)<input type="file" id="fcz-csv" accept=".csv,text/csv" hidden></label></div>' +
         '<p class="fcz-dica">Funciona no WhatsApp normal e no Business. "Puxar" rola a lista de conversas e guarda todos os nomes. No Google Contatos: Exportar &gt; CSV do Google.</p>' +
         (fix.length ? '<p class="fcz-rot">' + ico('pino', 14) + ' Fixados</p><div class="fcz-grade">' + fix.map(function (n) { return itemContato(n); }).join('') + '</div>' : '') +
         '<p class="fcz-rot">Contatos</p><div class="fcz-grade" id="fcz-clista">' + (filtra().map(function (n) { return itemContato(n); }).join('') || '<p class="fcz-vazio">Nenhum ainda. Clique em Puxar todas as conversas.</p>') + '</div>';
       el('#fcz-cbusca').oninput = function () { qCRM = this.value.trim().toLowerCase(); el('#fcz-clista').innerHTML = filtra().map(function (n) { return itemContato(n); }).join(''); };
       el('#fcz-puxar').onclick = function () { puxarConversas(this); };
+      el('#fcz-cel').onclick = mandarParaCelular;
       el('#fcz-csv').onchange = function () {
         var f = this.files[0]; if (!f) return;
         f.text().then(function (t) { var n = importarCSV(t); salvar(); redesenhar(); aviso(n + ' contatos trazidos do arquivo.'); }).catch(function () { aviso('Não consegui ler esse arquivo.'); });
@@ -1318,7 +1319,7 @@ $('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.
 
   /* Links, Iniciar conversa, Atalhos Google */
   /* ---------- Imóveis do site: põe o link (com prévia da foto) e/ou as fotos na conversa. Não envia. ---------- */
-  var cacheImoveis = null, cacheImoveisT = 0, carregandoIm = false;
+  var cacheImoveis = null, cacheImoveisT = 0, carregandoIm = false, imFalhou = 0;
   function carregarImoveis(cb) {
     if (cacheImoveis && Date.now() - cacheImoveisT < 600000) { cb(cacheImoveis); return; }
     fetch(FB_IMOVEIS).then(function (r) { return r.json(); }).then(function (d) {
@@ -1620,6 +1621,17 @@ $('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.
 
   /* ---------- todos os contatos ---------- */
   function listaConversas() { return el('#pane-side') || el('#side [aria-label][role="grid"]') || el('#side'); }
+  /* Leva os contatos (com etiquetas, imóvel e nota) para o WFC no celular: abre a página dele com os dados
+     no fim do link (#imp=, não vai para servidor nenhum); ela guarda e a nuvem da Central leva ao celular. */
+  function mandarParaCelular() {
+    var nomes = Object.keys(dados.contatos);
+    if (!nomes.length) { aviso('Primeiro clique em "Puxar todas as conversas".'); return; }
+    var o = {};
+    nomes.forEach(function (n) { var f = dados.contatos[n] || {}, x = {}; if (f.tel) x.t = f.tel; if (f.etiquetas && f.etiquetas.length) x.e = f.etiquetas; if (f.imovel) x.i = f.imovel; if (f.nota) x.o = String(f.nota).slice(0, 300); if (f.lembrete) x.l = f.lembrete; o[n] = x; });
+    var b64 = btoa(unescape(encodeURIComponent(JSON.stringify({ v: 1, c: o })))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    window.open('https://serfico21-arch.github.io/central_fcosta/wfc-celular.html#imp=' + b64, '_blank', 'noopener');
+    aviso(nomes.length + ' contatos enviados para o WFC no celular. Abra no celular e espere a nuvem sincronizar.');
+  }
   function puxarConversas(botao) {
     var lista = listaConversas(); if (!lista) { aviso('Não achei a lista de conversas.'); return; }
     botao.disabled = true;
