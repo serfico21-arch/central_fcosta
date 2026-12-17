@@ -1,5 +1,5 @@
 WFC - extensão pessoal para o WhatsApp Web (no lugar do WaSeller; antes se chamava FCosta Zap)
-Versão 2.1.0 - funciona no WhatsApp normal e no WhatsApp Business (pelo WhatsApp Web no Chrome).
+Versão 2.2.0 - funciona no WhatsApp normal e no WhatsApp Business (pelo WhatsApp Web no Chrome).
 
 COMO INSTALAR (uma vez só, no Chrome do computador)
 1. Descompacte o arquivo fcosta-zap.zip numa pasta (ex.: Documentos\WFC).
@@ -30,6 +30,9 @@ COMO ESTÁ ARRUMADO (igual ao WaSeller, com a marca WFC)
   (desfocar fotos e nomes), assinatura, cópia de segurança.
 
 RESPOSTAS
+- Barrinha "Como Corretor / Pastor / Pessoal" ao lado da caixa de texto:
+  seg a sáb, 9h às 18h = Corretor. Mensagem com "paz" ou "pastor" = Pastor.
+  Fora do horário = Pessoal. Clique e o texto entra na caixa; você aperta Enviar.
 - Mensagens e fluxos novos feitos pelo Claude chegam sozinhos (aviso na tela).
   As que você criou nunca são trocadas.
 - Clique na seta para pôr o texto na conversa, ou digite /oi e aperte Tab.

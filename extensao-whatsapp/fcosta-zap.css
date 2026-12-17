@@ -1,4 +1,4 @@
-/* FCosta Zap — visual claro e verde (marca WFC) */
+/* WFC — visual claro e verde (marca WFC) */
 :root{--fcz-dir:340px;--fcz-esq:60px;--fcz-v:#25D366;--fcz-ve:#128C4C;--fcz-vc:#e7fbef;--fcz-f:#fff;--fcz-f2:#f7f8fa;--fcz-f3:#f0f2f5;--fcz-t:#111b21;--fcz-t2:#54656f;--fcz-t3:#8696a0;--fcz-b:#e9edef;--fcz-b2:#d1d7db}
 body.fcz-escuro{--fcz-vc:#103a26;--fcz-f:#111b21;--fcz-f2:#1b262d;--fcz-f3:#202c33;--fcz-t:#e9edef;--fcz-t2:#aebac1;--fcz-t3:#8696a0;--fcz-b:#2a3942;--fcz-b2:#3b4a54}
 /* empurra o WhatsApp para dar lugar às barras */
@@ -191,3 +191,7 @@ body.fcz-p-midia #main [data-id] img,body.fcz-p-midia #main [data-id] video{filt
 body.fcz-p-galeria [role="dialog"] img,body.fcz-p-galeria [role="dialog"] video{filter:blur(14px)}
 body.fcz-p-msgs #main .copyable-text,body.fcz-p-msgs #main .b{filter:blur(6px)}
 body[class*="fcz-p-"] #side img:hover,body[class*="fcz-p-"] #pane-side span:hover,body[class*="fcz-p-"] #main *:hover>img,body[class*="fcz-p-"] #main .copyable-text:hover,body[class*="fcz-p-"] #main .b:hover{filter:none}
+#fcz-sug{position:fixed;z-index:1500;display:flex;align-items:center;gap:4px;background:#fff;border:1px solid #25D366;border-radius:999px;padding:3px 6px;box-shadow:0 1px 4px rgba(0,0,0,.12);overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+#fcz-sug .fcz-sgl{flex:none;font-size:12.5px;color:#54656f;padding:0 4px}#fcz-sug .fcz-sgl b{color:#128C4C}
+#fcz-sug button{flex:none;border:0;border-radius:999px;background:#e7fbef;color:#128C4C;font:600 13px Inter,system-ui,sans-serif;padding:5px 10px;cursor:pointer}#fcz-sug button:hover{background:#25D366;color:#fff}
+body.fcz-escuro #fcz-sug{background:#1f2c33;border-color:#128C4C}

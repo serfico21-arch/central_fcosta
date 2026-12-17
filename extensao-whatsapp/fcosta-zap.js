@@ -12,7 +12,7 @@
   if (window.__fcZap) return;
   window.__fcZap = true;
 
-  var VERSAO = '2.1.0';
+  var VERSAO = '2.2.0';
   var ROBO = 'https://ephemeral-kitten-41b175.netlify.app/.netlify/functions/whatsapp-robo';
   var MEU_NUMERO = '5511993509109';
   /* Mensagens rápidas e fluxos que o Claude mantém no repositório (sem chave, só texto público) */
@@ -236,7 +236,10 @@
   function escreverNaCaixa(texto, trocarTudo) {
     var cx = caixaMensagem();
     if (!cx) { aviso('Abra uma conversa primeiro.'); return false; }
-    if (dados.config.assinatura && dados.config.assinaturaTexto && texto.indexOf(dados.config.assinaturaTexto) !== 0) texto = dados.config.assinaturaTexto + '\n' + texto;
+    if (dados.config.assinatura && dados.config.assinaturaTexto) {
+      var pf = perfilConversa(), ass = pf === 'Pastor' ? '*Pastor Sérgio Costa* - O Brasil para Cristo, Jd. São Fernando' : pf === 'Pessoal' ? '*Sérgio Costa*' : dados.config.assinaturaTexto;
+      if (texto.indexOf(ass) !== 0) texto = ass + '\n' + texto;
+    }
     cx.focus();
     if (trocarTudo) document.execCommand('selectAll', false, null);
     var dt = new DataTransfer(); dt.setData('text/plain', texto);
@@ -372,11 +375,41 @@
     }
     if (velho._h !== html) { velho.innerHTML = html; velho._h = html; }
   }
+  /* Quem responde (pedido do Sérgio, 17/12/2026):
+     - mensagem com "paz", "paz do Senhor" ou "pastor" (ou contato da igreja) = Pastor
+     - segunda a sábado, 9h às 18h = Corretor
+     - fora disso = Pessoal (Sérgio Costa)
+     Só SUGERE: o texto entra na caixa quando ele clica; quem envia é ele. */
+  function semAcento(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  function ultimaRecebida() {
+    var l = document.querySelectorAll('#main .message-in span.selectable-text, #main [data-id^="false_"] span.selectable-text, #main .b.in');
+    return l.length ? (l[l.length - 1].innerText || '') : '';
+  }
+  function perfilConversa() {
+    var t = semAcento(ultimaRecebida()), n = conversaAtual(), f = n && dados.contatos[n];
+    if (/(^|[^a-z])paz([^a-z]|$)|pastor/.test(t) || (f && (f.etiquetas || []).indexOf('OBPC São Fernando') >= 0)) return 'Pastor';
+    var d = new Date(), dia = d.getDay(), m = d.getHours() * 60 + d.getMinutes();
+    if (dia >= 1 && dia <= 6 && m >= 540 && m < 1080) return 'Corretor';
+    return 'Pessoal';
+  }
+  function sugestao(sug, left, top) {
+    if (dados.config.sugerir === false) { sug.hidden = true; return; }
+    var pf = perfilConversa(), rs = dados.respostas.filter(function (r) { return r.cat === pf; }).slice(0, 4);
+    var h = '<span class="fcz-sgl">Como <b>' + esc(pf) + '</b></span>' + rs.map(function (r) { return '<button type="button" data-sug="' + esc(r.atalho) + '" title="' + esc(montarTexto(r.texto)) + '">/' + esc(r.atalho) + '</button>'; }).join('');
+    if (sug._h !== h) { sug.innerHTML = h; sug._h = h; }
+    sug.hidden = false; sug.style.left = left + 'px'; sug.style.top = top + 'px';
+  }
+
   /* botões do lado da conversa e da caixa de texto (presos à posição da conversa) */
   function botoesConversa() {
     var main = el('#main'), lado = el('#fcz-lado'), baixo = el('#fcz-baixo'), raio = el('#fcz-raio');
     var c = dados.config.chat;
-    if (!main || !caixaMensagem()) { [lado, baixo, raio].forEach(function (x) { if (x) x.hidden = true; }); return; }
+    var sug = el('#fcz-sug');
+    if (!main || !caixaMensagem()) { [lado, baixo, raio, sug].forEach(function (x) { if (x) x.hidden = true; }); return; }
+    if (!sug) {
+      sug = document.createElement('div'); sug.id = 'fcz-sug'; document.body.appendChild(sug);
+      sug.onclick = function (e) { var x = e.target.closest('[data-sug]'); if (!x) return; var r = dados.respostas.filter(function (y) { return y.atalho === x.dataset.sug; })[0]; if (r) usarResposta(r); };
+    }
     var r = main.getBoundingClientRect(), ft = el('footer', main), rf = ft ? ft.getBoundingClientRect() : { top: r.bottom - 62 };
     if (!lado) {
       lado = document.createElement('div'); lado.id = 'fcz-lado'; document.body.appendChild(lado);
@@ -394,6 +427,9 @@
     lado.style.top = Math.max(r.top + 70, rf.top - 58 - lado.offsetHeight) + 'px';
     baixo.style.left = (r.left + 10) + 'px'; baixo.style.top = (rf.top - 46) + 'px';
     raio.style.left = (r.right - 56) + 'px'; raio.style.top = (rf.top - 52) + 'px';
+    var bx = baixo.hidden ? r.left + 10 : baixo.getBoundingClientRect().right + 8;
+    sugestao(sug, bx, rf.top - 44);
+    sug.style.maxWidth = Math.max(120, r.right - 70 - bx) + 'px';
   }
   function acaoChat(k, x) {
     var nome = conversaAtual();
