@@ -165,6 +165,13 @@ nav button.on svg{stroke:#032414}
 #janela h2{color:#8cf7c3;font-size:22px}
 #aviso{background:#1fc47a;color:#032414;font-weight:600;box-shadow:0 0 20px rgba(31,196,122,.5)}
 @media(prefers-reduced-motion:reduce){.b,.seg button,.chip,nav button{transition:none}}
+.ts-chat{background:#0a0e11 url() ;border-radius:12px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 4px 12px rgba(0,0,0,.6);padding:10px;margin:12px 0;height:42vh;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.ts-m{max-width:86%;padding:8px 11px;border-radius:12px;font-size:16px;white-space:pre-line;line-height:1.35;overflow-wrap:anywhere}
+.ts-m small{display:block;font:700 12px/1.2 var(--kf);letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px;opacity:.85}
+.ts-c{align-self:flex-start;background:#262d34;color:#e9edf2;border-top-left-radius:3px}
+.ts-b{align-self:flex-end;background:#0f5a3c;color:#e8fff3;border-top-right-radius:3px;box-shadow:0 0 0 1px #1fc47a55}
+.ts-w{align-self:flex-end;background:#0d4e66;color:#e6fbff;border-top-right-radius:3px;box-shadow:0 0 0 1px #12b9de55}
+.ts-ex{display:flex;flex-wrap:wrap;padding:2px 4px}
 /* ═══ FIM TECLAS ═══ */
 </style></head><body>
 <header><a class="logo" href="index.html" aria-label="Voltar para a Central">WFC</a><h1>WFC Celular<small id="sub">Respostas e clientes no WhatsApp do celular</small></h1></header>
@@ -293,6 +300,7 @@ function telaRespostas(){
  d.respostas.filter(function(r){return(!q||(r.atalho+' '+r.texto+' '+(r.cat||'')).toLowerCase().indexOf(q)>=0)&&(q||pf==='Todas'||r.cat===pf)}).forEach(function(r){var c=r.cat||'Outras';(cats[c]=cats[c]||[]).push(r)});
  var h='<div class="card destaque"><h3><span class="num">1</span> O que o cliente disse?</h3><textarea class="campo" id="disse" rows="2" placeholder="Cole ou escreva aqui a mensagem dele">'+esc(disse)+'</textarea><div id="sugh"></div></div>'+
   '<div class="linha"><button type="button" class="b ve grande" data-r="imoveis">'+ico('casa')+' Mandar imóvel do site</button></div>'+
+  '<div class="linha"><button type="button" class="b l grande" data-r="testar">🧪 Testar no meu celular</button></div>'+
   '<h2 class="tit"><span class="num">2</span> Respostas prontas</h2>'+
   '<div class="seg">'+['Corretor','Pastor','Pessoal','Todas'].map(function(x){var on=(perfil||perfilAgora())===x;return'<button type="button" class="'+(on?'on':'')+'" data-perfil="'+x+'">'+x+'</button>'}).join('')+'</div>'+
   '<input class="campo" id="busca" type="search" placeholder="Procurar resposta" value="'+esc(busca)+'" style="margin-top:10px">'+
@@ -318,6 +326,7 @@ function telaRespostas(){
  var bu=$('busca');bu.oninput=function(){busca=bu.value;var p=bu.selectionStart;telaRespostas();var nb=$('busca');nb.focus();try{nb.setSelectionRange(p,p)}catch(e){}};
  $('tela').onclick=function(ev){var pp=ev.target.closest('[data-perfil]');if(pp){perfil=pp.dataset.perfil;telaRespostas();return}var b=ev.target.closest('[data-r]');if(!b)return;var r=d.respostas[+b.dataset.i];
   if(b.dataset.r==='imoveis'){janelaImoveis();return}
+  if(b.dataset.r==='testar'){janelaTeste();return}
   if(b.dataset.r==='nova')editarResposta(-1);
   else if(b.dataset.r==='editar')editarResposta(+b.dataset.i);
   else if(b.dataset.r==='copiar')copiar(montar(r.texto,alvo()));
@@ -553,10 +562,65 @@ function telaFluxos(){
  $('tela').onclick=function(ev){var b=ev.target.closest('[data-f]');if(!b)return;var fl=d.fluxos[+b.dataset.f],j=+b.dataset.p,ff=feitos();ff[b.dataset.f+'.'+j+'.'+n]=1;try{sessionStorage.setItem(FK,JSON.stringify(ff))}catch(e){}zap(montar(fl.passos[j],n),n)};
 }
 
+
+/* ---------- TESTAR NO MEU CELULAR (simulador: ele faz de conta que é o cliente; nada vai para ninguém) ---------- */
+var TS={h:'agora',msgs:[]};
+function tsData(){var x=new Date();if(TS.h==='dia'){x.setHours(10,0,0,0);while(x.getDay()<1||x.getDay()>5)x.setDate(x.getDate()+1)}else if(TS.h==='noite'){x.setHours(21,0,0,0)}return x}
+function tsPerfil(texto,dt){var t=' '+semAc(texto)+' ';if(/ paz | pastor /.test(t))return'Pastor';var dia=dt.getDay(),m=dt.getHours()*60+dt.getMinutes();return(dia>=1&&dia<=6&&m>=540&&m<1080)?'Corretor':'Pessoal'}
+function tsSaud(){return'Olá! 👋 Aqui é o Sérgio Costa, corretor de imóveis (FCosta — CRECI-SP 294791-F).\nObrigado pelo contato!\nMe diga: quer comprar, alugar ou vender? Em qual bairro?\n\nVeja os imóveis com fotos e vídeo: https://fcostacorretor.com/'}
+function tsAus(){return'Olá! Agora não consigo atender. 🙏\nDeixe seu nome e o que procura, que eu respondo assim que puder.\n\nEnquanto isso, veja os imóveis: https://fcostacorretor.com/\n\nSérgio Costa — CRECI-SP 294791-F'}
+function tsCliente(texto){
+ texto=String(texto||'').trim();if(!texto)return;var dt=tsData(),pf=tsPerfil(texto,dt),primeira=!TS.msgs.some(function(m){return m.q==='c'});
+ TS.msgs.push({q:'c',t:texto});
+ var m=dt.getHours()*60+dt.getMinutes(),dentro=dt.getDay()>=1&&dt.getDay()<=6&&m>=540&&m<1080;
+ if(primeira&&dentro)TS.msgs.push({q:'b',r:'Business: saudação automática',t:tsSaud()});
+ if(!dentro&&pf!=='Pastor')TS.msgs.push({q:'b',r:'Business: ausência automática (fora do horário)',t:tsAus()});
+ var ped=IMS?entenderPedido(texto,IMS):{imoveis:[]},h=respostaHumana(texto,'Cliente Teste',pf,ped.imoveis);
+ if(ped.imoveis.length)TS.msgs.push({q:'w',r:'WFC sugere ('+pf+'): link do site + imóveis',t:textoVariosImoveis(ped.imoveis,'Cliente Teste')});
+ if(h)TS.msgs.push({q:'w',r:'WFC sugere ('+pf+')'+(h.r?' · '+h.r:''),t:h.t});
+ if(!h&&!ped.imoveis.length)TS.msgs.push({q:'w',r:'WFC ('+pf+')',t:'(Sem sugestão para esta frase: escolha uma resposta pronta.)'});
+ tsDesenhar();
+}
+function tsDesenhar(){var c=$('ts-chat');if(!c)return;
+ c.innerHTML=TS.msgs.length?TS.msgs.map(function(m,i){return'<div class="ts-m ts-'+m.q+'">'+(m.r?'<small>'+esc(m.r)+'</small>':'<small>Cliente (você fingindo)</small>')+esc(m.t)+(m.q==='w'?'<div class="linha" style="margin-top:8px;padding:0"><button type="button" class="b peq" data-tscop="'+i+'">Copiar</button></div>':'')+'</div>'}).join(''):'<p class="dica" style="text-align:center">Toque num exemplo ou escreva como se fosse o cliente.</p>';
+ c.scrollTop=c.scrollHeight}
+function tsChecagem(){
+ var ok=function(b){return b?'✅':'❌'},seg=new Date(2026,11,14,10,0),sab=new Date(2026,11,19,20,0),dom=new Date(2026,11,20,11,0),l=[];
+ l.push(ok(tsPerfil('quero alugar',seg)==='Corretor')+' Segunda 10h responde como Corretor');
+ l.push(ok(tsPerfil('oi tudo bem',sab)==='Pessoal')+' Sábado 20h responde como Pessoal');
+ l.push(ok(tsPerfil('oi',dom)==='Pessoal')+' Domingo responde como Pessoal');
+ l.push(ok(tsPerfil('a paz do Senhor pastor',seg)==='Pastor')+' "Paz do Senhor" responde como Pastor');
+ l.push(ok(IMS&&IMS.length)+' Imóveis do site carregados'+(IMS?' ('+IMS.length+')':' (sem internet?)'));
+ if(IMS&&IMS.length){var tx=textoVariosImoveis(IMS.slice(0,2),'Teste');l.push(ok(tx.indexOf('fcostacorretor.com')>-1&&tx.indexOf('fcostacorretor.com')<tx.indexOf(IMS[0].codigo||'~'))+' Link do site vem primeiro')}
+ l.push(ok(respostaHumana('bom dia','Teste','Corretor',[]))+' Resposta humanizada funciona');
+ l.push(ok(Object.keys(d.contatos).length>0)+' Contatos na WFC: '+Object.keys(d.contatos).length);
+ l.push((appZap()?'✅ Abre direto no '+(appZap()==='business'?'Business':'WhatsApp normal'):'⚪ O celular pergunta qual WhatsApp abrir (Mais › Qual WhatsApp abrir?)'));
+ return l}
+function janelaTeste(){
+ TS.msgs=[];
+ var ex=['Olá','A paz do Senhor, pastor','Quero alugar uma casa no Itaim Paulista','Tem o FCV003?','Bom dia, quero comprar apartamento','Obrigado!'];
+ abrirJanela('<h2>Testar no meu celular</h2><p class="dica" style="margin-top:0">Você faz de conta que é o <b>cliente</b>. Veja o que o <b>Business</b> responde sozinho e o que o <b>WFC</b> sugere. Nada vai para ninguém.</p>'+
+  '<div class="seg" id="ts-h">'+[['agora','Agora'],['dia','Dia útil 10h'],['noite','Noite 21h']].map(function(x){return'<button type="button" class="'+(TS.h===x[0]?'on':'')+'" data-tsh="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>'+
+  '<div id="ts-chat" class="ts-chat"></div>'+
+  '<div class="ts-ex">'+ex.map(function(x){return'<button type="button" class="chip" data-tsex="'+esc(x)+'">'+esc(x)+'</button>'}).join('')+'</div>'+
+  '<div class="linha" style="flex-wrap:nowrap"><input class="campo" id="ts-txt" placeholder="Escreva como o cliente"><button type="button" class="b v" id="ts-env" style="flex:none">Enviar</button></div>'+
+  '<div class="linha"><button type="button" class="b ve" id="ts-tudo">Testar tudo</button><button type="button" class="b" id="ts-limpar">Limpar</button><button type="button" class="b" data-fechar>Fechar</button></div><div id="ts-res"></div>');
+ tsDesenhar();
+ $('ts-h').onclick=function(ev){var b=ev.target.closest('[data-tsh]');if(!b)return;TS.h=b.dataset.tsh;[].forEach.call($('ts-h').children,function(x){x.classList.toggle('on',x===b)});aviso(b.textContent+': agora o teste finge esse horário.')};
+ $('ts-chat').onclick=function(ev){var b=ev.target.closest('[data-tscop]');if(b)copiar(TS.msgs[+b.dataset.tscop].t)};
+ document.querySelector('.ts-ex').onclick=function(ev){var b=ev.target.closest('[data-tsex]');if(b)tsCliente(b.dataset.tsex)};
+ $('ts-env').onclick=function(){tsCliente($('ts-txt').value);$('ts-txt').value=''};
+ $('ts-txt').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();$('ts-env').click()}};
+ $('ts-limpar').onclick=function(){TS.msgs=[];tsDesenhar()};
+ $('ts-tudo').onclick=function(){$('ts-res').innerHTML='<div class="card"><h3>Resultado</h3><p style="color:var(--tx)!important">'+tsChecagem().map(esc).join('\n')+'</p></div>';$('ts-res').scrollIntoView({behavior:'smooth'})};
+ if(!IMS)fetch(FB).then(function(r){return r.json()}).then(function(dd){if(IMS)return;IMS=[];Object.keys(dd||{}).forEach(function(k){var o=dd[k];if(!o||typeof o!=='object')return;if(o.status==='panfleto'||o.status==='vendido'||o.publicado===false)return;o._id=k;IMS.push(o)})}).catch(function(){});
+}
+
 /* ---------- Mais (trocar com o computador) ---------- */
 function telaMais(){
  var ap=appZap();
- $('tela').innerHTML='<div class="card"><h3>Qual WhatsApp abrir?</h3><p>Se você tem o WhatsApp normal e o Business no celular, escolha qual a WFC abre. Assim ele não pergunta toda vez.</p><div class="seg" id="app-zap" style="margin-top:12px">'+[['','Perguntar'],['normal','WhatsApp'],['business','Business']].map(function(x){return'<button type="button" class="'+(ap===x[0]?'on':'')+'" data-app="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div></div>'+
+ $('tela').innerHTML='<div class="card"><h3>Testar tudo no meu celular</h3><p>Faça de conta que é o cliente e veja as respostas. Nada vai para ninguém.</p><div class="linha"><button type="button" class="b l" id="mais-teste">🧪 Abrir o teste</button></div></div>'+
+ '<div class="card"><h3>Qual WhatsApp abrir?</h3><p>Se você tem o WhatsApp normal e o Business no celular, escolha qual a WFC abre. Assim ele não pergunta toda vez.</p><div class="seg" id="app-zap" style="margin-top:12px">'+[['','Perguntar'],['normal','WhatsApp'],['business','Business']].map(function(x){return'<button type="button" class="'+(ap===x[0]?'on':'')+'" data-app="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div></div>'+
  '<div class="card"><h3>Igual no celular e no PC</h3><p>Esta página guarda tudo na nuvem da Central. Abra a WFC Celular no PC ou no celular e os dados são os mesmos (precisa ter entrado na nuvem da Central uma vez em cada aparelho).</p></div>'+
  '<div class="card"><h3>Trazer meus contatos</h3><p>Da agenda do celular ou de um arquivo (.vcf ou .csv do Google).</p><div class="linha"><button type="button" class="b v" id="tz">Trazer contatos</button></div></div>'+
  '<div class="card"><h3>Trazer da extensão WFC do computador</h3><p>No WhatsApp Web: Configurações › Geral › Criar backup. Depois toque aqui e escolha o arquivo. Junta tudo, não apaga nada.</p><div class="linha"><label class="b v" style="text-align:center">Escolher arquivo<input type="file" id="imp" accept=".json,application/json" hidden></label></div></div>'+
@@ -568,6 +632,7 @@ function telaMais(){
  $('exp').onclick=function(){var x=copia(d);x.config=Object.assign({},x.config);var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(x,null,2)],{type:'application/json'}));var t=new Date();a.download='wfc-celular-backup_'+String(t.getDate()).padStart(2,'0')+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+t.getFullYear()+'.json';document.body.appendChild(a);a.click();a.remove()};
  $('att').onclick=function(){buscarConteudo(true)};
  $('tz').onclick=janelaOrigem;
+ $('mais-teste').onclick=janelaTeste;
  $('app-zap').onclick=function(ev){var b=ev.target.closest('[data-app]');if(!b)return;try{b.dataset.app?localStorage.setItem('wfc_celular_app',b.dataset.app):localStorage.removeItem('wfc_celular_app')}catch(e){}telaMais();aviso(b.dataset.app?'Pronto: a WFC vai abrir o '+(b.dataset.app==='business'?'WhatsApp Business':'WhatsApp normal')+'.':'Pronto: o celular vai perguntar qual abrir.')};
 }
 /* junta um backup da extensão: acrescenta o que falta, contato existente ganha os campos vazios e etiquetas novas */
