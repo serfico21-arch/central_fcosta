@@ -1,0 +1,27 @@
+{
+  "versao": 1,
+  "nota": "Mensagens rápidas e fluxos que o Claude mantém para o FCosta Zap. Arquivo público: nunca pôr nome, telefone ou dado de cliente aqui. Para mandar mudança, suba o número de versao.",
+  "respostas": [
+    { "atalho": "bomdia", "cat": "Atendimento", "texto": "Bom dia, {nome}! Aqui é o Sérgio Costa, corretor de imóveis. Posso te ajudar em algo hoje?" },
+    { "atalho": "boatarde", "cat": "Atendimento", "texto": "Boa tarde, {nome}! Aqui é o Sérgio Costa, corretor de imóveis. Em que posso te ajudar?" },
+    { "atalho": "aluguel", "cat": "Locação", "texto": "{nome}, para alugar eu preciso de: RG e CPF, comprovante de renda (3 vezes o valor do aluguel) e comprovante de endereço. Também trabalho com seguro fiança. Quer que eu te mande as opções?" },
+    { "atalho": "avaliacao", "cat": "Proprietário", "texto": "{nome}, faço a avaliação do seu imóvel sem compromisso. Me manda o endereço, a metragem e algumas fotos que eu te passo o valor de mercado." },
+    { "atalho": "semresposta", "cat": "Retorno", "texto": "Oi {nome}, tudo bem? Passando para saber se ainda tem interesse no imóvel. Se preferir, posso te mandar outras opções." }
+  ],
+  "fluxos": [
+    { "nome": "Locação (inquilino)", "passos": [
+      "Olá {nome}! Aqui é o Sérgio Costa, corretor (CRECI-SP 294791-F). Você procura casa ou apartamento para alugar?",
+      "Em qual bairro? E até quanto pode pagar de aluguel?",
+      "Quantos quartos e precisa de vaga?",
+      "Para alugar precisa de RG, CPF, comprovante de renda e de endereço. Posso te mandar as opções?"
+    ] },
+    { "nome": "Financiamento", "passos": [
+      "Olá {nome}! Posso fazer a simulação do seu financiamento sem custo.",
+      "Qual a sua renda bruta (somando quem vai comprar junto)?",
+      "Tem FGTS e algum valor de entrada?",
+      "Com esses dados eu te mando a simulação da Caixa e as opções que cabem no seu bolso."
+    ] }
+  ],
+  "apagar_respostas": [],
+  "apagar_fluxos": []
+}

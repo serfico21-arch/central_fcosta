@@ -1,14 +1,15 @@
 {
   "manifest_version": 3,
-  "name": "FCosta Zap",
-  "short_name": "FCosta Zap",
-  "version": "1.2.0",
+  "name": "WFC",
+  "short_name": "WFC",
+  "version": "2.1.0",
   "description": "Respostas rápidas, etiquetas, funil, agenda, follow-up e cadastro de imóvel dentro do WhatsApp Web (normal ou Business). Uso pessoal do Sérgio Costa.",
   "permissions": [
     "storage"
   ],
   "host_permissions": [
-    "https://ephemeral-kitten-41b175.netlify.app/*"
+    "https://ephemeral-kitten-41b175.netlify.app/*",
+    "https://serfico21-arch.github.io/*"
   ],
   "content_scripts": [
     {
@@ -30,7 +31,7 @@
     "128": "icone-128.png"
   },
   "action": {
-    "default_title": "FCosta Zap (WFC)",
+    "default_title": "WFC",
     "default_icon": {
       "16": "icone-16.png",
       "48": "icone-48.png",
