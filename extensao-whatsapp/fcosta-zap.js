@@ -12,7 +12,7 @@
   if (window.__fcZap) return;
   window.__fcZap = true;
 
-  var VERSAO = '2.4.0';
+  var VERSAO = '2.5.0';
   var ROBO = 'https://ephemeral-kitten-41b175.netlify.app/.netlify/functions/whatsapp-robo';
   var MEU_NUMERO = '5511993509109';
   /* Mensagens rápidas e fluxos que o Claude mantém no repositório (sem chave, só texto público) */
@@ -396,6 +396,39 @@
     if (dia >= 1 && dia <= 6 && m >= 540 && m < 1080) return 'Corretor';
     return 'Pessoal';
   }
+  /* ---------- Resposta humanizada (pedido do Sérgio, 17/12/2026) ----------
+     Olha o que o cliente escreveu e sugere a PRÓXIMA resposta, com o nome dele,
+     "bom dia/boa tarde/boa noite" pela hora e frases que variam (parece conversa de gente).
+     Só sugere: o texto vai para a caixa quando o Sérgio clica, e ele envia. */
+  function periodoDia() { var h = new Date().getHours(); return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'; }
+  function umDe(l, semente) { var n = 0; String(semente || '').split('').forEach(function (c) { n = (n * 31 + c.charCodeAt(0)) % 9973; }); return l[n % l.length]; }
+  function respostaHumana(texto, nome, perfil, imoveis) {
+    var t = ' ' + String(texto || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ') + ' ';
+    if (!t.trim()) return null;
+    var pn = primeiroNome(nome), vc = pn ? ', ' + pn : '', s = t + pn, tem = function (re) { return re.test(t); };
+    var ola = periodoDia() + vc + '!';
+    if (perfil === 'Pastor') {
+      if (tem(/ (orar|oracao|ore|orem|interce|doente|hospital|enfermo|luto|faleceu)/)) return { r: 'Oração', t: umDe([ola + ' Recebi seu pedido e já estou orando por isso. Deus está no controle. Se quiser, me conte mais que eu continuo intercedendo.', 'A paz do Senhor' + vc + '! Pode ter certeza que vou levar isso em oração hoje mesmo. Conte comigo, viu? Deus abençoe.'], s) };
+      if (tem(/ (culto|horario|endereco|igreja|domingo|reuniao)/)) return { r: 'Culto', t: 'A paz do Senhor' + vc + '! Nossos cultos são na O Brasil para Cristo do Jardim São Fernando. Será uma alegria ter você com a gente. Quer que eu te mande a localização?' };
+      return { r: 'Paz', t: umDe(['A paz do Senhor' + vc + '! Que bom falar com você. Como posso te ajudar?', 'A paz do Senhor' + vc + '! Tudo bem com você e com a família? Em que posso ajudar?'], s) };
+    }
+    if (perfil === 'Pessoal' && !tem(/ (imovel|casa|apartamento|apto|terreno|alug|compr|vend|fc[vla]\d+)/)) {
+      return { r: 'Pessoal', t: umDe([ola + ' Vi sua mensagem. Agora estou fora do horário, mas amanhã cedo eu te respondo direitinho, combinado?', 'Oi' + vc + ', tudo bem? Aqui é o Sérgio. Já vi sua mensagem e logo te respondo. Abraço!'], s) };
+    }
+    if (imoveis && imoveis.length) return null; /* o botão verde dos imóveis já resolve */
+    if (tem(/ (obrigad|valeu|agradec|grato|grata)/)) return { r: 'Agradecer', t: umDe(['Eu que agradeço' + vc + '! Qualquer dúvida é só me chamar aqui. Um abraço!', 'Imagina' + vc + ', foi um prazer! Estou à disposição. Abraço, Sérgio Costa.'], s) };
+    if (tem(/ (visita|visitar|conhecer|ver o|ver a|ver pessoalmente|agendar|marcar)/)) return { r: 'Visita', t: umDe(['Claro' + vc + '! Vamos marcar sim. Qual dia fica melhor para você? Tenho horário de manhã e à tarde, inclusive sábado.', 'Ótimo' + vc + '! Visitar faz toda a diferença. Me diz o melhor dia e horário que eu reservo para você.'], s) };
+    if (tem(/ (financ|fgts|entrada|caixa|parcela|minha casa minha vida|mcmv|simula)/)) return { r: 'Financiamento', t: umDe(['Faço a simulação para você sem custo' + vc + '. Me passa três coisas: sua renda (somando quem vai comprar junto), se tem FGTS e quanto tem de entrada. Aí te mostro o que cabe no seu bolso.', 'Dá para financiar sim' + vc + '! Para eu simular certinho: qual a renda da família, tem FGTS e algum valor de entrada?'], s) };
+    if (tem(/ (document|papel|papelada|precisa de que|o que precisa)/)) return { r: 'Documentos', t: 'Claro' + vc + '! Normalmente preciso de: RG e CPF, comprovante de residência, comprovante de renda e certidão de estado civil. Pode me mandar por foto aqui mesmo, sem pressa.' };
+    if (tem(/ (vender|vendo|anunciar|avaliar|avaliacao|meu imovel|minha casa|meu apartamento|quanto vale)/)) return { r: 'Vender', t: umDe([ola + ' Que bom que pensou em mim para isso. Me conta: qual o endereço, o tamanho e quanto você gostaria de pedir? Se puder, manda umas fotos que eu já faço uma avaliação sem compromisso.', ola + ' Posso te ajudar a vender sim. Para começar, me passa o endereço e algumas fotos. Depois combinamos uma visita para avaliar com calma.'], s) };
+    if (tem(/ (alug|locac|locar|inquilino)/)) return { r: 'Alugar', t: umDe([ola + ' Vou te ajudar a encontrar um bom lugar. Me conta: qual bairro você prefere, quantos quartos precisa e até quanto pode pagar de aluguel?', ola + ' Para alugar eu tenho algumas opções. Qual região você procura e qual valor fica bom para você?'], s) };
+    if (tem(/ (compr|adquirir|procuro|procurando|quero um|quero uma|interess)/)) return { r: 'Comprar', t: umDe([ola + ' Que bom que você está procurando! Para eu separar as melhores opções: qual bairro ou região, quantos quartos e até qual valor?', ola + ' Vou te ajudar a achar o imóvel certo. Me diz a região que você gosta, o tamanho que precisa e quanto pretende investir.'], s) };
+    if (tem(/ (quanto|valor|preco|custa)/)) return { r: 'Valor', t: 'Te passo sim' + vc + '! Qual imóvel você viu? Se tiver o código (ex.: FCV009) ou o bairro, me manda que eu te envio o valor e todas as fotos.' };
+    if (tem(/ (ainda|disponivel|tem ainda|esta a venda|vendeu)/)) return { r: 'Disponível', t: 'Oi' + vc + '! Me manda o código ou o link do imóvel que você viu que eu confirmo agora se ainda está disponível.' };
+    if (tem(/ (oi|ola|bom dia|boa tarde|boa noite|tudo bem|opa|e ai|blz)/)) return { r: 'Saudação', t: umDe([ola + ' Tudo bem? Aqui é o Sérgio Costa, corretor de imóveis. Em que posso te ajudar hoje?', ola + ' Que bom receber sua mensagem. Você está procurando imóvel para comprar, alugar ou quer vender o seu?'], s) };
+    if (tem(/ (sim|ok|pode|certo|beleza|combinado|isso|claro)/)) return { r: 'Seguir', t: 'Perfeito' + vc + '! Então vou separar tudo e já te mando aqui. Se preferir, posso te ligar também, é só falar o melhor horário.' };
+    return null;
+  }
   function sugestao(sug, left, top) {
     if (dados.config.sugerir === false) { sug.hidden = true; return; }
     var pf = perfilConversa(), rs = dados.respostas.filter(function (r) { return r.cat === pf; }).slice(0, 4);
@@ -403,7 +436,10 @@
     if (!cacheImoveis && !carregandoIm) { carregandoIm = true; carregarImoveis(function () { carregandoIm = false; }); }
     if (sug._ult !== ult || sug._ims !== cacheImoveisT) { sug._ult = ult; sug._ims = cacheImoveisT; sug._ped = entenderPedido(ult, cacheImoveis); }
     var ped = sug._ped || { imoveis: [] };
+    if (sug._hk !== ult + pf) { sug._hk = ult + pf; sug._hum = respostaHumana(ult, conversaAtual(), pf, ped.imoveis); }
+    var hum = sug._hum;
     var h = (ped.imoveis.length ? '<button type="button" class="fcz-sgim" data-sugim="1" title="Põe na caixa o texto com ' + ped.imoveis.length + ' imóvel(is) do site que combinam com o pedido">' + ico('casa', 15) + ' ' + esc(ped.imoveis.map(function (o) { return o.codigo || 'imóvel'; }).join(', ')) + '</button>' : '') +
+      (hum ? '<button type="button" class="fcz-sghu" data-sughu="1" title="' + esc(hum.t) + '">' + ico('chat', 15) + ' Sugestão: ' + esc(hum.r) + '</button>' : '') +
       '<span class="fcz-sgl">Como <b>' + esc(pf) + '</b></span>' + rs.map(function (r) { return '<button type="button" data-sug="' + esc(r.atalho) + '" title="' + esc(montarTexto(r.texto)) + '">/' + esc(r.atalho) + '</button>'; }).join('');
     if (sug._h !== h) { sug.innerHTML = h; sug._h = h; }
     sug.hidden = false; sug.style.left = left + 'px'; sug.style.top = top + 'px';
@@ -426,6 +462,7 @@
           if (escreverNaCaixa(textoVariosImoveis(ped.imoveis, nome))) aviso('Imóveis colocados na caixa. Confira e envie.');
           return;
         }
+        if (e.target.closest('[data-sughu]')) { if (sug._hum && escreverNaCaixa(sug._hum.t)) aviso('Sugestão colocada. Mude o que quiser e envie.'); return; }
         var x = e.target.closest('[data-sug]'); if (!x) return; var r = dados.respostas.filter(function (y) { return y.atalho === x.dataset.sug; })[0]; if (r) usarResposta(r); };
     }
     var r = main.getBoundingClientRect(), ft = el('footer', main), rf = ft ? ft.getBoundingClientRect() : { top: r.bottom - 62 };

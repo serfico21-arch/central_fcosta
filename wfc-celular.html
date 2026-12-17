@@ -174,12 +174,26 @@ function telaRespostas(){
  d.respostas.filter(function(r){return(!q||(r.atalho+' '+r.texto+' '+(r.cat||'')).toLowerCase().indexOf(q)>=0)&&(q||pf==='Todas'||r.cat===pf)}).forEach(function(r){var c=r.cat||'Outras';(cats[c]=cats[c]||[]).push(r)});
  var h='<input class="campo" id="busca" type="search" placeholder="Procurar resposta" value="'+esc(busca)+'">'+
   '<div style="margin-top:10px"><span class="dica" style="margin:0 6px 0 2px">Responder como:</span>'+['Corretor','Pastor','Pessoal','Todas'].map(function(x){var on=(perfil||perfilAgora())===x;return'<span class="chip'+(on?' on':'')+'" data-perfil="'+x+'" style="border-color:#128C4C;'+(on?'background:#128C4C':'color:#128C4C')+'">'+x+'</span>'}).join('')+'</div>'+
+  '<div class="card" style="border-color:#25D366"><h3>O que o cliente disse?</h3><textarea class="campo" id="disse" rows="2" placeholder="Cole ou escreva aqui a mensagem dele">'+esc(disse)+'</textarea><div id="sugh"></div></div>'+
   '<div class="linha"><button type="button" class="b v" data-r="imoveis">Mandar imóvel do site</button><button type="button" class="b l" data-r="nova">+ Nova resposta</button></div>';
  var n=alvo();
  Object.keys(cats).forEach(function(c){h+='<p class="cat">'+esc(c)+'</p>';cats[c].forEach(function(r){var i=d.respostas.indexOf(r);
   h+='<div class="card"><h3>/'+esc(r.atalho)+(r.origem==='claude'?' <small style="color:#8696a0;font-weight:400;font-size:13px">do Claude</small>':'')+'</h3><p>'+esc(montar(r.texto,n))+'</p><div class="linha"><button type="button" class="b v" data-r="zap" data-i="'+i+'">Mandar no WhatsApp</button><button type="button" class="b peq" data-r="copiar" data-i="'+i+'">Copiar</button><button type="button" class="b peq" data-r="editar" data-i="'+i+'">Mudar</button></div></div>'})});
  if(!Object.keys(cats).length)h+='<p class="dica">'+(q?'Nada encontrado.':'Ainda não tem resposta de '+esc(pf)+'. Toque em "Todas" ou crie uma com a categoria '+esc(pf)+'.')+'</p>';
  $('tela').innerHTML=h;
+ function mostraSug(){var box=$('sugh');if(!box)return;if(!disse.trim()){box.innerHTML='';return}
+  var t=' '+semAc(disse)+' ',pfx=/ paz | pastor /.test(t)?'Pastor':(perfil&&perfil!=='Todas'?perfil:perfilAgora());
+  var ped=IMS?entenderPedido(disse,IMS):{imoveis:[]},h=respostaHumana(disse,alvo(),pfx,ped.imoveis),out='';
+  if(ped.imoveis.length)out+='<p class="dica">Imóveis que combinam: <b>'+esc(ped.imoveis.map(function(o){return o.codigo}).join(', '))+'</b></p><div class="linha"><button type="button" class="b v" data-hu="im">Mandar link do site + imóveis</button></div>';
+  if(h)out+='<p class="dica" style="white-space:pre-line;color:#111b21">'+esc(h.t)+'</p><div class="linha"><button type="button" class="b v" data-hu="txt">Mandar esta resposta</button><button type="button" class="b peq" data-hu="cop">Copiar</button></div>';
+  if(!out)out='<p class="dica">Não achei uma sugestão. Escolha uma resposta abaixo.</p>';
+  box.innerHTML=out;box._h=h;box._ped=ped}
+ if(!IMS)fetch(FB).then(function(r){return r.json()}).then(function(dd){IMS=[];Object.keys(dd||{}).forEach(function(k){var o=dd[k];if(!o||typeof o!=='object')return;if(o.status==='panfleto'||o.status==='vendido'||o.publicado===false)return;o._id=k;IMS.push(o)});mostraSug()}).catch(function(){});
+ mostraSug();
+ $('disse').oninput=function(){disse=this.value;mostraSug()};
+ $('sugh').onclick=function(ev){var b=ev.target.closest('[data-hu]');if(!b)return;var box=$('sugh');
+  if(b.dataset.hu==='im')zap(textoVariosImoveis(box._ped.imoveis,alvo()),alvo());
+  else if(b.dataset.hu==='txt')zap(box._h.t,alvo());else copiar(box._h.t)};
  var bu=$('busca');bu.oninput=function(){busca=bu.value;var p=bu.selectionStart;telaRespostas();var nb=$('busca');nb.focus();try{nb.setSelectionRange(p,p)}catch(e){}};
  $('tela').onclick=function(ev){var pp=ev.target.closest('[data-perfil]');if(pp){perfil=pp.dataset.perfil;telaRespostas();return}var b=ev.target.closest('[data-r]');if(!b)return;var r=d.respostas[+b.dataset.i];
   if(b.dataset.r==='imoveis'){janelaImoveis();return}
@@ -272,6 +286,41 @@ function mandarFotos(o,n,b){
  });
 }
 
+  /* ---------- Resposta humanizada (pedido do Sérgio, 17/12/2026) ----------
+     Olha o que o cliente escreveu e sugere a PRÓXIMA resposta, com o nome dele,
+     "bom dia/boa tarde/boa noite" pela hora e frases que variam (parece conversa de gente).
+     Só sugere: o texto vai para a caixa quando o Sérgio clica, e ele envia. */
+  function periodoDia() { var h = new Date().getHours(); return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'; }
+  function umDe(l, semente) { var n = 0; String(semente || '').split('').forEach(function (c) { n = (n * 31 + c.charCodeAt(0)) % 9973; }); return l[n % l.length]; }
+  function respostaHumana(texto, nome, perfil, imoveis) {
+    var t = ' ' + String(texto || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ') + ' ';
+    if (!t.trim()) return null;
+    var pn = primeiro(nome), vc = pn ? ', ' + pn : '', s = t + pn, tem = function (re) { return re.test(t); };
+    var ola = periodoDia() + vc + '!';
+    if (perfil === 'Pastor') {
+      if (tem(/ (orar|oracao|ore|orem|interce|doente|hospital|enfermo|luto|faleceu)/)) return { r: 'Oração', t: umDe([ola + ' Recebi seu pedido e já estou orando por isso. Deus está no controle. Se quiser, me conte mais que eu continuo intercedendo.', 'A paz do Senhor' + vc + '! Pode ter certeza que vou levar isso em oração hoje mesmo. Conte comigo, viu? Deus abençoe.'], s) };
+      if (tem(/ (culto|horario|endereco|igreja|domingo|reuniao)/)) return { r: 'Culto', t: 'A paz do Senhor' + vc + '! Nossos cultos são na O Brasil para Cristo do Jardim São Fernando. Será uma alegria ter você com a gente. Quer que eu te mande a localização?' };
+      return { r: 'Paz', t: umDe(['A paz do Senhor' + vc + '! Que bom falar com você. Como posso te ajudar?', 'A paz do Senhor' + vc + '! Tudo bem com você e com a família? Em que posso ajudar?'], s) };
+    }
+    if (perfil === 'Pessoal' && !tem(/ (imovel|casa|apartamento|apto|terreno|alug|compr|vend|fc[vla]\d+)/)) {
+      return { r: 'Pessoal', t: umDe([ola + ' Vi sua mensagem. Agora estou fora do horário, mas amanhã cedo eu te respondo direitinho, combinado?', 'Oi' + vc + ', tudo bem? Aqui é o Sérgio. Já vi sua mensagem e logo te respondo. Abraço!'], s) };
+    }
+    if (imoveis && imoveis.length) return null; /* o botão verde dos imóveis já resolve */
+    if (tem(/ (obrigad|valeu|agradec|grato|grata)/)) return { r: 'Agradecer', t: umDe(['Eu que agradeço' + vc + '! Qualquer dúvida é só me chamar aqui. Um abraço!', 'Imagina' + vc + ', foi um prazer! Estou à disposição. Abraço, Sérgio Costa.'], s) };
+    if (tem(/ (visita|visitar|conhecer|ver o|ver a|ver pessoalmente|agendar|marcar)/)) return { r: 'Visita', t: umDe(['Claro' + vc + '! Vamos marcar sim. Qual dia fica melhor para você? Tenho horário de manhã e à tarde, inclusive sábado.', 'Ótimo' + vc + '! Visitar faz toda a diferença. Me diz o melhor dia e horário que eu reservo para você.'], s) };
+    if (tem(/ (financ|fgts|entrada|caixa|parcela|minha casa minha vida|mcmv|simula)/)) return { r: 'Financiamento', t: umDe(['Faço a simulação para você sem custo' + vc + '. Me passa três coisas: sua renda (somando quem vai comprar junto), se tem FGTS e quanto tem de entrada. Aí te mostro o que cabe no seu bolso.', 'Dá para financiar sim' + vc + '! Para eu simular certinho: qual a renda da família, tem FGTS e algum valor de entrada?'], s) };
+    if (tem(/ (document|papel|papelada|precisa de que|o que precisa)/)) return { r: 'Documentos', t: 'Claro' + vc + '! Normalmente preciso de: RG e CPF, comprovante de residência, comprovante de renda e certidão de estado civil. Pode me mandar por foto aqui mesmo, sem pressa.' };
+    if (tem(/ (vender|vendo|anunciar|avaliar|avaliacao|meu imovel|minha casa|meu apartamento|quanto vale)/)) return { r: 'Vender', t: umDe([ola + ' Que bom que pensou em mim para isso. Me conta: qual o endereço, o tamanho e quanto você gostaria de pedir? Se puder, manda umas fotos que eu já faço uma avaliação sem compromisso.', ola + ' Posso te ajudar a vender sim. Para começar, me passa o endereço e algumas fotos. Depois combinamos uma visita para avaliar com calma.'], s) };
+    if (tem(/ (alug|locac|locar|inquilino)/)) return { r: 'Alugar', t: umDe([ola + ' Vou te ajudar a encontrar um bom lugar. Me conta: qual bairro você prefere, quantos quartos precisa e até quanto pode pagar de aluguel?', ola + ' Para alugar eu tenho algumas opções. Qual região você procura e qual valor fica bom para você?'], s) };
+    if (tem(/ (compr|adquirir|procuro|procurando|quero um|quero uma|interess)/)) return { r: 'Comprar', t: umDe([ola + ' Que bom que você está procurando! Para eu separar as melhores opções: qual bairro ou região, quantos quartos e até qual valor?', ola + ' Vou te ajudar a achar o imóvel certo. Me diz a região que você gosta, o tamanho que precisa e quanto pretende investir.'], s) };
+    if (tem(/ (quanto|valor|preco|custa)/)) return { r: 'Valor', t: 'Te passo sim' + vc + '! Qual imóvel você viu? Se tiver o código (ex.: FCV009) ou o bairro, me manda que eu te envio o valor e todas as fotos.' };
+    if (tem(/ (ainda|disponivel|tem ainda|esta a venda|vendeu)/)) return { r: 'Disponível', t: 'Oi' + vc + '! Me manda o código ou o link do imóvel que você viu que eu confirmo agora se ainda está disponível.' };
+    if (tem(/ (oi|ola|bom dia|boa tarde|boa noite|tudo bem|opa|e ai|blz)/)) return { r: 'Saudação', t: umDe([ola + ' Tudo bem? Aqui é o Sérgio Costa, corretor de imóveis. Em que posso te ajudar hoje?', ola + ' Que bom receber sua mensagem. Você está procurando imóvel para comprar, alugar ou quer vender o seu?'], s) };
+    if (tem(/ (sim|ok|pode|certo|beleza|combinado|isso|claro)/)) return { r: 'Seguir', t: 'Perfeito' + vc + '! Então vou separar tudo e já te mando aqui. Se preferir, posso te ligar também, é só falar o melhor horário.' };
+    return null;
+  }
+
+var disse='';
 /* ---------- Contatos ---------- */
 function nomesOrdenados(){return Object.keys(d.contatos).sort(function(a,b){return(d.contatos[b].atualizado||0)-(d.contatos[a].atualizado||0)})}
 function itemContato(n){var c=d.contatos[n];return'<div class="card cont" data-c="'+esc(n)+'"><span class="av">'+esc(n.replace('+55 ','')[0]||'?')+'</span><div><b>'+esc(n)+'</b><small>'+(c.etiquetas||[]).map(function(e){return'<span style="color:'+corEt(e)+'">● </span>'+esc(e)}).join('  ')+(c.lembrete?'  · lembrete '+dataBR(c.lembrete):'')+(c.nota?'<br>'+esc(c.nota.slice(0,70)):'')+'</small></div></div>'}
