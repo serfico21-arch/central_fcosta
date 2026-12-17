@@ -420,12 +420,19 @@ function mandarFotos(o,n,b){
      Olha o que o cliente escreveu e sugere a PRÓXIMA resposta, com o nome dele,
      "bom dia/boa tarde/boa noite" pela hora e frases que variam (parece conversa de gente).
      Só sugere: o texto vai para a caixa quando o Sérgio clica, e ele envia. */
-  function periodoDia() { var h = new Date().getHours(); return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'; }
+  function periodoDia() { var h = (window.__tsHora != null ? window.__tsHora : new Date().getHours()); return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'; }
   function umDe(l, semente) { var n = 0; String(semente || '').split('').forEach(function (c) { n = (n * 31 + c.charCodeAt(0)) % 9973; }); return l[n % l.length]; }
+  function ehMulher(n) {
+    var x = String(n || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    if (/^(luca|joshua|nicola|batista|elias?a?)$/.test(x)) return false;
+    return /a$/.test(x) || /^(alice|beatriz|raquel|isabel|ester|rute|ruth|miriam|lourdes|carmen|ingrid|sueli|neide|cleide|rose|denise|gisele|simone|elaine|cristiane|viviane|aline|jaqueline|irene|ivone|marlene|lucimar|edite|raquel|noemi|eunice|liliane|josiane|rosane|solange|marli|nilce|zilda|ane|ruthe|izabel|mariane|daiane|tatiane|eliane|rosemeire|rosimeire|sirlei|lurdes|ines|thais|tais|lais|beatrice|joyce|kelly|sharon|mirian|miriam)$/.test(x);
+  }
   function respostaHumana(texto, nome, perfil, imoveis) {
     var t = ' ' + String(texto || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ') + ' ';
     if (!t.trim()) return null;
     var pn = primeiro(nome), vc = pn ? ', ' + pn : '', s = t + pn, tem = function (re) { return re.test(t); };
+    /* tratamento (pedido do Sérgio): Pastor = irmão/irmã; Corretor = nome do cliente; Pessoal = nome ou nada (você) */
+    if (perfil === 'Pastor') vc = ', ' + (pn ? (ehMulher(pn) ? 'irmã ' : 'irmão ') + pn : 'irmão(ã)');
     var ola = periodoDia() + vc + '!';
     if (perfil === 'Pastor') {
       if (tem(/ (orar|oracao|ore|orem|interce|doente|hospital|enfermo|luto|faleceu)/)) return { r: 'Oração', t: umDe([ola + ' Recebi seu pedido e já estou orando por isso. Deus está no controle. Se quiser, me conte mais que eu continuo intercedendo.', 'A paz do Senhor' + vc + '! Pode ter certeza que vou levar isso em oração hoje mesmo. Conte comigo, viu? Deus abençoe.'], s) };
@@ -575,8 +582,9 @@ function tsCliente(texto){
  var m=dt.getHours()*60+dt.getMinutes(),dentro=dt.getDay()>=1&&dt.getDay()<=6&&m>=540&&m<1080;
  if(primeira&&dentro)TS.msgs.push({q:'b',r:'Business: saudação automática',t:tsSaud()});
  if(!dentro&&pf!=='Pastor')TS.msgs.push({q:'b',r:'Business: ausência automática (fora do horário)',t:tsAus()});
- var ped=IMS?entenderPedido(texto,IMS):{imoveis:[]},h=respostaHumana(texto,'Cliente Teste',pf,ped.imoveis);
- if(ped.imoveis.length)TS.msgs.push({q:'w',r:'WFC sugere ('+pf+'): link do site + imóveis',t:textoVariosImoveis(ped.imoveis,'Cliente Teste')});
+ window.__tsHora=TS.h==='agora'?null:dt.getHours();
+ var ped=IMS?entenderPedido(texto,IMS):{imoveis:[]},h=respostaHumana(texto,'',pf,ped.imoveis);window.__tsHora=null;
+ if(ped.imoveis.length)TS.msgs.push({q:'w',r:'WFC sugere ('+pf+'): link do site + imóveis',t:textoVariosImoveis(ped.imoveis,'')});
  if(h)TS.msgs.push({q:'w',r:'WFC sugere ('+pf+')'+(h.r?' · '+h.r:''),t:h.t});
  if(!h&&!ped.imoveis.length)TS.msgs.push({q:'w',r:'WFC ('+pf+')',t:'(Sem sugestão para esta frase: escolha uma resposta pronta.)'});
  tsDesenhar();
