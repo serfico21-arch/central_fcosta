@@ -1,0 +1,22 @@
+FCOSTA ZAP - extensão pessoal para o WhatsApp Web (no lugar do WaSeller)
+
+COMO INSTALAR (uma vez só, no Chrome do computador)
+1. Descompacte o arquivo fcosta-zap.zip numa pasta (ex.: Documentos\FCosta Zap).
+2. No Chrome, abra: chrome://extensions
+3. Ligue "Modo do desenvolvedor" (canto de cima, à direita).
+4. Clique em "Carregar sem compactação" e escolha a pasta FCosta Zap.
+5. Abra o WhatsApp Web. Vai aparecer um botão redondo "F" no canto direito.
+
+O QUE TEM
+- Respostas: clique para pôr o texto na conversa, ou digite /oi e aperte Tab.
+  {nome} vira o primeiro nome do cliente.
+- Contato: etiquetas, anotação e data para lembrar de chamar.
+- Funil: todos os contatos por etiqueta e quem chamar hoje.
+- Imóvel: manda os dados para o robô, que deixa um rascunho no Painel ADM.
+- Cópia: salva e traz de volta tudo (respostas, etiquetas e contatos).
+
+IMPORTANTE
+- Nada é enviado sozinho: o texto entra na caixa e você aperta Enviar.
+- Os dados ficam guardados no seu Chrome. Salve uma cópia de vez em quando.
+- Não apague a pasta FCosta Zap depois de instalar.
+- Se o WaSeller continuar ligado, os dois aparecem juntos. Pode desligar o WaSeller em chrome://extensions.

@@ -1,0 +1,154 @@
+/* FCOSTA Vitrine de Corretores - visual Preto e Champanhe */
+:root{
+  --fundo:#0C0C0C; --sup:#141412; --sup2:#121211;
+  --ouro:#C9A96E; --ouro2:#E3CFA4;
+  --txt:#EDE8DF; --txt2:#A39D91;
+  --borda:rgba(237,232,223,.10);
+  --zap:#25D366;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fundo);color:var(--txt);font-family:Inter,system-ui,sans-serif;font-size:16px;line-height:1.5}
+img{max-width:100%;display:block}
+a{color:var(--ouro2)}
+h1,h2,h3,.preco{font-family:"Playfair Display",Georgia,serif;font-weight:600;letter-spacing:-.005em;font-variant-numeric:lining-nums}
+h1{font-size:clamp(1.9rem,6vw,3rem);line-height:1.15;margin:0 0 12px}
+h2{font-size:1.6rem;margin:0 0 16px}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:25;background:var(--fundo)}
+.oculto{display:none!important}
+
+/* topo */
+.topo{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(12,12,12,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--borda)}
+.topo .wrap{display:flex;align-items:center;gap:12px;height:64px}
+.marca{white-space:nowrap;font-family:"Playfair Display",serif;font-size:1.25rem;color:var(--txt);text-decoration:none;font-weight:600}
+.marca span{color:var(--ouro)}
+.topo nav{margin-left:auto;display:flex;gap:8px;align-items:center}
+.topo nav a{white-space:nowrap;color:var(--txt);text-decoration:none;font-size:.95rem;padding:8px 10px;border-radius:10px}
+.topo nav a:hover{background:var(--sup)}
+
+/* botões */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:10px;border:1px solid var(--ouro);background:var(--ouro);color:#0C0C0C;font:600 1rem Inter,sans-serif;text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--ouro2)}
+.btn.linha{background:transparent;color:var(--ouro2)}
+.btn.linha:hover{background:rgba(201,169,110,.12)}
+.btn.zap{background:var(--zap);border-color:var(--zap);color:#fff}
+.btn.peq{min-height:38px;padding:0 14px;font-size:.9rem}
+.btn.perigo{background:transparent;border-color:#b55;color:#f2a3a3}
+.btn-sair{background:none;border:0;color:var(--txt2);font:inherit;cursor:pointer;padding:8px}
+
+/* abertura */
+.abertura{position:relative;display:flex;align-items:center;background:radial-gradient(120% 90% at 80% 10%,#3a3226 0%,#16140f 45%,#0C0C0C 100%)}
+.abertura::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.78))}
+.abertura .wrap{position:relative;width:100%;padding-block:56px}
+.abertura h1,.abertura p{text-shadow:0 2px 12px rgba(0,0,0,.6);color:#fff}
+.abertura p{font-size:1.1rem;max-width:620px;margin:0 0 24px}
+.busca{background:#fff;color:#0C0C0C;border-radius:14px;padding:12px;max-width:760px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.abas{display:flex;gap:6px;margin-bottom:10px}
+.abas button{flex:1;min-height:42px;border:0;border-radius:10px;background:#f1eee8;font:600 .95rem Inter,sans-serif;cursor:pointer;color:#0C0C0C}
+.abas button.ativa{background:#0C0C0C;color:#fff}
+.busca .linha-busca{display:flex;gap:8px;flex-wrap:wrap}
+.busca input,.busca select{flex:1 1 180px;min-height:48px;border:1px solid #ddd;border-radius:10px;padding:0 12px;font:1rem Inter,sans-serif;color:#0C0C0C;background:#fff}
+
+/* seções */
+.secao{padding:48px 0}
+.sub{color:var(--txt2);margin:-8px 0 24px}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px}
+
+/* cartão de imóvel */
+.cartao{background:var(--sup);border:1px solid var(--borda);border-radius:14px;overflow:hidden;position:relative;text-decoration:none;color:var(--txt);display:block}
+.cartao .foto{aspect-ratio:4/3;background:#222 center/cover}
+.cartao .selo{position:absolute;top:12px;left:12px;background:#fff;color:#0C0C0C;font-size:.8rem;font-weight:600;padding:4px 10px;border-radius:999px}
+.cartao .fav{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:0;background:#fff;cursor:pointer;display:grid;place-items:center}
+.cartao .fav svg{width:20px;height:20px;stroke:#0C0C0C;fill:none;stroke-width:1.8}
+.cartao .fav.on svg{fill:#c0392b;stroke:#c0392b}
+.cartao .info{padding:14px 16px 16px}
+.preco{font-size:1.5rem;color:var(--ouro2);margin:0}
+.cartao .tit{margin:4px 0 2px;font-weight:600}
+.cartao .local{color:var(--txt2);font-size:.92rem;margin:0}
+.carac{color:var(--txt);font-size:.92rem;margin-top:8px}
+.vazio{color:var(--txt2);padding:32px;text-align:center;border:1px dashed var(--borda);border-radius:14px}
+
+/* como funciona */
+.passos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.passo{background:var(--sup);border:1px solid var(--borda);border-radius:14px;padding:20px}
+.passo svg{width:32px;height:32px;stroke:var(--ouro);fill:none;stroke-width:1.4;margin-bottom:8px}
+.passo h3{margin:0 0 6px;font-size:1.15rem}
+.passo p{margin:0;color:var(--txt2)}
+
+/* formulários */
+.caixa{background:var(--sup);border:1px solid var(--borda);border-radius:14px;padding:24px;max-width:520px;margin:32px auto}
+.campo{margin-bottom:14px}
+.campo label{display:block;font-size:.9rem;color:var(--txt2);margin-bottom:4px}
+.campo input,.campo select,.campo textarea{width:100%;min-height:48px;padding:10px 12px;border-radius:10px;border:1px solid var(--borda);background:var(--sup2);color:var(--txt);font:1rem Inter,sans-serif}
+.campo textarea{min-height:110px;resize:vertical}
+.campo input:focus,.campo select:focus,.campo textarea:focus{outline:2px solid var(--ouro);border-color:transparent}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tres{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.escolha{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.escolha label{border:1px solid var(--borda);border-radius:12px;padding:14px;cursor:pointer;text-align:center}
+.escolha input{position:absolute;opacity:0}
+.escolha label:has(input:checked){border-color:var(--ouro);background:rgba(201,169,110,.1)}
+.escolha b{display:block;font-family:"Playfair Display",serif;font-size:1.1rem}
+.escolha small{color:var(--txt2)}
+.aviso{padding:12px;border-radius:10px;margin-bottom:14px;font-size:.95rem}
+.aviso.erro{background:rgba(190,60,60,.15);color:#f2b0b0}
+.aviso.ok{background:rgba(37,211,102,.12);color:#9be8b6}
+.troca{text-align:center;color:var(--txt2);margin-top:14px}
+
+/* painel */
+.painel-topo{display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between;margin-bottom:20px}
+.linha-imovel{display:flex;gap:12px;align-items:center;background:var(--sup);border:1px solid var(--borda);border-radius:14px;padding:10px;margin-bottom:10px}
+.linha-imovel .mini{width:96px;height:72px;border-radius:10px;background:#222 center/cover;flex:none}
+.linha-imovel .txt{flex:1;min-width:0}
+.linha-imovel .txt b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.linha-imovel .acoes{display:flex;gap:6px;flex-wrap:wrap}
+.fotos-prev{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.fotos-prev div{width:80px;height:60px;border-radius:8px;background:#222 center/cover;position:relative}
+.fotos-prev button{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;border:0;background:#fff;color:#000;cursor:pointer;font-weight:700}
+.link-vitrine{background:var(--sup2);border:1px solid var(--borda);border-radius:10px;padding:12px;word-break:break-all;margin-bottom:20px}
+
+/* página do imóvel */
+.galeria{position:relative;background:#000}
+.galeria .principal{aspect-ratio:4/3;max-height:70vh;width:100%;object-fit:cover}
+.galeria .seta{position:absolute;top:50%;transform:translateY(-50%);width:60px;height:60px;border-radius:50%;border:0;background:rgba(255,255,255,.9);cursor:pointer;display:grid;place-items:center}
+.galeria .seta svg{width:24px;height:24px;stroke:#0C0C0C;fill:none;stroke-width:2}
+.galeria .ant{left:12px}.galeria .prox{right:12px}
+.galeria .cont{position:absolute;bottom:12px;right:12px;background:#fff;color:#0C0C0C;border-radius:999px;padding:4px 10px;font-size:.85rem;font-weight:600}
+.detalhe{display:grid;grid-template-columns:1fr;gap:24px;padding-block:24px 48px}
+.detalhe>*{min-width:0}
+.ficha{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}
+.ficha div{background:var(--sup);border:1px solid var(--borda);border-radius:12px;padding:12px;text-align:center}
+.ficha b{display:block;font-size:1.2rem}
+.ficha small{color:var(--txt2)}
+.corretor-box{background:var(--sup);border:1px solid var(--borda);border-radius:14px;padding:20px;align-self:start}
+.corretor-box .btn{width:100%;margin-top:10px}
+.cab-corretor{background:var(--sup);border-bottom:1px solid var(--borda);padding:32px 0}
+.cab-corretor .wrap{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.avatar{width:72px;height:72px;border-radius:50%;background:var(--ouro);color:#0C0C0C;display:grid;place-items:center;font:600 1.8rem "Playfair Display",serif}
+
+/* zap fixo e rodapé */
+.zap-fixo{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;background:var(--zap);display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.4);z-index:30}
+.zap-fixo svg{width:30px;height:30px;fill:#fff}
+.rodape{border-top:1px solid var(--borda);padding:28px 0;color:var(--txt2);font-size:.9rem;text-align:center}
+.instalar{position:fixed;left:16px;right:16px;bottom:16px;z-index:40;background:#fff;color:#0C0C0C;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.instalar p{margin:0;flex:1;font-size:.95rem}
+.instalar .btn{min-height:42px}
+
+.recado{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:#fff;color:#0C0C0C;padding:12px 18px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:calc(100% - 32px);text-align:center}
+.recado.ver{opacity:1;transform:translate(-50%,0)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--ouro2);outline-offset:2px}
+@media (max-width:400px){.marca{font-size:1.05rem}.topo nav{gap:2px}.topo nav a{padding:8px 6px}.btn.peq{padding:0 10px}}
+@media (min-width:900px){
+  .detalhe{grid-template-columns:1fr 340px}
+  .galeria .principal{aspect-ratio:16/9}
+}
+@media (max-width:520px){
+  .topo nav a.esconde-cel{display:none}
+  .ficha{grid-template-columns:repeat(2,1fr)}
+  .tres{grid-template-columns:1fr 1fr 1fr}
+  .duas{grid-template-columns:1fr}
+  .linha-imovel{flex-wrap:wrap}
+  .linha-imovel .acoes{width:100%}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}

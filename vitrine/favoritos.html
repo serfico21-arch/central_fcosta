@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0C0C0C">
+<title>Meus favoritos</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Playfair+Display:wght@600&display=swap">
+<link rel="stylesheet" href="estilo.css?v=1">
+<script src="app.js?v=2" charset="utf-8"></script>
+</head>
+<body>
+<header class="topo" id="topo"></header>
+<main class="wrap secao">
+  <h2>Meus favoritos</h2>
+  <p class="sub">Imóveis que você salvou tocando no coração.</p>
+  <div class="grade" id="lista"></div>
+</main>
+<footer class="rodape" id="rodape"></footer>
+<script>
+BD.pronto.then(()=>{
+const u = BD.sessao();
+if(!u || u.tipo!=='cliente') { guardarVolta(); location.replace('entrar.html'); }
+else {
+  const salvos = BD.imoveis().filter(i=>(u.favoritos||[]).includes(i.id));
+  document.getElementById('lista').innerHTML = salvos.length ? salvos.map(cartaoImovel).join('')
+    : '<div class="vazio">Você ainda não salvou nenhum imóvel. <a href="index.html">Ver imóveis</a></div>';
+}
+});
+</script>
+</body>
+</html>
