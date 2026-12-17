@@ -1,4 +1,4 @@
-/* FCosta Zap (WFC) — extensão pessoal do Sérgio Costa para o WhatsApp Web (normal ou Business).
+/* WFC — extensão pessoal do Sérgio Costa para o WhatsApp Web (normal ou Business).
    Arrumação: barra de ícones na esquerda, botões do lado e em cima da conversa, barra na caixa de texto,
    painel fixo na direita (contato, respostas rápidas, anotações, caixa de entrada, configurações)
    e Configurações com liga/desliga de cada função. Marca, logo e ícones próprios (WFC).
@@ -296,7 +296,7 @@
   function desenharBarraEsq() {
     var b = el('#fcz-esq'); if (!b) return;
     var m = dados.config.menu;
-    b.innerHTML = '<button type="button" class="fcz-logo-b" data-acao="painel" title="FCosta Zap (abrir ou fechar o painel)">WFC</button>' +
+    b.innerHTML = '<button type="button" class="fcz-logo-b" data-acao="painel" title="WFC (abrir ou fechar o painel)">WFC</button>' +
       MENU.filter(function (x) { return m[x.k]; }).map(function (x) { return botao('fcz-eb' + (x.k === 'filtro' && filtroEt ? ' on' : ''), x.ico, x.nome, x.k); }).join('') +
       '<span class="fcz-esp"></span>' +
       '<button type="button" class="fcz-eb" data-acao="caixa" title="Notificações e lembretes" aria-label="Notificações e lembretes">' + ico('sino') + '<span id="fcz-bolinha" hidden></span></button>' +
@@ -414,7 +414,7 @@
       case 'nota': abrirDir('notas'); focar('#fcz-nota'); break;
       case 'agendadas': case 'agendarb': telaAgenda(nome); break;
       case 'gcal': googleAgenda(nome); break;
-      case 'assinatura': dados.config.assinatura = !dados.config.assinatura; salvar(); botoesConversa(); aviso(dados.config.assinatura ? 'Assinatura ligada: entra nos textos que o FCosta Zap coloca.' : 'Assinatura desligada.'); break;
+      case 'assinatura': dados.config.assinatura = !dados.config.assinatura; salvar(); botoesConversa(); aviso(dados.config.assinatura ? 'Assinatura ligada: entra nos textos que o WFC coloca.' : 'Assinatura desligada.'); break;
       case 'robob': telaRobo(); break;
     }
   }
@@ -779,7 +779,7 @@
         '<p class="fcz-rot">Chamar hoje (' + lem.length + ')</p><div class="fcz-grade">' + (lem.map(function (n) { return itemContato(n); }).join('') || '<p class="fcz-vazio">Ninguém.</p>') + '</div>' +
         '<p class="fcz-rot">Parados no funil (' + parados.length + ')</p><div class="fcz-grade">' + (parados.map(function (n) { return itemContato(n); }).join('') || '<p class="fcz-vazio">Ninguém.</p>') + '</div>' +
         '<p class="fcz-rot">Próximos lembretes (' + prox.length + ')</p><div class="fcz-grade">' + (prox.map(function (n) { return itemContato(n); }).join('') || '<p class="fcz-vazio">Nenhum.</p>') + '</div>' +
-        '<p class="fcz-dica">Clique no nome: a conversa abre com a resposta /retorno na caixa. O FCosta Zap só lembra; quem envia é você.</p>';
+        '<p class="fcz-dica">Clique no nome: a conversa abre com a resposta /retorno na caixa. O WFC só lembra; quem envia é você.</p>';
       el('#fcz-fdias').onchange = function () { dados.config.followDias = Math.max(1, Math.min(60, +this.value || 3)); salvar(); redesenhar(); };
       c.onclick = function (e) {
         var b = e.target.closest('[data-abrir]'); if (!b) return;
@@ -946,7 +946,7 @@
   function cfgPerfil(c) {
     var n = Object.keys(dados.contatos).length;
     c.innerHTML = '<div class="fcz-2col"><div class="fcz-ccard fcz-alto"><span class="fcz-avg grande">SC</span><div><b style="font-size:18px">' + esc(dados.config.nome) + '</b><br><small>' + esc(dados.config.creci) + '</small><br><small>Uso pessoal, grátis</small></div></div>' +
-      '<div class="fcz-ccard fcz-alto"><span class="fcz-logo-b pequeno">WFC</span><div><b>Versão FCosta Zap</b><br>' + VERSAO + '<br><small>' + n + ' contatos, ' + dados.respostas.length + ' respostas, ' + dados.etiquetas.length + ' etiquetas</small></div></div></div>' +
+      '<div class="fcz-ccard fcz-alto"><span class="fcz-logo-b pequeno">WFC</span><div><b>Versão WFC</b><br>' + VERSAO + '<br><small>' + n + ' contatos, ' + dados.respostas.length + ' respostas, ' + dados.etiquetas.length + ' etiquetas</small></div></div></div>' +
       '<p class="fcz-rot">Nome e CRECI</p><input class="fcz-campo" id="fcz-pnome" value="' + esc(dados.config.nome) + '"><input class="fcz-campo" id="fcz-pcreci" value="' + esc(dados.config.creci) + '">' +
       '<button type="button" class="fcz-btn" id="fcz-psalvar">Salvar</button>' +
       '<p class="fcz-rot">Links</p><div class="fcz-grade"><a class="fcz-item" href="https://serfico21-arch.github.io/central_fcosta/fcosta-zap.html" target="_blank" rel="noopener"><b>Como usar (demonstração)</b></a><a class="fcz-item" href="https://serfico21-arch.github.io/central_fcosta/" target="_blank" rel="noopener"><b>Central FCosta</b></a><a class="fcz-item" href="https://fcostacorretor.com/painel_adm.html" target="_blank" rel="noopener"><b>Painel ADM do site</b></a></div>';
@@ -978,7 +978,7 @@
         f.text().then(function (tx) {
           var d = JSON.parse(tx); if (!d || !Array.isArray(d.respostas) || !Array.isArray(d.etiquetas) || typeof d.contatos !== 'object') throw new Error();
           usarCopia(d); aviso('Backup trazido de volta.');
-        }).catch(function () { aviso('Esse arquivo não é um backup do FCosta Zap.'); });
+        }).catch(function () { aviso('Esse arquivo não é um backup do WFC.'); });
       }
     };
     c.onclick = function (e) {

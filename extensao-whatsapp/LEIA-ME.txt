@@ -1,17 +1,17 @@
-FCOSTA ZAP - extensão pessoal para o WhatsApp Web (no lugar do WaSeller)
+WFC - extensão pessoal para o WhatsApp Web (no lugar do WaSeller; antes se chamava FCosta Zap)
 Versão 2.1.0 - funciona no WhatsApp normal e no WhatsApp Business (pelo WhatsApp Web no Chrome).
 
 COMO INSTALAR (uma vez só, no Chrome do computador)
-1. Descompacte o arquivo fcosta-zap.zip numa pasta (ex.: Documentos\FCosta Zap).
+1. Descompacte o arquivo fcosta-zap.zip numa pasta (ex.: Documentos\WFC).
 2. No Chrome, abra: chrome://extensions
 3. Ligue "Modo do desenvolvedor" (canto de cima, à direita).
-4. Clique em "Carregar sem compactação" e escolha a pasta FCosta Zap.
+4. Clique em "Carregar sem compactação" e escolha a pasta WFC.
 5. Abra o WhatsApp Web (web.whatsapp.com). Aparece a barra verde na esquerda
    e o painel na direita.
 
 COMO ATUALIZAR (quando sair versão nova)
-1. Baixe o fcosta-zap.zip de novo e troque os arquivos da pasta FCosta Zap.
-2. Em chrome://extensions, clique na seta redonda da FCosta Zap.
+1. Baixe o fcosta-zap.zip de novo e troque os arquivos da pasta WFC.
+2. Em chrome://extensions, clique na seta redonda da WFC.
 3. Aperte F5 no WhatsApp Web.
    Seus contatos, etiquetas e respostas continuam guardados.
 
@@ -39,5 +39,5 @@ IMPORTANTE
 - Nada é enviado sozinho para cliente: o texto entra na caixa e você aperta Enviar.
 - Não tem envio em massa nem resposta automática (o WhatsApp pode bloquear o número).
 - Os dados ficam guardados no seu Chrome. Salve uma cópia em arquivo de vez em quando.
-- Não apague a pasta FCosta Zap depois de instalar.
+- Não apague a pasta WFC depois de instalar.
 - Desligue o WaSeller em chrome://extensions para não aparecerem os dois juntos.

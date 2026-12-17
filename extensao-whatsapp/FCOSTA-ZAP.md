@@ -1,4 +1,4 @@
-# FCosta Zap — guia para alterações
+# WFC (antigo FCosta Zap) — extensão do WhatsApp Web
 
 Extensão do Chrome, só para uso pessoal do Sérgio Costa, que funciona dentro do **WhatsApp Web**.
 Substitui o WaSeller (pago). Grátis: roda só no Chrome do Sérgio, sem servidor.
@@ -83,3 +83,4 @@ Desde a 2.0.0 a **disposição dos botões segue o WaSeller** (pedido do Sérgio
 - Itens do Claude podem ser atualizados ou apagados (`apagar_respostas`, `apagar_fluxos`). Itens criados pelo Sérgio **nunca** são trocados nem apagados, mesmo com o mesmo atalho.
 - Arquivo público: nunca pôr nome, telefone ou dado de cliente. Nenhuma chave.
 - Sérgio deu controle total ao Claude para criar mensagens rápidas e fluxos e publicar (17/12/2026).
+- 17/12/2026: Sérgio mudou o nome para **WFC**. O título na Central continua "FCosta Zap (WhatsApp Web)" para não perder favoritos (chave m|título); a busca acha por "wfc". Pasta do zip: "WFC".
