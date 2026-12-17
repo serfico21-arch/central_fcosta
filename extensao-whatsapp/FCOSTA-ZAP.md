@@ -126,3 +126,6 @@ Desde a 2.0.0 a **disposição dos botões segue o WaSeller** (pedido do Sérgio
 - Botão verde escuro "Sugestão: ..." na barrinha `#fcz-sug` (passar o mouse mostra o texto). Clicar põe na caixa; ele muda se quiser e envia. Se combinou imóvel, vale o botão dos imóveis.
 - WFC no celular: caixa "O que o cliente disse?" na aba Respostas (cole a mensagem e aparece a sugestão + imóveis).
 - Regras com prefixo de palavra (`/ (alug|...)/`); ao mexer, testar frases reais.
+
+## WFC no celular: trazer contatos (Central v167, 17/12/2026)
+- Contatos › "Trazer da agenda do celular" (também em Mais): 1) `navigator.contacts.select` (Chrome Android, vários de uma vez); 2) arquivo `.vcf` (app Contatos › Exportar) ou `.csv` do Google Contatos. Só acrescenta; nunca apaga nem troca. Lista mostra 150 (busca acha o resto).

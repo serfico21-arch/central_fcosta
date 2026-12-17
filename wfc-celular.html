@@ -327,14 +327,15 @@ function itemContato(n){var c=d.contatos[n];return'<div class="card cont" data-c
 function telaContatos(){
  var q=busca.toLowerCase();
  var lista=nomesOrdenados().filter(function(n){var c=d.contatos[n];return(!filtroEt||(c.etiquetas||[]).indexOf(filtroEt)>=0)&&(!q||(n+' '+(c.tel||'')+' '+(c.nota||'')+' '+(c.imovel||'')).toLowerCase().indexOf(q)>=0)});
- var h='<input class="campo" id="busca" type="search" placeholder="Procurar contato, telefone, nota" value="'+esc(busca)+'"><div class="linha"><button type="button" class="b v" data-k="novo">+ Novo contato</button></div><div style="margin-top:10px">'+
+ var h='<input class="campo" id="busca" type="search" placeholder="Procurar contato, telefone, nota" value="'+esc(busca)+'"><div class="linha"><button type="button" class="b v" data-k="novo">+ Novo contato</button><button type="button" class="b ve" data-k="agenda">Trazer da agenda do celular</button></div><div style="margin-top:10px">'+
   '<span class="chip'+(filtroEt?'':' on')+'" data-et="" style="border-color:#128C4C;'+(filtroEt?'color:#128C4C':'background:#128C4C')+'">Todos</span>'+
   d.etiquetas.map(function(e){var on=filtroEt===e.nome;return'<span class="chip'+(on?' on':'')+'" data-et="'+esc(e.nome)+'" style="border-color:'+e.cor+';'+(on?'background:'+e.cor:'color:'+e.cor)+'">'+esc(e.nome)+'</span>'}).join('')+'</div>';
- h+=lista.length?lista.map(itemContato).join(''):'<p class="dica">Nenhum contato'+(filtroEt?' com essa etiqueta':'')+'. Toque em "+ Novo contato" ou traga do computador em Mais.</p>';
+ h+=lista.length?lista.slice(0,150).map(itemContato).join('')+(lista.length>150?'<p class="dica">Mostrando 150 de '+lista.length+'. Use a busca para achar os outros.</p>':''):'<p class="dica">Nenhum contato'+(filtroEt?' com essa etiqueta':'')+'. Toque em "Trazer da agenda do celular".</p>';
  $('tela').innerHTML=h;
  var bu=$('busca');bu.oninput=function(){busca=bu.value;var p=bu.selectionStart;telaContatos();var nb=$('busca');nb.focus();try{nb.setSelectionRange(p,p)}catch(e){}};
  $('tela').onclick=function(ev){var et=ev.target.closest('[data-et]');if(et){filtroEt=et.dataset.et;telaContatos();return}
   if(ev.target.closest('[data-k="novo"]')){fichaContato('');return}
+  if(ev.target.closest('[data-k="agenda"]')){janelaTrazer();return}
   var c=ev.target.closest('[data-c]');if(c)fichaContato(c.dataset.c)};
 }
 function fichaContato(n){
@@ -360,6 +361,31 @@ function fichaContato(n){
  if($('falvo'))$('falvo').onclick=function(){var nn=gravar();if(nn){setAlvo(nn);fechar();aba='respostas';desenhar();aviso('As respostas agora vão para '+nn+'.')}};
  if($('fapagar'))$('fapagar').onclick=function(){if(confirm('Apagar o contato '+n+' do WFC? (no WhatsApp ele continua)')){delete d.contatos[n];if(alvo()===n)setAlvo('');salvar();fechar();desenhar()}};
 }
+
+/* ---------- Trazer contatos (pedido do Sérgio: não digitar um por um) ----------
+   1) Escolher na agenda do celular (Chrome do Android). 2) Arquivo .vcf (Contatos > Exportar).
+   3) Arquivo .csv do Google Contatos. Só acrescenta: nunca apaga nem troca o que já existe. */
+function addContato(nome,tel){nome=String(nome||'').trim();tel=soNum(tel);if(!nome&&!tel)return 0;nome=nome||('+'+tel);var c=d.contatos[nome];
+ if(!c){d.contatos[nome]={tel:tel,etiquetas:[],nota:'',lembrete:'',imovel:'',atualizado:0};return 1}
+ if(!c.tel&&tel)c.tel=tel;return 0}
+function janelaTrazer(){
+ var pode=!!(navigator.contacts&&navigator.contacts.select);
+ abrirJanela('<h2>Trazer meus contatos</h2>'+
+  (pode?'<div class="card"><h3>1. Escolher na agenda</h3><p>Abre a agenda do celular. Marque quantos quiser (pode marcar vários).</p><div class="linha"><button type="button" class="b v" id="tz-ag">Abrir a agenda</button></div></div>':'')+
+  '<div class="card"><h3>'+(pode?'2. ':'1. ')+'Todos de uma vez (arquivo)</h3><p>No app <b>Contatos</b> do celular: menu › <b>Gerenciar contatos</b> (ou Configurações) › <b>Exportar</b> › salvar arquivo <b>.vcf</b>. Depois toque abaixo e escolha esse arquivo.</p><p>Também serve o arquivo <b>.csv</b> do Google Contatos (contacts.google.com › Exportar).</p><div class="linha"><label class="b v" style="text-align:center">Escolher o arquivo<input type="file" id="tz-arq" accept=".vcf,.csv,text/vcard,text/x-vcard,text/csv" hidden></label></div></div>'+
+  '<div class="linha"><button type="button" class="b" data-fechar>Fechar</button></div>');
+ if($('tz-ag'))$('tz-ag').onclick=function(){navigator.contacts.select(['name','tel'],{multiple:true}).then(function(l){var n=0;(l||[]).forEach(function(c){n+=addContato((c.name||[])[0],(c.tel||[])[0])});salvar();fechar();desenhar();aviso(n+' contato(s) novo(s) trazido(s).')}).catch(function(){aviso('A agenda não abriu.')})};
+ $('tz-arq').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var t=String(r.result||''),n=/BEGIN:VCARD/i.test(t)?lerVCF(t):lerCSVc(t);salvar();fechar();desenhar();aviso(n+' contato(s) novo(s) trazido(s).')};r.readAsText(f)};
+}
+function lerVCF(t){var n=0;t.replace(/\r\n[ \t]/g,'').split(/BEGIN:VCARD/i).slice(1).forEach(function(b){
+ var fn=(b.match(/\nFN[^:\n]*:(.*)/i)||[])[1]||'',tel=(b.match(/\nTEL[^:\n]*:(.*)/i)||[])[1]||'';
+ if(!fn){var nn=(b.match(/\nN[^:\n]*:(.*)/i)||[])[1];if(nn){var p=nn.split(';');fn=[p[1],p[0]].filter(Boolean).join(' ')}}
+ if(/ENCODING=QUOTED-PRINTABLE/i.test(b)&&/=[0-9A-F]{2}/.test(fn)){try{fn=decodeURIComponent(fn.replace(/=\s*$/,'').replace(/=([0-9A-F]{2})/gi,'%$1'))}catch(e){}}
+ n+=addContato(fn.trim(),tel)});return n}
+function lerCSVc(t){var out=[],lin=[],campo='',aspas=false;for(var i=0;i<t.length;i++){var ch=t[i];if(aspas){if(ch==='"'){if(t[i+1]==='"'){campo+='"';i++}else aspas=false}else campo+=ch}else if(ch==='"')aspas=true;else if(ch===','||ch===';'){lin.push(campo);campo=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;lin.push(campo);out.push(lin);lin=[];campo=''}else campo+=ch}if(campo||lin.length){lin.push(campo);out.push(lin)}
+ out=out.filter(function(l){return l.join('').trim()});if(out.length<2)return 0;var cab=out[0].map(function(x){return x.toLowerCase()});function col(re){for(var i=0;i<cab.length;i++)if(re.test(cab[i]))return i;return-1}
+ var cN=col(/^name$|^nome$|^display name$/),cP=col(/^first name$|^given name$|^primeiro nome$/),cS=col(/^last name$|^family name$|^sobrenome$/),cT=col(/phone 1 - value|telefone 1 - valor|^phone|^telefone|^celular|mobile/),n=0;
+ out.slice(1).forEach(function(l){var nome=(cN>-1?l[cN]:'')||[cP>-1?l[cP]:'',cS>-1?l[cS]:''].join(' ').trim();n+=addContato(nome,cT>-1?(l[cT]||'').split(':::')[0]:'')});return n}
 
 /* ---------- Funil ---------- */
 function telaFunil(){
@@ -399,6 +425,7 @@ function telaFluxos(){
 /* ---------- Mais (trocar com o computador) ---------- */
 function telaMais(){
  $('tela').innerHTML='<div class="card"><h3>Igual no celular e no PC</h3><p>Esta página guarda tudo na nuvem da Central. Abra a WFC Celular no PC ou no celular e os dados são os mesmos (precisa ter entrado na nuvem da Central uma vez em cada aparelho).</p></div>'+
+ '<div class="card"><h3>Trazer meus contatos</h3><p>Da agenda do celular ou de um arquivo (.vcf ou .csv do Google).</p><div class="linha"><button type="button" class="b v" id="tz">Trazer contatos</button></div></div>'+
  '<div class="card"><h3>Trazer da extensão WFC do computador</h3><p>No WhatsApp Web: Configurações › Geral › Criar backup. Depois toque aqui e escolha o arquivo. Junta tudo, não apaga nada.</p><div class="linha"><label class="b v" style="text-align:center">Escolher arquivo<input type="file" id="imp" accept=".json,application/json" hidden></label></div></div>'+
  '<div class="card"><h3>Levar para a extensão WFC</h3><p>Baixe o arquivo e, no WhatsApp Web, use Configurações › Geral › Importar backup.</p><div class="linha"><button type="button" class="b l" id="exp">Baixar arquivo</button></div></div>'+
  '<div class="card"><h3>Mensagens novas do Claude</h3><p>As respostas e fluxos que o Claude faz chegam sozinhos. Versão: '+(d.config.conteudoVersao||0)+'.</p><div class="linha"><button type="button" class="b" id="att">Procurar agora</button></div></div>'+
@@ -407,6 +434,7 @@ function telaMais(){
  $('imp').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{juntar(JSON.parse(r.result))}catch(e){aviso('Esse arquivo não é um backup da WFC.')}};r.readAsText(f)};
  $('exp').onclick=function(){var x=copia(d);x.config=Object.assign({},x.config);var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(x,null,2)],{type:'application/json'}));var t=new Date();a.download='wfc-celular-backup_'+String(t.getDate()).padStart(2,'0')+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+t.getFullYear()+'.json';document.body.appendChild(a);a.click();a.remove()};
  $('att').onclick=function(){buscarConteudo(true)};
+ $('tz').onclick=janelaTrazer;
 }
 /* junta um backup da extensão: acrescenta o que falta, contato existente ganha os campos vazios e etiquetas novas */
 function juntar(b){
