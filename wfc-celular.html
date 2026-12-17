@@ -472,7 +472,14 @@ function buscarConteudo(forcar){
 /* quando a nuvem trouxer dados de outro aparelho, redesenha */
 window.addEventListener('storage',function(ev){if(ev.key===K){carregar();desenhar()}});
 document.addEventListener('visibilitychange',function(){if(!document.hidden){carregar();desenhar()}});
-carregar();desenhar();buscarConteudo(false);
+carregar();
+/* contatos vindos do WFC do computador (botão "Mandar para o celular" no CRM): só acrescenta, nunca apaga */
+(function(){var h=location.hash;if(h.indexOf('#imp=')!==0)return;try{history.replaceState(null,'',location.pathname)}catch(e){}
+ try{var b=h.slice(5).replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';var j=JSON.parse(decodeURIComponent(escape(atob(b)))),n=0,c=j.c||{};
+  Object.keys(c).forEach(function(k){var x=c[k]||{},a=d.contatos[k];if(!a){a=d.contatos[k]={tel:'',etiquetas:[],nota:'',lembrete:'',imovel:'',atualizado:0};n++}
+   if(!a.tel&&x.t)a.tel=soNum(x.t);if(!a.imovel&&x.i)a.imovel=x.i;if(!a.nota&&x.o)a.nota=x.o;if(!a.lembrete&&x.l)a.lembrete=x.l;(x.e||[]).forEach(function(e){if(a.etiquetas.indexOf(e)<0)a.etiquetas.push(e)})});
+  salvar();aba='contatos';setTimeout(function(){aviso(n+' contato(s) novo(s) vieram do computador. Eles vão para o celular pela nuvem da Central.')},300)}catch(e){setTimeout(function(){aviso('Não consegui ler os contatos do computador.')},300)}})();
+desenhar();buscarConteudo(false);
 /* carrega os imóveis do site cedo, para o {link} usar a página certa */
 fetch(FB).then(function(r){return r.json()}).then(function(dd){if(IMS)return;IMS=[];Object.keys(dd||{}).forEach(function(k){var o=dd[k];if(!o||typeof o!=='object')return;if(o.status==='panfleto'||o.status==='vendido'||o.publicado===false)return;o._id=k;IMS.push(o)});IMS.sort(function(a,b){return String(a.codigo||'')<String(b.codigo||'')?-1:1});if(aba==='respostas')desenhar()}).catch(function(){});
 })();
