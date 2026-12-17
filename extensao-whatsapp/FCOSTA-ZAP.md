@@ -131,3 +131,8 @@ Desde a 2.0.0 a **disposição dos botões segue o WaSeller** (pedido do Sérgio
 - Contatos › "Trazer da agenda do celular" (também em Mais): 1) `navigator.contacts.select` (Chrome Android, vários de uma vez); 2) arquivo `.vcf` (app Contatos › Exportar) ou `.csv` do Google Contatos. Só acrescenta; nunca apaga nem troca. Lista mostra 150 (busca acha o resto).
 - 2.5.1 (v168): sem nome, "{nome}, segue..." vira "Segue..."; {link} usa a página fixa do imóvel (slug, com foto na prévia) achada pelo código.
 - 2.6.0 (v170): CRM › "Mandar para o celular" (`mandarParaCelular()`): abre wfc-celular.html#imp=<base64url {v,c:{nome:{t,e,i,o,l}}}> no PC; a página junta (só acrescenta), limpa o link e a nuvem-sync leva ao celular. Precisa estar logado na nuvem da Central nos 2 aparelhos. Falha ao ler imóveis tenta de novo só a cada 5 min.
+
+## 2.6.1 / 2.6.2 (17/12/2026, Central v171)
+- "Mandar para o celular" não depende mais da nuvem: monta link(s) `wfc-celular.html#imp=...` e põe na conversa aberta (a conversa com ele mesmo). Ele envia e toca no link no celular. Listas grandes vão em partes (~15 mil caracteres cada). Botão "Só copiar o link" também.
+- `wfc-celular.html`: importa também quando o link muda (hashchange). Só junta, nunca apaga.
+- "Puxar todas as conversas" mais firme: acha sozinho a parte da lista que rola, lê só o 1º título de cada linha (nome, não a última mensagem) e espera 5 voltas paradas antes de terminar.
