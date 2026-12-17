@@ -1,5 +1,5 @@
 WFC - extensão pessoal para o WhatsApp Web (no lugar do WaSeller; antes se chamava FCosta Zap)
-Versão 2.5.0 - funciona no WhatsApp normal e no WhatsApp Business (pelo WhatsApp Web no Chrome).
+Versão 2.5.1 - funciona no WhatsApp normal e no WhatsApp Business (pelo WhatsApp Web no Chrome).
 
 COMO INSTALAR (uma vez só, no Chrome do computador)
 1. Descompacte o arquivo fcosta-zap.zip numa pasta (ex.: Documentos\WFC).

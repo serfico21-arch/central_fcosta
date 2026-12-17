@@ -129,3 +129,4 @@ Desde a 2.0.0 a **disposição dos botões segue o WaSeller** (pedido do Sérgio
 
 ## WFC no celular: trazer contatos (Central v167, 17/12/2026)
 - Contatos › "Trazer da agenda do celular" (também em Mais): 1) `navigator.contacts.select` (Chrome Android, vários de uma vez); 2) arquivo `.vcf` (app Contatos › Exportar) ou `.csv` do Google Contatos. Só acrescenta; nunca apaga nem troca. Lista mostra 150 (busca acha o resto).
+- 2.5.1 (v168): sem nome, "{nome}, segue..." vira "Segue..."; {link} usa a página fixa do imóvel (slug, com foto na prévia) achada pelo código.
