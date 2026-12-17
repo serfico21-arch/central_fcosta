@@ -202,3 +202,7 @@ body.fcz-escuro #fcz-sug{background:#1f2c33;border-color:#128C4C}
 .fcz-btn.sec{background:#fff;color:var(--fcz-ve);border:2px solid var(--fcz-v)}.fcz-btn:disabled{opacity:.45;cursor:default}
 #fcz-sug .fcz-sgim{display:inline-flex;align-items:center;gap:4px;background:#25D366!important;color:#fff!important}#fcz-sug .fcz-sgim svg{stroke:#fff}
 #fcz-sug .fcz-sghu{display:inline-flex;align-items:center;gap:4px;background:#128C4C!important;color:#fff!important}#fcz-sug .fcz-sghu svg{stroke:#fff}
+
+/* Chatbot FCosta: selo ON no botão do robô */
+#fcz-esq .fcz-eb{position:relative}
+.fcz-robo-on{position:absolute;top:2px;right:0;background:#16a34a;color:#fff;font:700 9px/1 Inter,Arial,sans-serif;padding:2px 3px;border-radius:4px;box-shadow:0 0 6px #22c55e}
