@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0C0C0C">
+<title>Vitrine do corretor</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Playfair+Display:wght@600&display=swap">
+<link rel="stylesheet" href="estilo.css?v=1">
+<script src="app.js?v=2" charset="utf-8"></script>
+</head>
+<body>
+<header class="topo" id="topo"></header>
+<main id="conteudo"></main>
+<footer class="rodape" id="rodape"></footer>
+<script>
+BD.pronto.then(()=>{
+const c = BD.corretorPorSlug(hash());
+const alvo = document.getElementById('conteudo');
+if(!c){
+  alvo.innerHTML = '<div class="wrap secao"><div class="vazio">Corretor não encontrado. <a href="index.html">Ver todos os imóveis</a></div></div>';
+} else {
+  document.title = c.nome + ' · Imóveis';
+  const meus = BD.imoveis().filter(i=>i.corretorId===c.id);
+  const msg = `Olá ${c.nome.split(' ')[0]}, vi sua vitrine de imóveis e quero mais informações.`;
+  alvo.innerHTML = `
+  <section class="cab-corretor"><div class="wrap">
+    <div class="avatar">${esc(c.nome[0])}</div>
+    <div style="flex:1;min-width:200px"><h1 style="font-size:1.8rem;margin:0">${esc(c.nome)}</h1>
+      <p style="color:var(--txt2);margin:2px 0 0">Corretor de imóveis · CRECI ${esc(c.creci)}</p></div>
+    <a class="btn zap" target="_blank" rel="noopener" href="${linkZap(c.whatsapp,msg)}">Chamar no WhatsApp</a>
+  </div></section>
+  <section class="secao"><div class="wrap">
+    <h2>Meus imóveis</h2><p class="sub">${meus.length} ${meus.length==1?'imóvel':'imóveis'}</p>
+    <div class="grade">${meus.length ? meus.map(cartaoImovel).join('') : '<div class="vazio">Em breve novos imóveis.</div>'}</div>
+  </div></section>
+  <a class="zap-fixo" target="_blank" rel="noopener" aria-label="WhatsApp" href="${linkZap(c.whatsapp,msg)}">${ICONE.zap}</a>`;
+}
+});
+</script>
+</body>
+</html>

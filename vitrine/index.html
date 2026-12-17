@@ -1,0 +1,64 @@
+<meta charset="utf-8">
+<meta name="theme-color" content="#0C0C0C">
+<title>Vitrine de Imóveis</title>
+<meta name="description" content="Vitrine de imóveis para corretores: cadastre-se, anuncie e receba contatos pelo WhatsApp.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Playfair+Display:wght@600&display=swap">
+<link rel="stylesheet" href="estilo.css?v=1">
+<script src="app.js?v=2" charset="utf-8"></script>
+<header class="topo" id="topo"></header>
+
+<section class="abertura">
+  <div class="wrap">
+    <h1>Encontre o imóvel certo,<br>direto com o corretor.</h1>
+    <p>Casas, apartamentos e terrenos na Zona Leste e Alto Tietê. Fale com Sérgio Costa pelo WhatsApp.</p>
+    <div class="busca">
+      <div class="abas" role="tablist">
+        <button class="ativa" data-fin="venda">Comprar</button>
+        <button data-fin="aluguel">Alugar</button>
+        <button data-fin="">Todos</button>
+      </div>
+      <div class="linha-busca">
+        <input id="q" placeholder="Bairro ou cidade" aria-label="Bairro ou cidade">
+        <select id="tipo" aria-label="Tipo de imóvel">
+          <option value="">Todos os tipos</option>
+          <option>Casa</option><option>Sobrado</option><option>Apartamento</option>
+          <option>Terreno</option><option>Chácara</option><option>Comercial</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="secao">
+  <div class="wrap">
+    <h2 id="titulo-lista">Imóveis à venda</h2>
+    <p class="sub" id="conta"></p>
+    <div class="grade" id="lista"></div>
+  </div>
+</section>
+
+<footer class="rodape" id="rodape"></footer>
+
+<script>
+document.querySelectorAll('[data-ic]').forEach(s=>s.outerHTML = ICONE[s.dataset.ic]);
+let fin = 'venda';
+function mostrar(){
+  const q = slug(document.getElementById('q').value), t = document.getElementById('tipo').value;
+  const lista = BD.imoveis().filter(im =>
+    (!fin || im.finalidade===fin) && (!t || im.tipo===t) &&
+    (!q || slug(im.bairro+' '+im.cidade+' '+im.titulo).includes(q)));
+  document.getElementById('titulo-lista').textContent = fin==='venda' ? 'Imóveis à venda' : fin==='aluguel' ? 'Imóveis para alugar' : 'Todos os imóveis';
+  document.getElementById('conta').textContent = lista.length + (lista.length==1 ? ' imóvel encontrado' : ' imóveis encontrados');
+  document.getElementById('lista').innerHTML = lista.length ? lista.map(cartaoImovel).join('') : '<div class="vazio">Nenhum imóvel encontrado com essa busca.</div>';
+}
+document.querySelectorAll('.abas button').forEach(b=>b.onclick = ()=>{
+  document.querySelectorAll('.abas button').forEach(x=>x.classList.toggle('ativa', x===b));
+  fin = b.dataset.fin; mostrar();
+});
+document.getElementById('q').oninput = mostrar;
+document.getElementById('tipo').onchange = mostrar;
+document.getElementById('conta').textContent = 'Carregando imóveis…';
+BD.pronto.then(()=>{ mostrar(); if(BD.erro) recado('Sem internet: mostrando a última lista salva.') });
+</script>
