@@ -84,3 +84,13 @@ Desde a 2.0.0 a **disposição dos botões segue o WaSeller** (pedido do Sérgio
 - Arquivo público: nunca pôr nome, telefone ou dado de cliente. Nenhuma chave.
 - Sérgio deu controle total ao Claude para criar mensagens rápidas e fluxos e publicar (17/12/2026).
 - 17/12/2026: Sérgio mudou o nome para **WFC**. O título na Central continua "FCosta Zap (WhatsApp Web)" para não perder favoritos (chave m|título); a busca acha por "wfc". Pasta do zip: "WFC".
+
+## Testar no celular (desde 17/12/2026, Central v161)
+- A demonstração `fcosta-zap.html` tem modo celular (CSS `#demo-celular`, só na demo): painel da direita por cima, botão "Conversas", faixa fixa de 46px.
+- Botão "Testar tudo": lista de 18 testes com "Abrir" e ✓ (guardado em `localStorage` `wfc_teste_ok`). Botão "Meu Zap" abre `wa.me/5511993509109` com o texto da caixa (só para o número dele).
+- Ao refazer a demo, manter o bloco `<style id="demo-celular">` e o trecho "Modo celular" do script da demo.
+
+## Backup do WaSeller (17/12/2026)
+- O arquivo `backup_*.json` do WaSeller vem quase todo CRIPTOGRAFADO (texto "U2FsdGVkX1..." = AES): contatos, notas, CRM, fluxo e etiquetas não dá para ler.
+- Lido e trazido: as 6 respostas rápidas e os 3 textos do auto atendimento (ausência/saudação), como respostas da categoria "Do WeSeller" no `zap-conteudo.json` (versao 2). O auto atendimento virou resposta manual (WFC não responde sozinho).
+- Contatos: usar "Puxar todas as conversas" ou o CSV do Google Contatos. Nunca subir o backup para o repositório (tem dados de clientes).

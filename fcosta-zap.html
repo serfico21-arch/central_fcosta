@@ -225,13 +225,57 @@ body.fcz-p-midia #main [data-id] img,body.fcz-p-midia #main [data-id] video{filt
 body.fcz-p-galeria [role="dialog"] img,body.fcz-p-galeria [role="dialog"] video{filter:blur(14px)}
 body.fcz-p-msgs #main .copyable-text,body.fcz-p-msgs #main .b{filter:blur(6px)}
 body[class*="fcz-p-"] #side img:hover,body[class*="fcz-p-"] #pane-side span:hover,body[class*="fcz-p-"] #main *:hover>img,body[class*="fcz-p-"] #main .copyable-text:hover,body[class*="fcz-p-"] #main .b:hover{filter:none}
+</style>
+<style id="demo-celular">
+/* Só na demonstração: modo celular para o Sérgio testar tudo no próprio telefone (17/12/2026) */
+.so-cel{display:none}
+@media(max-width:700px){
+ :root{--fcz-esq:52px!important}
+ body.fcz-on.fcz-dir-on #app{right:0!important}
+ #fcz-dir{left:var(--fcz-esq);width:auto!important;box-shadow:-6px 0 24px rgba(0,0,0,.25)}
+ #fcz-esq{gap:2px}
+ #main header{overflow-x:auto;scrollbar-width:none;padding:8px 10px}
+ #main header #fcz-topo{margin-left:4px}
+ #main header #cnome{white-space:nowrap;flex:none}
+ #meuzap{white-space:nowrap}
+ .msgs{padding:12px 3%}.b{max-width:88%}
+ .faixa{font-size:13px;padding:0 8px;height:46px;flex-wrap:nowrap;overflow-x:auto}.faixa>span,.faixa a[download],.faixa a[target]{display:none!important}.faixa button{flex:none}
+ #fcz-dir{top:46px!important}
+ #side.aberto{top:46px!important}
+ .so-cel{display:inline-block}
+ #side.aberto{display:flex;position:fixed;left:var(--fcz-esq);right:0;top:0;bottom:0;width:auto;max-width:none;z-index:1900;box-shadow:6px 0 24px rgba(0,0,0,.25)}
+ #fcz-modal{padding:8px}
+ #fcz-modal>*{max-width:100%!important}
+}
+#teste-tudo{position:fixed;inset:0;z-index:3000;background:rgba(11,20,26,.5);display:none;align-items:flex-end;justify-content:center}
+#teste-tudo.on{display:flex}
+#teste-tudo .tt{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px 16px 24px;font:16px/1.4 Inter,system-ui,sans-serif}
+#teste-tudo h2{margin:0 0 4px;font-size:20px;color:#128C4C}
+#teste-tudo p{margin:0 0 10px;color:#54656f;font-size:14px}
+#teste-tudo ol{list-style:none;margin:0;padding:0}
+#teste-tudo li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #e9edef}
+#teste-tudo li span{flex:1}
+#teste-tudo li.ok span{color:#128C4C}
+#teste-tudo button{font:600 15px Inter,system-ui,sans-serif;border-radius:10px;border:0;padding:10px 14px;cursor:pointer}
+#teste-tudo .ir{background:#25D366;color:#fff}
+#teste-tudo .mk{background:#f0f2f5;color:#111b21;min-width:46px}
+#teste-tudo li.ok .mk{background:#128C4C;color:#fff}
+#teste-tudo .fim{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+#teste-tudo .fim button{flex:1}
+.faixa button{color:#128C4C;background:#fff;border-radius:8px;padding:4px 10px;margin-left:8px;border:0;font:600 13.5px Inter,system-ui,sans-serif;cursor:pointer}
+#meuzap{background:#25D366;color:#fff;border:0;border-radius:21px;height:42px;padding:0 12px;font:600 13px Inter,system-ui,sans-serif;cursor:pointer;flex:none}
 </style></head><body>
-<div id="app"><div class="faixa"><a href="index.html" style="background:transparent;color:#fff;border:1px solid #fff;margin:0">Início</a><span>Demonstração do WFC: use a barra verde da esquerda e o painel da direita. Conversas de exemplo.</span><a href="fcosta-zap.zip" download>Baixar a extensão</a><a href="extensao-whatsapp/LEIA-ME.txt" target="_blank">Como instalar</a></div>
+<div id="app"><div class="faixa"><a href="index.html" style="background:transparent;color:#fff;border:1px solid #fff;margin:0">Início</a><span>Demonstração do WFC: use a barra verde da esquerda e o painel da direita. Conversas de exemplo.</span><a href="fcosta-zap.zip" download>Baixar a extensão</a><a href="extensao-whatsapp/LEIA-ME.txt" target="_blank">Como instalar</a><button type="button" id="bt-teste">Testar tudo</button><button type="button" id="bt-convs" class="so-cel">Conversas</button></div>
 <div class="app">
 <div id="side"><div class="sb-topo">WhatsApp</div><div class="sb-busca"><div contenteditable="true" id="busca"></div></div><div id="pane-side"><div id="convs"></div></div></div>
 <div id="main"><header><div class="av" id="av">J</div><span dir="auto" id="cnome" title="">João Pereira</span></header>
 <div class="msgs" id="msgs"></div>
-<footer><div contenteditable="true" role="textbox" id="cx"></div><button type="button" id="env" aria-label="Enviar">➤</button></footer></div>
+<footer><div contenteditable="true" role="textbox" id="cx"></div><button type="button" id="meuzap" title="Manda o texto da caixa para o seu próprio WhatsApp, para ver chegando no celular">Meu Zap</button><button type="button" id="env" aria-label="Enviar">➤</button></footer></div>
+</div></div>
+<div id="teste-tudo" role="dialog" aria-label="Testar tudo"><div class="tt">
+<h2>Testar tudo</h2><p>Toque em "Abrir" em cada item, veja se funcionou e marque ✓. Nada daqui vai para cliente. O botão "Meu Zap" manda o texto só para o SEU WhatsApp.</p>
+<ol id="tt-lista"></ol>
+<div class="fim"><button type="button" class="mk" id="tt-zerar">Começar de novo</button><button type="button" class="ir" id="tt-fechar">Fechar</button></div>
 </div></div>
 <script>
 {
@@ -258,6 +302,44 @@ abrir(0);
 window.chrome={storage:{local:{get(k,cb){let d={};try{const v=localStorage.getItem('fczap_demo_'+k);if(v)d[k]=JSON.parse(v)}catch(x){}cb(d)},set(o){try{for(const k in o)localStorage.setItem('fczap_demo_'+k,JSON.stringify(o[k]))}catch(x){}}}}};
 /* na demonstração o robô não recebe nada de verdade */
 const f0=window.fetch;window.fetch=(u,o)=>String(u).includes('netlify.app')?new Promise(r=>setTimeout(()=>r(new Response('',{status:202})),700)):f0(u,o);
+/* ===== Modo celular e "Testar tudo" (17/12/2026): o Sérgio testa o sistema inteiro no próprio telefone ===== */
+const MEU='5511993509109';
+const cel=()=>matchMedia('(max-width:700px)').matches;
+/* no celular o painel da direita começa fechado (ele cobre a conversa) */
+try{if(cel()&&!sessionStorage.getItem('wfc_cel')){sessionStorage.setItem('wfc_cel','1');const d=JSON.parse(localStorage.getItem('fczap_demo_fczap')||'null');if(d&&d.config){d.config.dirAberto=false;localStorage.setItem('fczap_demo_fczap',JSON.stringify(d))}else localStorage.setItem('fczap_demo_fczap',JSON.stringify({config:{dirAberto:false}}))}}catch(x){}
+$('bt-convs').onclick=()=>$('side').classList.toggle('aberto');
+$('convs').addEventListener('click',()=>{if(cel())$('side').classList.remove('aberto')});
+$('meuzap').onclick=()=>{const t=$('cx').innerText.trim()||'Teste da WFC: está funcionando!';window.open('https://wa.me/'+MEU+'?text='+encodeURIComponent(t),'_blank','noopener')};
+const clicar=q=>{const b=document.querySelector(q);if(b){b.click();return true}alert('Esse botão não apareceu. Avise o Claude: '+q);return false};
+const T=[
+ ['Respostas rápidas (painel)','#fcz-esq [data-acao="resposta"]'],
+ ['Pôr uma resposta na conversa',()=>{clicar('#fcz-esq [data-acao="resposta"]');setTimeout(()=>clicar('#fcz-dir .fcz-rnome[data-usar]'),400)}],
+ ['Etiqueta do contato','#fcz-topo [data-acao="etiqueta"]'],
+ ['Status (Aberto, Urgente...)','#fcz-topo [data-acao="status"]'],
+ ['Perfil do contato','#fcz-lado [data-acao="perfil"]'],
+ ['Nota do contato','#fcz-lado [data-acao="nota"]'],
+ ['Lembrete','#fcz-lado [data-acao="lembrete"]'],
+ ['Agendar mensagem','#fcz-baixo [data-acao="agendarb"]'],
+ ['CRM (todos os contatos)','#fcz-esq [data-acao="crm"]'],
+ ['Funil (arrastar cartão)','#fcz-esq [data-acao="funil"]'],
+ ['Central de agendamentos','#fcz-esq [data-acao="agenda"]'],
+ ['Fluxo de mensagens','#fcz-esq [data-acao="fluxo"]'],
+ ['Follow up (quem chamar)','#fcz-esq [data-acao="follow"]'],
+ ['Robô do imóvel (simulado)','#fcz-esq [data-acao="robo"]'],
+ ['Links de WhatsApp','#fcz-esq [data-acao="links"]'],
+ ['Iniciar conversa com número','#fcz-esq [data-acao="iniciar"]'],
+ ['Configurações','#fcz-esq [data-acao="config"]'],
+ ['Mandar teste para o MEU WhatsApp',()=>$('meuzap').click()]
+];
+const TK='wfc_teste_ok';
+const ok=()=>{try{return JSON.parse(localStorage.getItem(TK)||'[]')}catch(x){return[]}};
+function desenhaT(){const o=ok();$('tt-lista').innerHTML=T.map((t,i)=>`<li class="${o.includes(i)?'ok':''}"><span>${i+1}. ${e(t[0])}</span><button type="button" class="ir" data-ir="${i}">Abrir</button><button type="button" class="mk" data-mk="${i}" aria-label="Funcionou">${o.includes(i)?'✓':'○'}</button></li>`).join('')+`<li><span><b>${o.length} de ${T.length} testados</b></span></li>`}
+$('bt-teste').onclick=()=>{desenhaT();$('teste-tudo').classList.add('on')};
+$('tt-fechar').onclick=()=>$('teste-tudo').classList.remove('on');
+$('tt-zerar').onclick=()=>{localStorage.removeItem(TK);desenhaT()};
+$('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.closest('[data-mk]');
+ if(ir){const t=T[+ir.dataset.ir];$('teste-tudo').classList.remove('on');$('side').classList.remove('aberto');setTimeout(()=>typeof t[1]==='function'?t[1]():clicar(t[1]),150)}
+ if(mk){const i=+mk.dataset.mk,o=ok(),j=o.indexOf(i);j<0?o.push(i):o.splice(j,1);localStorage.setItem(TK,JSON.stringify(o));desenhaT()}};
 }
 </script>
 <script>
