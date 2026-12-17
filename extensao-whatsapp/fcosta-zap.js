@@ -12,7 +12,7 @@
   if (window.__fcZap) return;
   window.__fcZap = true;
 
-  var VERSAO = '2.5.0';
+  var VERSAO = '2.5.1';
   var ROBO = 'https://ephemeral-kitten-41b175.netlify.app/.netlify/functions/whatsapp-robo';
   var MEU_NUMERO = '5511993509109';
   /* Mensagens rápidas e fluxos que o Claude mantém no repositório (sem chave, só texto público) */
@@ -253,9 +253,13 @@
   }
   function montarTexto(t, nome) {
     nome = nome || conversaAtual();
-    var f = dados.contatos[nome] || {}, cod = (f.imovel || '').toUpperCase();
-    return t.replace(/\{nome\}/g, primeiroNome(nome)).replace(/\{imovel\}/g, cod)
-      .replace(/\{link\}/g, cod ? SITE_IMOVEL + encodeURIComponent(cod) : 'https://fcostacorretor.com/comprar.html')
+    var f = dados.contatos[nome] || {}, cod = (f.imovel || '').toUpperCase(), pn = primeiroNome(nome);
+    /* sem nome: tira "{nome}, " do começo e põe maiúscula (antes ficava ", segue o imóvel...") */
+    t = pn ? t.replace(/\{nome\}/g, pn) : t.replace(/(^|\n)\{nome\}[,!]?\s*(\S)/g, function (m, a, c) { return a + c.toUpperCase(); }).replace(/,?\s*\{nome\}/g, '');
+    /* link: página fixa do imóvel (mostra a foto na prévia do WhatsApp) */
+    var im = cod && (cacheImoveis || []).filter(function (x) { return String(x.codigo || '').toUpperCase() === cod; })[0];
+    return t.replace(/\{imovel\}/g, cod)
+      .replace(/\{link\}/g, im ? linkImovel(im) : cod ? SITE_IMOVEL + encodeURIComponent(cod) : 'https://fcostacorretor.com/comprar.html')
       .replace(/\s+([!,.?])/g, '$1').replace(/ {2,}/g, ' ');
   }
   function usarResposta(r) {
@@ -1395,6 +1399,7 @@
 
   carregar(function () {
     buscarConteudo(false); setInterval(function () { buscarConteudo(false); }, 30 * 60 * 1000);
+    carregarImoveis(function () {});
     criarBarraEsq(); criarPainelDir(); aplicarLayout(); atualizarBarra(); sinal(); copiaAutomatica(); relogio();
     try {
       var dep = sessionStorage.getItem('fczap_depois');

@@ -134,7 +134,12 @@ function alvo(){try{return localStorage.getItem(TK)||''}catch(e){return''}}
 function setAlvo(n){try{n?localStorage.setItem(TK,n):localStorage.removeItem(TK)}catch(e){}desenharAlvo()}
 function contato(n){return d.contatos[n]||null}
 function primeiro(n){n=String(n||'').trim();if(!n||/^\+?\d/.test(n))return'';return n.split(/\s+/)[0]}
-function montar(t,n){var c=contato(n)||{};var im=c.imovel||'';return String(t).replace(/\{nome\}/g,primeiro(n)).replace(/\{imovel\}/g,im).replace(/\{link\}/g,im?SITE+encodeURIComponent(im):'https://fcostacorretor.com').replace(/ ,/g,',').replace(/Olá !/g,'Olá!').replace(/Oi ,/g,'Oi,')}
+/* sem nome: tira "{nome}, " do começo e põe a letra maiúscula (antes ficava ", segue o imóvel...") */
+function semNome(t){return String(t).replace(/(^|\n)\{nome\}[,!]?\s*(\S)/g,function(m,a,c){return a+c.toUpperCase()}).replace(/,?\s*\{nome\}/g,'')}
+/* link do imóvel: página fixa do site (mostra a foto na prévia); sem ela, a página pelo código */
+function linkCodigo(cod){var o=(IMS||[]).filter(function(x){return String(x.codigo||'').toUpperCase()===cod})[0];return o?linkIm(o):'https://fcostacorretor.com/imovel.html?id='+encodeURIComponent(cod)}
+function montar(t,n){var c=contato(n)||{},im=String(c.imovel||'').toUpperCase(),pn=primeiro(n);t=pn?String(t).replace(/\{nome\}/g,pn):semNome(t);
+ return t.replace(/\{imovel\}/g,im).replace(/\{link\}/g,im?linkCodigo(im):'https://fcostacorretor.com/comprar.html').replace(/ ,/g,',').replace(/ ([!?.])/g,'$1')}
 /* abre o WhatsApp (ou o Business) com o texto pronto; quem envia é o Sérgio */
 function zap(texto,nome){
  var c=nome?contato(nome):null,num=c&&soNum(c.tel);
@@ -468,6 +473,8 @@ function buscarConteudo(forcar){
 window.addEventListener('storage',function(ev){if(ev.key===K){carregar();desenhar()}});
 document.addEventListener('visibilitychange',function(){if(!document.hidden){carregar();desenhar()}});
 carregar();desenhar();buscarConteudo(false);
+/* carrega os imóveis do site cedo, para o {link} usar a página certa */
+fetch(FB).then(function(r){return r.json()}).then(function(dd){if(IMS)return;IMS=[];Object.keys(dd||{}).forEach(function(k){var o=dd[k];if(!o||typeof o!=='object')return;if(o.status==='panfleto'||o.status==='vendido'||o.publicado===false)return;o._id=k;IMS.push(o)});IMS.sort(function(a,b){return String(a.codigo||'')<String(b.codigo||'')?-1:1});if(aba==='respostas')desenhar()}).catch(function(){});
 })();
 </script>
 </body></html>
