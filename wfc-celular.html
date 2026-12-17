@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<!--
+  ============================================================
+  AJUDA — wfc-celular.html
+  Seção: Clientes
+  O que faz: WFC no celular. Respostas rápidas, contatos com etiquetas, funil,
+  lembretes de hoje e fluxos. Envia pelo WhatsApp (ou WhatsApp Business) do
+  celular com o texto pronto (link wa.me). Nada é enviado sozinho: o WhatsApp
+  abre e o Sérgio aperta Enviar.
+  Dados: localStorage "wfc_celular" (sobe para a nuvem da Central pelo nuvem-sync.js,
+  então aparece igual no celular e no PC). Troca com a extensão WFC do PC
+  pelo arquivo de backup (mesmo formato).
+  Mensagens que o Claude publica: extensao-whatsapp/zap-conteudo.json.
+  ============================================================
+-->
+<html lang="pt-BR"><head><meta charset="utf-8">
+<script src="copias-seguranca.js"></script>
+<script src="nuvem-sync.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#128C4C">
+<title>WFC Celular</title>
+<meta name="claude:search" content="WFC no celular: respostas rápidas, contatos, etiquetas, funil, lembretes e fluxos que abrem o WhatsApp ou WhatsApp Business com o texto pronto.">
+<style>
+*{box-sizing:border-box;min-width:0}
+:root{--v:#25D366;--ve:#128C4C;--vc:#e7fbef;--t:#111b21;--t2:#54656f;--b:#e9edef;--f2:#f7f8fa}
+html,body{margin:0;background:var(--f2);color:var(--t);font:18px/1.45 Inter,system-ui,Segoe UI,Roboto,sans-serif;-webkit-text-size-adjust:100%}
+button,input,textarea,select{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--b);padding:10px 12px calc(8px) 12px;display:flex;align-items:center;gap:10px}
+.logo{flex:none;width:46px;height:46px;border-radius:12px;background:var(--v);color:#fff;font:900 15px/46px Inter,Arial,sans-serif;text-align:center;text-decoration:none}
+header h1{font-size:20px;margin:0;flex:1}
+header small{display:block;font-size:13px;color:var(--t2);font-weight:400}
+.alvo{margin:10px 12px 0;padding:10px 12px;border-radius:12px;background:var(--vc);border:2px solid var(--v);display:flex;align-items:center;gap:10px}
+.alvo b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.alvo.vazio{background:#fff;border-style:dashed;border-color:#b9c3c9}
+main{padding:10px 12px 110px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--b);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:8px 2px 10px;font-size:13.5px;color:var(--t2);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+nav button svg{width:26px;height:26px}
+nav button.on{color:var(--ve);font-weight:700}
+nav button.on svg{stroke:var(--ve)}
+.b{border:0;border-radius:12px;padding:12px 16px;font-weight:600;cursor:pointer;background:#f0f2f5}
+.b.v{background:var(--v);color:#fff}.b.ve{background:var(--ve);color:#fff}.b.l{background:#fff;border:2px solid var(--v);color:var(--ve)}
+.b.peq{padding:8px 12px;font-size:16px}
+.campo{width:100%;padding:12px 14px;border:2px solid #d1d7db;border-radius:12px;background:#fff;outline:none}
+.campo:focus{border-color:var(--v)}
+textarea.campo{min-height:110px;resize:vertical}
+.card{background:#fff;border:1px solid var(--b);border-radius:14px;padding:12px 14px;margin:10px 0}
+.card h3{margin:0 0 4px;font-size:18px}
+.card p{margin:0;color:var(--t2);font-size:16px;white-space:pre-line}
+.linha{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.linha .b{flex:1 1 auto}
+.chip{display:inline-block;border:2px solid;border-radius:20px;padding:2px 10px;font-size:14px;margin:2px 4px 2px 0;background:#fff;cursor:pointer}
+.chip.on{color:#fff!important}
+.cat{font-size:14px;color:var(--ve);font-weight:700;margin:16px 0 0;text-transform:none}
+.dica{font-size:15px;color:var(--t2);margin:8px 2px}
+.av{flex:none;width:44px;height:44px;border-radius:50%;background:var(--vc);color:var(--ve);font-weight:800;display:grid;place-items:center}
+.cont{display:flex;gap:10px;align-items:center;cursor:pointer}
+.cont div{flex:1}
+.cont small{display:block;color:var(--t2);font-size:14px}
+.etapa{margin:14px 0 4px;padding-left:8px;border-left:5px solid;font-weight:700}
+.vazio-txt{color:var(--t2);font-size:15px;margin:6px 0 0 12px}
+#janela{position:fixed;inset:0;z-index:50;background:rgba(11,20,26,.5);display:none;align-items:flex-end}
+#janela.on{display:flex}
+#janela .jn{background:#fff;width:100%;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 14px calc(20px + env(safe-area-inset-bottom))}
+#janela h2{margin:0 0 10px;font-size:21px;color:var(--ve)}
+#fc-nuvem{bottom:calc(84px + env(safe-area-inset-bottom))!important}
+#aviso{position:fixed;left:12px;right:12px;bottom:140px;z-index:60;background:#111b21;color:#fff;border-radius:12px;padding:12px 14px;display:none;font-size:16px}
+#aviso.on{display:block}
+label.rot{display:block;font-weight:700;margin:12px 0 4px;font-size:16px}
+.passo{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--b)}
+.passo span{flex:1;white-space:pre-line;font-size:16px}
+.passo.feito span{color:#8696a0;text-decoration:line-through}
+.n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--vc);color:var(--ve);font-weight:800;display:grid;place-items:center;font-size:15px}
+@media(min-width:760px){main,.alvo{max-width:720px;margin-left:auto;margin-right:auto}.alvo{margin-top:10px}}
+@media(prefers-reduced-motion:no-preference){.b:active{transform:scale(.98)}}
+</style></head><body>
+<header><a class="logo" href="index.html" aria-label="Voltar para a Central">WFC</a><h1>WFC Celular<small id="sub">Respostas e clientes no WhatsApp do celular</small></h1></header>
+<div class="alvo vazio" id="alvo"></div>
+<main id="tela"></main>
+<nav id="nav"></nav>
+<div id="janela" role="dialog" aria-modal="true"><div class="jn" id="jn"></div></div>
+<div id="aviso" role="status"></div>
+<script>
+(function(){
+'use strict';
+var K='wfc_celular', TK='wfc_celular_alvo';
+var CONTEUDO='extensao-whatsapp/zap-conteudo.json';
+var SITE='https://fcostacorretor.com/imovel.html?id=';
+var PADRAO={
+ respostas:[
+  {atalho:'oi',cat:'Atendimento',texto:'Olá {nome}! Aqui é o Sérgio Costa, corretor de imóveis (CRECI-SP 294791-F). Como posso te ajudar?'},
+  {atalho:'imoveis',cat:'Imóveis',texto:'Veja os imóveis que tenho disponíveis: https://fcostacorretor.com/comprar.html\nSe algum te interessar, me fala o código que eu te passo todos os detalhes.'},
+  {atalho:'imovel',cat:'Imóveis',texto:'{nome}, segue o imóvel {imovel} com fotos e valores:\n{link}\nQuer marcar uma visita?'},
+  {atalho:'visita',cat:'Visitas',texto:'{nome}, vamos marcar a visita? Me diga o melhor dia e horário para você.'},
+  {atalho:'vender',cat:'Proprietário',texto:'Quer vender ou alugar seu imóvel? Me mande o endereço, o valor que deseja e algumas fotos. Eu faço a avaliação sem compromisso.'},
+  {atalho:'docs',cat:'Documentação',texto:'Para dar andamento, preciso destes documentos:\n- RG e CPF\n- Comprovante de residência\n- Comprovante de renda\n- Certidão de estado civil'},
+  {atalho:'retorno',cat:'Atendimento',texto:'Oi {nome}, tudo bem? Passando para saber se ainda procura imóvel. Posso te ajudar?'},
+  {atalho:'obrigado',cat:'Atendimento',texto:'Obrigado pelo contato, {nome}! Qualquer dúvida estou à disposição. Sérgio Costa, CRECI-SP 294791-F.'}
+ ],
+ etiquetas:[
+  {nome:'Lead de locação',cor:'#C9A96E'},{nome:'Proprietário',cor:'#D86FA8'},{nome:'OBPC São Fernando',cor:'#6FA8D8'},{nome:'Gerentes de parcerias',cor:'#9AA05A'},
+  {nome:'Novo contato',cor:'#E0533F',funil:true},{nome:'Em conversa',cor:'#E3A13F',funil:true},{nome:'Visita marcada',cor:'#8E6FD8',funil:true},
+  {nome:'Proposta',cor:'#3F8FE0',funil:true},{nome:'Documentação',cor:'#2BB3A3',funil:true},{nome:'Fechado',cor:'#25D366',funil:true}
+ ],
+ fluxos:[
+  {nome:'Atendimento de comprador',passos:['Olá {nome}! Aqui é o Sérgio Costa, corretor de imóveis. Você procura imóvel para comprar ou alugar?','Em qual bairro ou região? E até qual valor?','Quantos quartos e vagas você precisa?','Vou separar as opções e te mando aqui. Posso te ligar?']},
+  {nome:'Captação de proprietário',passos:['Olá {nome}! Sou o Sérgio Costa, corretor (CRECI-SP 294791-F). Seu imóvel é para venda ou locação?','Qual o endereço, a metragem e o valor que deseja?','Pode me mandar algumas fotos? Faço a avaliação sem compromisso.']}
+ ],
+ contatos:{}, usos:{}, versao:3, config:{conteudoVersao:0}
+};
+var d, aba='respostas', filtroEt='', busca='';
+function copia(o){return JSON.parse(JSON.stringify(o))}
+function carregar(){
+ try{d=JSON.parse(localStorage.getItem(K)||'null')}catch(e){d=null}
+ if(!d||typeof d!=='object')d=copia(PADRAO);
+ ['respostas','etiquetas','fluxos'].forEach(function(k){if(!Array.isArray(d[k]))d[k]=copia(PADRAO[k])});
+ if(!d.contatos||typeof d.contatos!=='object')d.contatos={};
+ if(!d.usos||typeof d.usos!=='object')d.usos={};
+ if(!d.config||typeof d.config!=='object')d.config={conteudoVersao:0};
+}
+function salvar(){try{localStorage.setItem(K,JSON.stringify(d))}catch(e){aviso('Não consegui salvar. O celular está sem espaço?')}}
+function $(i){return document.getElementById(i)}
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function aviso(t){var a=$('aviso');a.textContent=t;a.classList.add('on');clearTimeout(aviso.t);aviso.t=setTimeout(function(){a.classList.remove('on')},3200)}
+function hoje(){var x=new Date();return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')}
+function maisDias(n){var x=new Date();x.setDate(x.getDate()+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')}
+function dataBR(s){if(!s)return'';var p=s.split('-');return p[2]+'/'+p[1]}
+function corEt(n){var e=d.etiquetas.filter(function(x){return x.nome===n})[0];return e?e.cor:'#8696a0'}
+function soNum(t){var n=String(t||'').replace(/\D/g,'');if(n.length===10||n.length===11)n='55'+n;return n}
+function alvo(){try{return localStorage.getItem(TK)||''}catch(e){return''}}
+function setAlvo(n){try{n?localStorage.setItem(TK,n):localStorage.removeItem(TK)}catch(e){}desenharAlvo()}
+function contato(n){return d.contatos[n]||null}
+function primeiro(n){n=String(n||'').trim();if(!n||/^\+?\d/.test(n))return'';return n.split(/\s+/)[0]}
+function montar(t,n){var c=contato(n)||{};var im=c.imovel||'';return String(t).replace(/\{nome\}/g,primeiro(n)).replace(/\{imovel\}/g,im).replace(/\{link\}/g,im?SITE+encodeURIComponent(im):'https://fcostacorretor.com').replace(/ ,/g,',').replace(/Olá !/g,'Olá!').replace(/Oi ,/g,'Oi,')}
+/* abre o WhatsApp (ou o Business) com o texto pronto; quem envia é o Sérgio */
+function zap(texto,nome){
+ var c=nome?contato(nome):null,num=c&&soNum(c.tel);
+ var url='https://wa.me/'+(num||'')+'?text='+encodeURIComponent(texto||'');
+ if(c){c.atualizado=Date.now();salvar()}
+ window.location.href=url;
+}
+function copiar(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){aviso('Copiado. Cole no WhatsApp.')},function(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');aviso('Copiado. Cole no WhatsApp.')}catch(e){}a.remove()})}
+
+/* ---------- ícones (traço fino) ---------- */
+var IC={
+ respostas:'<path d="M13 3L4 14h7l-1 7 9-11h-7l1-7z"/>',
+ contatos:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7"/><path d="M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-4-6"/>',
+ funil:'<rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="11" rx="1"/><rect x="17" y="4" width="4" height="7" rx="1"/>',
+ hoje:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ fluxos:'<circle cx="6" cy="5" r="2"/><circle cx="18" cy="5" r="2"/><circle cx="12" cy="19" r="2"/><path d="M6 7v2a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V7M12 12v5"/>',
+ mais:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
+};
+function ico(k){return'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[k]+'</svg>'}
+var ABAS=[['respostas','Respostas'],['contatos','Contatos'],['funil','Funil'],['hoje','Hoje'],['fluxos','Fluxos'],['mais','Mais']];
+function desenharNav(){$('nav').innerHTML=ABAS.map(function(a){return'<button type="button" data-aba="'+a[0]+'" class="'+(aba===a[0]?'on':'')+'">'+ico(a[0])+a[1]+'</button>'}).join('')}
+$('nav').onclick=function(ev){var b=ev.target.closest('[data-aba]');if(!b)return;aba=b.dataset.aba;busca='';desenhar();window.scrollTo(0,0)};
+
+function desenharAlvo(){
+ var n=alvo(),c=n&&contato(n),a=$('alvo');
+ if(n&&c){a.className='alvo';a.innerHTML='<span class="av">'+esc(n.replace('+55 ','')[0]||'?')+'</span><b>Para: '+esc(n)+'</b><button type="button" class="b peq" data-x="trocar">Trocar</button><button type="button" class="b peq" data-x="limpar" aria-label="Tirar contato">✕</button>'}
+ else{if(n)setAlvo('');a.className='alvo vazio';a.innerHTML='<b>Sem contato escolhido: o WhatsApp pergunta para quem mandar.</b><button type="button" class="b peq l" data-x="trocar">Escolher</button>'}
+}
+$('alvo').onclick=function(ev){var b=ev.target.closest('[data-x]');if(!b)return;if(b.dataset.x==='limpar')setAlvo('');else{aba='contatos';desenhar()}};
+
+function desenhar(){desenharNav();desenharAlvo();({respostas:telaRespostas,contatos:telaContatos,funil:telaFunil,hoje:telaHoje,fluxos:telaFluxos,mais:telaMais})[aba]()}
+
+/* ---------- Respostas ---------- */
+function telaRespostas(){
+ var q=busca.toLowerCase(),cats={};
+ d.respostas.filter(function(r){return!q||(r.atalho+' '+r.texto+' '+(r.cat||'')).toLowerCase().indexOf(q)>=0}).forEach(function(r){var c=r.cat||'Outras';(cats[c]=cats[c]||[]).push(r)});
+ var h='<input class="campo" id="busca" type="search" placeholder="Procurar resposta" value="'+esc(busca)+'">'+
+  '<div class="linha"><button type="button" class="b l" data-r="nova">+ Nova resposta</button></div>';
+ var n=alvo();
+ Object.keys(cats).forEach(function(c){h+='<p class="cat">'+esc(c)+'</p>';cats[c].forEach(function(r){var i=d.respostas.indexOf(r);
+  h+='<div class="card"><h3>/'+esc(r.atalho)+(r.origem==='claude'?' <small style="color:#8696a0;font-weight:400;font-size:13px">do Claude</small>':'')+'</h3><p>'+esc(montar(r.texto,n))+'</p><div class="linha"><button type="button" class="b v" data-r="zap" data-i="'+i+'">Mandar no WhatsApp</button><button type="button" class="b peq" data-r="copiar" data-i="'+i+'">Copiar</button><button type="button" class="b peq" data-r="editar" data-i="'+i+'">Mudar</button></div></div>'})});
+ if(!Object.keys(cats).length)h+='<p class="dica">Nada encontrado.</p>';
+ $('tela').innerHTML=h;
+ var bu=$('busca');bu.oninput=function(){busca=bu.value;var p=bu.selectionStart;telaRespostas();var nb=$('busca');nb.focus();try{nb.setSelectionRange(p,p)}catch(e){}};
+ $('tela').onclick=function(ev){var b=ev.target.closest('[data-r]');if(!b)return;var r=d.respostas[+b.dataset.i];
+  if(b.dataset.r==='nova')editarResposta(-1);
+  else if(b.dataset.r==='editar')editarResposta(+b.dataset.i);
+  else if(b.dataset.r==='copiar')copiar(montar(r.texto,alvo()));
+  else if(b.dataset.r==='zap'){d.usos[r.atalho]=(d.usos[r.atalho]||0)+1;salvar();zap(montar(r.texto,alvo()),alvo())}};
+}
+function abrirJanela(h){$('jn').innerHTML=h;$('janela').classList.add('on')}
+function fechar(){$('janela').classList.remove('on')}
+$('janela').addEventListener('click',function(ev){if(ev.target.id==='janela'||ev.target.closest('[data-fechar]'))fechar()});
+function editarResposta(i){
+ var r=i>=0?d.respostas[i]:{atalho:'',cat:'Atendimento',texto:''};
+ abrirJanela('<h2>'+(i>=0?'Mudar resposta':'Nova resposta')+'</h2><label class="rot">Atalho (uma palavra)</label><input class="campo" id="ja" value="'+esc(r.atalho)+'"><label class="rot">Categoria</label><input class="campo" id="jc" value="'+esc(r.cat||'')+'"><label class="rot">Texto</label><textarea class="campo" id="jt">'+esc(r.texto)+'</textarea><p class="dica">{nome} = primeiro nome do cliente. {imovel} e {link} = imóvel do cliente.</p><div class="linha"><button type="button" class="b v" id="jok">Salvar</button>'+(i>=0?'<button type="button" class="b" id="japagar">Apagar</button>':'')+'<button type="button" class="b" data-fechar>Fechar</button></div>');
+ $('jok').onclick=function(){var a=$('ja').value.trim().replace(/^\//,'').replace(/\s+/g,''),t=$('jt').value.trim();if(!a||!t){aviso('Preencha o atalho e o texto.');return}
+  var novo={atalho:a,cat:$('jc').value.trim()||'Outras',texto:t};if(i>=0)d.respostas[i]=novo;else d.respostas.push(novo);salvar();fechar();telaRespostas();aviso('Resposta salva.')};
+ if($('japagar'))$('japagar').onclick=function(){if(confirm('Apagar a resposta /'+r.atalho+'?')){d.respostas.splice(i,1);salvar();fechar();telaRespostas()}};
+}
+
+/* ---------- Contatos ---------- */
+function nomesOrdenados(){return Object.keys(d.contatos).sort(function(a,b){return(d.contatos[b].atualizado||0)-(d.contatos[a].atualizado||0)})}
+function itemContato(n){var c=d.contatos[n];return'<div class="card cont" data-c="'+esc(n)+'"><span class="av">'+esc(n.replace('+55 ','')[0]||'?')+'</span><div><b>'+esc(n)+'</b><small>'+(c.etiquetas||[]).map(function(e){return'<span style="color:'+corEt(e)+'">● </span>'+esc(e)}).join('  ')+(c.lembrete?'  · lembrete '+dataBR(c.lembrete):'')+(c.nota?'<br>'+esc(c.nota.slice(0,70)):'')+'</small></div></div>'}
+function telaContatos(){
+ var q=busca.toLowerCase();
+ var lista=nomesOrdenados().filter(function(n){var c=d.contatos[n];return(!filtroEt||(c.etiquetas||[]).indexOf(filtroEt)>=0)&&(!q||(n+' '+(c.tel||'')+' '+(c.nota||'')+' '+(c.imovel||'')).toLowerCase().indexOf(q)>=0)});
+ var h='<input class="campo" id="busca" type="search" placeholder="Procurar contato, telefone, nota" value="'+esc(busca)+'"><div class="linha"><button type="button" class="b v" data-k="novo">+ Novo contato</button></div><div style="margin-top:10px">'+
+  '<span class="chip'+(filtroEt?'':' on')+'" data-et="" style="border-color:#128C4C;'+(filtroEt?'color:#128C4C':'background:#128C4C')+'">Todos</span>'+
+  d.etiquetas.map(function(e){var on=filtroEt===e.nome;return'<span class="chip'+(on?' on':'')+'" data-et="'+esc(e.nome)+'" style="border-color:'+e.cor+';'+(on?'background:'+e.cor:'color:'+e.cor)+'">'+esc(e.nome)+'</span>'}).join('')+'</div>';
+ h+=lista.length?lista.map(itemContato).join(''):'<p class="dica">Nenhum contato'+(filtroEt?' com essa etiqueta':'')+'. Toque em "+ Novo contato" ou traga do computador em Mais.</p>';
+ $('tela').innerHTML=h;
+ var bu=$('busca');bu.oninput=function(){busca=bu.value;var p=bu.selectionStart;telaContatos();var nb=$('busca');nb.focus();try{nb.setSelectionRange(p,p)}catch(e){}};
+ $('tela').onclick=function(ev){var et=ev.target.closest('[data-et]');if(et){filtroEt=et.dataset.et;telaContatos();return}
+  if(ev.target.closest('[data-k="novo"]')){fichaContato('');return}
+  var c=ev.target.closest('[data-c]');if(c)fichaContato(c.dataset.c)};
+}
+function fichaContato(n){
+ var c=n?contato(n):{etiquetas:[],nota:'',lembrete:'',imovel:'',tel:''};
+ var h='<h2>'+(n?esc(n):'Novo contato')+'</h2>'+
+  (n?'<div class="linha"><button type="button" class="b v" id="fzap">Abrir conversa</button><button type="button" class="b ve" id="falvo">Usar nas respostas</button></div>':'')+
+  '<label class="rot">Nome</label><input class="campo" id="fn" value="'+esc(n)+'">'+
+  '<label class="rot">Telefone com DDD</label><input class="campo" id="ft" inputmode="tel" value="'+esc(c.tel||'')+'" placeholder="11 91234-5678">'+
+  '<label class="rot">Etiquetas</label><div id="fet">'+d.etiquetas.map(function(e){var on=(c.etiquetas||[]).indexOf(e.nome)>=0;return'<span class="chip'+(on?' on':'')+'" data-et="'+esc(e.nome)+'" style="border-color:'+e.cor+';'+(on?'background:'+e.cor:'color:'+e.cor)+'">'+esc(e.nome)+'</span>'}).join('')+'</div>'+
+  '<label class="rot">Código do imóvel</label><input class="campo" id="fi" value="'+esc(c.imovel||'')+'" placeholder="Ex.: FCV009">'+
+  '<label class="rot">Anotação</label><textarea class="campo" id="fo">'+esc(c.nota||'')+'</textarea>'+
+  '<label class="rot">Lembrete</label><input class="campo" id="fl" type="date" value="'+esc(c.lembrete||'')+'"><div class="linha"><button type="button" class="b peq" data-dias="1">Amanhã</button><button type="button" class="b peq" data-dias="3">3 dias</button><button type="button" class="b peq" data-dias="7">7 dias</button><button type="button" class="b peq" data-dias="0">Sem</button></div>'+
+  '<div class="linha"><button type="button" class="b v" id="fok">Salvar</button>'+(n?'<button type="button" class="b" id="fapagar">Apagar</button>':'')+'<button type="button" class="b" data-fechar>Fechar</button></div>';
+ abrirJanela(h);
+ var ets=(c.etiquetas||[]).slice();
+ $('fet').onclick=function(ev){var b=ev.target.closest('[data-et]');if(!b)return;var e=b.dataset.et,i=ets.indexOf(e);i<0?ets.push(e):ets.splice(i,1);var cor=corEt(e),on=ets.indexOf(e)>=0;b.classList.toggle('on',on);b.style.background=on?cor:'#fff';b.style.color=on?'#fff':cor};
+ $('jn').querySelectorAll('[data-dias]').forEach(function(b){b.onclick=function(){var x=+b.dataset.dias;$('fl').value=x?maisDias(x):''}});
+ function gravar(){var nn=$('fn').value.trim();if(!nn){aviso('Escreva o nome.');return null}
+  if(n&&nn!==n){d.contatos[nn]=d.contatos[n];delete d.contatos[n];if(alvo()===n)setAlvo(nn)}
+  var o=d.contatos[nn]||{};o.tel=$('ft').value.trim();o.etiquetas=ets;o.imovel=$('fi').value.trim().toUpperCase();o.nota=$('fo').value.trim();o.lembrete=$('fl').value;o.atualizado=Date.now();d.contatos[nn]=o;salvar();return nn}
+ $('fok').onclick=function(){if(gravar()){fechar();desenhar();aviso('Contato salvo.')}};
+ if($('fzap'))$('fzap').onclick=function(){var nn=gravar();if(nn)zap('',nn)};
+ if($('falvo'))$('falvo').onclick=function(){var nn=gravar();if(nn){setAlvo(nn);fechar();aba='respostas';desenhar();aviso('As respostas agora vão para '+nn+'.')}};
+ if($('fapagar'))$('fapagar').onclick=function(){if(confirm('Apagar o contato '+n+' do WFC? (no WhatsApp ele continua)')){delete d.contatos[n];if(alvo()===n)setAlvo('');salvar();fechar();desenhar()}};
+}
+
+/* ---------- Funil ---------- */
+function telaFunil(){
+ var etapas=d.etiquetas.filter(function(e){return e.funil});
+ var h='<p class="dica">Toque no contato para mudar a etapa, anotar ou abrir a conversa.</p>';
+ etapas.forEach(function(e){var ns=nomesOrdenados().filter(function(n){return(d.contatos[n].etiquetas||[]).indexOf(e.nome)>=0});
+  h+='<p class="etapa" style="border-color:'+e.cor+'">'+esc(e.nome)+' <span style="color:#8696a0;font-weight:400">'+ns.length+'</span></p>'+(ns.length?ns.map(itemContato).join(''):'<p class="vazio-txt">Ninguém aqui.</p>')});
+ $('tela').innerHTML=h;
+ $('tela').onclick=function(ev){var c=ev.target.closest('[data-c]');if(c)fichaContato(c.dataset.c)};
+}
+
+/* ---------- Hoje (lembretes e follow-up) ---------- */
+function telaHoje(){
+ var h0=hoje(),venc=[],parados=[],lim=Date.now()-3*864e5;
+ nomesOrdenados().forEach(function(n){var c=d.contatos[n];if(c.lembrete&&c.lembrete<=h0)venc.push(n);else if((c.etiquetas||[]).indexOf('Fechado')<0&&c.atualizado&&c.atualizado<lim)parados.push(n)});
+ var r=d.respostas.filter(function(x){return x.atalho==='retorno'})[0];
+ var h='<p class="cat">Lembretes de hoje e atrasados</p>'+(venc.length?venc.map(function(n){return itemContato(n)+'<div class="linha" style="margin-top:-4px"><button type="button" class="b v peq" data-ret="'+esc(n)+'">Mandar retorno</button><button type="button" class="b peq" data-feito="'+esc(n)+'">Feito</button></div>'}).join(''):'<p class="vazio-txt">Nada para hoje.</p>')+
+  '<p class="cat">Sem conversa há mais de 3 dias</p>'+(parados.length?parados.slice(0,30).map(function(n){return itemContato(n)+'<div class="linha" style="margin-top:-4px"><button type="button" class="b v peq" data-ret="'+esc(n)+'">Mandar retorno</button></div>'}).join(''):'<p class="vazio-txt">Ninguém parado.</p>');
+ $('tela').innerHTML=h;
+ $('tela').onclick=function(ev){var b;
+  if((b=ev.target.closest('[data-ret]'))){var n=b.dataset.ret;zap(montar(r?r.texto:'Oi {nome}, tudo bem? Posso te ajudar?',n),n);return}
+  if((b=ev.target.closest('[data-feito]'))){d.contatos[b.dataset.feito].lembrete='';salvar();telaHoje();return}
+  var c=ev.target.closest('[data-c]');if(c)fichaContato(c.dataset.c)};
+}
+
+/* ---------- Fluxos ---------- */
+var FK='wfc_celular_passos';
+function feitos(){try{return JSON.parse(sessionStorage.getItem(FK)||'{}')}catch(e){return{}}}
+function telaFluxos(){
+ var n=alvo(),f=feitos();
+ var h='<p class="dica">Um passo de cada vez: toque em "Mandar", envie no WhatsApp e volte aqui para o próximo.'+(n?'':' Escolha o contato antes (em cima).')+'</p>';
+ d.fluxos.forEach(function(fl,i){h+='<div class="card"><h3>'+esc(fl.nome)+'</h3>'+fl.passos.map(function(p,j){var k=i+'.'+j+'.'+n,ok=f[k];return'<div class="passo'+(ok?' feito':'')+'"><span class="n">'+(j+1)+'</span><span>'+esc(montar(p,n))+'</span><button type="button" class="b '+(ok?'peq':'v peq')+'" data-f="'+i+'" data-p="'+j+'">'+(ok?'De novo':'Mandar')+'</button></div>'}).join('')+'</div>'});
+ $('tela').innerHTML=h;
+ $('tela').onclick=function(ev){var b=ev.target.closest('[data-f]');if(!b)return;var fl=d.fluxos[+b.dataset.f],j=+b.dataset.p,ff=feitos();ff[b.dataset.f+'.'+j+'.'+n]=1;try{sessionStorage.setItem(FK,JSON.stringify(ff))}catch(e){}zap(montar(fl.passos[j],n),n)};
+}
+
+/* ---------- Mais (trocar com o computador) ---------- */
+function telaMais(){
+ $('tela').innerHTML='<div class="card"><h3>Igual no celular e no PC</h3><p>Esta página guarda tudo na nuvem da Central. Abra a WFC Celular no PC ou no celular e os dados são os mesmos (precisa ter entrado na nuvem da Central uma vez em cada aparelho).</p></div>'+
+ '<div class="card"><h3>Trazer da extensão WFC do computador</h3><p>No WhatsApp Web: Configurações › Geral › Criar backup. Depois toque aqui e escolha o arquivo. Junta tudo, não apaga nada.</p><div class="linha"><label class="b v" style="text-align:center">Escolher arquivo<input type="file" id="imp" accept=".json,application/json" hidden></label></div></div>'+
+ '<div class="card"><h3>Levar para a extensão WFC</h3><p>Baixe o arquivo e, no WhatsApp Web, use Configurações › Geral › Importar backup.</p><div class="linha"><button type="button" class="b l" id="exp">Baixar arquivo</button></div></div>'+
+ '<div class="card"><h3>Mensagens novas do Claude</h3><p>As respostas e fluxos que o Claude faz chegam sozinhos. Versão: '+(d.config.conteudoVersao||0)+'.</p><div class="linha"><button type="button" class="b" id="att">Procurar agora</button></div></div>'+
+ '<div class="card"><h3>Atalho na tela do celular</h3><p>No Chrome do celular: menu ⋮ › "Adicionar à tela inicial". Fica um ícone WFC igual a um aplicativo.</p></div>'+
+ '<p class="dica">'+Object.keys(d.contatos).length+' contatos · '+d.respostas.length+' respostas · '+d.fluxos.length+' fluxos</p>';
+ $('imp').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{juntar(JSON.parse(r.result))}catch(e){aviso('Esse arquivo não é um backup da WFC.')}};r.readAsText(f)};
+ $('exp').onclick=function(){var x=copia(d);x.config=Object.assign({},x.config);var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(x,null,2)],{type:'application/json'}));var t=new Date();a.download='wfc-celular-backup_'+String(t.getDate()).padStart(2,'0')+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+t.getFullYear()+'.json';document.body.appendChild(a);a.click();a.remove()};
+ $('att').onclick=function(){buscarConteudo(true)};
+}
+/* junta um backup da extensão: acrescenta o que falta, contato existente ganha os campos vazios e etiquetas novas */
+function juntar(b){
+ if(!b||typeof b!=='object'||(!b.respostas&&!b.contatos)){aviso('Esse arquivo não é um backup da WFC.');return}
+ var n=0;
+ (b.respostas||[]).forEach(function(r){if(r&&r.atalho&&!d.respostas.some(function(x){return x.atalho===r.atalho})){d.respostas.push({atalho:r.atalho,cat:r.cat||'Outras',texto:r.texto,origem:r.origem});n++}});
+ (b.etiquetas||[]).forEach(function(e){if(e&&e.nome&&!d.etiquetas.some(function(x){return x.nome===e.nome})){d.etiquetas.push(e);n++}});
+ (b.fluxos||[]).forEach(function(f){if(f&&f.nome&&!d.fluxos.some(function(x){return x.nome===f.nome})){d.fluxos.push(f);n++}});
+ Object.keys(b.contatos||{}).forEach(function(k){var c=b.contatos[k]||{},a=d.contatos[k];
+  if(!a){d.contatos[k]={tel:c.tel||'',etiquetas:c.etiquetas||[],nota:c.nota||'',lembrete:c.lembrete||'',imovel:c.imovel||'',atualizado:c.atualizado||Date.now()};n++;return}
+  ['tel','nota','lembrete','imovel'].forEach(function(f){if(!a[f]&&c[f])a[f]=c[f]});
+  (c.etiquetas||[]).forEach(function(e){a.etiquetas=a.etiquetas||[];if(a.etiquetas.indexOf(e)<0)a.etiquetas.push(e)})});
+ salvar();desenhar();aviso('Pronto: '+n+' itens novos trazidos.');
+}
+/* mensagens e fluxos que o Claude publica (mesma regra da extensão: nunca troca o que é do Sérgio) */
+function buscarConteudo(forcar){
+ fetch(CONTEUDO+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
+  if(!j||!j.versao){if(forcar)aviso('Nada novo.');return}
+  if(!forcar&&j.versao<=(d.config.conteudoVersao||0))return;
+  var novos=0;
+  function j2(lista,ch,itens){(itens||[]).forEach(function(it){if(!it||!it[ch])return;var a=lista.filter(function(x){return x[ch]===it[ch]})[0],item=copia(it);item.origem='claude';
+   if(!a){lista.push(item);novos++}else if(a.origem==='claude'&&JSON.stringify(a)!==JSON.stringify(item)){lista[lista.indexOf(a)]=item;novos++}})}
+  j2(d.respostas,'atalho',j.respostas);j2(d.fluxos,'nome',j.fluxos);
+  (j.apagar_respostas||[]).forEach(function(a){d.respostas=d.respostas.filter(function(x){return!(x.atalho===a&&x.origem==='claude')})});
+  (j.apagar_fluxos||[]).forEach(function(a){d.fluxos=d.fluxos.filter(function(x){return!(x.nome===a&&x.origem==='claude')})});
+  d.config.conteudoVersao=j.versao;salvar();desenhar();
+  aviso(novos?novos+' mensagem(ns) ou fluxo(s) novos do Claude.':'Nada novo.');
+ }).catch(function(){if(forcar)aviso('Sem internet agora.')});
+}
+/* quando a nuvem trouxer dados de outro aparelho, redesenha */
+window.addEventListener('storage',function(ev){if(ev.key===K){carregar();desenhar()}});
+document.addEventListener('visibilitychange',function(){if(!document.hidden){carregar();desenhar()}});
+carregar();desenhar();buscarConteudo(false);
+})();
+</script>
+</body></html>

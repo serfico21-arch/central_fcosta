@@ -94,3 +94,10 @@ Desde a 2.0.0 a **disposição dos botões segue o WaSeller** (pedido do Sérgio
 - O arquivo `backup_*.json` do WaSeller vem quase todo CRIPTOGRAFADO (texto "U2FsdGVkX1..." = AES): contatos, notas, CRM, fluxo e etiquetas não dá para ler.
 - Lido e trazido: as 6 respostas rápidas e os 3 textos do auto atendimento (ausência/saudação), como respostas da categoria "Do WeSeller" no `zap-conteudo.json` (versao 2). O auto atendimento virou resposta manual (WFC não responde sozinho).
 - Contatos: usar "Puxar todas as conversas" ou o CSV do Google Contatos. Nunca subir o backup para o repositório (tem dados de clientes).
+
+## WFC no celular (Central v162, 17/12/2026)
+- Página `wfc-celular.html` (não é extensão: celular não aceita extensão e o app do WhatsApp não pode ser mexido).
+- Abas: Respostas, Contatos (etiquetas, imóvel, anotação, lembrete), Funil, Hoje (lembretes e parados há 3 dias), Fluxos (passo a passo), Mais.
+- Envia por `https://wa.me/<número>?text=` (abre WhatsApp ou Business com o texto; ele aperta Enviar). Sem contato escolhido: `wa.me/?text=`, o WhatsApp pergunta para quem.
+- Dados: `localStorage` `wfc_celular` (mesmo formato da extensão) + `nuvem-sync.js` (igual no PC e no celular). Contato escolhido: `wfc_celular_alvo`.
+- Troca com a extensão pelo arquivo de backup (Mais › Trazer / Levar). Lê também `zap-conteudo.json`.
