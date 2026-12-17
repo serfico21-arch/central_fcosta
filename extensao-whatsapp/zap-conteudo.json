@@ -1,5 +1,5 @@
 {
-  "versao": 2,
+  "versao": 3,
   "nota": "Mensagens rápidas e fluxos que o Claude mantém para o FCosta Zap. Arquivo público: nunca pôr nome, telefone ou dado de cliente aqui. Para mandar mudança, suba o número de versao.",
   "respostas": [
     {
@@ -66,6 +66,66 @@
       "atalho": "saudacao",
       "cat": "Do WeSeller",
       "texto": "Olá! Aqui é o Sérgio Costa, corretor de imóveis (CRECI-SP 294791-F). Obrigado pelo contato! Já vou te responder. Enquanto isso, veja os imóveis em fcostacorretor.com"
+    },
+    {
+      "atalho": "corretor",
+      "cat": "Corretor",
+      "texto": "Olá {nome}! Aqui é o Sérgio Costa, corretor de imóveis (CRECI-SP 294791-F). Como posso te ajudar? Você quer comprar, vender ou alugar?"
+    },
+    {
+      "atalho": "corsite",
+      "cat": "Corretor",
+      "texto": "Veja os imóveis disponíveis no meu site: fcostacorretor.com/comprar.html\nGostou de algum? Me mande o código que eu te passo todos os detalhes."
+    },
+    {
+      "atalho": "corvisita",
+      "cat": "Corretor",
+      "texto": "{nome}, vamos marcar a visita? Me diga o melhor dia e horário para você."
+    },
+    {
+      "atalho": "correcebi",
+      "cat": "Corretor",
+      "texto": "Recebi sua mensagem, {nome}. Já vou te responder com todos os detalhes. Sérgio Costa, corretor de imóveis."
+    },
+    {
+      "atalho": "pazdosenhor",
+      "cat": "Pastor",
+      "texto": "A paz do Senhor, {nome}! Aqui é o Pastor Sérgio Costa, da igreja O Brasil para Cristo do Jardim São Fernando. Em que posso te ajudar?"
+    },
+    {
+      "atalho": "oracao",
+      "cat": "Pastor",
+      "texto": "Amém! Vou colocar o seu pedido em oração. Deus abençoe você e toda a sua família."
+    },
+    {
+      "atalho": "culto",
+      "cat": "Pastor",
+      "texto": "Será uma alegria ter você no culto conosco. Te espero lá! Deus abençoe."
+    },
+    {
+      "atalho": "pastorrecebi",
+      "cat": "Pastor",
+      "texto": "A paz do Senhor! Recebi sua mensagem e logo te respondo. Deus abençoe."
+    },
+    {
+      "atalho": "pessoal",
+      "cat": "Pessoal",
+      "texto": "Oi {nome}, tudo bem? Aqui é o Sérgio. Vi sua mensagem."
+    },
+    {
+      "atalho": "depois",
+      "cat": "Pessoal",
+      "texto": "Oi {nome}! Agora não consigo falar, mas te respondo assim que puder. Abraço, Sérgio Costa."
+    },
+    {
+      "atalho": "foradehora",
+      "cat": "Pessoal",
+      "texto": "Olá {nome}! Meu atendimento como corretor é de segunda a sábado, das 9h às 18h. Amanhã eu te respondo com todos os detalhes. Abraço, Sérgio Costa."
+    },
+    {
+      "atalho": "abraco2",
+      "cat": "Pessoal",
+      "texto": "Obrigado, {nome}! Um abraço e fique com Deus."
     }
   ],
   "fluxos": [

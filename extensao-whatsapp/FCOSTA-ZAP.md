@@ -66,7 +66,7 @@ Desde a 2.0.0 a **disposição dos botões segue o WaSeller** (pedido do Sérgio
 
 1. Aumentar `version` no `manifest.json` (ex.: 1.0.0 → 1.0.1).
 2. Testar a sintaxe: `node --check extensao-whatsapp/fcosta-zap.js`.
-3. Refazer a demonstração `fcosta-zap.html`: ela leva uma cópia do CSS (do comentário `/* FCosta Zap — visual claro e verde (marca WFC) */` até `</style>`) e do JS (último `<script>`). Na demo, o envio ao robô é simulado e não manda nada.
+3. Refazer a demonstração `fcosta-zap.html`: ela leva uma cópia do CSS (do comentário `/* FCosta Zap — visual claro e verde (marca WFC) */` (começa com "WFC —") até `</style>`) e do JS (último `<script>`). Na demo, o envio ao robô é simulado e não manda nada.
 4. Refazer o `fcosta-zap.zip` (pasta "FCosta Zap" com o conteúdo de `extensao-whatsapp/`).
 5. O Sérgio atualiza no Chrome: `chrome://extensions` → botão de recarregar (seta circular) na FCosta Zap. Se baixou o zip novo, trocar os arquivos da pasta antes.
 
@@ -101,3 +101,10 @@ Desde a 2.0.0 a **disposição dos botões segue o WaSeller** (pedido do Sérgio
 - Envia por `https://wa.me/<número>?text=` (abre WhatsApp ou Business com o texto; ele aperta Enviar). Sem contato escolhido: `wa.me/?text=`, o WhatsApp pergunta para quem.
 - Dados: `localStorage` `wfc_celular` (mesmo formato da extensão) + `nuvem-sync.js` (igual no PC e no celular). Contato escolhido: `wfc_celular_alvo`.
 - Troca com a extensão pelo arquivo de backup (Mais › Trazer / Levar). Lê também `zap-conteudo.json`.
+
+## Quem responde: Corretor, Pastor ou Pessoal (2.2.0, Central v163, 17/12/2026)
+- Pedido do Sérgio: seg a sáb, 9h às 18h = Corretor; mensagem recebida com "paz", "paz do Senhor" ou "pastor" (ou contato com etiqueta "OBPC São Fernando") = Pastor; fora disso = Pessoal (Sérgio Costa).
+- Extensão: `perfilConversa()` lê a última mensagem recebida (`.message-in` / `data-id^="false_"`) e mostra a barrinha `#fcz-sug` "Como Pastor /pazdosenhor ..." ao lado dos botões de baixo. Clicar põe o texto na caixa; NÃO envia sozinho.
+- A assinatura (se ligada) muda junto: Pastor = "*Pastor Sérgio Costa* - O Brasil para Cristo, Jd. São Fernando"; Pessoal = "*Sérgio Costa*"; Corretor = a do Perfil.
+- Respostas por categoria (`cat`): "Corretor", "Pastor", "Pessoal" (no `zap-conteudo.json` versao 3). Para a barrinha achar, a categoria tem que ser exatamente essa.
+- WFC no celular: chips "Responder como" (escolhe pelo horário; contato da igreja = Pastor).
