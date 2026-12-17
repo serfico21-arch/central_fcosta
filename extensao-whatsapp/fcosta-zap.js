@@ -140,14 +140,14 @@
   /* ---------- tela ---------- */
   function criarTela() {
     var b = document.createElement('button');
-    b.id = 'fcz-botao'; b.type = 'button'; b.title = 'FCosta Zap'; b.innerHTML = 'F<span id="fcz-bolinha" hidden></span>';
+    b.id = 'fcz-botao'; b.type = 'button'; b.title = 'FCosta Zap'; b.innerHTML = 'WFC<span id="fcz-bolinha" hidden></span>';
     b.onclick = function () { painel.classList.toggle('aberto'); if (painel.classList.contains('aberto')) mostrar(); };
     document.body.appendChild(b);
 
     var painel = document.createElement('aside');
     painel.id = 'fcz-painel';
     painel.innerHTML =
-      '<div class="fcz-topo"><b>FCosta Zap</b><button type="button" class="fcz-x" aria-label="Fechar">×</button></div>' +
+      '<div class="fcz-topo"><b><span class="fcz-logo">WFC</span>FCosta Zap</b><button type="button" class="fcz-x" aria-label="Fechar">×</button></div>' +
       '<nav class="fcz-abas">' +
       '<button data-aba="respostas">Respostas</button><button data-aba="contato">Contato</button>' +
       '<button data-aba="funil">Funil</button><button data-aba="agenda">Agenda</button>' +
@@ -427,7 +427,7 @@
     var feitos = dados.agendados.filter(function (x) { return x.feito; }).slice(-10).reverse();
     var lem = Object.keys(dados.contatos).filter(function (n) { var l = dados.contatos[n].lembrete; return l && l <= hoje(); });
     var d = new Date(Date.now() + 36e5);
-    c.innerHTML = '<p class="fcz-dica">Na hora marcada o botão F fica vermelho e a mensagem aparece aqui. Você clica e ela entra na caixa da conversa. Nada é enviado sozinho.</p>' +
+    c.innerHTML = '<p class="fcz-dica">Na hora marcada aparece uma bolinha vermelha no botão WFC e a mensagem aparece aqui. Você clica e ela entra na caixa da conversa. Nada é enviado sozinho.</p>' +
       (vence.length ? '<p class="fcz-rot">Hora de mandar</p>' + vence.map(cartao).join('') : '') +
       (lem.length ? '<p class="fcz-rot">Lembretes de hoje (follow-up)</p>' + lem.map(function (n) {
         return '<div class="fcz-ag"><b>' + esc(n) + '</b><small>' + esc((dados.contatos[n].nota || '').slice(0, 80)) + '</small>' +
@@ -468,7 +468,7 @@
       }
     };
   }
-  /* bolinha vermelha no botão F quando há algo para fazer */
+  /* bolinha vermelha no botão WFC quando há algo para fazer */
   function sinal() {
     var n = vencidosAgenda().length + Object.keys(dados.contatos).filter(function (k) { var l = dados.contatos[k].lembrete; return l && l <= hoje(); }).length;
     var b = el('#fcz-bolinha'); if (!b) return;

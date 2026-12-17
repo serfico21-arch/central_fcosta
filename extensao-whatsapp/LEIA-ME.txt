@@ -1,12 +1,12 @@
 FCOSTA ZAP - extensão pessoal para o WhatsApp Web (no lugar do WaSeller)
-Versão 1.1.0 - funciona no WhatsApp normal e no WhatsApp Business (pelo WhatsApp Web no Chrome).
+Versão 1.2.0 - funciona no WhatsApp normal e no WhatsApp Business (pelo WhatsApp Web no Chrome).
 
 COMO INSTALAR (uma vez só, no Chrome do computador)
 1. Descompacte o arquivo fcosta-zap.zip numa pasta (ex.: Documentos\FCosta Zap).
 2. No Chrome, abra: chrome://extensions
 3. Ligue "Modo do desenvolvedor" (canto de cima, à direita).
 4. Clique em "Carregar sem compactação" e escolha a pasta FCosta Zap.
-5. Abra o WhatsApp Web (web.whatsapp.com). Vai aparecer um botão redondo "F" no canto direito.
+5. Abra o WhatsApp Web (web.whatsapp.com). Vai aparecer o botão verde "WFC" no canto direito.
 
 COMO ATUALIZAR (quando sair versão nova)
 1. Baixe o fcosta-zap.zip de novo e troque os arquivos da pasta FCosta Zap.
@@ -20,7 +20,7 @@ O QUE TEM
 - Contato: etiquetas, código do imóvel, anotação e lembrete (amanhã, 3 dias, 7 dias).
 - Funil: arraste o contato de uma etapa para outra. Mostra quem chamar hoje
   e quem está parado há alguns dias.
-- Agenda: agende uma mensagem para dia e hora. Na hora o F fica vermelho;
+- Agenda: agende uma mensagem para dia e hora. Na hora o botão WFC ganha uma bolinha vermelha;
   você clica e o texto entra na conversa.
 - Imóvel: manda os dados para o robô (rascunho no Painel ADM). Pode também
   ler sozinho suas mensagens "Imóvel ..." na conversa com você mesmo.

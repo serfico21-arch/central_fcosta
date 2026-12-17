@@ -9,19 +9,19 @@ Substitui o WaSeller (pago). Grátis: roda só no Chrome do Sérgio, sem servido
 |---|---|
 | `extensao-whatsapp/manifest.json` | Dados da extensão (nome, versão, permissões) |
 | `extensao-whatsapp/fcosta-zap.js` | Toda a lógica (respostas, etiquetas, funil, imóvel, cópia) |
-| `extensao-whatsapp/fcosta-zap.css` | Visual (preto `#0C0C0C` e champanhe `#C9A96E`) |
-| `extensao-whatsapp/icone-48.png`, `icone-128.png` | Ícone "F" |
+| `extensao-whatsapp/fcosta-zap.css` | Visual claro e verde (desde 1.2.0, pedido do Sérgio): fundo branco, verde `#25D366`, verde escuro `#128C4C` |
+| `extensao-whatsapp/icone-16.png`, `icone-48.png`, `icone-128.png` | Logo verde "WFC" (quadrado verde com letras brancas, desenho próprio) |
 | `extensao-whatsapp/LEIA-ME.txt` | Passo a passo de instalação para o Sérgio |
 | `fcosta-zap.zip` | Extensão pronta para baixar (é a pasta acima compactada, dentro de uma pasta "FCosta Zap") |
 | `fcosta-zap.html` | Página de demonstração (imitação do WhatsApp com a extensão rodando) |
 | `index.html` | Botão "FCosta Zap (WhatsApp Web)" na lista de itens, categoria `clientes` |
 
-## O que a extensão faz (versão 1.1.0, 17/12/2026)
+## O que a extensão faz (versão 1.2.0, 17/12/2026)
 
 Funciona no WhatsApp Web do Chrome, com conta normal ou **WhatsApp Business** (é a mesma página).
 
 - **Barra de etiquetas** em cima da lista de conversas (`#side`), com contador. Clicar filtra o Funil por aquela etiqueta.
-- Botão redondo **"F"** abre o painel com 6 abas. Bolinha vermelha = agendamento ou lembrete vencido.
+- Botão verde **"WFC"** abre o painel com 6 abas. Bolinha vermelha = agendamento ou lembrete vencido.
 
 1. **Respostas** — respostas rápidas. Clicar põe o texto na caixa. `/atalho` + **Tab** também. Marcadores: `{nome}`, `{imovel}` (código do imóvel do contato), `{link}` (`https://fcostacorretor.com/imovel.html?id=CÓDIGO`).
 2. **Contato** — etiquetas, código do imóvel de interesse, anotação, lembrete (botões Amanhã/3/7 dias), "Agendar mensagem". Gerenciar etiquetas: criar, renomear, cor, ordem (setas), marcar como etapa do funil.
@@ -68,12 +68,12 @@ As etiquetas e o código do imóvel do contato também aparecem no topo da conve
 
 1. Aumentar `version` no `manifest.json` (ex.: 1.0.0 → 1.0.1).
 2. Testar a sintaxe: `node --check extensao-whatsapp/fcosta-zap.js`.
-3. Refazer a demonstração `fcosta-zap.html`: ela leva uma cópia do CSS (do comentário `/* FCosta Zap — preto e champanhe */` até `</style>`) e do JS (último `<script>`). Na demo, o envio ao robô é simulado e não manda nada.
+3. Refazer a demonstração `fcosta-zap.html`: ela leva uma cópia do CSS (do comentário `/* FCosta Zap — visual claro e verde (logo WFC) */` até `</style>`) e do JS (último `<script>`). Na demo, o envio ao robô é simulado e não manda nada.
 4. Refazer o `fcosta-zap.zip` (pasta "FCosta Zap" com o conteúdo de `extensao-whatsapp/`).
 5. O Sérgio atualiza no Chrome: `chrome://extensions` → botão de recarregar (seta circular) na FCosta Zap. Se baixou o zip novo, trocar os arquivos da pasta antes.
 
 ## Regras do Sérgio
 
-- Textos em português do Brasil, simples. Visual preto e champanhe, sem emojis como ícone.
+- Textos em português do Brasil, simples. Visual claro e verde (ele não gostou do fundo escuro), logo WFC própria: não copiar marca nem desenho do WaSeller. Sem emojis como ícone.
 - Não colocar senhas nem chaves no código.
 - Cuidar da LGPD: os dados dos contatos ficam só no Chrome dele.
