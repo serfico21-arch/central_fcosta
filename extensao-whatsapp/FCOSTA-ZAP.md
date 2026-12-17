@@ -138,3 +138,7 @@ Desde a 2.0.0 a **disposição dos botões segue o WaSeller** (pedido do Sérgio
 - "Puxar todas as conversas" mais firme: acha sozinho a parte da lista que rola, lê só o 1º título de cada linha (nome, não a última mensagem) e espera 5 voltas paradas antes de terminar.
 - 2.6.3: WFC Celular ganhou botão **Importar do computador** (aba Contatos): cola a mensagem "Contatos WFC" (uma ou várias partes) e junta os contatos.
 - v172: botão **Escolher** do WFC Celular abre janela 'Para quem mandar?' (busca nos contatos + digitar número). Antes só levava para a aba Contatos e parecia não funcionar.
+
+## 2.7.0 (17/12/2026, Central v173)
+- "Mandar para o celular" em 1 clique: pede o número dele só na 1ª vez (fica em config.meuNumero, só no PC dele), abre o WFC Celular no PC com os contatos (a nuvem leva ao celular) e abre a conversa com ele mesmo e ENVIA o link sozinho (sessionStorage fczap_depois + fczap_enviar; clicarEnviar). Só para a conversa dele mesmo, a pedido do Sérgio.
+- WFC Celular com visual novo: 5 abas (Responder, Contatos, Clientes = Hoje + Funil, Conversa = fluxos, Mais); barra "Para quem?" com Escolher; passos numerados 1 e 2 na Responder; Contatos com "+ Novo" e "Trazer contatos" (Do computador / Da agenda) e filtro em lista; ao abrir "Do computador" tenta colar sozinho.
