@@ -60,12 +60,21 @@ main{padding:10px 12px 30px;max-width:760px;margin:0 auto}
 .rodape .b{flex:none;border-radius:50%;width:50px;height:50px;padding:0;font-size:20px}
 #aviso{position:fixed;left:12px;right:12px;bottom:90px;z-index:30;background:#1fc47a;color:#032414;font-weight:600;border-radius:12px;padding:12px 14px;display:none}
 #aviso.on{display:block}
+.abas{display:flex;gap:10px;margin:8px 0 4px;flex-wrap:wrap}.abas .b{flex:1 1 30%;font-size:16px;padding:11px 8px}.abas .b.on{--cap1:#8cf7c3;--cap2:#1fc47a;--k-ink:#032414}
+.it{background:rgba(255,255,255,.03);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);border-radius:10px;padding:10px;margin:10px 0}
+.it textarea.campo{min-height:90px;resize:vertical}
+.chk{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:16px;cursor:pointer}.chk input{width:22px;height:22px;accent-color:#1fc47a}
+.lin2{display:flex;gap:8px;flex-wrap:wrap}.lin2>*{flex:1 1 120px}
+.liga{font:700 20px var(--kf);letter-spacing:.05em}
+.custo{background:#3b2a08;color:#ffd98a;border-radius:10px;padding:10px 12px;margin:10px 0}
+.roboc{flex:none;border:0;border-radius:16px;padding:6px 10px;font:600 13px Inter;cursor:pointer;background:#2a3942;color:#e9edef}.roboc.on{background:#1fc47a;color:#032414}
+.m.r{background:#1d4d40}
 @media(prefers-reduced-motion:reduce){.b{transition:none}}
 </style></head><body>
 <header><a class="logo" href="index.html" aria-label="Voltar para a Central">WFC</a><h1>Caixa FCosta<small id="sub">Conversas do WhatsApp sem abrir o WhatsApp</small></h1><button type="button" class="b peq" id="bt-ajustes" style="padding:9px 12px;font-size:15px">Ajustes</button></header>
 <main id="tela"></main>
 <section id="conversa" aria-label="Conversa">
- <div class="topo"><button type="button" class="voltar" id="voltar" aria-label="Voltar">‹</button><span class="av" id="c-av">?</span><div style="flex:1"><b id="c-nome"></b><small id="c-num"></small></div></div>
+ <div class="topo"><button type="button" class="voltar" id="voltar" aria-label="Voltar">‹</button><span class="av" id="c-av">?</span><div style="flex:1"><b id="c-nome"></b><small id="c-num"></small></div><button type="button" class="roboc" id="c-robo" title="Robô nesta conversa">Robô: sim</button></div>
  <div id="msgs"></div>
  <div class="aviso24" id="aviso24">Passaram 24 horas desde a última mensagem do cliente. O WhatsApp só deixa responder com um modelo aprovado. Peça para o cliente mandar um "oi" ou use o WhatsApp do celular.</div>
  <div class="rodape"><textarea id="txt" placeholder="Mensagem" rows="1"></textarea><button type="button" class="b v" id="env" aria-label="Enviar">➤</button></div>
@@ -101,7 +110,7 @@ function telaAjustes(){
 function pararTimer(){if(timer){clearInterval(timer);timer=null}}
 function telaLista(){
  if(!cfg.url){telaAjustes();return}
- $('tela').innerHTML='<p class="dica" id="estado">Carregando conversas...</p><div id="lista"></div>';
+ $('tela').innerHTML=abas('conv')+'<p class="dica" id="estado">Carregando conversas...</p><div id="lista"></div>';
  carregarLista();pararTimer();timer=setInterval(function(){if(!document.hidden)aberta?carregarMsgs(true):carregarLista()},8000);
 }
 function carregarLista(){
@@ -113,14 +122,14 @@ function carregarLista(){
  }).catch(function(er){var e=$('estado');if(er.message==='senha'){aviso('Senha da Caixa errada.');telaAjustes();return}if(e)e.textContent='Sem conexão com o recebedor: '+er.message})}
 function abrir(wa){
  aberta=wa;var c=lista.filter(function(x){return x.wa===wa})[0]||{wa:wa},n=nomeDe(c);
- $('c-nome').textContent=n;$('c-num').textContent=fone(wa);$('c-av').textContent=(n.replace('+55 ','')[0]||'?').toUpperCase();
+ $('c-nome').textContent=n;var rb=$('c-robo');rb.classList.toggle('on',!c.semRobo);rb.textContent=c.semRobo?'Robô: não':'Robô: sim';$('c-num').textContent=fone(wa);$('c-av').textContent=(n.replace('+55 ','')[0]||'?').toUpperCase();
  $('msgs').innerHTML='<p class="dica">Carregando...</p>';$('conversa').classList.add('on');
  history.pushState({c:1},'');carregarMsgs(false);api('/api/lida',{wa:wa}).catch(function(){});
 }
 function carregarMsgs(silencioso){
  if(!aberta)return;var wa=aberta;
  api('/api/msgs?wa='+encodeURIComponent(wa)).then(function(ms){if(wa!==aberta)return;var box=$('msgs'),embaixo=box.scrollHeight-box.scrollTop-box.clientHeight<80;
-  var h=ms.map(function(m){var st=m.de==='eu'?(m.status==='read'?' ✓✓ lida':m.status==='delivered'?' ✓✓':' ✓'):'';return'<div class="m '+(m.de==='eu'?'e':'c')+'">'+esc(m.texto)+'<span class="h">'+hora(m.quando)+st+'</span></div>'}).join('');
+  var h=ms.map(function(m){var st=m.de==='eu'?(m.status==='read'?' ✓✓ lida':m.status==='delivered'?' ✓✓':' ✓'):'';return'<div class="m '+(m.de==='eu'?(m.robo?'e r':'e'):'c')+'">'+esc(m.texto)+'<span class="h">'+(m.robo?'Robô · ':'')+hora(m.quando)+st+'</span></div>'}).join('');
   if(box._h!==h){box.innerHTML=h||'<p class="dica">Sem mensagens.</p>';box._h=h;if(!silencioso||embaixo)box.scrollTop=1e9}
   var ult=0;ms.forEach(function(m){if(m.de==='cliente')ult=m.quando});$('aviso24').style.display=ult&&Date.now()-ult>24*3600e3?'block':'none';
  }).catch(function(er){if(!silencioso)$('msgs').innerHTML='<p class="dica">Não carregou: '+esc(er.message)+'</p>'})}
@@ -128,6 +137,91 @@ function fecharConversa(){aberta='';$('conversa').classList.remove('on');carrega
 $('voltar').onclick=function(){history.back()};
 window.addEventListener('popstate',function(){if(aberta)fecharConversa()});
 $('tela').onclick=function(ev){var b=ev.target.closest('[data-wa]');if(b)abrir(b.dataset.wa)};
+
+function abas(a){return'<div class="abas">'+[['conv','Conversas'],['robo','Robô'],['massa','Envio em massa']].map(function(x){return'<button type="button" class="b'+(a===x[0]?' on':'')+'" data-aba="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>'}
+function irAba(a){if(a==='robo')telaRobo();else if(a==='massa')telaMassa();else telaLista()}
+/* ---------- Robô oficial: auto atendimento, fluxos, follow up ---------- */
+var R=null,DIAS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+function telaRobo(){
+ pararTimer();$('tela').innerHTML=abas('robo')+'<p class="dica">Carregando o robô...</p>';
+ api('/api/regras').then(function(r){R=r;desenharRobo()}).catch(function(er){$('tela').innerHTML=abas('robo')+'<p class="dica">Não carregou: '+esc(er.message)+'. Se o erro for "caminho", cole o worker.js novo no Cloudflare e aperte Deploy.</p>'})}
+function campoTxt(k,i,v,ph){return'<textarea class="campo" data-k="'+k+'" data-i="'+i+'" data-c="texto" placeholder="'+esc(ph||'Mensagem. Use {nome} para o primeiro nome.')+'">'+esc(v||'')+'</textarea>'}
+function campo(k,i,c,v,ph,tipo){return'<input class="campo" '+(tipo?'type="'+tipo+'" ':'')+'data-k="'+k+'" data-i="'+i+'" data-c="'+c+'" placeholder="'+esc(ph||'')+'" value="'+esc(v==null?'':v)+'">'}
+function marca(k,i,c,v,t){return'<label class="chk"><input type="checkbox" data-k="'+k+'" data-i="'+i+'" data-c="'+c+'"'+(v?' checked':'')+'> '+t+'</label>'}
+function desenharRobo(){
+ var h=abas('robo')+'<div class="card"><h3>Robô oficial da Meta</h3><p class="dica">Responde sozinho pela API oficial (sem risco de bloqueio). Só no número da Caixa. Quando você responde, ele fica quieto por '+(R.pausaMin||30)+' minutos naquela conversa.</p>'+
+  '<div class="linha"><button type="button" class="b '+(R.ligado?'v':'')+' liga" id="r-liga">'+(R.ligado?'ROBÔ LIGADO':'ROBÔ DESLIGADO')+'</button></div>'+
+  '<label class="dica">Ficar quieto depois que eu respondo (minutos)</label>'+campo('g',0,'pausaMin',R.pausaMin||30,'30','number')+
+  (R.ultimoErro?'<p class="dica" style="color:#ffb4a8">Último erro do robô: '+esc(R.ultimoErro)+'</p>':'')+'</div>';
+ h+='<div class="card"><h3>Auto atendimento</h3>'+R.auto.map(function(a,i){
+  return'<div class="it"><b>'+esc(a.nome)+'</b>'+marca('auto',i,'ativo',a.ativo,'Ativo')+campoTxt('auto',i,a.texto)+
+   '<label class="dica">Botões (até 3, separados por vírgula, até 20 letras cada)</label>'+campo('auto',i,'botoes',(a.botoes||[]).join(', '),'Comprar, Alugar, Vender meu imóvel')+
+   (a.tipo==='ausencia'?'<label class="dica">Horário de atendimento (fora dele vai a ausência)</label><div class="lin2">'+campo('auto',i,'de',a.de||'09:00','','time')+campo('auto',i,'ate',a.ate||'18:00','','time')+'</div><div class="lin2">'+DIAS.map(function(d,j){return'<label class="chk"><input type="checkbox" data-k="auto" data-i="'+i+'" data-dia="'+j+'"'+((a.dias||[1,2,3,4,5,6]).indexOf(j)>-1?' checked':'')+'> '+d+'</label>'}).join('')+'</div>':'')+
+   '<label class="dica">Mandar de novo para a mesma pessoa só depois de (horas)</label>'+campo('auto',i,'cadaHoras',a.cadaHoras||24,'24','number')+'</div>'}).join('')+'</div>';
+ h+='<div class="card"><h3>Fluxos de chatbot</h3><p class="dica">Quando o cliente escreve uma das palavras (ou toca no botão com o nome do fluxo), o robô responde.</p>'+R.fluxos.map(function(f,i){
+  return'<div class="it">'+campo('fluxos',i,'nome',f.nome,'Nome (igual ao botão)')+marca('fluxos',i,'ativo',f.ativo!==false,'Ativo')+
+   '<label class="dica">Palavras que disparam (vírgula)</label>'+campo('fluxos',i,'gatilhos',(f.gatilhos||[]).join(', '),'comprar, compra')+campoTxt('fluxos',i,f.texto)+
+   '<label class="dica">Botões (opcional)</label>'+campo('fluxos',i,'botoes',(f.botoes||[]).join(', '),'')+'<div class="linha"><button type="button" class="b" data-apaga="'+i+'">Apagar este fluxo</button></div></div>'}).join('')+
+  '<div class="linha"><button type="button" class="b ve" id="r-novo">+ Novo fluxo</button></div></div>';
+ h+='<div class="card"><h3>Follow up automático</h3><p class="dica">Se você (ou o robô) foi o último a falar e o cliente não respondeu, o robô manda 1 lembrete. Só dentro das 24h do WhatsApp (grátis). Precisa do Cron no Cloudflare (o Claude explica).</p>'+R.follow.map(function(f,i){
+  return'<div class="it"><b>'+esc(f.nome)+'</b>'+marca('follow',i,'ativo',f.ativo,'Ativo')+'<label class="dica">Depois de quantas horas sem resposta</label>'+campo('follow',i,'horas',f.horas||4,'4','number')+campoTxt('follow',i,f.texto)+'</div>'}).join('')+'</div>';
+ h+='<div class="linha"><button type="button" class="b v" id="r-salvar">Salvar o robô</button></div>';
+ $('tela').innerHTML=h;
+}
+function lerRobo(){
+ document.querySelectorAll('#tela [data-k]').forEach(function(e){var k=e.dataset.k,i=+e.dataset.i,c=e.dataset.c;
+  if(k==='g'){R.pausaMin=Math.max(1,+e.value||30);return}
+  var o=R[k][i];if(e.dataset.dia!=null){return}
+  if(e.type==='checkbox')o[c]=e.checked;else if(c==='botoes'||c==='gatilhos')o[c]=e.value.split(',').map(function(x){return x.trim()}).filter(Boolean).slice(0,c==='botoes'?3:30).map(function(x){return c==='botoes'?x.slice(0,20):x});
+  else if(e.type==='number')o[c]=Math.max(1,+e.value||1);else o[c]=e.value});
+ R.auto.forEach(function(a,i){if(a.tipo!=='ausencia')return;a.dias=[].filter.call(document.querySelectorAll('[data-k="auto"][data-i="'+i+'"][data-dia]'),function(x){return x.checked}).map(function(x){return+x.dataset.dia})});
+ R.fluxos.forEach(function(f){if(!f.id)f.id='f'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)});
+}
+function salvarRobo(msg){lerRobo();var c=JSON.parse(JSON.stringify(R));delete c.ultimoErro;return api('/api/regras',c).then(function(){aviso(msg||'Robô salvo.');desenharRobo()}).catch(function(er){aviso('Não salvou: '+er.message,15000)})}
+/* ---------- Envio em massa oficial (modelos aprovados pela Meta) ---------- */
+var PRECO={MARKETING:0.32,UTILITY:0.035,AUTHENTICATION:0.035},modelos=[];
+function telaMassa(){
+ pararTimer();$('tela').innerHTML=abas('massa')+'<p class="dica">Carregando modelos e contatos...</p>';
+ Promise.all([api('/api/modelos').catch(function(er){return{erro:er.message}}),api('/api/conversas').catch(function(){return[]})]).then(function(r){
+  modelos=Array.isArray(r[0])?r[0]:[];lista=r[1]||[];var ok=modelos.filter(function(m){return m.status==='APPROVED'});
+  var h=abas('massa')+'<div class="card"><h3>Envio em massa oficial</h3><p class="dica">Pela API oficial da Meta: sem risco de bloqueio, mas a Meta cobra cada mensagem (no cartão cadastrado no Gerenciador do WhatsApp). Só pode usar modelo aprovado.</p>'+
+   (r[0]&&r[0].erro?'<p class="dica" style="color:#ffb4a8">Modelos: '+esc(r[0].erro)+'</p>':'')+
+   '<label class="dica">Modelo</label><select class="campo" id="m-mod">'+(ok.length?ok.map(function(m,i){return'<option value="'+i+'">'+esc(m.name)+' ('+(m.category==='MARKETING'?'marketing':'utilidade')+')</option>'}).join(''):'<option value="">Nenhum modelo aprovado ainda</option>')+'</select>'+
+   '<p class="dica" id="m-prev"></p>'+marca('m',0,'nome',true,'Pôr o primeiro nome no {{1}} do modelo')+
+   '<label class="dica">Para quem (conversas da Caixa)</label><label class="chk"><input type="checkbox" id="m-todos"> Marcar todos</label><div id="m-lista">'+lista.map(function(c){return'<label class="chk"><input type="checkbox" data-mwa="'+esc(c.wa)+'" data-mnome="'+esc(c.nome||'')+'"> '+esc(nomeDe(c))+'</label>'}).join('')+'</div>'+
+   '<label class="dica">Outros números (um por linha: Nome;11999998888)</label><textarea class="campo" id="m-extra" rows="3"></textarea>'+
+   '<div class="custo" id="m-custo">Custo estimado: R$ 0,00</div><div class="linha"><button type="button" class="b v" id="m-env">Enviar</button></div><p class="dica" id="m-res"></p></div>'+
+   '<div class="card"><h3>Criar modelo novo</h3><p class="dica">A Meta aprova em minutos (às vezes até 24h). Use {{1}} onde vai o nome.</p>'+
+   '<input class="campo" id="n-nome" placeholder="Nome (ex.: oferta_itaim)"><select class="campo" id="n-cat" style="margin-top:8px"><option value="MARKETING">Marketing (ofertas, novidades) — cerca de R$ 0,32</option><option value="UTILITY">Utilidade (lembrete de visita, documentos) — cerca de R$ 0,035</option></select>'+
+   '<textarea class="campo" id="n-txt" rows="4" style="margin-top:8px" placeholder="Olá {{1}}! Tenho novidades de imóveis na sua região. Quer ver?"></textarea><div class="linha"><button type="button" class="b ve" id="n-ok">Mandar para aprovação</button></div></div>';
+  $('tela').innerHTML=h;custo();
+ })}
+function escolhidos(){var l=[].filter.call(document.querySelectorAll('[data-mwa]'),function(x){return x.checked}).map(function(x){return{wa:x.dataset.mwa,nome:x.dataset.mnome}});
+ ($('m-extra')?$('m-extra').value:'').split('\n').forEach(function(t){t=t.trim();if(!t)return;var p=t.split(/[;,]/),num=(p.length>1?p[1]:p[0]).replace(/\D/g,''),nm=p.length>1?p[0].trim():'';if(num.length===10||num.length===11)num='55'+num;if(num.length>=12&&!l.some(function(y){return y.wa===num}))l.push({wa:num,nome:nm})});return l}
+function custo(){var m=modelos.filter(function(x){return x.status==='APPROVED'})[+($('m-mod')||{}).value||0],n=escolhidos().length,v=n*(m?PRECO[m.category]||0.32:0);
+ if($('m-custo'))$('m-custo').textContent=n+' contato(s) · custo estimado: R$ '+v.toFixed(2).replace('.',',')+' (preço aproximado da Meta no Brasil)';
+ if($('m-prev')&&m){var b=(m.components||[]).filter(function(c){return c.type==='BODY'})[0];$('m-prev').textContent=b?'Texto: '+b.text:''}}
+function enviarMassa(){
+ var ok=modelos.filter(function(x){return x.status==='APPROVED'}),m=ok[+$('m-mod').value||0],l=escolhidos();if(!m){aviso('Escolha um modelo aprovado.');return}if(!l.length){aviso('Marque pelo menos um contato.');return}
+ var v=l.length*(PRECO[m.category]||0.32);if(!confirm('Enviar o modelo "'+m.name+'" para '+l.length+' contato(s)?\nCusto estimado: R$ '+v.toFixed(2).replace('.',',')+'.'))return;
+ var usaNome=document.querySelector('[data-k="m"][data-c="nome"]').checked,feitos=0,erros=[],bt=$('m-env');bt.disabled=true;
+ (function lote(i){if(i>=l.length){bt.disabled=false;$('m-res').textContent='Pronto: '+feitos+' enviada(s)'+(erros.length?', '+erros.length+' com erro ('+erros[0]+')':'')+'.';return}
+  $('m-res').textContent='Enviando '+Math.min(i+20,l.length)+' de '+l.length+'...';
+  api('/api/massa',{modelo:m.name,idioma:m.language||'pt_BR',usaNome:usaNome,contatos:l.slice(i,i+20)}).then(function(r){r.forEach(function(x){if(x.ok)feitos++;else erros.push(x.erro)});lote(i+20)}).catch(function(er){bt.disabled=false;$('m-res').textContent='Parou: '+er.message})})(0)}
+$('tela').addEventListener('change',function(e){if(e.target.id==='m-todos'){document.querySelectorAll('[data-mwa]').forEach(function(x){x.checked=e.target.checked})}if($('m-custo'))custo()});
+$('tela').addEventListener('input',function(e){if(e.target.id==='m-extra')custo()});
+$('tela').addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;
+ if(t.dataset.aba){irAba(t.dataset.aba);return}
+ if(t.id==='r-liga'){lerRobo();R.ligado=!R.ligado;salvarRobo(R.ligado?'Robô LIGADO. Ele responde sozinho pela API oficial.':'Robô desligado.');return}
+ if(t.id==='r-salvar'){salvarRobo();return}
+ if(t.id==='r-novo'){lerRobo();R.fluxos.push({id:'f'+Date.now().toString(36),nome:'Novo fluxo',ativo:true,gatilhos:[],texto:'',botoes:[]});desenharRobo();return}
+ if(t.dataset.apaga!=null){if(!confirm('Apagar este fluxo?'))return;lerRobo();R.fluxos.splice(+t.dataset.apaga,1);desenharRobo();return}
+ if(t.id==='m-env'){enviarMassa();return}
+ if(t.id==='n-ok'){var nm=$('n-nome').value.trim(),tx=$('n-txt').value.trim();if(!nm||!tx){aviso('Preencha nome e texto.');return}
+  api('/api/criar-modelo',{nome:nm,categoria:$('n-cat').value,texto:tx}).then(function(){aviso('Modelo mandado para a Meta aprovar. Volte aqui daqui a pouco.',8000)}).catch(function(er){aviso('Não criou: '+er.message,15000)})}
+});
+$('c-robo').onclick=function(){if(!aberta)return;var c=lista.filter(function(x){return x.wa===aberta})[0]||{},v=!c.semRobo;
+ api('/api/semrobo',{wa:aberta,valor:v}).then(function(){c.semRobo=v;var rb=$('c-robo');rb.classList.toggle('on',!v);rb.textContent=v?'Robô: não':'Robô: sim';aviso(v?'O robô não responde mais esta pessoa.':'O robô volta a responder esta pessoa.')}).catch(function(er){aviso('Não mudou: '+er.message)})};
 $('bt-ajustes').onclick=telaAjustes;
 $('env').onclick=function(){var t=$('txt').value.trim();if(!t||!aberta)return;var bt=$('env');bt.disabled=true;
  api('/api/enviar',{wa:aberta,texto:t}).then(function(){$('txt').value='';carregarMsgs(false)}).catch(function(er){aviso(explicaErro(er.message),20000)}).then(function(){bt.disabled=false})};
