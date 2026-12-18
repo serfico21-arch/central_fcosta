@@ -28,3 +28,8 @@ Depois de colar o `worker.js` novo e apertar **Deploy**:
 
 Regras do robô: fica quieto por 30 min (ajustável) depois que você responde; saudação 1x a cada 24h por pessoa; ausência 1x a cada 12h; "Robô: não" no topo da conversa desliga só para aquela pessoa. Dados no KV: `regras`, `auto:<numero>`, `ultimoErroRobo`.
 Limite do KV grátis: ~1.000 gravações por dia (cada mensagem grava 2-3 vezes).
+
+## Número de produção e imóvel em 1 mensagem (18/12/2026, Central v185)
+- Número de produção: +55 11 92761-4331. PHONE_ID 1561693143687727, WABA_ID 1731253555232356 (não são segredos). WA_TOKEN = token PERMANENTE de usuário do sistema "Caixa FCosta" (Business Settings), só no Cloudflare.
+- Caixa › Robô › "Ligar este número ao robô (webhook)" chama `/api/assinar` (POST WABA_ID/subscribed_apps).
+- Quando o cliente pede imóvel (código, bairro, tipo + comprar/alugar), o robô manda **1 mensagem só**: foto principal (fotoDestaque) + legenda com preço, detalhes, link e até 2 outras opções em texto. Lê o Firebase `fcosta_imoveis` (público). Desliga na caixinha da aba Robô (`regras.imoveis=false`). Só converte a foto no Cloudinary se não for JPG/PNG (gasta crédito).

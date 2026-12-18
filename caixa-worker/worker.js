@@ -23,6 +23,7 @@
     GET  /api/modelos              modelos aprovados (para envio em massa)
     POST /api/criar-modelo         pede um modelo novo à Meta
     POST /api/massa                envia um modelo para uma lista (até 20 por vez)
+    POST /api/assinar              liga o número (conta WABA_ID) ao webhook deste app
   Cron (Cloudflare › Worker › Configurações › Gatilhos › Cron, a cada 30 min): follow up automático.
 */
 const GRAPH = 'https://graph.facebook.com/v23.0';
@@ -104,6 +105,70 @@ async function enviar(env, wa, texto, botoes) {
   return d.messages && d.messages[0] && d.messages[0].id;
 }
 
+/* ---------- Imóveis do site: cada imóvel vai em UMA mensagem (foto + legenda), para economizar ---------- */
+const FB_IMOVEIS = 'https://fcosta2026-847c3-default-rtdb.firebaseio.com/fcosta_imoveis.json';
+const TIPOS = [['apartamento', /\b(apartamento|apto|ap)\b/], ['casa', /\bcasa\b/], ['sobrado', /\bsobrado\b/], ['terreno', /\b(terreno|lote)\b/], ['salao', /\b(salao|comercial|loja|galpao)\b/], ['kitnet', /\b(kitnet|kit|studio)\b/]];
+let cacheImv = null, cacheImvT = 0;
+async function listaImoveis() {
+  if (cacheImv && Date.now() - cacheImvT < 600000) return cacheImv;
+  const r = await fetch(FB_IMOVEIS); const d = await r.json().catch(() => null); const l = [];
+  Object.keys(d || {}).forEach(k => { const o = d[k]; if (!o || typeof o !== 'object') return; if (o.status === 'panfleto' || o.status === 'vendido' || o.publicado === false) return; o._id = k; l.push(o); });
+  cacheImv = l; cacheImvT = Date.now(); return l;
+}
+function entenderPedido(texto, lista) {
+  const t = ' ' + norm(texto).replace(/[^a-z0-9]+/g, ' ') + ' ', r = { quer: '', tipo: '', imoveis: [], porCodigo: false };
+  const cods = lista.filter(o => { const c = norm(o.codigo).replace(/[^a-z0-9]/g, ''); return c && t.indexOf(' ' + c + ' ') >= 0; });
+  if (cods.length) { r.imoveis = cods.slice(0, 3); r.porCodigo = true; return r; }
+  if (/ alug| locac| locar /.test(t)) r.quer = 'aluguel'; else if (/ compr| adquir| financ/.test(t)) r.quer = 'venda';
+  const tps = TIPOS.filter(x => x[1].test(t)); r.tipo = tps.length === 1 ? tps[0][0] : '';
+  const GEN = /^(jardim|jd|vila|vl|parque|pq|cidade|conjunto|residencial|chacara|bairro|nova|novo|sao|santa|santo|centro|alto|recanto)$/;
+  const bs = {};
+  lista.forEach(o => { const b = norm(o.bairro).replace(/[^a-z0-9]+/g, ' ').trim(); if (b.length < 4) return; if (t.indexOf(' ' + b + ' ') >= 0 || b.split(' ').some(w => w.length >= 4 && !GEN.test(w) && t.indexOf(' ' + w + ' ') >= 0)) bs[b] = 1; });
+  const bairros = Object.keys(bs);
+  if (!bairros.length && !(r.quer && r.tipo)) return r;
+  r.imoveis = lista.filter(o => {
+    const b = norm(o.bairro).replace(/[^a-z0-9]+/g, ' ').trim(), tx = norm([o.tipo, o.titulo].join(' '));
+    if (bairros.length && bairros.indexOf(b) < 0) return false;
+    if (r.quer === 'aluguel' && o.status !== 'aluguel') return false;
+    if (r.quer === 'venda' && o.status === 'aluguel') return false;
+    if (r.tipo && tx.indexOf(r.tipo === 'apartamento' ? 'ap' : r.tipo) < 0) return false;
+    return true;
+  }).slice(0, 3);
+  return r;
+}
+function precoImv(o) { const p = o.preco; if (p == null || p === '') return ''; const n = typeof p === 'number' ? p : Number(String(p).replace(/[^\d,]/g, '').replace(',', '.')); let t = n ? 'R$ ' + n.toLocaleString('pt-BR', { maximumFractionDigits: 0 }) : String(p); if (o.status === 'aluguel' && !/m[eê]s/i.test(t)) t += '/mês'; return t; }
+function linkImv(o) { if (o.slug) { const sl = String(o.slug); return 'https://fcostacorretor.com' + (sl.charAt(0) === '/' ? '' : '/') + sl; } return 'https://fcostacorretor.com/imovel?id=' + encodeURIComponent(o._id); }
+function fotoImv(o) {
+  let f = o.fotoDestaque && /^https?:/.test(o.fotoDestaque) ? o.fotoDestaque : '';
+  if (!f && o.fotos) (Array.isArray(o.fotos) ? o.fotos : Object.values(o.fotos)).some(u => { if (u && typeof u === 'object') u = u.url || u.src; if (u && /^https?:/.test(u)) { f = u; return true; } return false; });
+  /* Cloudinary: só converte se não for JPG/PNG (o WhatsApp só aceita JPG/PNG até 5 MB); converter gasta crédito */
+  if (f && !/\.(jpe?g|png)(\?|$)/i.test(f) && /res\.cloudinary\.com\/[^/]+\/image\/upload\//.test(f) && !/\/upload\/[a-z]_/.test(f)) f = f.replace('/upload/', '/upload/f_jpg,q_80,w_1080/');
+  return f;
+}
+function legendaImv(o, nome, outros) {
+  const c = []; if (+o.quartos) c.push(o.quartos + ' quarto(s)'); if (+o.banheiros) c.push(o.banheiros + ' banheiro(s)'); if (+o.vagas) c.push(o.vagas + ' vaga(s)'); if (o.area) c.push(String(o.area).replace(/\s*m.*$/i, '') + ' m²');
+  const pn = primeiro(nome), pr = precoImv(o);
+  let t = (pn ? pn + ', olha' : 'Olha') + ' este imóvel:\n\n*' + (o.titulo || 'Imóvel') + '*' + (o.codigo ? ' (' + o.codigo + ')' : '') + (o.bairro ? '\n' + o.bairro + (o.cidade ? ' - ' + o.cidade : '') : '') + (c.length ? '\n' + c.join(' | ') : '') + (pr ? '\n' + pr : '') + '\n\nTodas as fotos e vídeo: ' + linkImv(o);
+  if (outros && outros.length) t += '\n\nOutras opções:\n' + outros.map(x => '• ' + (x.titulo || 'Imóvel') + (x.codigo ? ' (' + x.codigo + ')' : '') + (precoImv(x) ? ' — ' + precoImv(x) : '') + '\n' + linkImv(x)).join('\n');
+  return (t + '\n\nQuer marcar uma visita?').slice(0, 1024);
+}
+async function enviarImagem(env, wa, foto, legenda) {
+  const d = await chamarMeta(env, '/' + env.PHONE_ID + '/messages', { messaging_product: 'whatsapp', recipient_type: 'individual', to: wa, type: 'image', image: { link: foto, caption: legenda } });
+  return d.messages && d.messages[0] && d.messages[0].id;
+}
+/* Responde com o imóvel pedido. 1 mensagem só: foto principal + legenda (e as outras opções na mesma legenda) */
+async function responderImovel(env, wa, nome, texto, R) {
+  if (R.imoveis === false) return false;
+  let lista; try { lista = await listaImoveis(); } catch (e) { return false; }
+  const p = entenderPedido(texto, lista); if (!p.imoveis.length) return false;
+  const [o, ...outros] = p.imoveis, foto = fotoImv(o), leg = legendaImv(o, nome, outros);
+  let id, tx = leg;
+  if (foto) { try { id = await enviarImagem(env, wa, foto, leg); tx = '[foto do imóvel] ' + leg; } catch (e) { id = null; } }
+  if (!id) id = await enviar(env, wa, leg);
+  await guardar(env, wa, '', { id, de: 'eu', robo: true, texto: tx, quando: Date.now(), status: 'sent' });
+  return true;
+}
+
 /* ---------- Robô oficial (API da Meta: sem risco de bloqueio) ---------- */
 const REGRAS_PADRAO = {
   ligado: false, pausaMin: 30,
@@ -143,6 +208,9 @@ async function autoResponder(env, wa, nome, texto) {
   if (c.semRobo) return;
   if (c.ultimaMinha && Date.now() - c.ultimaMinha < (R.pausaMin || 30) * 60000) return; /* você está conversando: o robô fica quieto */
   const marca = await lerJSON(env, 'auto:' + wa, {});
+  if (!marca['imv'] || Date.now() - marca['imv'] > 60000) {
+    if (await responderImovel(env, wa, nome || c.nome, texto, R)) { marca['imv'] = Date.now(); if (!marca.saudacao) marca.saudacao = Date.now(); await env.CAIXA.put('auto:' + wa, JSON.stringify(marca)); return; }
+  }
   let item = achaFluxo(R, texto), chave;
   if (item) { chave = 'f:' + item.id; if (marca[chave] && Date.now() - marca[chave] < 120000) return; }
   else {
@@ -255,6 +323,11 @@ export default {
       if (url.pathname === '/api/regras') {
         if (req.method === 'POST') { const b = await req.json().catch(() => null); if (!b || !Array.isArray(b.auto)) return json(req, { erro: 'regras inválidas' }, 400); await env.CAIXA.put('regras', JSON.stringify(b)); return json(req, { ok: true }); }
         const R = await regras(env); R.ultimoErro = await env.CAIXA.get('ultimoErroRobo'); return json(req, R);
+      }
+      if (url.pathname === '/api/assinar' && req.method === 'POST') {
+        if (!env.WABA_ID) return json(req, { erro: 'Falta o segredo WABA_ID no Cloudflare' }, 400);
+        try { await chamarMeta(env, '/' + env.WABA_ID + '/subscribed_apps', {}); const d = await chamarMeta(env, '/' + env.WABA_ID + '/subscribed_apps'); return json(req, { ok: true, apps: (d.data || []).length }); }
+        catch (e) { return json(req, { erro: String(e.message || e) }, 502); }
       }
       if (url.pathname === '/api/semrobo' && req.method === 'POST') {
         const b = await req.json().catch(() => ({})); const wa = String(b.wa || '').replace(/\D/g, '');
