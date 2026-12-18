@@ -17,7 +17,7 @@ body.fcz-on #app>div,body.fcz-on #app>div>div{max-width:none!important}
 .fcz-eb.on{background:var(--fcz-ve);color:#fff}
 .fcz-esp{flex:1;min-height:8px}
 .fcz-avatar{width:38px;height:38px;border-radius:50%;border:2px solid var(--fcz-v);background:var(--fcz-vc);color:var(--fcz-ve);font:800 13px Inter,system-ui,sans-serif;cursor:pointer;flex:none;margin-top:4px}
-.fcz-ver{font-size:10px;color:var(--fcz-t3);flex:none}
+.fcz-ver{font-size:11px;font-weight:700;color:#fff;background:#128C4C;border-radius:8px;padding:2px 5px;margin:2px 0 4px;flex:none}
 #fcz-bolinha{position:absolute;top:2px;right:2px;min-width:18px;height:18px;border-radius:9px;background:#E0533F;color:#fff;font:700 10.5px/18px Inter,system-ui,sans-serif;padding:0 4px}
 #fcz-bolinha[hidden]{display:none}
 /* painel da direita */
