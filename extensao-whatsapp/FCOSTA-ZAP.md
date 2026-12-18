@@ -154,3 +154,10 @@ Desde a 2.0.0 a **disposição dos botões segue o WaSeller** (pedido do Sérgio
 - A cada 15 s: se ele não mexeu há 1 min, acha conversa com bolinha de não lida (aria-label "não lida"/"unread"), pula grupos (data-icon *group*) e etiqueta "Sem robô", abre, lê a última mensagem, monta resposta (imóveis do site > respostaHumana > padrão por perfil), espera 3–8 s e envia (clicarEnviar).
 - Limites: 1 resposta por contato a cada botHoras (6/12/24/48, padrão 12), botMax por hora (padrão 20). Log em dados.bot.log (50).
 - Demo: clienteEscreve(nome, texto) cria mensagem não lida.
+
+## 2.9.0 (18/12/2026, Central v182) — ferramentas do WaSeller que faltavam
+- **Painel de resultados** (`telaPainelRes`, menu `painelres`): contatos, taxa de conversão (Fechado ÷ contatos no funil), negócios fechados com receita, valor em negociação, funil com barras, etiquetas com contagem, **Exportar para Excel** (`exportarExcel`, CSV com `;`). Campo novo no Perfil do contato: **Valor do negócio** (`f.valor`).
+- **Calendário** na Central de agendamentos (`calendarioAg`, vistas Mês/Semana/Lista; clicar no dia põe a data no agendamento). Mostra agendados, lembretes e o status diário.
+- **Status** (`telaStatus`, menu `status`): texto + foto (arquivo ou imóvel do site), programar dia/hora, "lembrar de repostar a cada 24h" (`dados.statusDiario`). "Postar agora" copia a foto/texto e abre o Status do WhatsApp; ele cola e posta. Sino avisa (`statusVencido`). NÃO posta sozinho.
+- **WebHooks por evento** (`telaWebhook`, `webhook(ev,nome,extra)`, `config.webhooks={url,eventos}`): etiqueta, crm (funil), agendamento, follow, encerrar. POST `no-cors` text/plain com JSON. Log em `dados.whlog` (30).
+- Automático de verdade (auto atendimento, fluxos de chatbot, follow-up que envia, envio em massa) fica na **Caixa FCosta** pela API oficial da Meta.

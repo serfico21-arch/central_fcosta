@@ -206,3 +206,30 @@ body.fcz-escuro #fcz-sug{background:#1f2c33;border-color:#128C4C}
 /* Chatbot FCosta: selo ON no botão do robô */
 #fcz-esq .fcz-eb{position:relative}
 .fcz-robo-on{position:absolute;top:2px;right:0;background:#16a34a;color:#fff;font:700 9px/1 Inter,Arial,sans-serif;padding:2px 3px;border-radius:4px;box-shadow:0 0 6px #22c55e}
+
+/* 2.9.0 — Painel de resultados, calendário, status */
+.fcz-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:10px 0}
+.fcz-kpi{position:relative;background:#fff;border:1px solid #e3e8e5;border-radius:12px;padding:12px 14px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.fcz-kpi span{display:block;font-size:13px;color:#555}
+.fcz-kpi svg{position:absolute;right:12px;top:12px;color:#128C4C}
+.fcz-kpi b{display:block;font-size:20px;margin-top:6px;color:#111}
+.fcz-funilg{display:flex;flex-direction:column;gap:8px}
+.fcz-fbar{display:grid;grid-template-columns:110px 1fr auto;align-items:center;gap:8px;font-size:13px}
+.fcz-fbar i{display:block;height:18px;border-radius:9px;background:var(--cor,#25D366)}
+.fcz-caltopo{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:4px 0 8px}
+.fcz-caltopo b{font-size:15px}
+.fcz-mini.on{background:#128C4C;color:#fff}
+.fcz-cal{display:grid;grid-template-columns:repeat(7,1fr);border:1px solid #e3e8e5;border-radius:10px;overflow:hidden;margin-bottom:6px}
+.fcz-calh{background:#f6f8f7;text-align:center;font-size:12px;padding:6px 0;color:#555;border-bottom:1px solid #e3e8e5}
+.fcz-cald{min-height:58px;border:0;border-right:1px solid #eef1ef;border-bottom:1px solid #eef1ef;background:#fff;text-align:right;padding:4px 5px;cursor:pointer;display:flex;flex-direction:column;align-items:stretch;gap:2px;font:inherit}
+.fcz-cald.alto{min-height:140px}
+.fcz-cald:hover{background:#f1fbf5}
+.fcz-cald.fora b{color:#bbb}
+.fcz-cald.hoje{background:#eafaf1}
+.fcz-cald.hoje b{color:#128C4C}
+.fcz-cald small{display:block;text-align:left;font-size:11px;background:#25D366;color:#fff;border-radius:4px;padding:1px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fcz-cald small.lem{background:#f0a500}
+.fcz-cald small.feito{background:#cfd8d3;color:#555}
+.fcz-op{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:14px;cursor:pointer}
+.fcz-stimg{max-width:100%;max-height:220px;border-radius:10px;margin:6px 0}
+.fcz-linha > label.fcz-btn{flex:0 0 auto;white-space:nowrap}

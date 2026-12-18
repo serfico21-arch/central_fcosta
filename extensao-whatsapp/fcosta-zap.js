@@ -12,7 +12,7 @@
   if (window.__fcZap) return;
   window.__fcZap = true;
 
-  var VERSAO = '2.8.0';
+  var VERSAO = '2.9.0';
   var ROBO = 'https://ephemeral-kitten-41b175.netlify.app/.netlify/functions/whatsapp-robo';
   var MEU_NUMERO = '5511993509109';
   /* Mensagens rápidas e fluxos que o Claude mantém no repositório (sem chave, só texto público) */
@@ -24,6 +24,7 @@
 
   /* ---------- funções que podem ser ligadas e desligadas ---------- */
   var MENU = [
+    { k: 'painelres', nome: 'Painel de resultados', ico: 'grafico' },
     { k: 'crm', nome: 'CRM (contatos)', ico: 'crm' },
     { k: 'funil', nome: 'Funil CRM', ico: 'funil' },
     { k: 'agenda', nome: 'Central de agendamentos', ico: 'agenda' },
@@ -35,7 +36,9 @@
     { k: 'resposta', nome: 'Resposta rápida', ico: 'raio' },
     { k: 'links', nome: 'Links', ico: 'link' },
     { k: 'iniciar', nome: 'Iniciar uma conversa', ico: 'nova' },
-    { k: 'google', nome: 'Atalhos Google', ico: 'google' }
+    { k: 'google', nome: 'Atalhos Google', ico: 'google' },
+    { k: 'status', nome: 'Status (preparar e repostar)', ico: 'statusic' },
+    { k: 'webhook', nome: 'WebHooks (avisar outro sistema)', ico: 'gancho' }
   ];
   var CHAT_TOPO = [
     { k: 'fluxoc', nome: 'Iniciar um fluxo para este contato', ico: 'fluxo' },
@@ -225,6 +228,9 @@
     subir: '<path d="M12 20V9M7 14l5-5 5 5M5 4h14"/>',
     escudo: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/>',
     ajustes: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+    grafico: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    statusic: '<circle cx="12" cy="12" r="9" stroke-dasharray="4 2.5"/><path d="M12 8v8M8 12h8"/>',
+    gancho: '<circle cx="7" cy="17" r="3"/><circle cx="17" cy="17" r="3"/><circle cx="12" cy="6" r="3"/><path d="M10.5 8.6 8 14M13.5 8.6 16 14M10 17h4"/>',
     chat: '<path d="M4 18V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H8z"/><path d="M8 9h8M8 12h5"/>'
   };
   function ico(n, t) { return '<svg viewBox="0 0 24 24" width="' + (t || 20) + '" height="' + (t || 20) + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (P[n] || P.bola) + '</svg>'; }
@@ -272,7 +278,7 @@
   }
   function limparFicha(nome) {
     var f = dados.contatos[nome]; if (!f) return;
-    if (!f.etiquetas.length && !f.nota && !f.lembrete && !f.imovel && !f.tel && !f.status && !f.fixo) delete dados.contatos[nome];
+    if (!f.etiquetas.length && !f.nota && !f.lembrete && !f.imovel && !f.tel && !f.status && !f.fixo && !f.valor) delete dados.contatos[nome];
   }
   function abrirConversa(nome, depois) {
     var f = dados.contatos[nome] || {}, num = f.tel || soNumero(nome);
@@ -325,7 +331,7 @@
     if (k === 'perfilmeu') { abrirConfig('perfil'); return; }
     if (k === 'resposta') { abrirDir('respostas'); return; }
     if (k === 'filtro') { menuFiltro(x); return; }
-    ({ crm: telaCRM, funil: telaFunil, agenda: telaAgenda, fluxo: telaFluxos, follow: telaFollow, imoveis: telaImoveis, robo: telaRobo, links: telaLinks, iniciar: telaIniciar, google: telaGoogle })[k]();
+    ({ crm: telaCRM, funil: telaFunil, agenda: telaAgenda, fluxo: telaFluxos, follow: telaFollow, imoveis: telaImoveis, robo: telaRobo, links: telaLinks, iniciar: telaIniciar, google: telaGoogle, painelres: telaPainelRes, status: telaStatus, webhook: telaWebhook })[k]();
   }
 
   /* painel fixo na direita */
@@ -512,7 +518,7 @@
       case 'etiqueta': menuEtiquetas(x, nome); break;
       case 'encerrar':
         if (!confirmar('Encerrar o atendimento de ' + nome + '?', x)) return;
-        f = ficha(nome); f.status = 'resolvido'; f.lembrete = ''; f.atualizado = Date.now(); salvar(); barraTopo(); sinal(); aviso('Atendimento encerrado.'); break;
+        f = ficha(nome); f.status = 'resolvido'; f.lembrete = ''; f.atualizado = Date.now(); salvar(); barraTopo(); sinal(); webhook('encerrar', nome); aviso('Atendimento encerrado.'); break;
       case 'status': menuStatus(x, nome); break;
       case 'imovel': case 'perfil': case 'lembrete': abrirDir('perfil'); if (k === 'imovel') focar('#fcz-imv'); if (k === 'lembrete') focar('#fcz-lem'); break;
       case 'nota': abrirDir('notas'); focar('#fcz-nota'); break;
@@ -584,6 +590,7 @@
       }).join('') + '</div>' +
       '<p class="fcz-rot">Imóvel de interesse (código)</p>' +
       '<div class="fcz-linha"><input class="fcz-campo" id="fcz-imv" placeholder="Ex.: FCV003" value="' + esc(f.imovel || '') + '"><button type="button" class="fcz-mini" id="fcz-imvmand">Pôr na conversa</button></div>' +
+      '<p class="fcz-rot">Valor do negócio (R$) — para o Painel de resultados</p><input class="fcz-campo" id="fcz-valor" inputmode="decimal" placeholder="Ex.: 450000" value="' + esc(f.valor || '') + '">' +
       '<p class="fcz-rot">Lembrar de chamar em (follow-up)</p><input class="fcz-campo" type="date" id="fcz-lem" value="' + esc(f.lembrete || '') + '">' +
       '<div class="fcz-chips fcz-rapidos"><button type="button" class="fcz-mini" data-dias="1">Amanhã</button><button type="button" class="fcz-mini" data-dias="3">3 dias</button><button type="button" class="fcz-mini" data-dias="7">7 dias</button><button type="button" class="fcz-mini" data-dias="0">Sem lembrete</button></div>' +
       '<button type="button" class="fcz-btn" id="fcz-salvar">Salvar</button>' +
@@ -597,9 +604,12 @@
     function gravar() {
       var fi = ficha(nome);
       fi.etiquetas = [].map.call(c.querySelectorAll('.fcz-chip.on'), function (b) { return b.dataset.et; });
+      var antes = (dados.contatos[nome] && dados.contatos[nome].etiquetas || []).join('|');
+      fi.valor = soValor(el('#fcz-valor').value);
       fi.lembrete = el('#fcz-lem').value; fi.imovel = el('#fcz-imv').value.trim().toUpperCase(); fi.atualizado = Date.now();
       var num = soNumero(nome); if (ehNumero(nome) && num.length >= 12) fi.tel = num;
       limparFicha(nome); salvar(); atualizarSelo(); atualizarBarra(); sinal();
+      if (fi.etiquetas.join('|') !== antes) webhook('etiqueta', nome);
     }
     el('#fcz-salvar').onclick = function () { gravar(); aviso('Contato salvo.'); };
     el('#fcz-imvmand').onclick = function () {
@@ -702,8 +712,9 @@
   function dirCaixa(c) {
     var ag = vencidosAgenda(), lem = lembretesHoje(), env = dados.envios.filter(function (x) { return !(typeof x.status === 'number' && x.status < 400); }).slice(0, 5);
     c.innerHTML = '<p class="fcz-rot">Caixa de entrada</p>' +
-      (!ag.length && !lem.length && !env.length ? '<div class="fcz-vaziog">' + ico('caixaent', 28) + '<b>Caixa de entrada</b><span>Nada pendente agora.</span></div>' : '') +
+      (!ag.length && !lem.length && !env.length && !statusVencido() ? '<div class="fcz-vaziog">' + ico('caixaent', 28) + '<b>Caixa de entrada</b><span>Nada pendente agora.</span></div>' : '') +
       ag.map(cartaoAg).join('') +
+      (statusVencido() ? '<div class="fcz-ag"><b>' + ico('statusic', 14) + ' Hora de postar o status</b><span>' + esc((dados.statusDiario.nome || dados.statusDiario.texto || '').slice(0, 80)) + '</span><div class="fcz-linha"><button type="button" class="fcz-mini" data-stabrir="1">Abrir Status</button><button type="button" class="fcz-mini" data-stok="1">Feito hoje</button></div></div>' : '') +
       lem.map(function (n) {
         return '<div class="fcz-ag"><b>' + ico('alarme', 14) + ' Chamar ' + esc(n) + '</b><small>' + esc((dados.contatos[n].nota || '').slice(0, 80)) + '</small><div class="fcz-linha"><button type="button" class="fcz-mini" data-lemabrir="' + esc(n) + '">Abrir e pôr /retorno</button><button type="button" class="fcz-mini" data-lemok="' + esc(n) + '">Feito</button></div></div>';
       }).join('') +
@@ -725,12 +736,14 @@
     else if (d.lemabrir) { var r = dados.respostas.filter(function (y) { return y.atalho === 'retorno'; })[0]; abrirConversa(d.lemabrir, montarTexto(r ? r.texto : 'Oi {nome}, tudo bem?', d.lemabrir)); return; }
     else if (d.lemok) { var f = ficha(d.lemok); f.lembrete = ''; f.atualizado = Date.now(); salvar(); }
     else if (d.robo) { telaRobo(); return; }
+    else if (d.stabrir) { telaStatus(); return; }
+    else if (d.stok) { dados.statusDiario.ultimo = hoje(); salvar(); }
     else return;
     sinal(); redesenhar();
   }
   function redesenhar() { if (dados.config.dirAberto) mostrarDir(); var m = el('#fcz-modal'); if (m && m._re) m._re(); }
   function sinal() {
-    var n = vencidosAgenda().length + lembretesHoje().length;
+    var n = vencidosAgenda().length + lembretesHoje().length + (statusVencido() ? 1 : 0);
     var b = el('#fcz-bolinha'); if (b) { b.hidden = !n; b.textContent = n > 9 ? '9+' : n; }
     var novos = vencidosAgenda().filter(function (x) { return !x.avisado; });
     if (novos.length) { novos.forEach(function (x) { x.avisado = true; }); salvar(); aviso('Hora de mandar mensagem para ' + novos[0].nome + '. Veja o sino.'); }
@@ -802,7 +815,7 @@
         var col = e.target.closest('[data-etapa]'); if (!col || !arr) return; e.preventDefault();
         var f = ficha(arr), alvo = col.dataset.etapa, nomesEt = etapas.map(function (x) { return x.nome; });
         f.etiquetas = f.etiquetas.filter(function (x) { return nomesEt.indexOf(x) < 0; }); f.etiquetas.push(alvo);
-        f.atualizado = Date.now(); salvar(); aviso(arr + ' agora está em ' + alvo + '.'); arr = ''; redesenhar(); atualizarBarra();
+        f.atualizado = Date.now(); salvar(); webhook('crm', arr, { etapa: alvo }); aviso(arr + ' agora está em ' + alvo + '.'); arr = ''; redesenhar(); atualizarBarra();
       };
       c.onclick = function (e) { var b = e.target.closest('[data-abrir]'); if (b) abrirConversa(b.dataset.abrir); };
     }, true);
@@ -813,7 +826,7 @@
     abrirModal('Central de agendamentos', 'agenda', function (c) {
       var vence = vencidosAgenda(), prox = dados.agendados.filter(function (x) { return !x.feito && vence.indexOf(x) < 0; }).sort(function (a, b) { return a.quando < b.quando ? -1 : 1; });
       var feitos = dados.agendados.filter(function (x) { return x.feito; }).slice(-10).reverse(), d = new Date(Date.now() + 36e5);
-      c.innerHTML = '<div class="fcz-2col"><div><p class="fcz-rot">Nova mensagem agendada</p>' +
+      c.innerHTML = calendarioAg() + '<div class="fcz-2col"><div><p class="fcz-rot">Nova mensagem agendada</p>' +
         '<input class="fcz-campo" id="fcz-agn" list="fcz-agnl" placeholder="Contato (nome como no WhatsApp) ou número" value="' + esc(typeof nomePronto === 'string' ? nomePronto : conversaAtual()) + '">' +
         '<datalist id="fcz-agnl">' + Object.keys(dados.contatos).slice(0, 500).map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist>' +
         '<select class="fcz-campo" id="fcz-agr"><option value="">Usar uma resposta rápida...</option>' + dados.respostas.map(function (r, i) { return '<option value="' + i + '">/' + esc(r.atalho) + '</option>'; }).join('') + '</select>' +
@@ -830,9 +843,15 @@
         if (!n || !t || !dia) { aviso('Preencha contato, mensagem e dia.'); return; }
         var f = ficha(n), num = soNumero(n); if (ehNumero(n) && num.length >= 12) f.tel = num;
         dados.agendados.push({ id: 'ag' + Date.now(), nome: n, texto: t, quando: dia + 'T' + hh, feito: false });
-        nomePronto = n; salvar(); sinal(); redesenhar(); aviso('Agendado para ' + dataBR(dia + 'T' + hh) + '.');
+        nomePronto = n; salvar(); sinal(); webhook('agendamento', n, { quando: dia + 'T' + hh }); redesenhar(); aviso('Agendado para ' + dataBR(dia + 'T' + hh) + '.');
       };
-      c.onclick = cliqueAgenda;
+      c.onclick = function (e) {
+        var v = e.target.closest('[data-calv]'), m = e.target.closest('[data-calm]'), dia = e.target.closest('[data-cald]');
+        if (v) { vistaCal = v.dataset.calv; redesenhar(); return; }
+        if (m) { mesCal += +m.dataset.calm; if (!+m.dataset.calm) mesCal = 0; redesenhar(); return; }
+        if (dia) { var i = el('#fcz-agd'); if (i) { i.value = dia.dataset.cald; el('#fcz-agt').focus(); aviso('Dia ' + dataBR(dia.dataset.cald) + ' escolhido. Escreva a mensagem.'); } return; }
+        cliqueAgenda(e);
+      };
     }, true);
   }
 
@@ -889,9 +908,153 @@
       c.onclick = function (e) {
         var b = e.target.closest('[data-abrir]'); if (!b) return;
         var r = dados.respostas.filter(function (y) { return y.atalho === 'retorno'; })[0];
+        webhook('follow', b.dataset.abrir);
         abrirConversa(b.dataset.abrir, montarTexto(r ? r.texto : 'Oi {nome}, tudo bem?', b.dataset.abrir));
       };
     }, true);
+  }
+
+  /* ---------- Painel de resultados (como o do WaSeller, com dados do WFC) ---------- */
+  function soValor(t) { t = String(t || '').replace(/[^\d,\.]/g, ''); if (!t) return 0; if (t.indexOf(',') > -1) t = t.replace(/\./g, '').replace(',', '.'); else if (/\.\d{3}$/.test(t)) t = t.replace(/\./g, ''); return Math.round(parseFloat(t) * 100) / 100 || 0; }
+  function reais(v) { return 'R$ ' + (v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function telaPainelRes() {
+    abrirModal('Painel de resultados', 'grafico', function (c) {
+      var nomes = Object.keys(dados.contatos), etapas = dados.etiquetas.filter(function (x) { return x.funil; });
+      var noFunil = nomes.filter(function (n) { return etapas.some(function (et) { return dados.contatos[n].etiquetas.indexOf(et.nome) > -1; }); });
+      var fechados = nomes.filter(function (n) { return dados.contatos[n].etiquetas.indexOf('Fechado') > -1; });
+      var receita = fechados.reduce(function (s, n) { return s + (dados.contatos[n].valor || 0); }, 0);
+      var emAberto = noFunil.filter(function (n) { return fechados.indexOf(n) < 0; }).reduce(function (s, n) { return s + (dados.contatos[n].valor || 0); }, 0);
+      var taxa = noFunil.length ? (fechados.length / noFunil.length * 100) : 0, cont = contagem();
+      var maior = Math.max.apply(null, etapas.map(function (et) { return cont[et.nome] || 0; }).concat([1]));
+      c.innerHTML = '<div class="fcz-linha"><button type="button" class="fcz-btn" id="fcz-pexcel">' + ico('baixar', 16) + ' Exportar para Excel</button></div>' +
+        '<div class="fcz-kpis">' +
+        kpi('Contatos', nomes.length, 'user') + kpi('Taxa de conversão', taxa.toFixed(1).replace('.', ',') + '%', 'grafico') +
+        kpi('Negócios fechados', fechados.length + ' · ' + reais(receita), 'casa') + kpi('Em negociação', reais(emAberto), 'funil') + '</div>' +
+        '<div class="fcz-2col"><div><p class="fcz-rot">Funil de vendas</p><div class="fcz-funilg">' + (etapas.map(function (et) {
+          var n = cont[et.nome] || 0, v = nomes.filter(function (x) { return dados.contatos[x].etiquetas.indexOf(et.nome) > -1; }).reduce(function (s, x) { return s + (dados.contatos[x].valor || 0); }, 0);
+          return '<div class="fcz-fbar"><span>' + esc(et.nome) + '</span><i style="--cor:' + esc(et.cor) + ';width:' + Math.max(6, Math.round(n / maior * 100)) + '%"></i><b>' + n + (v ? ' · ' + reais(v) : '') + '</b></div>';
+        }).join('') || '<p class="fcz-vazio">Marque etiquetas como etapa do funil em Configurações &gt; Geral.</p>') + '</div></div>' +
+        '<div><p class="fcz-rot">Etiquetas (' + dados.etiquetas.length + ')</p><div class="fcz-grade">' + dados.etiquetas.map(function (et) {
+          return '<div class="fcz-item"><b><i class="fcz-pt" style="background:' + esc(et.cor) + '"></i>' + esc(et.nome) + '</b><small>' + (cont[et.nome] || 0) + ' contato(s)</small></div>';
+        }).join('') + '</div></div></div>' +
+        '<p class="fcz-dica">A receita soma o "Valor do negócio" dos contatos com a etiqueta Fechado. Ponha o valor no Perfil do contato (painel da direita).</p>';
+      el('#fcz-pexcel').onclick = exportarExcel;
+    }, true);
+  }
+  function kpi(t, v, i) { return '<div class="fcz-kpi"><span>' + esc(t) + '</span>' + ico(i, 18) + '<b>' + esc(String(v)) + '</b></div>'; }
+  function exportarExcel() {
+    var q = function (x) { x = String(x == null ? '' : x); return /[;"\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
+    var l = [['Nome', 'Telefone', 'Etiquetas', 'Status', 'Imóvel', 'Valor do negócio', 'Lembrete', 'Nota', 'Atualizado'].join(';')];
+    Object.keys(dados.contatos).forEach(function (n) {
+      var f = dados.contatos[n];
+      l.push([n, f.tel || '', f.etiquetas.join(', '), f.status || '', f.imovel || '', f.valor ? String(f.valor).replace('.', ',') : '', f.lembrete ? dataBR(f.lembrete) : '', f.nota || '', f.atualizado ? new Date(f.atualizado).toLocaleDateString('pt-BR') : ''].map(q).join(';'));
+    });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + l.join('\r\n')], { type: 'text/csv;charset=utf-8' })); a.download = 'WFC-resultados_' + hoje() + '.csv';
+    document.body.appendChild(a); a.click(); a.remove(); aviso('Planilha baixada. Abra no Excel.');
+  }
+
+  /* ---------- Calendário da Central de agendamentos ---------- */
+  var vistaCal = 'mes', mesCal = 0;
+  function eventosDia(dia) {
+    var l = dados.agendados.filter(function (x) { return x.quando.slice(0, 10) === dia; }).map(function (x) { return { t: x.quando.slice(11, 16) + ' ' + x.nome, f: x.feito }; });
+    Object.keys(dados.contatos).forEach(function (n) { if (dados.contatos[n].lembrete === dia) l.push({ t: 'Chamar ' + n, f: false, lem: true }); });
+    if (dados.statusDiario && dados.statusDiario.ativo && dia >= hoje()) l.push({ t: (dados.statusDiario.hora || '09:00') + ' Status', f: false });
+    return l;
+  }
+  function calendarioAg() {
+    var hj = new Date(), base = new Date(hj.getFullYear(), hj.getMonth() + mesCal, 1), dias = [], i;
+    var MESES = ['JANEIRO', 'FEVEREIRO', 'MARÇO', 'ABRIL', 'MAIO', 'JUNHO', 'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO'];
+    var topo = '<div class="fcz-caltopo"><span><button type="button" class="fcz-mini" data-calm="-1" aria-label="Anterior">‹</button><button type="button" class="fcz-mini" data-calm="1" aria-label="Próximo">›</button><button type="button" class="fcz-mini" data-calm="0">Hoje</button></span>' +
+      '<b>' + (vistaCal === 'mes' ? MESES[base.getMonth()] + ' DE ' + base.getFullYear() : vistaCal === 'semana' ? 'ESTA SEMANA' : 'PRÓXIMOS') + '</b>' +
+      '<span class="fcz-calv">' + [['mes', 'Mês'], ['semana', 'Semana'], ['lista', 'Lista']].map(function (v) { return '<button type="button" class="fcz-mini' + (vistaCal === v[0] ? ' on' : '') + '" data-calv="' + v[0] + '">' + v[1] + '</button>'; }).join('') + '</span></div>';
+    if (vistaCal === 'lista') {
+      var itens = [];
+      for (i = 0; i < 31; i++) { var d0 = new Date(hj.getFullYear(), hj.getMonth(), hj.getDate() + i), k0 = diaISO(d0); eventosDia(k0).forEach(function (ev) { if (!ev.f) itens.push('<button type="button" class="fcz-item" data-cald="' + k0 + '"><b>' + dataBR(k0) + '</b><small>' + esc(ev.t) + '</small></button>'); }); }
+      return topo + '<div class="fcz-grade fcz-callista">' + (itens.join('') || '<p class="fcz-vazio">Nada nos próximos 31 dias.</p>') + '</div>';
+    }
+    if (vistaCal === 'semana') { var ini = new Date(hj.getFullYear(), hj.getMonth(), hj.getDate() - hj.getDay()); for (i = 0; i < 7; i++) dias.push(new Date(ini.getFullYear(), ini.getMonth(), ini.getDate() + i)); }
+    else { var ini2 = new Date(base.getFullYear(), base.getMonth(), 1 - base.getDay()); for (i = 0; i < 42; i++) dias.push(new Date(ini2.getFullYear(), ini2.getMonth(), ini2.getDate() + i)); while (dias.length > 35 && dias[dias.length - 7].getMonth() !== base.getMonth()) dias.splice(-7); }
+    return topo + '<div class="fcz-cal">' + ['Dom.', 'Seg.', 'Ter.', 'Qua.', 'Qui.', 'Sex.', 'Sáb.'].map(function (x) { return '<span class="fcz-calh">' + x + '</span>'; }).join('') +
+      dias.map(function (d) {
+        var k = diaISO(d), ev = eventosDia(k), fora = vistaCal === 'mes' && d.getMonth() !== base.getMonth();
+        return '<button type="button" class="fcz-cald' + (fora ? ' fora' : '') + (k === hoje() ? ' hoje' : '') + (vistaCal === 'semana' ? ' alto' : '') + '" data-cald="' + k + '"><b>' + d.getDate() + '</b>' +
+          ev.slice(0, vistaCal === 'semana' ? 8 : 2).map(function (x) { return '<small class="' + (x.f ? 'feito' : x.lem ? 'lem' : '') + '">' + esc(x.t) + '</small>'; }).join('') + (ev.length > (vistaCal === 'semana' ? 8 : 2) ? '<small>+' + (ev.length - 2) + '</small>' : '') + '</button>';
+      }).join('') + '</div><p class="fcz-dica">Clique num dia para agendar nele.</p>';
+  }
+
+  /* ---------- Status: preparar, programar e lembrar de repostar (quem posta é você) ---------- */
+  var statusImg = null;
+  function telaStatus() {
+    abrirModal('Criar status', 'statusic', function (c) {
+      var sd = dados.statusDiario || {};
+      c.innerHTML = '<p class="fcz-rot">Nome do status (opcional)</p><input class="fcz-campo" id="fcz-stn" placeholder="Ex.: Apartamento Itaim" value="' + esc(sd.nome || '') + '">' +
+        '<p class="fcz-rot">Texto (vai junto da foto, ou sozinho)</p><textarea class="fcz-campo" id="fcz-stt" rows="4" placeholder="Ex.: Novo imóvel no site! {link}">' + esc(sd.texto || '') + '</textarea>' +
+        '<div class="fcz-linha"><label class="fcz-btn fcz-linha2">Escolher foto<input type="file" id="fcz-stf" accept="image/*" hidden></label><select class="fcz-campo" id="fcz-sti"><option value="">ou um imóvel do site (código)...</option></select></div>' +
+        '<div id="fcz-stprev">' + (statusImg ? '<img class="fcz-stimg" src="' + statusImg + '" alt="Foto escolhida">' : '') + '</div>' +
+        '<label class="fcz-op"><input type="checkbox" id="fcz-stp"' + (sd.programado ? ' checked' : '') + '> Programar o status</label>' +
+        '<div class="fcz-linha"><input class="fcz-campo" type="date" id="fcz-std" value="' + esc(sd.dia || hoje()) + '"><input class="fcz-campo" type="time" id="fcz-sth" value="' + esc(sd.hora || '09:00') + '"></div>' +
+        '<label class="fcz-op"><input type="checkbox" id="fcz-str"' + (sd.ativo ? ' checked' : '') + '> Lembrar de repostar a cada 24 horas</label>' +
+        '<div class="fcz-linha"><button type="button" class="fcz-btn" id="fcz-stok">Postar agora</button><button type="button" class="fcz-btn fcz-linha2" id="fcz-stsalvar">Salvar programação</button></div>' +
+        '<p class="fcz-dica">"Postar agora" copia a foto (ou o texto) e abre o Status do WhatsApp. Lá, clique no + e aperte Ctrl+V. O WFC não posta sozinho (evita bloqueio); na hora marcada o sino avisa.</p>';
+      carregarImoveisSel(el('#fcz-sti'));
+      el('#fcz-stf').onchange = function () { var f = this.files[0]; if (!f) return; var r = new FileReader(); r.onload = function () { statusImg = r.result; redesenhar(); }; r.readAsDataURL(f); };
+      el('#fcz-sti').onchange = function () { var o = this.selectedOptions[0]; if (!o || !o.value) return; statusImg = o.dataset.foto || null; var t = el('#fcz-stt'); if (!t.value) t.value = o.textContent + '\n' + o.dataset.link; ler(); redesenhar(); };
+      function ler() { dados.statusDiario = { nome: el('#fcz-stn').value.trim(), texto: el('#fcz-stt').value, programado: el('#fcz-stp').checked, dia: el('#fcz-std').value, hora: el('#fcz-sth').value || '09:00', ativo: el('#fcz-str').checked, ultimo: (dados.statusDiario || {}).ultimo || '' }; }
+      el('#fcz-stsalvar').onclick = function () { ler(); salvar(); sinal(); aviso(dados.statusDiario.ativo ? 'Salvo. Todo dia às ' + dados.statusDiario.hora + ' o sino lembra de repostar.' : dados.statusDiario.programado ? 'Programado para ' + dataBR(dados.statusDiario.dia + 'T' + dados.statusDiario.hora) + '.' : 'Salvo.'); };
+      el('#fcz-stok').onclick = function () { ler(); dados.statusDiario.ultimo = hoje(); salvar(); postarStatus(); };
+    });
+  }
+  function statusVencido() {
+    var s = dados.statusDiario; if (!s || s.ultimo === hoje()) return false;
+    var agora = agoraISO();
+    if (s.ativo) return agora.slice(11, 16) >= (s.hora || '09:00');
+    if (s.programado && s.dia) return agora >= s.dia + 'T' + (s.hora || '09:00');
+    return false;
+  }
+  function postarStatus() {
+    var s = dados.statusDiario || {}, txt = String(s.texto || '').replace(/\{nome\}/g, '').trim();
+    var copiar = statusImg && window.ClipboardItem ? fetch(statusImg).then(function (r) { return r.blob(); }).then(function (b) {
+      return createImageBitmap(b).then(function (bm) { var cv = document.createElement('canvas'); cv.width = bm.width; cv.height = bm.height; cv.getContext('2d').drawImage(bm, 0, 0); return new Promise(function (ok) { cv.toBlob(ok, 'image/png'); }); });
+    }).then(function (png) { return navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]); }) : navigator.clipboard.writeText(txt);
+    Promise.resolve(copiar).then(function () { aviso(statusImg ? 'Foto copiada. No Status: clique no +, depois Ctrl+V. A legenda: ' + (txt ? 'cole com Ctrl+V depois de colar o texto que fica na Caixa.' : 'opcional.') : 'Texto copiado. No Status: clique no + › Texto e aperte Ctrl+V.'); })
+      .catch(function () { aviso('Não consegui copiar. Clique na página do WhatsApp e tente de novo.'); });
+    if (statusImg && txt) { dados.ultimoTextoStatus = txt; salvar(); }
+    fecharModal(); sinal();
+    var b = el('[data-icon="status-outline"]') || el('[data-icon="status-refreshed"]') || el('[aria-label="Status"]') || el('button[aria-label*="Status"]');
+    if (b) (b.closest('button,[role="button"]') || b).click();
+  }
+  function carregarImoveisSel(sel) {
+    carregarImoveis(function (l) {
+      if (!l || !sel.isConnected) return;
+      l.forEach(function (o) { var op = document.createElement('option'); op.value = o.codigo || o._id; op.textContent = (o.codigo || '') + ' — ' + (o.titulo || o.bairro || 'Imóvel'); op.dataset.link = linkImovel(o); var f = fotosImovel(o)[0]; if (f) op.dataset.foto = f; sel.appendChild(op); });
+    });
+  }
+
+  /* ---------- WebHooks: avisar outro sistema (planilha, robô, CRM) quando algo acontece no WFC ---------- */
+  var EVENTOS_WH = [['etiqueta', 'Etiqueta mudou'], ['crm', 'Mudou de etapa no funil'], ['agendamento', 'Agendamento criado'], ['follow', 'Follow up aberto'], ['encerrar', 'Atendimento encerrado']];
+  function webhook(ev, nome, extra) {
+    var w = dados.config.webhooks; if (!w || !w.url || !w.eventos || !w.eventos[ev]) return;
+    var f = dados.contatos[nome] || { etiquetas: [] };
+    var corpo = Object.assign({ evento: ev, quando: new Date().toISOString(), nome: nome, numero: f.tel || soNumero(nome) || '', etiquetas: f.etiquetas, imovel: f.imovel || '', origem: 'WFC' }, extra || {});
+    var reg = { ev: ev, nome: nome, quando: agoraISO(), ok: '...' };
+    fetch(w.url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(corpo) })
+      .then(function () { reg.ok = 'enviado'; }).catch(function () { reg.ok = 'falhou'; })
+      .then(function () { dados.whlog = [reg].concat(dados.whlog || []).slice(0, 30); salvar(); });
+  }
+  function telaWebhook() {
+    abrirModal('WebHooks', 'gancho', function (c) {
+      var w = dados.config.webhooks || { url: '', eventos: {} };
+      c.innerHTML = '<p class="fcz-dica">Manda os dados do contato (nome, número, etiquetas, imóvel) para outro sistema quando algo acontece no WFC. Ex.: uma planilha do Google (Apps Script), a Caixa FCosta ou um robô.</p>' +
+        '<p class="fcz-rot">URL do WebHook</p><input class="fcz-campo" id="fcz-whu" placeholder="https://..." value="' + esc(w.url || '') + '">' +
+        '<p class="fcz-rot">Quando avisar</p>' + EVENTOS_WH.map(function (e) { return '<label class="fcz-op"><input type="checkbox" data-whe="' + e[0] + '"' + (w.eventos && w.eventos[e[0]] ? ' checked' : '') + '> ' + e[1] + '</label>'; }).join('') +
+        '<p class="fcz-dica">As mensagens "Imóvel ..." da conversa com você mesmo continuam indo para o Robô de imóvel (botão do robô).</p>' +
+        '<div class="fcz-linha"><button type="button" class="fcz-btn" id="fcz-whs">Salvar</button><button type="button" class="fcz-btn fcz-linha2" id="fcz-wht">Mandar um teste</button></div>' +
+        '<details class="fcz-nova"><summary>Últimos 30 envios</summary>' + ((dados.whlog || []).map(function (r) { return '<div class="fcz-ag"><b>' + esc(r.ev) + '</b> <small>' + dataBR(r.quando) + '</small><span>' + esc(r.nome) + ' · ' + esc(r.ok) + '</span></div>'; }).join('') || '<p class="fcz-vazio">Nenhum ainda.</p>') + '</details>';
+      function ler() { var e = {}; c.querySelectorAll('[data-whe]').forEach(function (i) { e[i.dataset.whe] = i.checked; }); dados.config.webhooks = { url: el('#fcz-whu').value.trim(), eventos: e }; }
+      el('#fcz-whs').onclick = function () { ler(); if (dados.config.webhooks.url && !/^https:\/\//.test(dados.config.webhooks.url)) { aviso('A URL precisa começar com https://'); return; } salvar(); aviso('WebHook salvo.'); };
+      el('#fcz-wht').onclick = function () { ler(); salvar(); var e0 = Object.keys(dados.config.webhooks.eventos).filter(function (k) { return dados.config.webhooks.eventos[k]; })[0]; if (!dados.config.webhooks.url || !e0) { aviso('Ponha a URL e marque um evento.'); return; } webhook(e0, conversaAtual() || 'Teste WFC', { teste: true }); aviso('Teste enviado.'); setTimeout(redesenhar, 1500); };
+    });
   }
 
   /* Robô de imóvel (WebHook) */
@@ -1158,7 +1321,7 @@
   }
   function cfgMenu(c) {
     c.innerHTML = '<div class="fcz-chead">' + ico('ajustes', 20) + '<div><b>Funcionalidades do Menu</b><span>Ligue ou desligue os ícones da barra da esquerda.</span></div></div>' + cartoes(MENU, 'menu', true) +
-      '<p class="fcz-dica">Ficaram de fora de propósito: Envio em massa e Status automático (o WhatsApp pode bloquear o número). O robô que responde sozinho fica em Configurações › Chatbot FCosta.</p>';
+      '<p class="fcz-dica">Envio em massa e respostas automáticas ficam na Caixa FCosta (API oficial da Meta, sem risco de bloqueio). No WhatsApp Web o WFC não envia sozinho. O robô que responde sozinho fica em Configurações › Chatbot FCosta.</p>';
     ligarChaves(c);
     c.onclick = function (e) { var b = e.target.closest('[data-abre]'); if (b) { fecharModal(); acaoMenu(b.dataset.abre, el('#fcz-esq [data-acao="' + b.dataset.abre + '"]') || el('#fcz-esq')); } };
   }
