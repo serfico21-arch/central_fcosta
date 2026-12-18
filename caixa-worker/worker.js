@@ -57,14 +57,25 @@ function senhaOk(req, env) {
   const s = req.headers.get('X-Senha') || '';
   return !!env.SENHA_CAIXA && s.length > 0 && s === env.SENHA_CAIXA;
 }
-async function lerJSON(env, k, padrao) { const v = await env.CAIXA.get(k); return v ? JSON.parse(v) : padrao; }
+/* Onde guardar: banco D1 (ligação "DB", recomendado: grava na hora, sem limite de 1 gravação por segundo)
+   ou, se não tiver D1, o KV antigo (ligação "CAIXA", pode atrasar até 60 s e perder mensagens seguidas) */
+let d1pronto = false;
+async function prepD1(env) { if (d1pronto) return; await env.DB.prepare('CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)').run(); d1pronto = true; }
+function loja(env) {
+  if (!env.DB) return env.CAIXA;
+  return {
+    get: async k => { await prepD1(env); const r = await env.DB.prepare('SELECT v FROM kv WHERE k = ?').bind(k).first(); if (r) return r.v; return env.CAIXA ? await env.CAIXA.get(k) : null; },
+    put: async (k, v) => { await prepD1(env); await env.DB.prepare('INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v').bind(k, v).run(); }
+  };
+}
+async function lerJSON(env, k, padrao) { const v = await loja(env).get(k); return v ? JSON.parse(v) : padrao; }
 
 /* guarda uma mensagem e atualiza a lista de conversas */
 async function guardar(env, wa, nome, msg) {
   const msgs = await lerJSON(env, 'm:' + wa, []);
   if (msg.id && msgs.some(x => x.id === msg.id)) return;
   msgs.push(msg); while (msgs.length > MAX_MSGS) msgs.shift();
-  await env.CAIXA.put('m:' + wa, JSON.stringify(msgs));
+  await loja(env).put('m:' + wa, JSON.stringify(msgs));
   const lista = await lerJSON(env, 'conversas', {});
   const c = lista[wa] || { wa, nome: '', naoLidas: 0 };
   if (nome) c.nome = nome;
@@ -72,7 +83,7 @@ async function guardar(env, wa, nome, msg) {
   if (msg.de === 'cliente') { c.naoLidas = (c.naoLidas || 0) + 1; c.ultimaCliente = msg.quando; }
   if (msg.de === 'eu' && !msg.robo) c.ultimaMinha = msg.quando;
   lista[wa] = c;
-  await env.CAIXA.put('conversas', JSON.stringify(lista));
+  await loja(env).put('conversas', JSON.stringify(lista));
 }
 function textoDe(m) {
   if (m.type === 'text') return m.text.body;
@@ -209,7 +220,7 @@ async function autoResponder(env, wa, nome, texto) {
   if (c.ultimaMinha && Date.now() - c.ultimaMinha < (R.pausaMin || 30) * 60000) return; /* você está conversando: o robô fica quieto */
   const marca = await lerJSON(env, 'auto:' + wa, {});
   if (!marca['imv'] || Date.now() - marca['imv'] > 60000) {
-    if (await responderImovel(env, wa, nome || c.nome, texto, R)) { marca['imv'] = Date.now(); if (!marca.saudacao) marca.saudacao = Date.now(); await env.CAIXA.put('auto:' + wa, JSON.stringify(marca)); return; }
+    if (await responderImovel(env, wa, nome || c.nome, texto, R)) { marca['imv'] = Date.now(); if (!marca.saudacao) marca.saudacao = Date.now(); await loja(env).put('auto:' + wa, JSON.stringify(marca)); return; }
   }
   let item = achaFluxo(R, texto), chave;
   if (item) { chave = 'f:' + item.id; if (marca[chave] && Date.now() - marca[chave] < 120000) return; }
@@ -234,7 +245,7 @@ async function autoResponder(env, wa, nome, texto) {
     } catch (e) {}
   }
   if (!id) id = await enviar(env, wa, txt, item.botoes);
-  marca[chave] = Date.now(); await env.CAIXA.put('auto:' + wa, JSON.stringify(marca));
+  marca[chave] = Date.now(); await loja(env).put('auto:' + wa, JSON.stringify(marca));
   const bt = (item.botoes || []).filter(Boolean);
   await guardar(env, wa, '', { id, de: 'eu', robo: true, texto: txt + (bt.length ? '\n[' + bt.join('] [') + ']' : ''), quando: Date.now(), status: 'sent' });
 }
@@ -253,7 +264,7 @@ async function rodarFollow(env) {
       if (marca[k] && marca[k] >= c.ultimaCliente) continue;
       try {
         const txt = preencher(fu.texto, c.nome), id = await enviar(env, wa, txt);
-        marca[k] = Date.now(); await env.CAIXA.put('auto:' + wa, JSON.stringify(marca));
+        marca[k] = Date.now(); await loja(env).put('auto:' + wa, JSON.stringify(marca));
         await guardar(env, wa, '', { id, de: 'eu', robo: true, texto: txt, quando: Date.now(), status: 'sent' }); n++;
       } catch (e) {}
       break;
@@ -279,6 +290,7 @@ export default {
       const corpo = await req.text();
       if (!(await hmacOk(env, corpo, req.headers.get('X-Hub-Signature-256')))) return new Response('assinatura', { status: 401 });
       let d; try { d = JSON.parse(corpo); } catch (e) { return new Response('ok'); }
+      try {
       const tarefas = [];
       (d.entry || []).forEach(en => (en.changes || []).forEach(ch => {
         const v = ch.value || {};
@@ -286,7 +298,7 @@ export default {
         (v.messages || []).forEach(m => {
           tarefas.push((async () => {
             await guardar(env, m.from, nomes[m.from], { id: m.id, de: 'cliente', texto: textoDe(m), quando: Number(m.timestamp) * 1000 });
-            try { await autoResponder(env, m.from, nomes[m.from], textoDe(m)); } catch (e) { await env.CAIXA.put('ultimoErroRobo', String(e.message || e)); }
+            try { await autoResponder(env, m.from, nomes[m.from], textoDe(m)); } catch (e) { await loja(env).put('ultimoErroRobo', String(e.message || e)); }
           })());
         });
         /* mensagens que o Sérgio mandou pelo app Business (coexistência) também aparecem */
@@ -297,11 +309,12 @@ export default {
           tarefas.push((async () => {
             const msgs = await lerJSON(env, 'm:' + s.recipient_id, []);
             const x = msgs.find(y => y.id === s.id); if (!x) return;
-            x.status = s.status; await env.CAIXA.put('m:' + s.recipient_id, JSON.stringify(msgs));
+            x.status = s.status; await loja(env).put('m:' + s.recipient_id, JSON.stringify(msgs));
           })());
         });
       }));
-      ctx.waitUntil(Promise.all(tarefas));
+      ctx.waitUntil(Promise.all(tarefas).catch(e => loja(env).put('ultimoErroRobo', 'guardar: ' + String(e.message || e)).catch(() => {})));
+      } catch (e) { try { ctx.waitUntil(loja(env).put('ultimoErroRobo', 'webhook: ' + String(e.message || e))); } catch (x) {} }
       return new Response('ok');
     }
 
@@ -318,7 +331,7 @@ export default {
       }
       if (url.pathname === '/api/lida' && req.method === 'POST') {
         const b = await req.json().catch(() => ({})); const wa = String(b.wa || '').replace(/\D/g, '');
-        const lista = await lerJSON(env, 'conversas', {}); if (lista[wa]) { lista[wa].naoLidas = 0; await env.CAIXA.put('conversas', JSON.stringify(lista)); }
+        const lista = await lerJSON(env, 'conversas', {}); if (lista[wa]) { lista[wa].naoLidas = 0; await loja(env).put('conversas', JSON.stringify(lista)); }
         return json(req, { ok: true });
       }
       if (url.pathname === '/api/enviar' && req.method === 'POST') {
@@ -334,8 +347,8 @@ export default {
         }
       }
       if (url.pathname === '/api/regras') {
-        if (req.method === 'POST') { const b = await req.json().catch(() => null); if (!b || !Array.isArray(b.auto)) return json(req, { erro: 'regras inválidas' }, 400); await env.CAIXA.put('regras', JSON.stringify(b)); return json(req, { ok: true }); }
-        const R = await regras(env); R.ultimoErro = await env.CAIXA.get('ultimoErroRobo'); return json(req, R);
+        if (req.method === 'POST') { const b = await req.json().catch(() => null); if (!b || !Array.isArray(b.auto)) return json(req, { erro: 'regras inválidas' }, 400); await loja(env).put('regras', JSON.stringify(b)); return json(req, { ok: true }); }
+        const R = await regras(env); R.ultimoErro = await loja(env).get('ultimoErroRobo'); return json(req, R);
       }
       if (url.pathname === '/api/padrao') return json(req, REGRAS_PADRAO);
       if (url.pathname === '/api/assinar' && req.method === 'POST') {
@@ -345,7 +358,7 @@ export default {
       }
       if (url.pathname === '/api/semrobo' && req.method === 'POST') {
         const b = await req.json().catch(() => ({})); const wa = String(b.wa || '').replace(/\D/g, '');
-        const lista = await lerJSON(env, 'conversas', {}); if (lista[wa]) { lista[wa].semRobo = !!b.valor; await env.CAIXA.put('conversas', JSON.stringify(lista)); }
+        const lista = await lerJSON(env, 'conversas', {}); if (lista[wa]) { lista[wa].semRobo = !!b.valor; await loja(env).put('conversas', JSON.stringify(lista)); }
         return json(req, { ok: true });
       }
       if (url.pathname === '/api/modelos') {
