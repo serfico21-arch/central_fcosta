@@ -118,7 +118,7 @@ async function listaImoveis() {
 function entenderPedido(texto, lista) {
   const t = ' ' + norm(texto).replace(/[^a-z0-9]+/g, ' ') + ' ', r = { quer: '', tipo: '', imoveis: [], porCodigo: false };
   const cods = lista.filter(o => { const c = norm(o.codigo).replace(/[^a-z0-9]/g, ''); return c && t.indexOf(' ' + c + ' ') >= 0; });
-  if (cods.length) { r.imoveis = cods.slice(0, 3); r.porCodigo = true; return r; }
+  if (cods.length) { r.imoveis = cods.slice(0, 5); r.porCodigo = true; return r; }
   if (/ alug| locac| locar /.test(t)) r.quer = 'aluguel'; else if (/ compr| adquir| financ/.test(t)) r.quer = 'venda';
   const tps = TIPOS.filter(x => x[1].test(t)); r.tipo = tps.length === 1 ? tps[0][0] : '';
   const GEN = /^(jardim|jd|vila|vl|parque|pq|cidade|conjunto|residencial|chacara|bairro|nova|novo|sao|santa|santo|centro|alto|recanto)$/;
@@ -133,7 +133,7 @@ function entenderPedido(texto, lista) {
     if (r.quer === 'venda' && o.status === 'aluguel') return false;
     if (r.tipo && tx.indexOf(r.tipo === 'apartamento' ? 'ap' : r.tipo) < 0) return false;
     return true;
-  }).slice(0, 3);
+  }).slice(0, 5);
   return r;
 }
 function precoImv(o) { const p = o.preco; if (p == null || p === '') return ''; const n = typeof p === 'number' ? p : Number(String(p).replace(/[^\d,]/g, '').replace(',', '.')); let t = n ? 'R$ ' + n.toLocaleString('pt-BR', { maximumFractionDigits: 0 }) : String(p); if (o.status === 'aluguel' && !/m[eê]s/i.test(t)) t += '/mês'; return t; }
@@ -174,17 +174,17 @@ const REGRAS_PADRAO = {
   ligado: false, pausaMin: 30,
   auto: [
     { id: 'saudacao', nome: 'Saudação', tipo: 'saudacao', ativo: true, cadaHoras: 24, botoes: ['Comprar', 'Alugar', 'Vender meu imóvel'],
-      texto: 'Olá {nome}! Aqui é o Sérgio Costa, corretor de imóveis (CRECI-SP 294791-F). Obrigado pela mensagem! Como posso te ajudar?' },
-    { id: 'ausencia', nome: 'Ausência', tipo: 'ausencia', ativo: true, cadaHoras: 12, dias: [1, 2, 3, 4, 5, 6], de: '09:00', ate: '18:00', botoes: [],
-      texto: 'Olá {nome}! Agora estou fora do horário de atendimento (segunda a sábado, das 9h às 18h). Assim que possível eu te respondo. Enquanto isso, veja os imóveis: https://fcostacorretor.com' }
+      texto: 'Olá {nome}! Aqui é o Sérgio Costa, corretor de imóveis (CRECI-SP 294791-F). Obrigado pela mensagem!\n\nTodos os imóveis com fotos e vídeos: https://fcostacorretor.com\nSe já tem o código do imóvel (ex.: FCV003) ou o bairro, é só mandar que eu te envio as fotos e o valor.\n\nOu toque numa opção:' },
+    { id: 'ausencia', nome: 'Ausência', tipo: 'ausencia', ativo: true, cadaHoras: 12, dias: [1, 2, 3, 4, 5, 6], de: '09:00', ate: '18:00', botoes: ['Comprar', 'Alugar', 'Vender meu imóvel'],
+      texto: 'Olá {nome}! Aqui é o Sérgio Costa, corretor (CRECI-SP 294791-F). Agora estou fora do horário (segunda a sábado, das 9h às 18h) e te respondo assim que possível.\n\nEnquanto isso, veja os imóveis com fotos e vídeos: https://fcostacorretor.com\nMande o código do imóvel ou o bairro que eu já te envio as fotos e o valor.' }
   ],
   fluxos: [
     { id: 'comprar', nome: 'Comprar', ativo: true, gatilhos: ['comprar', 'compra', 'à venda'], botoes: [],
-      texto: 'Ótimo, {nome}! Veja os imóveis à venda: https://fcostacorretor.com/comprar.html\nMe diga o bairro, quantos quartos e o valor que pretende pagar que eu separo as melhores opções.' },
+      texto: 'Ótimo, {nome}! Todos à venda: https://fcostacorretor.com/comprar.html\nMe diga o bairro, quantos quartos e o valor que pretende pagar.' },
     { id: 'alugar', nome: 'Alugar', ativo: true, gatilhos: ['alugar', 'aluguel', 'locação', 'locacao'], botoes: [],
-      texto: 'Perfeito, {nome}! Veja os imóveis para alugar: https://fcostacorretor.com/alugar.html\nMe diga o bairro e o valor que cabe no seu bolso.' },
+      texto: 'Perfeito, {nome}! Todos para alugar: https://fcostacorretor.com/alugar.html\nMe diga o bairro e o valor que cabe no seu bolso.' },
     { id: 'vender', nome: 'Vender meu imóvel', ativo: true, gatilhos: ['vender', 'anunciar', 'avaliar', 'avaliação'], botoes: [],
-      texto: 'Que bom, {nome}! Me mande o endereço, a metragem, o valor que deseja e algumas fotos. Faço a avaliação sem compromisso.' }
+      texto: 'Que bom, {nome}! Para eu avaliar sem compromisso, mande numa mensagem só: endereço, metragem, quartos, vagas, valor que deseja, se é venda ou aluguel, e algumas fotos. Anuncio no site, nas redes e nos portais.\nPágina para anunciar: https://serfico21-arch.github.io/central_fcosta/captacao-fcosta.html' }
   ],
   follow: [
     { id: 'semresposta', nome: 'Cliente não respondeu', ativo: false, horas: 4,
@@ -219,8 +219,21 @@ async function autoResponder(env, wa, nome, texto) {
     item = aus || sau; if (!item) return; chave = item.id;
     if (marca[chave] && Date.now() - marca[chave] < (item.cadaHoras || 24) * 3600e3) return;
   }
-  const txt = preencher(item.texto, nome || c.nome);
-  const id = await enviar(env, wa, txt, item.botoes);
+  let txt = preencher(item.texto, nome || c.nome), id = null;
+  /* Comprar / Alugar: na MESMA mensagem vai a foto do 1º imóvel + a lista com preços e links (mais informação, menos mensagens) */
+  const listar = item.listar || (item.id === 'comprar' ? 'venda' : item.id === 'alugar' ? 'aluguel' : '');
+  if (listar && R.imoveis !== false) {
+    try {
+      const l = (await listaImoveis()).filter(o => listar === 'aluguel' ? o.status === 'aluguel' : o.status !== 'aluguel').slice(0, 5);
+      if (l.length) {
+        const ext = '\n\nAlguns imóveis agora:\n' + l.map(o => '• ' + (o.titulo || 'Imóvel') + (o.codigo ? ' (' + o.codigo + ')' : '') + (o.bairro ? ', ' + o.bairro : '') + (precoImv(o) ? ' — ' + precoImv(o) : '') + '\n' + linkImv(o)).join('\n') + '\n\nMe mande o código ou o bairro que eu te mostro as fotos.';
+        txt = (txt + ext).slice(0, 1024);
+        const foto = fotoImv(l[0]);
+        if (foto) { try { id = await enviarImagem(env, wa, foto, txt); } catch (e) { id = null; } }
+      }
+    } catch (e) {}
+  }
+  if (!id) id = await enviar(env, wa, txt, item.botoes);
   marca[chave] = Date.now(); await env.CAIXA.put('auto:' + wa, JSON.stringify(marca));
   const bt = (item.botoes || []).filter(Boolean);
   await guardar(env, wa, '', { id, de: 'eu', robo: true, texto: txt + (bt.length ? '\n[' + bt.join('] [') + ']' : ''), quando: Date.now(), status: 'sent' });
@@ -324,6 +337,7 @@ export default {
         if (req.method === 'POST') { const b = await req.json().catch(() => null); if (!b || !Array.isArray(b.auto)) return json(req, { erro: 'regras inválidas' }, 400); await env.CAIXA.put('regras', JSON.stringify(b)); return json(req, { ok: true }); }
         const R = await regras(env); R.ultimoErro = await env.CAIXA.get('ultimoErroRobo'); return json(req, R);
       }
+      if (url.pathname === '/api/padrao') return json(req, REGRAS_PADRAO);
       if (url.pathname === '/api/assinar' && req.method === 'POST') {
         if (!env.WABA_ID) return json(req, { erro: 'Falta o segredo WABA_ID no Cloudflare' }, 400);
         try { await chamarMeta(env, '/' + env.WABA_ID + '/subscribed_apps', {}); const d = await chamarMeta(env, '/' + env.WABA_ID + '/subscribed_apps'); return json(req, { ok: true, apps: (d.data || []).length }); }

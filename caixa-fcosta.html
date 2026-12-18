@@ -153,6 +153,7 @@ function desenharRobo(){
   '<div class="linha"><button type="button" class="b '+(R.ligado?'v':'')+' liga" id="r-liga">'+(R.ligado?'ROBÔ LIGADO':'ROBÔ DESLIGADO')+'</button></div>'+
   '<label class="dica">Ficar quieto depois que eu respondo (minutos)</label>'+campo('g',0,'pausaMin',R.pausaMin||30,'30','number')+
   '<label class="chk"><input type="checkbox" id="r-imv"'+(R.imoveis!==false?' checked':'')+'> Quando pedirem um imóvel (código, bairro, casa/apto), mandar em 1 mensagem só: foto + legenda com preço e link</label>'+
+  '<div class="linha"><button type="button" class="b" id="r-padrao">Usar os textos recomendados (mais informação por mensagem)</button></div>'+
   '<div class="linha"><button type="button" class="b ve" id="r-assinar">Ligar este número ao robô (webhook)</button></div>'+
   (R.ultimoErro?'<p class="dica" style="color:#ffb4a8">Último erro do robô: '+esc(R.ultimoErro)+'</p>':'')+'</div>';
  h+='<div class="card"><h3>Auto atendimento</h3>'+R.auto.map(function(a,i){
@@ -217,6 +218,7 @@ $('tela').addEventListener('click',function(e){var t=e.target.closest('button');
  if(t.dataset.aba){irAba(t.dataset.aba);return}
  if(t.id==='r-liga'){lerRobo();R.ligado=!R.ligado;salvarRobo(R.ligado?'Robô LIGADO. Ele responde sozinho pela API oficial.':'Robô desligado.');return}
  if(t.id==='r-salvar'){salvarRobo();return}
+ if(t.id==='r-padrao'){if(!confirm('Trocar saudação, ausência e fluxos pelos textos recomendados? (o robô continua ligado ou desligado como está)'))return;api('/api/padrao').then(function(p){lerRobo();R.auto=p.auto;R.fluxos=p.fluxos;if(R.imoveis==null)R.imoveis=true;salvarRobo('Textos recomendados salvos.')}).catch(function(er){aviso('Não trocou: '+er.message,15000)});return}
  if(t.id==='r-assinar'){t.disabled=true;api('/api/assinar',{}).then(function(){aviso('Pronto! O número está ligado ao robô. Mande um Olá para testar.',8000)}).catch(function(er){aviso('Não ligou: '+explicaErro(er.message).replace(/^Não enviou\. /,''),20000)}).then(function(){t.disabled=false});return}
  if(t.id==='r-novo'){lerRobo();R.fluxos.push({id:'f'+Date.now().toString(36),nome:'Novo fluxo',ativo:true,gatilhos:[],texto:'',botoes:[]});desenharRobo();return}
  if(t.dataset.apaga!=null){if(!confirm('Apagar este fluxo?'))return;lerRobo();R.fluxos.splice(+t.dataset.apaga,1);desenharRobo();return}
