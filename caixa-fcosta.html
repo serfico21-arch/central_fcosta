@@ -65,7 +65,13 @@ main{padding:10px 12px 30px;max-width:760px;margin:0 auto}
 .it textarea.campo{min-height:90px;resize:vertical}
 .chk{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:16px;cursor:pointer}.chk input{width:22px;height:22px;accent-color:#1fc47a}
 .lin2{display:flex;gap:8px;flex-wrap:wrap}.lin2>*{flex:1 1 120px}
-.liga{font:700 20px var(--kf);letter-spacing:.05em}
+.liga{font:700 22px var(--kf);letter-spacing:.05em;padding:18px 16px}
+.b.v.liga{box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 4px 0 #0d7a49,0 0 0 5px #0c0e11,0 0 22px 6px rgba(31,196,122,.75)}
+.b.liga:not(.v){--cap1:#ffb4a8;--cap2:#e0533f;--k-ink:#2b0700}
+.b.esperando{opacity:.75;transform:translateY(3px);cursor:wait}
+.b.esperando::after{content:' ...'}
+.res{margin:10px 2px 0;padding:10px 12px;border-radius:10px;font-weight:600}
+.res.ok{background:#0e3b27;color:#8cf7c3}.res.erro{background:#3b1410;color:#ffb4a8}
 .custo{background:#3b2a08;color:#ffd98a;border-radius:10px;padding:10px 12px;margin:10px 0}
 .roboc{flex:none;border:0;border-radius:16px;padding:6px 10px;font:600 13px Inter;cursor:pointer;background:#2a3942;color:#e9edef}.roboc.on{background:#1fc47a;color:#032414}
 .m.r{background:#1d4d40}
@@ -87,7 +93,7 @@ var K='caixa_cfg',cfg={};try{cfg=JSON.parse(localStorage.getItem(K)||'{}')}catch
 var $=function(i){return document.getElementById(i)},aberta='',lista=[],timer=null;
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function aviso(t,ms){var a=$('aviso');a.textContent=t;a.classList.add('on');clearTimeout(a._t);a._t=setTimeout(function(){a.classList.remove('on')},ms||3500)}
-function explicaErro(m){m=String(m||'');var x='';if(/131030|allowed list|lista/i.test(m))x='O número do cliente não está na lista de teste da Meta (API Setup › Para).';else if(/190|token|OAuth|expired|Session/i.test(m))x='A chave WA_TOKEN venceu ou está errada: gere outra e grave só no Cloudflare.';else if(/131047|24|re-engage/i.test(m))x='Passou de 24h desde a última mensagem do cliente: só modelo aprovado pode iniciar.';else if(/100|PHONE|phone number id/i.test(m))x='Confira o PHONE_ID no Cloudflare.';else if(/senha/i.test(m))x='Senha da Caixa errada (Ajustes).';else if(/Failed to fetch|NetworkError/i.test(m))x='Sem ligação com o Worker: confira o endereço em Ajustes.';return 'Não enviou. '+(x?x+' ':'')+'(Erro: '+m+')'}
+function explicaErro(m){m=String(m||'');var x='';if(/131030|allowed list|lista/i.test(m))x='O número do cliente não está na lista de teste da Meta (API Setup › Para).';else if(/190|token|OAuth|expired|Session|Authentication/i.test(m))x='A chave WA_TOKEN venceu ou está errada: gere outra e grave só no Cloudflare.';else if(/131047|24|re-engage/i.test(m))x='Passou de 24h desde a última mensagem do cliente: só modelo aprovado pode iniciar.';else if(/100|PHONE|phone number id/i.test(m))x='Confira o PHONE_ID no Cloudflare.';else if(/senha/i.test(m))x='Senha da Caixa errada (Ajustes).';else if(/Failed to fetch|NetworkError/i.test(m))x='Sem ligação com o Worker: confira o endereço em Ajustes.';return 'Não enviou. '+(x?x+' ':'')+'(Erro: '+m+')'}
 function salvarCfg(){try{localStorage.setItem(K,JSON.stringify(cfg))}catch(e){}}
 function api(c,corpo){
  return fetch(cfg.url.replace(/\/+$/,'')+c,{method:corpo?'POST':'GET',headers:Object.assign({'X-Senha':cfg.senha||''},corpo?{'Content-Type':'application/json'}:{}),body:corpo?JSON.stringify(corpo):undefined})
@@ -150,8 +156,11 @@ function campo(k,i,c,v,ph,tipo){return'<input class="campo" '+(tipo?'type="'+tip
 function marca(k,i,c,v,t){return'<label class="chk"><input type="checkbox" data-k="'+k+'" data-i="'+i+'" data-c="'+c+'"'+(v?' checked':'')+'> '+t+'</label>'}
 function desenharRobo(){
  var h=abas('robo')+'<div class="card"><h3>Robô oficial da Meta</h3><p class="dica">Responde sozinho pela API oficial (sem risco de bloqueio). Só no número da Caixa. Quando você responde, ele fica quieto por '+(R.pausaMin||30)+' minutos naquela conversa.</p>'+
-  '<div class="linha"><button type="button" class="b '+(R.ligado?'v':'')+' liga" id="r-liga">'+(R.ligado?'ROBÔ LIGADO':'ROBÔ DESLIGADO')+'</button></div>'+
+  '<div class="linha"><button type="button" class="b '+(R.ligado?'v':'')+' liga" id="r-liga">'+(R.ligado?'ROBÔ LIGADO (toque para desligar)':'ROBÔ DESLIGADO (toque para ligar)')+'</button></div><div id="r-res"></div>'+
   '<label class="dica">Ficar quieto depois que eu respondo (minutos)</label>'+campo('g',0,'pausaMin',R.pausaMin||30,'30','number')+
+  '<label class="chk"><input type="checkbox" id="r-imv"'+(R.imoveis!==false?' checked':'')+'> Quando pedirem um imóvel (código, bairro, casa/apto), mandar em 1 mensagem só: foto + legenda com preço e link</label>'+
+  '<div class="linha"><button type="button" class="b" id="r-padrao">Usar os textos recomendados (mais informação por mensagem)</button></div>'+
+  '<div class="linha"><button type="button" class="b ve" id="r-assinar">Ligar este número ao robô (webhook)</button></div>'+
   (R.ultimoErro?'<p class="dica" style="color:#ffb4a8">Último erro do robô: '+esc(R.ultimoErro)+'</p>':'')+'</div>';
  h+='<div class="card"><h3>Auto atendimento</h3>'+R.auto.map(function(a,i){
   return'<div class="it"><b>'+esc(a.nome)+'</b>'+marca('auto',i,'ativo',a.ativo,'Ativo')+campoTxt('auto',i,a.texto)+
@@ -175,9 +184,14 @@ function lerRobo(){
   if(e.type==='checkbox')o[c]=e.checked;else if(c==='botoes'||c==='gatilhos')o[c]=e.value.split(',').map(function(x){return x.trim()}).filter(Boolean).slice(0,c==='botoes'?3:30).map(function(x){return c==='botoes'?x.slice(0,20):x});
   else if(e.type==='number')o[c]=Math.max(1,+e.value||1);else o[c]=e.value});
  R.auto.forEach(function(a,i){if(a.tipo!=='ausencia')return;a.dias=[].filter.call(document.querySelectorAll('[data-k="auto"][data-i="'+i+'"][data-dia]'),function(x){return x.checked}).map(function(x){return+x.dataset.dia})});
+ if($('r-imv'))R.imoveis=$('r-imv').checked;
  R.fluxos.forEach(function(f){if(!f.id)f.id='f'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)});
 }
-function salvarRobo(msg){lerRobo();var c=JSON.parse(JSON.stringify(R));delete c.ultimoErro;return api('/api/regras',c).then(function(){aviso(msg||'Robô salvo.');desenharRobo()}).catch(function(er){aviso('Não salvou: '+er.message,15000)})}
+function resRobo(ok,t){var d=$('r-res');if(d)d.innerHTML='<p class="res '+(ok?'ok':'erro')+'">'+esc(t)+'</p>'}
+function erroCF(m){m=String(m||'');if(/Failed to fetch|NetworkError|Unexpected token|DOCTYPE|1101|1027/i.test(m))return 'O recebedor no Cloudflare deu erro ao gravar. Pode ser o limite grátis do dia (1.000 gravações) ou a ligação CAIXA (KV) que sumiu. Abra o endereço do recebedor no Chrome e mande a foto ao Claude. ('+m+')';return m}
+function salvarRobo(msg,botao,voltar){lerRobo();var c=JSON.parse(JSON.stringify(R));delete c.ultimoErro;if(botao){botao.classList.add('esperando');botao.disabled=true;botao.textContent='SALVANDO'}
+ return api('/api/regras',c).then(function(){desenharRobo();var t=(msg||'Robô salvo.')+' ('+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+')';resRobo(true,'✓ '+t);aviso(t)})
+ .catch(function(er){if(voltar)voltar();desenharRobo();resRobo(false,'Não salvou. '+erroCF(er.message))})}
 /* ---------- Envio em massa oficial (modelos aprovados pela Meta) ---------- */
 var PRECO={MARKETING:0.32,UTILITY:0.035,AUTHENTICATION:0.035},modelos=[];
 function telaMassa(){
@@ -212,8 +226,10 @@ $('tela').addEventListener('change',function(e){if(e.target.id==='m-todos'){docu
 $('tela').addEventListener('input',function(e){if(e.target.id==='m-extra')custo()});
 $('tela').addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;
  if(t.dataset.aba){irAba(t.dataset.aba);return}
- if(t.id==='r-liga'){lerRobo();R.ligado=!R.ligado;salvarRobo(R.ligado?'Robô LIGADO. Ele responde sozinho pela API oficial.':'Robô desligado.');return}
- if(t.id==='r-salvar'){salvarRobo();return}
+ if(t.id==='r-liga'){lerRobo();var antes=R.ligado;R.ligado=!R.ligado;salvarRobo(R.ligado?'Robô LIGADO. Ele responde sozinho pela API oficial.':'Robô desligado.',t,function(){R.ligado=antes});return}
+ if(t.id==='r-salvar'){salvarRobo('Robô salvo.',t);return}
+ if(t.id==='r-padrao'){if(!confirm('Trocar saudação, ausência e fluxos pelos textos recomendados? (o robô continua ligado ou desligado como está)'))return;api('/api/padrao').then(function(p){lerRobo();R.auto=p.auto;R.fluxos=p.fluxos;if(R.imoveis==null)R.imoveis=true;salvarRobo('Textos recomendados salvos.')}).catch(function(er){aviso('Não trocou: '+er.message,15000)});return}
+ if(t.id==='r-assinar'){t.disabled=true;api('/api/assinar',{}).then(function(){aviso('Pronto! O número está ligado ao robô. Mande um Olá para testar.',8000)}).catch(function(er){aviso('Não ligou: '+explicaErro(er.message).replace(/^Não enviou\. /,''),20000)}).then(function(){t.disabled=false});return}
  if(t.id==='r-novo'){lerRobo();R.fluxos.push({id:'f'+Date.now().toString(36),nome:'Novo fluxo',ativo:true,gatilhos:[],texto:'',botoes:[]});desenharRobo();return}
  if(t.dataset.apaga!=null){if(!confirm('Apagar este fluxo?'))return;lerRobo();R.fluxos.splice(+t.dataset.apaga,1);desenharRobo();return}
  if(t.id==='m-env'){enviarMassa();return}

@@ -23,6 +23,7 @@
     GET  /api/modelos              modelos aprovados (para envio em massa)
     POST /api/criar-modelo         pede um modelo novo à Meta
     POST /api/massa                envia um modelo para uma lista (até 20 por vez)
+    POST /api/assinar              liga o número (conta WABA_ID) ao webhook deste app
   Cron (Cloudflare › Worker › Configurações › Gatilhos › Cron, a cada 30 min): follow up automático.
 */
 const GRAPH = 'https://graph.facebook.com/v23.0';
@@ -56,14 +57,25 @@ function senhaOk(req, env) {
   const s = req.headers.get('X-Senha') || '';
   return !!env.SENHA_CAIXA && s.length > 0 && s === env.SENHA_CAIXA;
 }
-async function lerJSON(env, k, padrao) { const v = await env.CAIXA.get(k); return v ? JSON.parse(v) : padrao; }
+/* Onde guardar: banco D1 (ligação "DB", recomendado: grava na hora, sem limite de 1 gravação por segundo)
+   ou, se não tiver D1, o KV antigo (ligação "CAIXA", pode atrasar até 60 s e perder mensagens seguidas) */
+let d1pronto = false;
+async function prepD1(env) { if (d1pronto) return; await env.DB.prepare('CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)').run(); d1pronto = true; }
+function loja(env) {
+  if (!env.DB) return env.CAIXA;
+  return {
+    get: async k => { await prepD1(env); const r = await env.DB.prepare('SELECT v FROM kv WHERE k = ?').bind(k).first(); if (r) return r.v; return env.CAIXA ? await env.CAIXA.get(k) : null; },
+    put: async (k, v) => { await prepD1(env); await env.DB.prepare('INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v').bind(k, v).run(); }
+  };
+}
+async function lerJSON(env, k, padrao) { const v = await loja(env).get(k); return v ? JSON.parse(v) : padrao; }
 
 /* guarda uma mensagem e atualiza a lista de conversas */
 async function guardar(env, wa, nome, msg) {
   const msgs = await lerJSON(env, 'm:' + wa, []);
   if (msg.id && msgs.some(x => x.id === msg.id)) return;
   msgs.push(msg); while (msgs.length > MAX_MSGS) msgs.shift();
-  await env.CAIXA.put('m:' + wa, JSON.stringify(msgs));
+  await loja(env).put('m:' + wa, JSON.stringify(msgs));
   const lista = await lerJSON(env, 'conversas', {});
   const c = lista[wa] || { wa, nome: '', naoLidas: 0 };
   if (nome) c.nome = nome;
@@ -71,7 +83,7 @@ async function guardar(env, wa, nome, msg) {
   if (msg.de === 'cliente') { c.naoLidas = (c.naoLidas || 0) + 1; c.ultimaCliente = msg.quando; }
   if (msg.de === 'eu' && !msg.robo) c.ultimaMinha = msg.quando;
   lista[wa] = c;
-  await env.CAIXA.put('conversas', JSON.stringify(lista));
+  await loja(env).put('conversas', JSON.stringify(lista));
 }
 function textoDe(m) {
   if (m.type === 'text') return m.text.body;
@@ -104,22 +116,86 @@ async function enviar(env, wa, texto, botoes) {
   return d.messages && d.messages[0] && d.messages[0].id;
 }
 
+/* ---------- Imóveis do site: cada imóvel vai em UMA mensagem (foto + legenda), para economizar ---------- */
+const FB_IMOVEIS = 'https://fcosta2026-847c3-default-rtdb.firebaseio.com/fcosta_imoveis.json';
+const TIPOS = [['apartamento', /\b(apartamento|apto|ap)\b/], ['casa', /\bcasa\b/], ['sobrado', /\bsobrado\b/], ['terreno', /\b(terreno|lote)\b/], ['salao', /\b(salao|comercial|loja|galpao)\b/], ['kitnet', /\b(kitnet|kit|studio)\b/]];
+let cacheImv = null, cacheImvT = 0;
+async function listaImoveis() {
+  if (cacheImv && Date.now() - cacheImvT < 600000) return cacheImv;
+  const r = await fetch(FB_IMOVEIS); const d = await r.json().catch(() => null); const l = [];
+  Object.keys(d || {}).forEach(k => { const o = d[k]; if (!o || typeof o !== 'object') return; if (o.status === 'panfleto' || o.status === 'vendido' || o.publicado === false) return; o._id = k; l.push(o); });
+  cacheImv = l; cacheImvT = Date.now(); return l;
+}
+function entenderPedido(texto, lista) {
+  const t = ' ' + norm(texto).replace(/[^a-z0-9]+/g, ' ') + ' ', r = { quer: '', tipo: '', imoveis: [], porCodigo: false };
+  const cods = lista.filter(o => { const c = norm(o.codigo).replace(/[^a-z0-9]/g, ''); return c && t.indexOf(' ' + c + ' ') >= 0; });
+  if (cods.length) { r.imoveis = cods.slice(0, 5); r.porCodigo = true; return r; }
+  if (/ alug| locac| locar /.test(t)) r.quer = 'aluguel'; else if (/ compr| adquir| financ/.test(t)) r.quer = 'venda';
+  const tps = TIPOS.filter(x => x[1].test(t)); r.tipo = tps.length === 1 ? tps[0][0] : '';
+  const GEN = /^(jardim|jd|vila|vl|parque|pq|cidade|conjunto|residencial|chacara|bairro|nova|novo|sao|santa|santo|centro|alto|recanto)$/;
+  const bs = {};
+  lista.forEach(o => { const b = norm(o.bairro).replace(/[^a-z0-9]+/g, ' ').trim(); if (b.length < 4) return; if (t.indexOf(' ' + b + ' ') >= 0 || b.split(' ').some(w => w.length >= 4 && !GEN.test(w) && t.indexOf(' ' + w + ' ') >= 0)) bs[b] = 1; });
+  const bairros = Object.keys(bs);
+  if (!bairros.length && !(r.quer && r.tipo)) return r;
+  r.imoveis = lista.filter(o => {
+    const b = norm(o.bairro).replace(/[^a-z0-9]+/g, ' ').trim(), tx = norm([o.tipo, o.titulo].join(' '));
+    if (bairros.length && bairros.indexOf(b) < 0) return false;
+    if (r.quer === 'aluguel' && o.status !== 'aluguel') return false;
+    if (r.quer === 'venda' && o.status === 'aluguel') return false;
+    if (r.tipo && tx.indexOf(r.tipo === 'apartamento' ? 'ap' : r.tipo) < 0) return false;
+    return true;
+  }).slice(0, 5);
+  return r;
+}
+function precoImv(o) { const p = o.preco; if (p == null || p === '') return ''; const n = typeof p === 'number' ? p : Number(String(p).replace(/[^\d,]/g, '').replace(',', '.')); let t = n ? 'R$ ' + n.toLocaleString('pt-BR', { maximumFractionDigits: 0 }) : String(p); if (o.status === 'aluguel' && !/m[eê]s/i.test(t)) t += '/mês'; return t; }
+function linkImv(o) { if (o.slug) { const sl = String(o.slug); return 'https://fcostacorretor.com' + (sl.charAt(0) === '/' ? '' : '/') + sl; } return 'https://fcostacorretor.com/imovel?id=' + encodeURIComponent(o._id); }
+function fotoImv(o) {
+  let f = o.fotoDestaque && /^https?:/.test(o.fotoDestaque) ? o.fotoDestaque : '';
+  if (!f && o.fotos) (Array.isArray(o.fotos) ? o.fotos : Object.values(o.fotos)).some(u => { if (u && typeof u === 'object') u = u.url || u.src; if (u && /^https?:/.test(u)) { f = u; return true; } return false; });
+  /* Cloudinary: só converte se não for JPG/PNG (o WhatsApp só aceita JPG/PNG até 5 MB); converter gasta crédito */
+  if (f && !/\.(jpe?g|png)(\?|$)/i.test(f) && /res\.cloudinary\.com\/[^/]+\/image\/upload\//.test(f) && !/\/upload\/[a-z]_/.test(f)) f = f.replace('/upload/', '/upload/f_jpg,q_80,w_1080/');
+  return f;
+}
+function legendaImv(o, nome, outros) {
+  const c = []; if (+o.quartos) c.push(o.quartos + ' quarto(s)'); if (+o.banheiros) c.push(o.banheiros + ' banheiro(s)'); if (+o.vagas) c.push(o.vagas + ' vaga(s)'); if (o.area) c.push(String(o.area).replace(/\s*m.*$/i, '') + ' m²');
+  const pn = primeiro(nome), pr = precoImv(o);
+  let t = (pn ? pn + ', olha' : 'Olha') + ' este imóvel:\n\n*' + (o.titulo || 'Imóvel') + '*' + (o.codigo ? ' (' + o.codigo + ')' : '') + (o.bairro ? '\n' + o.bairro + (o.cidade ? ' - ' + o.cidade : '') : '') + (c.length ? '\n' + c.join(' | ') : '') + (pr ? '\n' + pr : '') + '\n\nTodas as fotos e vídeo: ' + linkImv(o);
+  if (outros && outros.length) t += '\n\nOutras opções:\n' + outros.map(x => '• ' + (x.titulo || 'Imóvel') + (x.codigo ? ' (' + x.codigo + ')' : '') + (precoImv(x) ? ' — ' + precoImv(x) : '') + '\n' + linkImv(x)).join('\n');
+  return (t + '\n\nQuer marcar uma visita?').slice(0, 1024);
+}
+async function enviarImagem(env, wa, foto, legenda) {
+  const d = await chamarMeta(env, '/' + env.PHONE_ID + '/messages', { messaging_product: 'whatsapp', recipient_type: 'individual', to: wa, type: 'image', image: { link: foto, caption: legenda } });
+  return d.messages && d.messages[0] && d.messages[0].id;
+}
+/* Responde com o imóvel pedido. 1 mensagem só: foto principal + legenda (e as outras opções na mesma legenda) */
+async function responderImovel(env, wa, nome, texto, R) {
+  if (R.imoveis === false) return false;
+  let lista; try { lista = await listaImoveis(); } catch (e) { return false; }
+  const p = entenderPedido(texto, lista); if (!p.imoveis.length) return false;
+  const [o, ...outros] = p.imoveis, foto = fotoImv(o), leg = legendaImv(o, nome, outros);
+  let id, tx = leg;
+  if (foto) { try { id = await enviarImagem(env, wa, foto, leg); tx = '[foto do imóvel] ' + leg; } catch (e) { id = null; } }
+  if (!id) id = await enviar(env, wa, leg);
+  await guardar(env, wa, '', { id, de: 'eu', robo: true, texto: tx, quando: Date.now(), status: 'sent' });
+  return true;
+}
+
 /* ---------- Robô oficial (API da Meta: sem risco de bloqueio) ---------- */
 const REGRAS_PADRAO = {
   ligado: false, pausaMin: 30,
   auto: [
     { id: 'saudacao', nome: 'Saudação', tipo: 'saudacao', ativo: true, cadaHoras: 24, botoes: ['Comprar', 'Alugar', 'Vender meu imóvel'],
-      texto: 'Olá {nome}! Aqui é o Sérgio Costa, corretor de imóveis (CRECI-SP 294791-F). Obrigado pela mensagem! Como posso te ajudar?' },
-    { id: 'ausencia', nome: 'Ausência', tipo: 'ausencia', ativo: true, cadaHoras: 12, dias: [1, 2, 3, 4, 5, 6], de: '09:00', ate: '18:00', botoes: [],
-      texto: 'Olá {nome}! Agora estou fora do horário de atendimento (segunda a sábado, das 9h às 18h). Assim que possível eu te respondo. Enquanto isso, veja os imóveis: https://fcostacorretor.com' }
+      texto: 'Olá {nome}! Aqui é o Sérgio Costa, corretor de imóveis (CRECI-SP 294791-F). Obrigado pela mensagem!\n\nTodos os imóveis com fotos e vídeos: https://fcostacorretor.com\nSe já tem o código do imóvel (ex.: FCV003) ou o bairro, é só mandar que eu te envio as fotos e o valor.\n\nOu toque numa opção:' },
+    { id: 'ausencia', nome: 'Ausência', tipo: 'ausencia', ativo: true, cadaHoras: 12, dias: [1, 2, 3, 4, 5, 6], de: '09:00', ate: '18:00', botoes: ['Comprar', 'Alugar', 'Vender meu imóvel'],
+      texto: 'Olá {nome}! Aqui é o Sérgio Costa, corretor (CRECI-SP 294791-F). Agora estou fora do horário (segunda a sábado, das 9h às 18h) e te respondo assim que possível.\n\nEnquanto isso, veja os imóveis com fotos e vídeos: https://fcostacorretor.com\nMande o código do imóvel ou o bairro que eu já te envio as fotos e o valor.' }
   ],
   fluxos: [
     { id: 'comprar', nome: 'Comprar', ativo: true, gatilhos: ['comprar', 'compra', 'à venda'], botoes: [],
-      texto: 'Ótimo, {nome}! Veja os imóveis à venda: https://fcostacorretor.com/comprar.html\nMe diga o bairro, quantos quartos e o valor que pretende pagar que eu separo as melhores opções.' },
+      texto: 'Ótimo, {nome}! Todos à venda: https://fcostacorretor.com/comprar.html\nMe diga o bairro, quantos quartos e o valor que pretende pagar.' },
     { id: 'alugar', nome: 'Alugar', ativo: true, gatilhos: ['alugar', 'aluguel', 'locação', 'locacao'], botoes: [],
-      texto: 'Perfeito, {nome}! Veja os imóveis para alugar: https://fcostacorretor.com/alugar.html\nMe diga o bairro e o valor que cabe no seu bolso.' },
+      texto: 'Perfeito, {nome}! Todos para alugar: https://fcostacorretor.com/alugar.html\nMe diga o bairro e o valor que cabe no seu bolso.' },
     { id: 'vender', nome: 'Vender meu imóvel', ativo: true, gatilhos: ['vender', 'anunciar', 'avaliar', 'avaliação'], botoes: [],
-      texto: 'Que bom, {nome}! Me mande o endereço, a metragem, o valor que deseja e algumas fotos. Faço a avaliação sem compromisso.' }
+      texto: 'Que bom, {nome}! Para eu avaliar sem compromisso, mande numa mensagem só: endereço, metragem, quartos, vagas, valor que deseja, se é venda ou aluguel, e algumas fotos. Anuncio no site, nas redes e nos portais.\nPágina para anunciar: https://serfico21-arch.github.io/central_fcosta/captacao-fcosta.html' }
   ],
   follow: [
     { id: 'semresposta', nome: 'Cliente não respondeu', ativo: false, horas: 4,
@@ -143,6 +219,9 @@ async function autoResponder(env, wa, nome, texto) {
   if (c.semRobo) return;
   if (c.ultimaMinha && Date.now() - c.ultimaMinha < (R.pausaMin || 30) * 60000) return; /* você está conversando: o robô fica quieto */
   const marca = await lerJSON(env, 'auto:' + wa, {});
+  if (!marca['imv'] || Date.now() - marca['imv'] > 60000) {
+    if (await responderImovel(env, wa, nome || c.nome, texto, R)) { marca['imv'] = Date.now(); if (!marca.saudacao) marca.saudacao = Date.now(); await loja(env).put('auto:' + wa, JSON.stringify(marca)); return; }
+  }
   let item = achaFluxo(R, texto), chave;
   if (item) { chave = 'f:' + item.id; if (marca[chave] && Date.now() - marca[chave] < 120000) return; }
   else {
@@ -151,9 +230,22 @@ async function autoResponder(env, wa, nome, texto) {
     item = aus || sau; if (!item) return; chave = item.id;
     if (marca[chave] && Date.now() - marca[chave] < (item.cadaHoras || 24) * 3600e3) return;
   }
-  const txt = preencher(item.texto, nome || c.nome);
-  const id = await enviar(env, wa, txt, item.botoes);
-  marca[chave] = Date.now(); await env.CAIXA.put('auto:' + wa, JSON.stringify(marca));
+  let txt = preencher(item.texto, nome || c.nome), id = null;
+  /* Comprar / Alugar: na MESMA mensagem vai a foto do 1º imóvel + a lista com preços e links (mais informação, menos mensagens) */
+  const listar = item.listar || (item.id === 'comprar' ? 'venda' : item.id === 'alugar' ? 'aluguel' : '');
+  if (listar && R.imoveis !== false) {
+    try {
+      const l = (await listaImoveis()).filter(o => listar === 'aluguel' ? o.status === 'aluguel' : o.status !== 'aluguel').slice(0, 5);
+      if (l.length) {
+        const ext = '\n\nAlguns imóveis agora:\n' + l.map(o => '• ' + (o.titulo || 'Imóvel') + (o.codigo ? ' (' + o.codigo + ')' : '') + (o.bairro ? ', ' + o.bairro : '') + (precoImv(o) ? ' — ' + precoImv(o) : '') + '\n' + linkImv(o)).join('\n') + '\n\nMe mande o código ou o bairro que eu te mostro as fotos.';
+        txt = (txt + ext).slice(0, 1024);
+        const foto = fotoImv(l[0]);
+        if (foto) { try { id = await enviarImagem(env, wa, foto, txt); } catch (e) { id = null; } }
+      }
+    } catch (e) {}
+  }
+  if (!id) id = await enviar(env, wa, txt, item.botoes);
+  marca[chave] = Date.now(); await loja(env).put('auto:' + wa, JSON.stringify(marca));
   const bt = (item.botoes || []).filter(Boolean);
   await guardar(env, wa, '', { id, de: 'eu', robo: true, texto: txt + (bt.length ? '\n[' + bt.join('] [') + ']' : ''), quando: Date.now(), status: 'sent' });
 }
@@ -172,7 +264,7 @@ async function rodarFollow(env) {
       if (marca[k] && marca[k] >= c.ultimaCliente) continue;
       try {
         const txt = preencher(fu.texto, c.nome), id = await enviar(env, wa, txt);
-        marca[k] = Date.now(); await env.CAIXA.put('auto:' + wa, JSON.stringify(marca));
+        marca[k] = Date.now(); await loja(env).put('auto:' + wa, JSON.stringify(marca));
         await guardar(env, wa, '', { id, de: 'eu', robo: true, texto: txt, quando: Date.now(), status: 'sent' }); n++;
       } catch (e) {}
       break;
@@ -198,6 +290,7 @@ export default {
       const corpo = await req.text();
       if (!(await hmacOk(env, corpo, req.headers.get('X-Hub-Signature-256')))) return new Response('assinatura', { status: 401 });
       let d; try { d = JSON.parse(corpo); } catch (e) { return new Response('ok'); }
+      try {
       const tarefas = [];
       (d.entry || []).forEach(en => (en.changes || []).forEach(ch => {
         const v = ch.value || {};
@@ -205,7 +298,7 @@ export default {
         (v.messages || []).forEach(m => {
           tarefas.push((async () => {
             await guardar(env, m.from, nomes[m.from], { id: m.id, de: 'cliente', texto: textoDe(m), quando: Number(m.timestamp) * 1000 });
-            try { await autoResponder(env, m.from, nomes[m.from], textoDe(m)); } catch (e) { await env.CAIXA.put('ultimoErroRobo', String(e.message || e)); }
+            try { await autoResponder(env, m.from, nomes[m.from], textoDe(m)); } catch (e) { await loja(env).put('ultimoErroRobo', String(e.message || e)); }
           })());
         });
         /* mensagens que o Sérgio mandou pelo app Business (coexistência) também aparecem */
@@ -216,11 +309,12 @@ export default {
           tarefas.push((async () => {
             const msgs = await lerJSON(env, 'm:' + s.recipient_id, []);
             const x = msgs.find(y => y.id === s.id); if (!x) return;
-            x.status = s.status; await env.CAIXA.put('m:' + s.recipient_id, JSON.stringify(msgs));
+            x.status = s.status; await loja(env).put('m:' + s.recipient_id, JSON.stringify(msgs));
           })());
         });
       }));
-      ctx.waitUntil(Promise.all(tarefas));
+      ctx.waitUntil(Promise.all(tarefas).catch(e => loja(env).put('ultimoErroRobo', 'guardar: ' + String(e.message || e)).catch(() => {})));
+      } catch (e) { try { ctx.waitUntil(loja(env).put('ultimoErroRobo', 'webhook: ' + String(e.message || e))); } catch (x) {} }
       return new Response('ok');
     }
 
@@ -237,7 +331,7 @@ export default {
       }
       if (url.pathname === '/api/lida' && req.method === 'POST') {
         const b = await req.json().catch(() => ({})); const wa = String(b.wa || '').replace(/\D/g, '');
-        const lista = await lerJSON(env, 'conversas', {}); if (lista[wa]) { lista[wa].naoLidas = 0; await env.CAIXA.put('conversas', JSON.stringify(lista)); }
+        const lista = await lerJSON(env, 'conversas', {}); if (lista[wa]) { lista[wa].naoLidas = 0; await loja(env).put('conversas', JSON.stringify(lista)); }
         return json(req, { ok: true });
       }
       if (url.pathname === '/api/enviar' && req.method === 'POST') {
@@ -253,12 +347,18 @@ export default {
         }
       }
       if (url.pathname === '/api/regras') {
-        if (req.method === 'POST') { const b = await req.json().catch(() => null); if (!b || !Array.isArray(b.auto)) return json(req, { erro: 'regras inválidas' }, 400); await env.CAIXA.put('regras', JSON.stringify(b)); return json(req, { ok: true }); }
-        const R = await regras(env); R.ultimoErro = await env.CAIXA.get('ultimoErroRobo'); return json(req, R);
+        if (req.method === 'POST') { const b = await req.json().catch(() => null); if (!b || !Array.isArray(b.auto)) return json(req, { erro: 'regras inválidas' }, 400); await loja(env).put('regras', JSON.stringify(b)); return json(req, { ok: true }); }
+        const R = await regras(env); R.ultimoErro = await loja(env).get('ultimoErroRobo'); return json(req, R);
+      }
+      if (url.pathname === '/api/padrao') return json(req, REGRAS_PADRAO);
+      if (url.pathname === '/api/assinar' && req.method === 'POST') {
+        if (!env.WABA_ID) return json(req, { erro: 'Falta o segredo WABA_ID no Cloudflare' }, 400);
+        try { await chamarMeta(env, '/' + env.WABA_ID + '/subscribed_apps', {}); const d = await chamarMeta(env, '/' + env.WABA_ID + '/subscribed_apps'); return json(req, { ok: true, apps: (d.data || []).length }); }
+        catch (e) { return json(req, { erro: String(e.message || e) }, 502); }
       }
       if (url.pathname === '/api/semrobo' && req.method === 'POST') {
         const b = await req.json().catch(() => ({})); const wa = String(b.wa || '').replace(/\D/g, '');
-        const lista = await lerJSON(env, 'conversas', {}); if (lista[wa]) { lista[wa].semRobo = !!b.valor; await env.CAIXA.put('conversas', JSON.stringify(lista)); }
+        const lista = await lerJSON(env, 'conversas', {}); if (lista[wa]) { lista[wa].semRobo = !!b.valor; await loja(env).put('conversas', JSON.stringify(lista)); }
         return json(req, { ok: true });
       }
       if (url.pathname === '/api/modelos') {
