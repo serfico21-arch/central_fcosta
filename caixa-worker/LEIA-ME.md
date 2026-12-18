@@ -17,3 +17,14 @@ Nunca coloque o token no código nem no chat.
 
 ## Limites grátis
 O KV do Cloudflare aceita cerca de 1.000 gravações por dia. Cada mensagem usa umas 2 gravações. Se o volume crescer, dá para trocar para o D1, que é grátis até 100 mil por dia.
+
+## Robô oficial, fluxos, follow up e envio em massa (18/12/2026, Central v183)
+
+Depois de colar o `worker.js` novo e apertar **Deploy**:
+1. **Segredo novo** `WABA_ID` = Identificação da conta do WhatsApp Business (Meta › WhatsApp › Configuração da API). Só para modelos e envio em massa.
+2. **Cron** (para o follow up automático): Cloudflare › Worker › Settings › Triggers › Cron Triggers › Add › "a cada 30 minutos" (`*/30 * * * *`).
+3. Na Caixa: aba **Robô** › botão "ROBÔ DESLIGADO" liga. Saudação, Ausência (horário), Fluxos (palavras e botões) e Follow up se editam lá.
+4. Envio em massa: aba **Envio em massa**. Só com modelo aprovado pela Meta; a Meta cobra cada mensagem (marketing ~R$0,32; utilidade ~R$0,035). Precisa de forma de pagamento no Gerenciador do WhatsApp.
+
+Regras do robô: fica quieto por 30 min (ajustável) depois que você responde; saudação 1x a cada 24h por pessoa; ausência 1x a cada 12h; "Robô: não" no topo da conversa desliga só para aquela pessoa. Dados no KV: `regras`, `auto:<numero>`, `ultimoErroRobo`.
+Limite do KV grátis: ~1.000 gravações por dia (cada mensagem grava 2-3 vezes).
