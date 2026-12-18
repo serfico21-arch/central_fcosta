@@ -12,7 +12,7 @@
   if (window.__fcZap) return;
   window.__fcZap = true;
 
-  var VERSAO = '2.9.0';
+  var VERSAO = '2.9.1';
   var ROBO = 'https://ephemeral-kitten-41b175.netlify.app/.netlify/functions/whatsapp-robo';
   var MEU_NUMERO = '5511993509109';
   /* Mensagens rápidas e fluxos que o Claude mantém no repositório (sem chave, só texto público) */
@@ -320,7 +320,7 @@
       '<button type="button" class="fcz-eb" data-acao="chatbot" title="Chatbot FCosta (responder sozinho)" aria-label="Chatbot FCosta">' + ico('robo') + '<span id="fcz-robo-on" class="fcz-robo-on"' + (dados.config.chatbot ? '' : ' hidden') + '>ON</span></button>' +
       botao('fcz-eb', 'engrenagem', 'Configurações', 'config') +
       '<button type="button" class="fcz-avatar" data-acao="perfilmeu" title="Meu perfil">SC</button>' +
-      '<small class="fcz-ver">' + VERSAO + '</small>';
+      '<small class="fcz-ver" title="Versão do WFC">v' + VERSAO + '</small>';
     sinal();
   }
   function acaoMenu(k, x) {
@@ -1728,6 +1728,7 @@
     buscarConteudo(false); setInterval(function () { buscarConteudo(false); }, 30 * 60 * 1000);
     carregarImoveis(function () {});
     criarBarraEsq(); criarPainelDir(); aplicarLayout(); atualizarBarra(); sinal(); copiaAutomatica(); relogio();
+    if (dados.config.verVista !== VERSAO) { var antiga = dados.config.verVista; dados.config.verVista = VERSAO; salvar(); setTimeout(function () { aviso(antiga ? 'WFC atualizado: versão ' + VERSAO + ' (antes ' + antiga + ').' : 'WFC versão ' + VERSAO + '.'); }, 2500); }
     try {
       var dep = sessionStorage.getItem('fczap_depois');
       if (dep) { sessionStorage.removeItem('fczap_depois'); var t0 = Date.now(); var iv = setInterval(function () { if (caixaMensagem()) { clearInterval(iv); setTimeout(function () {
