@@ -12,7 +12,7 @@
   if (window.__fcZap) return;
   window.__fcZap = true;
 
-  var VERSAO = '2.12.3';
+  var VERSAO = '2.12.5';
   var ROBO = 'https://ephemeral-kitten-41b175.netlify.app/.netlify/functions/whatsapp-robo';
   var MEU_NUMERO = '5511993509109';
   /* Mensagens rápidas e fluxos que o Claude mantém no repositório (sem chave, só texto público) */
@@ -28,6 +28,8 @@
   /* Só abre o chat do robô oficial (final 4331) numa aba nova; quem escreve e envia é você. */
   var ROBO_ZAP = 'https://wa.me/5511927614331?text=Ol%C3%A1%2C%20quero%20ver%20os%20im%C3%B3veis';
   var MENU = [
+    { k: 'caixarobo', nome: 'Caixa do Robô (abre numa aba nova)', ico: 'robo' },
+    { k: 'falarrobo', nome: 'Falar com o Robô (abre o chat dele)', ico: 'chat' },
     { k: 'busca', nome: 'Busca rápida (Ctrl+K)', ico: 'lupa' },
     { k: 'painelres', nome: 'Painel de resultados', ico: 'grafico' },
     { k: 'crm', nome: 'CRM (contatos)', ico: 'crm' },
@@ -45,9 +47,7 @@
     { k: 'simulador', nome: 'Simulador de financiamento', ico: 'wcalc' },
     { k: 'cadencia', nome: 'Cadências de follow-up', ico: 'wcadencia' },
     { k: 'status', nome: 'Status (preparar e repostar)', ico: 'statusic' },
-    { k: 'webhook', nome: 'WebHooks (avisar outro sistema)', ico: 'gancho' },
-    { k: 'caixarobo', nome: 'Caixa do Robô (abre numa aba nova)', ico: 'robo' },
-    { k: 'falarrobo', nome: 'Falar com o Robô (abre o chat dele)', ico: 'chat' }
+    { k: 'webhook', nome: 'WebHooks (avisar outro sistema)', ico: 'gancho' }
   ];
   var CHAT_TOPO = [
     { k: 'fluxoc', nome: 'Iniciar um fluxo para este contato', ico: 'fluxo' },
@@ -345,6 +345,13 @@
     return '<button type="button" class="' + cls + '" title="' + esc(titulo) + '" aria-label="' + esc(titulo) + '"' + (dado ? ' data-acao="' + dado + '"' : '') + '>' + ico(icone) + '</button>';
   }
 
+  /* os dois botões do robô: grandes, com legenda e visual de botão de verdade (só abrem links) */
+  function botaoRobo(x) {
+    var caixa = x.k === 'caixarobo';
+    return '<button type="button" class="fcz-eb fcz-rb fcz-rb-' + (caixa ? 'caixa' : 'zap') + '" title="' + esc(x.nome) + '" aria-label="' + esc(x.nome) + '" data-acao="' + x.k + '">' +
+      ico(x.ico, 24) + '<b>' + (caixa ? 'CAIXA' : 'ROBÔ') + '</b></button>';
+  }
+
   /* barra de ícones na esquerda */
   function criarBarraEsq() {
     var b = document.createElement('nav'); b.id = 'fcz-esq';
@@ -356,7 +363,7 @@
     var b = el('#fcz-esq'); if (!b) return;
     var m = dados.config.menu;
     b.innerHTML = '<button type="button" class="fcz-logo-b" data-acao="painel" title="WFC (abrir ou fechar o painel)">WFC</button>' +
-      MENU.filter(function (x) { return m[x.k]; }).map(function (x) { return botao('fcz-eb' + (x.k === 'filtro' && filtroEt ? ' on' : ''), x.ico, x.nome, x.k); }).join('') +
+      MENU.filter(function (x) { return m[x.k]; }).map(function (x) { return (x.k === 'caixarobo' || x.k === 'falarrobo') ? botaoRobo(x) : botao('fcz-eb' + (x.k === 'filtro' && filtroEt ? ' on' : ''), x.ico, x.nome, x.k); }).join('') +
       '<span class="fcz-esp"></span><div class="fcz-esqfim">' +
       '<button type="button" class="fcz-eb" data-acao="caixa" title="Notificações e lembretes" aria-label="Notificações e lembretes">' + ico('sino') + '<span id="fcz-bolinha" hidden></span></button>' +
       botao('fcz-eb', 'engrenagem', 'Configurações', 'config') +
