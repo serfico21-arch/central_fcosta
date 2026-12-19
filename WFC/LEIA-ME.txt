@@ -1,0 +1,100 @@
+WFC - extensão pessoal para o WhatsApp Web (no lugar do WaSeller; antes se chamava FCosta Zap)
+Versão 2.12.0 - funciona no WhatsApp normal e no WhatsApp Business (pelo WhatsApp Web no Chrome).
+
+COMO INSTALAR (uma vez só, no Chrome do computador)
+1. Descompacte o arquivo fcosta-zap.zip numa pasta (ex.: Documentos\WFC).
+2. No Chrome, abra: chrome://extensions
+3. Ligue "Modo do desenvolvedor" (canto de cima, à direita).
+4. Clique em "Carregar sem compactação" e escolha a pasta WFC.
+5. Abra o WhatsApp Web (web.whatsapp.com). Aparece a barra verde na esquerda
+   e o painel na direita.
+
+COMO ATUALIZAR (quando sair versão nova)
+1. Baixe o fcosta-zap.zip de novo e troque os arquivos da pasta WFC.
+2. Em chrome://extensions, clique na seta redonda da WFC.
+3. Aperte F5 no WhatsApp Web.
+   Seus contatos, etiquetas e respostas continuam guardados.
+
+COMO ESTÁ ARRUMADO (igual ao WaSeller, com a marca WFC)
+- Barra de ABAS em cima da lista de conversas (como no WaSeller): Tudo, CRM, Funil, suas abas
+  e os botões "Nova aba" e "Nova etiqueta". Abaixo ficam as etiquetas coloridas com o número de contatos.
+- Barra de aço da ESQUERDA: Agendamentos, Fluxo, Filtro, Follow up,
+  Robô do imóvel, Respostas, Links, Iniciar conversa, Atalhos Google,
+  sino de avisos e Configurações (engrenagem).
+- Painel da DIREITA: Perfil do contato, Respostas rápidas, Notas, Caixa de avisos.
+  O logo WFC abre e fecha esse painel.
+- Em cima da conversa: Fluxo, Fixar, Respostas, Traduzir, Abas, Etiqueta,
+  Encerrar e Status.
+- Botões redondos ao lado da conversa: Imóvel, Perfil, Agendadas,
+  Google Agenda, Nota, Lembrete.
+- Em cima das conversas: abas de etiquetas com o número de contatos.
+- Configurações: liga e desliga cada botão, modo escuro, privacidade
+  (desfocar fotos e nomes), assinatura, cópia de segurança.
+
+IMÓVEIS DO SITE
+- Botão da casinha na barra da esquerda: escolha o imóvel e clique em
+  "Link" (texto com o link, aparece a foto) ou "Fotos" (as fotos entram na conversa).
+  Confira e aperte Enviar.
+- Se o cliente escrever um código ou "quero comprar no Itaim", aparece um botão
+  verde com os imóveis que combinam. Clique: vai o link do site e os imóveis.
+
+CONTATOS NO CELULAR
+- CRM (barra da esquerda) > "Puxar todas as conversas" > "Mandar para o celular".
+  Abre a WFC no celular com os contatos; a nuvem da Central leva para o telefone.
+
+RESPOSTAS
+- Botão "Sugestão": a WFC lê o que o cliente escreveu e sugere uma resposta
+  com o nome dele e o bom dia/boa tarde certo. Clique, mude se quiser e envie.
+- Barrinha "Como Corretor / Pastor / Pessoal" ao lado da caixa de texto:
+  seg a sáb, 9h às 18h = Corretor. Mensagem com "paz" ou "pastor" = Pastor.
+  Fora do horário = Pessoal. Clique e o texto entra na caixa; você aperta Enviar.
+- Mensagens e fluxos novos feitos pelo Claude chegam sozinhos (aviso na tela).
+  As que você criou nunca são trocadas.
+- Clique na seta para pôr o texto na conversa, ou digite /oi e aperte Tab.
+  {nome} = primeiro nome do cliente. {imovel} e {link} = imóvel do cliente no site.
+
+IMPORTANTE
+- Por padrão nada é enviado sozinho para cliente: o texto ou arquivo entra na caixa e você aperta Enviar.
+- No Fluxo existe a chave "Enviar sozinho" (desligada). Só liga se o cliente já escreveu e vale até 10 passos. O WhatsApp pode bloquear número que manda mensagem automática: use com cuidado.
+- Não tem envio em massa nem resposta automática.
+- Os dados ficam guardados no seu Chrome. Salve uma cópia em arquivo de vez em quando.
+- Não apague a pasta WFC depois de instalar.
+- Desligue o WaSeller em chrome://extensions para não aparecerem os dois juntos.
+
+STATUS DO WHATSAPP (novo na 2.10.0): fila, vídeo e programação
+- Barra verde da esquerda > Status. Dá para montar VÁRIOS status e deixar todos na fila.
+- Cada status pode ser FOTO, VÍDEO ou só TEXTO, com legenda.
+- Ao escolher um vídeo, o WFC avisa na hora se ele é grande ou longo demais:
+  verde = dentro do limite; amarelo = acima de 16 MB (pode ser recusado); vermelho = mais de 90 s ou mais de 64 MB.
+- Programar: marque "Programar", escolha dia e hora. Na hora, a sineta avisa. "Lembrar de repostar todo dia" repete.
+- O WFC NÃO posta sozinho (evita bloqueio do número). Quem aperta Enviar é você.
+- Postar foto: o WFC copia a foto e abre o Status. Clique no + e aperte Ctrl+V.
+- Postar vídeo: o WFC abre o Status e tenta colocar o vídeo sozinho quando você clicar em + > Fotos e vídeos.
+  Se não entrar, use o botão "Salvar vídeo" na fila e escolha o arquivo na janela do WhatsApp.
+- Os vídeos ficam guardados no navegador (não ocupam o espaço dos contatos). Excluir o status apaga o arquivo.
+- Se você limpar os dados do site web.whatsapp.com no Chrome, os vídeos guardados somem (os textos e fotos ficam).
+
+NOVO NA 2.11.0: fluxo em cadeia, respostas por categoria, abas e visual realista
+- FLUXO (barra da esquerda > Fluxo): monte uma cadeia de passos. Cada passo pode ser uma resposta rápida sua,
+  um texto, uma imagem, um áudio, um vídeo ou um documento. Entre os passos você marca os segundos de espera.
+  Clique no + para abrir o leque e escolher o tipo do passo. Setas sobem e descem os passos.
+- Na conversa: botão Fluxo em cima > escolha o fluxo (ou, na tela do fluxo, "Usar na conversa").
+  O 1º passo entra na caixa; você aperta Enviar; o WFC espera o tempo marcado e coloca o próximo. Botões: Colocar agora, Pular, Parar.
+  Se você trocar de conversa, o fluxo para.
+- RESPOSTAS RÁPIDAS: abas de categoria em cima da lista e grupos por categoria. O + abre um leque:
+  Texto, Imagem, Áudio, Vídeo, Documento e Agenda (abre o agendamento já com o texto). Digite uma categoria nova para criá-la.
+- Áudio, vídeo, imagem e documento entram na conversa como arquivo anexado. Áudio não vira mensagem de voz gravada.
+- Os arquivos ficam guardados no navegador (como os vídeos do Status). Não entram na cópia de segurança em arquivo
+  e somem se você limpar os dados do site web.whatsapp.com.
+- CRM e Funil saíram da barra da esquerda e foram para as abas de cima (dá para religar em Configurações > Menu).
+
+NOVO NA 2.12.0: busca rápida, simulador de financiamento e cadências
+- BUSCA RÁPIDA: aperte Ctrl+K (ou a lupa na barra da esquerda). Acha contato, resposta, fluxo, etiqueta e tela.
+  Setas escolhem, Enter abre, Esc fecha.
+- SIMULADOR DE FINANCIAMENTO (botão da calculadora): valor, entrada, prazo, juros, tabela Price ou SAC.
+  Mostra parcela, renda sugerida e sua comissão. "Pôr resumo na conversa" põe o texto na caixa (sem a comissão).
+  É uma estimativa: coloque a taxa e os seguros do banco do cliente.
+- CADÊNCIAS: uma sequência de lembretes (ex.: 1, 3 e 7 dias depois da visita). Já vêm duas prontas para você mudar.
+  Aplique pelo Perfil do contato ou deixe começar quando você puser uma etiqueta.
+  No dia, o sino avisa. Você abre, confere e envia. Nada sai sozinho.
+- Palavras novas para os textos: {bomdia}, {data}, {dia}, {meunome}, {creci}, {telefone}, {valor}.

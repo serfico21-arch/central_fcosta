@@ -39,7 +39,7 @@ body.fcz-escuro{--fcz-vc:#103a26;--fcz-f:#111b21;--fcz-f2:#1b262d;--fcz-f3:#202c
 body.fcz-on #app{position:fixed!important;top:0!important;bottom:0!important;left:var(--fcz-esq)!important;right:0!important;width:auto!important;height:auto!important}
 body.fcz-on.fcz-dir-on #app{right:var(--fcz-dir)!important}
 body.fcz-on #app>div,body.fcz-on #app>div>div{max-width:none!important}
-#fcz-esq,#fcz-dir,#fcz-modal,#fcz-pop,#fcz-lado,#fcz-baixo,#fcz-raio,#fcz-aviso,#fcz-topo,#fcz-barra,.fcz-ltag,#fcz-selo{font:14px/1.4 Inter,system-ui,Segoe UI,sans-serif;box-sizing:border-box}
+#fcz-esq,#fcz-dir,#fcz-modal,#fcz-pop,#fcz-lado,#fcz-baixo,#fcz-raio,#fcz-aviso,#fcz-topo,#fcz-barra,#fcz-run,.fcz-ltag,#fcz-selo{font:14px/1.4 Inter,system-ui,Segoe UI,sans-serif;box-sizing:border-box}
 #fcz-esq *,#fcz-dir *,#fcz-modal *,#fcz-pop *{box-sizing:border-box}
 #fcz-esq button,#fcz-dir button,#fcz-modal button,#fcz-pop button,#fcz-lado button,#fcz-baixo button,#fcz-topo button{font-family:inherit}
 /* barra da esquerda */
@@ -159,10 +159,6 @@ body.fcz-escuro input[type=date].fcz-campo,body.fcz-escuro input[type=time].fcz-
 .fcz-ltag{position:absolute;left:78px;bottom:3px;display:flex;gap:4px;align-items:center;pointer-events:none;z-index:2;color:#8696a0}
 .fcz-ltag i{width:9px;height:9px;border-radius:50%}
 .fcz-apagada{opacity:.25}
-#fcz-barra{display:flex;gap:6px;overflow-x:auto;padding:6px 10px;background:#fff;border-bottom:1px solid #e9edef;scrollbar-width:thin;flex:none}
-#fcz-barra button{flex:none;border:1px solid var(--cor);background:#fff;color:#111b21;border-radius:999px;padding:4px 10px;font:12px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
-#fcz-barra button b{color:var(--cor);margin-left:2px}
-#fcz-barra button.on{background:var(--cor);color:#fff}#fcz-barra button.on b{color:#fff}
 /* menus pequenos */
 #fcz-pop{position:fixed;z-index:2700;background:var(--fcz-f);color:var(--fcz-t);border:1px solid var(--fcz-b);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.2);padding:6px;min-width:200px;max-height:70vh;overflow:auto}
 #fcz-pop button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:8px;cursor:pointer;color:var(--fcz-t);font:13.5px inherit;font-family:inherit}
@@ -266,11 +262,302 @@ body.fcz-escuro #fcz-sug{background:#1f2c33;border-color:#128C4C}
 .fcz-cald small.feito{background:#cfd8d3;color:#555}
 .fcz-op{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:14px;cursor:pointer}
 .fcz-stimg{max-width:100%;max-height:220px;border-radius:10px;margin:6px 0}
+.fcz-stit{display:flex;align-items:center;gap:6px;flex-wrap:wrap;border:1px solid var(--fcz-b2);border-radius:10px;padding:8px;margin:6px 0}
+.fcz-stit.hora{border-color:var(--fcz-v);background:var(--fcz-vc)}
+.fcz-stinfo{flex:1 1 150px;min-width:0}
+.fcz-stinfo b{display:block;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fcz-stinfo small{color:var(--fcz-t3);font-size:12px}
+.fcz-stav{border-radius:8px;padding:7px 9px;font-size:12.5px;margin:6px 0;border-left:4px solid}
+.fcz-stav.ok{background:rgba(18,140,76,.14);border-color:#128C4C}
+.fcz-stav.amarelo{background:rgba(245,166,35,.18);border-color:#e0a000}
+.fcz-stav.vermelho{background:rgba(220,53,69,.16);border-color:#d32f2f}
+.fcz-stvid{max-width:100%;max-height:220px;border-radius:10px;margin:6px 0}
 .fcz-linha > label.fcz-btn{flex:0 0 auto;white-space:nowrap}
 
+/* ======================================================================
+   WFC 2.11 — ambiente realista: painel de aço escovado, teclas com relevo,
+   abas de pasta sobre canaleta de grafite, esmalte verde com brilho.
+   Tudo é CSS: sem imagens, sem fontes externas.
+   ====================================================================== */
+:root{
+  --rl-aco1:#b7bec5;--rl-aco2:#eef1f3;--rl-aco3:#cdd3d8;
+  --rl-tecla1:#ffffff;--rl-tecla2:#e7ebef;--rl-tecla3:#d3d9de;--rl-borda:#a3abb2;--rl-base:#8f979f;
+  --rl-v1:#63ee9b;--rl-v2:#25D366;--rl-v3:#169a4c;--rl-vb:#0d6b33;
+  --rl-gr1:#444c54;--rl-gr2:#2a2f35;--rl-gr3:#1a1d21;
+  --rl-papel1:#eef0f3;--rl-papel2:#e0e4e8;
+}
+body.fcz-escuro{
+  --rl-aco1:#2a3036;--rl-aco2:#47505a;--rl-aco3:#363d45;
+  --rl-tecla1:#5a646e;--rl-tecla2:#475059;--rl-tecla3:#38404a;--rl-borda:#151a1e;--rl-base:#0d1013;
+  --rl-papel1:#1d262c;--rl-papel2:#161e23;
+}
+
+/* ---- barra da esquerda: aço escovado ---- */
+body.fcz-on #fcz-esq{
+  background:
+    repeating-linear-gradient(90deg,rgba(255,255,255,.30) 0 1px,rgba(0,0,0,.04) 1px 2px),
+    linear-gradient(90deg,var(--rl-aco1) 0%,var(--rl-aco2) 24%,var(--rl-aco3) 52%,var(--rl-aco2) 78%,var(--rl-aco1) 100%);
+  border-right:1px solid var(--rl-base);
+  box-shadow:inset -1px 0 0 rgba(255,255,255,.5),4px 0 14px rgba(0,0,0,.28);
+  gap:6px;padding:12px 0 10px;
+}
+body.fcz-on .fcz-eb{
+  width:44px;height:44px;border-radius:13px;color:#45505a;
+  background:linear-gradient(180deg,var(--rl-tecla1) 0%,var(--rl-tecla2) 48%,var(--rl-tecla3) 100%);
+  border:1px solid var(--rl-borda);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -3px 4px rgba(0,0,0,.08),0 3px 0 var(--rl-base),0 6px 8px rgba(0,0,0,.30);
+  transition:transform .07s,box-shadow .07s,filter .15s;
+}
+body.fcz-escuro.fcz-on .fcz-eb{color:#dfe6ec;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -3px 4px rgba(0,0,0,.25),0 3px 0 var(--rl-base),0 6px 8px rgba(0,0,0,.5)}
+body.fcz-on .fcz-eb:hover{background:linear-gradient(180deg,#fff,#f0f3f6 48%,#dde2e7);color:var(--fcz-ve);filter:none}
+body.fcz-escuro.fcz-on .fcz-eb:hover{background:linear-gradient(180deg,#6a7580,#515b65 48%,#414a54);color:#7dffb0}
+body.fcz-on .fcz-eb:active{transform:translateY(3px);box-shadow:inset 0 2px 4px rgba(0,0,0,.30),0 0 0 var(--rl-base),0 1px 2px rgba(0,0,0,.3)}
+body.fcz-on .fcz-eb.on{
+  color:#fff;border-color:var(--rl-vb);
+  background:linear-gradient(180deg,var(--rl-v1),var(--rl-v2) 52%,var(--rl-v3));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -3px 4px rgba(0,0,0,.18),0 3px 0 var(--rl-vb),0 6px 8px rgba(0,0,0,.3),0 0 16px rgba(37,211,102,.6);
+}
+/* logo: botão de esmalte abaulado com reflexo */
+body.fcz-on .fcz-logo-b{
+  position:relative;width:46px;height:46px;border-radius:14px;border:1px solid var(--rl-vb);color:#fff;
+  text-shadow:0 -1px 0 rgba(0,0,0,.35);
+  background:radial-gradient(120% 90% at 30% 18%,rgba(255,255,255,.75) 0,rgba(255,255,255,0) 42%),linear-gradient(180deg,var(--rl-v1),var(--rl-v2) 50%,var(--rl-v3));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -4px 6px rgba(0,0,0,.2),0 4px 0 var(--rl-vb),0 8px 12px rgba(0,0,0,.35);
+  transition:transform .07s,box-shadow .07s;
+}
+body.fcz-on .fcz-logo-b:active{transform:translateY(3px);box-shadow:inset 0 2px 5px rgba(0,0,0,.35),0 1px 0 var(--rl-vb)}
+body.fcz-on .fcz-logo-b.pequeno{box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 2px 0 var(--rl-vb)}
+body.fcz-on .fcz-avatar{background:radial-gradient(circle at 32% 25%,#fff,var(--fcz-vc) 60%,#bfeed3);border:2px solid var(--rl-v3);box-shadow:0 2px 0 var(--rl-vb),0 4px 6px rgba(0,0,0,.25)}
+body.fcz-on .fcz-ver{background:linear-gradient(180deg,#1e9a4f,#0f6b34);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+
+/* ---- painel da direita: console ---- */
+body.fcz-on #fcz-dir{background:linear-gradient(180deg,var(--rl-papel1),var(--rl-papel2));box-shadow:-4px 0 14px rgba(0,0,0,.22);border-left:1px solid var(--rl-base)}
+body.fcz-on .fcz-dabas{background:linear-gradient(180deg,var(--rl-gr1),var(--rl-gr2));border-bottom:2px solid var(--rl-gr3);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 3px 8px rgba(0,0,0,.25);padding:10px 10px 12px}
+body.fcz-on .fcz-da{
+  width:42px;height:42px;border-radius:11px;color:#d9e0e6;border:1px solid #0f1215;
+  background:linear-gradient(180deg,#6b7681,#4d5762 50%,#3b434c);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 3px rgba(0,0,0,.25),0 3px 0 #101316,0 5px 6px rgba(0,0,0,.4);
+  transition:transform .07s,box-shadow .07s;
+}
+body.fcz-on .fcz-da:hover{color:#8dffb8;border-color:#0f1215}
+body.fcz-on .fcz-da:active{transform:translateY(3px);box-shadow:inset 0 2px 4px rgba(0,0,0,.5),0 0 0 #101316}
+body.fcz-on .fcz-da.on{color:#fff;border-color:var(--rl-vb);background:linear-gradient(180deg,var(--rl-v1),var(--rl-v2) 52%,var(--rl-v3));box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 3px 0 var(--rl-vb),0 0 14px rgba(37,211,102,.55)}
+
+/* ---- botões, campos e cartões ---- */
+body.fcz-on .fcz-btn{
+  border:1px solid var(--rl-vb);color:#fff;text-shadow:0 -1px 0 rgba(0,0,0,.28);border-radius:11px;
+  background:linear-gradient(180deg,var(--rl-v1),var(--rl-v2) 52%,var(--rl-v3));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 3px rgba(0,0,0,.14),0 3px 0 var(--rl-vb),0 5px 8px rgba(0,0,0,.22);
+  transition:transform .07s,box-shadow .07s;
+}
+body.fcz-on .fcz-btn:hover{background:linear-gradient(180deg,#7bf4ad,#2fdc6f 52%,#1aa752)}
+body.fcz-on .fcz-btn:active{transform:translateY(3px);box-shadow:inset 0 2px 4px rgba(0,0,0,.3),0 0 0 var(--rl-vb)}
+body.fcz-on .fcz-btn.sec,body.fcz-on .fcz-linha2{
+  color:var(--fcz-ve);text-shadow:none;border:1px solid var(--rl-borda);
+  background:linear-gradient(180deg,var(--rl-tecla1),var(--rl-tecla2) 50%,var(--rl-tecla3));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 3px 0 var(--rl-base),0 5px 7px rgba(0,0,0,.2);
+}
+body.fcz-escuro.fcz-on .fcz-btn.sec,body.fcz-escuro.fcz-on .fcz-linha2{color:#a8f5c8}
+body.fcz-on .fcz-btn.sec:hover,body.fcz-on .fcz-linha2:hover{background:linear-gradient(180deg,#fff,#f1f4f7 50%,#e0e5ea)}
+body.fcz-on .fcz-btn.sec:active,body.fcz-on .fcz-linha2:active{box-shadow:inset 0 2px 4px rgba(0,0,0,.25),0 0 0 var(--rl-base)}
+body.fcz-on .fcz-campo,body.fcz-on .fcz-busca{background:var(--fcz-f);border:1px solid var(--rl-borda);box-shadow:inset 0 2px 4px rgba(0,0,0,.10),0 1px 0 rgba(255,255,255,.7)}
+body.fcz-on .fcz-quad{border:1px solid var(--rl-borda);background:linear-gradient(180deg,var(--rl-tecla1),var(--rl-tecla3));box-shadow:inset 0 1px 0 #fff,0 3px 0 var(--rl-base),0 5px 6px rgba(0,0,0,.2)}
+body.fcz-on .fcz-item,body.fcz-on .fcz-ccard{background:linear-gradient(180deg,var(--fcz-f),var(--fcz-f2));border:1px solid var(--rl-borda);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 2px 0 var(--rl-base),0 4px 6px rgba(0,0,0,.12)}
+body.fcz-on .fcz-item:hover{border-color:var(--rl-v3);background:linear-gradient(180deg,#f4fff8,var(--fcz-vc))}
+body.fcz-on .fcz-mini{background:linear-gradient(180deg,var(--rl-tecla1),var(--rl-tecla3));border:1px solid var(--rl-borda);box-shadow:inset 0 1px 0 #fff,0 2px 0 var(--rl-base)}
+body.fcz-on .fcz-filtros button{border-radius:8px;background:linear-gradient(180deg,var(--rl-tecla1),var(--rl-tecla3));color:#3b4650;border:1px solid var(--rl-borda);box-shadow:inset 0 1px 0 #fff,0 2px 0 var(--rl-base)}
+body.fcz-escuro.fcz-on .fcz-filtros button{color:#dfe6ec}
+body.fcz-on .fcz-filtros button.on{background:linear-gradient(180deg,var(--rl-v1),var(--rl-v3));color:#fff;border-color:var(--rl-vb);box-shadow:inset 0 2px 3px rgba(0,0,0,.25);transform:translateY(2px)}
+
+/* ---- janelas ---- */
+body.fcz-on #fcz-modal{background:rgba(10,16,20,.55);backdrop-filter:blur(2px)}
+body.fcz-on .fcz-mcaixa{border:1px solid var(--rl-base);box-shadow:0 24px 70px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.5)}
+body.fcz-on .fcz-mtopo{background:linear-gradient(180deg,var(--rl-gr1),var(--rl-gr2));color:#eef2f5;border-bottom:2px solid var(--rl-gr3);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+body.fcz-on .fcz-mtopo b{color:#fff}
+body.fcz-on .fcz-mcorpo{background:linear-gradient(180deg,var(--rl-papel1),var(--rl-papel2))}
+body.fcz-on #fcz-pop{border:1px solid var(--rl-borda);box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.7)}
+body.fcz-on #fcz-aviso{background:linear-gradient(180deg,#1e9a4f,#0f6b34);border:1px solid #0a4d25;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 8px 22px rgba(0,0,0,.35)}
+
+/* ---- interruptor: gaveta com trilho afundado e botão metálico ---- */
+body.fcz-on .fcz-chave span{background:linear-gradient(180deg,#9ba3aa,#c5cbd0);box-shadow:inset 0 2px 4px rgba(0,0,0,.4),0 1px 0 rgba(255,255,255,.7)}
+body.fcz-on .fcz-chave span::after{background:linear-gradient(180deg,#fff,#d6dce1);border:1px solid #8d959c;box-shadow:0 2px 3px rgba(0,0,0,.4),inset 0 1px 0 #fff}
+body.fcz-on .fcz-chave input:checked+span{background:linear-gradient(180deg,#18a653,#4be88a);box-shadow:inset 0 2px 4px rgba(0,0,0,.35),0 0 8px rgba(37,211,102,.5)}
+
+/* ---- botões da conversa ---- */
+body.fcz-on .fcz-tb{border:1px solid transparent;border-radius:10px}
+body.fcz-on .fcz-tb:hover,body.fcz-on .fcz-tb.on{background:linear-gradient(180deg,#fff,var(--fcz-vc));border-color:var(--rl-v3);box-shadow:0 2px 0 var(--rl-borda)}
+body.fcz-on .fcz-stbtn{background:linear-gradient(180deg,var(--rl-tecla1),var(--rl-tecla3));border:1px solid var(--rl-borda);box-shadow:inset 0 1px 0 #fff,0 2px 0 var(--rl-base)}
+body.fcz-on .fcz-lb{width:42px;height:42px;border:1px solid var(--rl-borda);color:var(--fcz-ve);background:radial-gradient(120% 90% at 30% 18%,#fff 0,rgba(255,255,255,0) 55%),linear-gradient(180deg,var(--rl-tecla2),var(--rl-tecla3));box-shadow:inset 0 -3px 4px rgba(0,0,0,.08),0 3px 0 var(--rl-base),0 6px 8px rgba(0,0,0,.28);transition:transform .07s,box-shadow .07s}
+body.fcz-on .fcz-lb:hover{background:radial-gradient(120% 90% at 30% 18%,#fff 0,rgba(255,255,255,0) 55%),linear-gradient(180deg,#f6fffa,#cdeedb);border-color:var(--rl-v3)}
+body.fcz-on .fcz-lb:active{transform:translateY(3px);box-shadow:inset 0 2px 4px rgba(0,0,0,.3),0 0 0 var(--rl-base)}
+body.fcz-on #fcz-baixo{background:linear-gradient(180deg,var(--rl-gr1),var(--rl-gr2));border:1px solid var(--rl-gr3);box-shadow:inset 0 2px 5px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,.5)}
+body.fcz-on .fcz-bb{color:#d9e0e6}
+body.fcz-on .fcz-bb:hover{background:rgba(255,255,255,.12);color:#8dffb8}
+body.fcz-on .fcz-bb.on{background:linear-gradient(180deg,var(--rl-v1),var(--rl-v3));color:#fff;box-shadow:0 0 10px rgba(37,211,102,.6)}
+body.fcz-on #fcz-raio{border:1px solid var(--rl-vb);background:radial-gradient(120% 90% at 30% 18%,rgba(255,255,255,.7) 0,rgba(255,255,255,0) 42%),linear-gradient(180deg,var(--rl-v1),var(--rl-v2) 50%,var(--rl-v3));box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 4px 0 var(--rl-vb),0 8px 12px rgba(0,0,0,.3);transition:transform .07s,box-shadow .07s}
+body.fcz-on #fcz-raio:active{transform:translateY(3px);box-shadow:inset 0 2px 5px rgba(0,0,0,.35),0 1px 0 var(--rl-vb)}
+body.fcz-on #fcz-sug{background:linear-gradient(180deg,#fff,#eef1f4);border:1px solid var(--rl-v3);box-shadow:inset 0 1px 0 #fff,0 2px 0 var(--rl-base)}
+
+/* ---- barra de cima: abas de pasta sobre canaleta de grafite ---- */
+body.fcz-on #fcz-barra{display:block;padding:0;background:none;border:0;flex:none;box-shadow:0 3px 8px rgba(0,0,0,.18);position:relative;z-index:2}
+body.fcz-on .fcz-abas{display:flex;gap:3px;align-items:flex-end;overflow-x:auto;scrollbar-width:none;padding:9px 8px 0;background:linear-gradient(180deg,var(--rl-gr2),var(--rl-gr1));box-shadow:inset 0 3px 6px rgba(0,0,0,.55)}
+body.fcz-on .fcz-aba{
+  flex:none;position:relative;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;cursor:pointer;
+  border:1px solid var(--rl-gr3);border-bottom:0;border-radius:10px 10px 0 0;padding:6px 12px 5px;
+  font:600 12.5px Inter,system-ui,Segoe UI,sans-serif;color:#d3dae0;
+  background:linear-gradient(180deg,#6a7580,#49525c);box-shadow:inset 0 1px 0 rgba(255,255,255,.3);
+}
+body.fcz-on .fcz-aba:hover{color:#fff;background:linear-gradient(180deg,#7a8691,#56606a)}
+body.fcz-on .fcz-aba b{font-weight:700;background:rgba(0,0,0,.28);color:#bfe9d0;border-radius:8px;padding:0 6px;font-size:11px}
+body.fcz-on .fcz-aba.on{color:#0e5a2e;background:linear-gradient(180deg,#fff,var(--rl-papel1));padding-bottom:8px;margin-bottom:-1px;z-index:1;box-shadow:inset 0 3px 0 var(--rl-v2),0 -2px 6px rgba(0,0,0,.25)}
+body.fcz-on .fcz-aba.on b{background:var(--fcz-vc);color:var(--fcz-ve)}
+body.fcz-on .fcz-aba-fixa{color:#e9f0f5}
+body.fcz-on .fcz-aba-fixa svg{color:var(--rl-v1)}
+body.fcz-on .fcz-aba-mais{margin-left:auto;color:#baf5d2;background:linear-gradient(180deg,#2d6b49,#1d4a32);border-color:#0e2b1d}
+body.fcz-on .fcz-aba-mais:hover{background:linear-gradient(180deg,#3a8a5e,#256045);color:#fff}
+body.fcz-on .fcz-aba-ed{flex:none;align-self:center;width:24px;height:24px;border-radius:7px;border:1px solid var(--rl-gr3);background:linear-gradient(180deg,#6a7580,#49525c);color:#e6ecf0;cursor:pointer;display:grid;place-items:center;margin-left:-2px}
+body.fcz-on .fcz-etqs{display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:thin;padding:8px 8px 10px;background:linear-gradient(180deg,var(--rl-papel1),var(--rl-papel2));border-bottom:1px solid var(--rl-borda)}
+body.fcz-on .fcz-et{
+  flex:none;position:relative;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;cursor:pointer;
+  padding:4px 11px 4px 9px;border-radius:999px;border:1px solid var(--rl-borda);color:#22303a;
+  font:600 12px Inter,system-ui,Segoe UI,sans-serif;
+  background:linear-gradient(180deg,#fff,#e4e8ec);box-shadow:inset 0 1px 0 #fff,0 2px 0 var(--rl-base),0 3px 4px rgba(0,0,0,.14);
+  transition:transform .07s,box-shadow .07s;
+}
+body.fcz-escuro.fcz-on .fcz-et{color:#e7edf1;background:linear-gradient(180deg,#56606a,#3b434c)}
+body.fcz-on .fcz-et::before{content:"";width:10px;height:10px;border-radius:50%;flex:none;background:radial-gradient(circle at 32% 28%,#fff 0,var(--cor,#25D366) 45%,color-mix(in srgb,var(--cor,#25D366) 70%,#000));box-shadow:0 0 0 1px rgba(0,0,0,.25),0 0 6px color-mix(in srgb,var(--cor,#25D366) 70%,transparent)}
+body.fcz-on .fcz-et b{font-weight:700;color:var(--fcz-t3);font-size:11px}
+body.fcz-on .fcz-et:hover{transform:translateY(-1px)}
+body.fcz-on .fcz-et.on{color:#fff;border-color:color-mix(in srgb,var(--cor) 65%,#000);background:linear-gradient(180deg,color-mix(in srgb,var(--cor) 82%,#fff),var(--cor));box-shadow:inset 0 2px 4px rgba(0,0,0,.28);transform:translateY(2px);text-shadow:0 -1px 0 rgba(0,0,0,.25)}
+body.fcz-on .fcz-et.on b{color:#fff}
+body.fcz-on .fcz-et-mais{border-style:dashed;color:var(--fcz-ve);background:linear-gradient(180deg,#f6fffa,#dff6e8)}
+body.fcz-on .fcz-et-mais::before{display:none}
+body.fcz-on .fcz-aba svg,body.fcz-on .fcz-et svg{flex:none}
+
+/* ---- respostas rápidas por categoria ---- */
+.fcz-rtop{align-items:center;gap:8px}
+.fcz-rcats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding:2px 2px 10px;margin-bottom:2px}
+.fcz-rcats button{flex:none;display:inline-flex;gap:6px;align-items:center;cursor:pointer;white-space:nowrap;border-radius:9px 9px 0 0;border:1px solid var(--rl-borda);border-bottom:2px solid var(--rl-borda);padding:5px 10px;font:600 12.5px Inter,system-ui,sans-serif;color:#3b4650;background:linear-gradient(180deg,var(--rl-tecla1),var(--rl-tecla3))}
+body.fcz-escuro .fcz-rcats button{color:#dfe6ec}
+.fcz-rcats button b{font-size:11px;color:var(--fcz-t3)}
+.fcz-rcats button.on{color:#fff;border-color:var(--rl-vb);border-bottom-color:var(--rl-v2);background:linear-gradient(180deg,var(--rl-v1),var(--rl-v3));text-shadow:0 -1px 0 rgba(0,0,0,.25)}
+.fcz-rcats button.on b{color:#e8fff1}
+.fcz-rgrupo{display:flex;align-items:center;gap:6px;margin:14px 0 4px;padding:5px 10px;border-radius:8px;background:linear-gradient(180deg,var(--rl-gr1),var(--rl-gr2));color:#eef2f5;font:700 12.5px Inter,system-ui,sans-serif;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 2px 0 var(--rl-gr3)}
+.fcz-rgrupo span{display:flex;align-items:center;gap:6px;flex:1}.fcz-rgrupo svg{color:var(--rl-v1)}
+.fcz-rgrupo b{background:rgba(0,0,0,.35);border-radius:8px;padding:0 7px;font-size:11px;color:#bfe9d0}
+.fcz-rnome{align-items:center}
+.fcz-rtx{display:flex;flex-direction:column;min-width:0}.fcz-rtx b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fcz-rtx small{color:var(--fcz-t3);font-weight:400;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fcz-rtipo{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#fff;font-style:normal;border:1px solid rgba(0,0,0,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 2px 0 rgba(0,0,0,.3);background:linear-gradient(180deg,#7a8691,#4d5762)}
+.t-texto{--tc1:#6fb7ff;--tc2:#2f7fd0}.t-imagem{--tc1:#ffb86b;--tc2:#d9772b}.t-audio{--tc1:#ff8f8f;--tc2:#d24444}.t-video{--tc1:#c59bff;--tc2:#7e47d6}.t-doc{--tc1:#8fe0d4;--tc2:#1f9d8c}.t-agenda{--tc1:#ffd36b;--tc2:#cf9a1d}
+.fcz-rtipo,.fcz-fxbadge{background:linear-gradient(180deg,var(--tc1,#7a8691),var(--tc2,#4d5762))}
+.fcz-rlin{border-bottom:1px solid var(--rl-borda);padding:8px 2px}
+
+/* ---- leque (botão + que abre em arco) ---- */
+.fcz-leque{position:relative;width:44px;height:44px;flex:none;z-index:5}
+.fcz-lq-main{position:relative;z-index:2;width:44px;height:44px;border-radius:50%;border:1px solid var(--rl-vb);color:#fff;cursor:pointer;display:grid;place-items:center;background:radial-gradient(120% 90% at 30% 18%,rgba(255,255,255,.7) 0,rgba(255,255,255,0) 42%),linear-gradient(180deg,var(--rl-v1),var(--rl-v2) 50%,var(--rl-v3));box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 3px 0 var(--rl-vb),0 6px 9px rgba(0,0,0,.3);transition:transform .15s,box-shadow .07s}
+.fcz-lq-main:active{box-shadow:inset 0 2px 4px rgba(0,0,0,.35),0 0 0 var(--rl-vb)}
+.fcz-leque.aberto .fcz-lq-main{transform:rotate(45deg)}
+.fcz-lq-i{position:absolute;z-index:1;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:1px solid var(--rl-borda);color:var(--fcz-ve);cursor:pointer;display:grid;place-items:center;opacity:0;pointer-events:none;transform:translate(0,0) scale(.3);transition:transform .22s cubic-bezier(.2,1.3,.4,1) var(--d,0ms),opacity .15s var(--d,0ms);background:radial-gradient(120% 90% at 30% 18%,#fff 0,rgba(255,255,255,0) 55%),linear-gradient(180deg,var(--rl-tecla2),var(--rl-tecla3));box-shadow:inset 0 -3px 4px rgba(0,0,0,.08),0 3px 0 var(--rl-base),0 6px 8px rgba(0,0,0,.28)}
+.fcz-leque.aberto .fcz-lq-i{opacity:1;pointer-events:auto;transform:translate(calc(cos(var(--a)) * var(--r)),calc(sin(var(--a)) * var(--r))) scale(1)}
+.fcz-lq-i:hover{color:#fff;border-color:var(--rl-vb);background:linear-gradient(180deg,var(--rl-v1),var(--rl-v3))}
+.fcz-lq-i em{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:5px;font:700 10.5px Inter,system-ui,sans-serif;font-style:normal;white-space:nowrap;color:#fff;background:rgba(20,26,31,.88);padding:1px 6px;border-radius:6px;pointer-events:none;opacity:0;transition:opacity .12s;z-index:3}
+.fcz-lq-i:hover em,.fcz-lq-i:focus-visible em{opacity:1}
+
+/* ---- fluxo em cadeia ---- */
+.fcz-fx{display:grid;grid-template-columns:230px 1fr;gap:16px;align-items:start}
+@media (max-width:760px){.fcz-fx{grid-template-columns:1fr}}
+.fcz-fxlado{display:flex;flex-direction:column;gap:6px;position:sticky;top:0}
+.fcz-fxit{display:flex;align-items:center;gap:8px;text-align:left;cursor:pointer;padding:9px 10px;border-radius:11px;border:1px solid var(--rl-borda);color:var(--fcz-t);font:600 13px Inter,system-ui,sans-serif;background:linear-gradient(180deg,var(--rl-tecla1),var(--rl-tecla3));box-shadow:inset 0 1px 0 #fff,0 3px 0 var(--rl-base)}
+body.fcz-escuro .fcz-fxit{color:#e7edf1}
+.fcz-fxit span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fcz-fxit small{color:var(--fcz-t3)}
+.fcz-fxit.on{color:#fff;border-color:var(--rl-vb);background:linear-gradient(180deg,var(--rl-v1),var(--rl-v3));transform:translateY(2px);box-shadow:inset 0 2px 4px rgba(0,0,0,.28)}.fcz-fxit.on small{color:#e8fff1}
+.fcz-fxnovo{display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;padding:9px;border-radius:11px;border:1px dashed var(--rl-v3);color:var(--fcz-ve);background:transparent;font:700 13px Inter,system-ui,sans-serif}
+.fcz-fxcab{display:flex;gap:8px;align-items:flex-start}.fcz-fxcab .fcz-campo{flex:1;font-weight:700;margin:0}.fcz-fxcab .fcz-btn{width:auto;flex:none;margin:0;padding:9px 14px;display:inline-flex;gap:6px;align-items:center}
+.fcz-fxcadeia{display:flex;flex-direction:column;align-items:stretch;max-width:560px;margin-top:6px}
+.fcz-fxno{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 6px;border-radius:999px;font:700 12.5px Inter,system-ui,sans-serif;color:#cfeedd;background:linear-gradient(180deg,var(--rl-gr1),var(--rl-gr2));box-shadow:inset 0 2px 4px rgba(0,0,0,.5)}
+.fcz-fxbola{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(180deg,var(--rl-v1),var(--rl-v3));box-shadow:0 0 8px rgba(37,211,102,.7)}
+.fcz-fxcon{display:flex;flex-direction:column;align-items:center;margin-left:16px;align-self:flex-start;width:auto}
+.fcz-fxcon i{display:block;width:4px;height:14px;border-radius:2px;background:linear-gradient(90deg,#59626b,#9aa3ab,#59626b);box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.fcz-fxesp{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:7px;color:#9dffc4;font:700 12px ui-monospace,Consolas,monospace;background:linear-gradient(180deg,#14201a,#0b130f);box-shadow:inset 0 2px 4px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.35);border:1px solid #05080a}
+.fcz-fxesp input{width:38px;border:0;background:none;color:#9dffc4;font:inherit;text-align:right;outline:none;padding:0}
+.fcz-fxesp input::-webkit-inner-spin-button{opacity:.6}
+.fcz-fxcard{display:flex;align-items:center;gap:2px;padding:6px 6px 6px 8px;border-radius:13px;border:1px solid var(--rl-borda);background:linear-gradient(180deg,var(--fcz-f),var(--fcz-f2));box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 3px 0 var(--rl-base),0 6px 8px rgba(0,0,0,.14)}
+.fcz-fxcard.aberto{border-color:var(--rl-v3);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 3px 0 var(--rl-vb),0 0 12px rgba(37,211,102,.35)}
+.fcz-fxcard.erro{border-color:#e0a13f}
+.fcz-fxcorpo{flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left;cursor:pointer;border:0;background:none;padding:2px;color:var(--fcz-t);font-family:inherit}
+.fcz-fxbadge{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:#fff;border:1px solid rgba(0,0,0,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 3px 0 rgba(0,0,0,.28)}
+.fcz-fxtxt{display:flex;flex-direction:column;min-width:0}.fcz-fxtxt b{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fcz-fxtxt small{color:var(--fcz-t3);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fcz-fxcard .fcz-ri[disabled]{opacity:.3;cursor:default}
+.fcz-fxed{margin:8px 0 0 22px;padding:10px;border-radius:12px;background:var(--fcz-f2);box-shadow:inset 0 2px 5px rgba(0,0,0,.14)}
+.fcz-fxed .fcz-campo{margin-bottom:6px}.fcz-fxed .fcz-btn{margin-bottom:6px}
+.fcz-fxadd{display:flex;align-items:center;gap:12px;margin:2px 0 8px 2px;padding-top:112px}.fcz-fxadd span{font-weight:700;color:var(--fcz-t2);font-size:13px}
+.fcz-fxadd .fcz-leque{margin-left:0}
+.fcz-fxpick b{display:flex;align-items:center;gap:6px}
+.fcz-cores{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fcz-cor{width:30px;height:30px;border-radius:50%;cursor:pointer;border:1px solid rgba(0,0,0,.4);background:radial-gradient(circle at 32% 28%,#fff 0,var(--cor) 45%,color-mix(in srgb,var(--cor) 70%,#000));box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.fcz-cor.on{outline:3px solid var(--fcz-t);outline-offset:2px}
+.fcz-cores input[type=color]{width:34px;height:30px;border:0;background:none;padding:0}
+.fcz-opc{display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer}
+
+/* ---- executor do fluxo: mostrador de painel ---- */
+#fcz-run{position:fixed;z-index:2400;bottom:150px;transform:translateX(-50%);width:min(380px,calc(100vw - 40px));padding:12px 14px 10px;border-radius:16px;color:#d8e2e8;font:13px/1.4 Inter,system-ui,sans-serif;background:linear-gradient(180deg,#323a42,#1c2126);border:1px solid #0b0e10;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 14px 34px rgba(0,0,0,.5)}
+#fcz-run *{box-sizing:border-box}
+.fcz-run-lcd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:8px;background:linear-gradient(180deg,#0b1510,#12201a);border:1px solid #04070a;box-shadow:inset 0 3px 6px rgba(0,0,0,.8);color:#7dffb0;font:700 13px ui-monospace,Consolas,monospace;text-shadow:0 0 8px rgba(80,255,150,.7)}
+.fcz-run-lcd span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fcz-run-msg{margin:9px 2px 8px}.fcz-run-msg b{color:#fff}
+.fcz-run-bar{height:7px;border-radius:4px;background:#0b0e10;box-shadow:inset 0 1px 3px rgba(0,0,0,.8);overflow:hidden}.fcz-run-bar i{display:block;height:100%;background:linear-gradient(180deg,var(--rl-v1),var(--rl-v3));box-shadow:0 0 8px rgba(37,211,102,.8);transition:width .3s}
+.fcz-run-bt{display:flex;gap:6px;margin-top:10px}
+.fcz-run-bt button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;padding:7px 8px;border-radius:10px;border:1px solid #0b0e10;color:#eef2f5;font:700 12.5px Inter,system-ui,sans-serif;background:linear-gradient(180deg,#6b7681,#48515b 50%,#39414a);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 0 #0b0e10,0 5px 6px rgba(0,0,0,.4);transition:transform .07s,box-shadow .07s}
+.fcz-run-bt button:first-child{background:linear-gradient(180deg,var(--rl-v1),var(--rl-v2) 52%,var(--rl-v3));border-color:var(--rl-vb);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 3px 0 var(--rl-vb),0 5px 6px rgba(0,0,0,.4)}
+.fcz-run-bt button.parar{background:linear-gradient(180deg,#f27a6a,#d4412f 52%,#a82a1b);border-color:#6e1a10;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 3px 0 #6e1a10,0 5px 6px rgba(0,0,0,.4)}
+.fcz-run-bt button:active{transform:translateY(3px);box-shadow:inset 0 2px 4px rgba(0,0,0,.4),0 0 0 #000}
+.fcz-run-auto{display:flex;align-items:center;gap:7px;margin-top:10px;font-size:12px;color:#aebac1;cursor:pointer}.fcz-run-auto small{color:#e8a03f}
+
+@media (prefers-reduced-motion:reduce){.fcz-lq-i,.fcz-lq-main,.fcz-run-bar i,body.fcz-on .fcz-eb,body.fcz-on .fcz-btn{transition:none}}
+body.fcz-on button:focus-visible{outline:2px solid #7dffb0;outline-offset:2px}
+body.fcz-escuro.fcz-on .fcz-lb{color:#9dffc4;border-color:var(--rl-borda);background:radial-gradient(120% 90% at 30% 18%,rgba(255,255,255,.28) 0,rgba(255,255,255,0) 55%),linear-gradient(180deg,var(--rl-tecla1),var(--rl-tecla3))}
+body.fcz-escuro.fcz-on .fcz-tb{color:#dfe6ec}
+
+/* ================= 2.12.0: busca rápida, simulador e cadências ================= */
+#fcz-paleta{position:fixed;inset:0;z-index:3000;background:rgba(10,16,20,.55);display:flex;justify-content:center;align-items:flex-start;padding:10vh 16px 16px;font:14px/1.4 Inter,system-ui,Segoe UI,sans-serif}
+#fcz-paleta *{box-sizing:border-box}
+.fcz-pl-caixa{width:min(600px,100%);max-height:74vh;display:flex;flex-direction:column;overflow:hidden;border-radius:16px;border:1px solid var(--rl-base);color:var(--fcz-t);background:linear-gradient(180deg,var(--rl-papel1),var(--rl-papel2));box-shadow:0 24px 70px rgba(0,0,0,.45)}
+.fcz-pl-campo{display:flex;align-items:center;gap:10px;padding:13px 16px;color:#baf5d2;background:linear-gradient(180deg,var(--rl-gr1),var(--rl-gr2));border-bottom:2px solid var(--rl-gr3)}
+.fcz-pl-campo input{flex:1;min-width:0;border:0;outline:0;background:none;color:#fff;font:500 16px Inter,system-ui,sans-serif}
+.fcz-pl-campo input::placeholder{color:#b9c3cb}
+.fcz-pl-campo kbd{font:600 11px ui-monospace,Consolas,monospace;color:#d8e2e8;border:1px solid #7a8691;border-radius:5px;padding:2px 6px}
+.fcz-pl-lista{overflow-y:auto;padding:6px 8px 8px;flex:1}
+.fcz-pl-g{margin:10px 8px 4px;font-weight:700;font-size:12px;color:var(--fcz-t2)}
+.fcz-pl-i{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:8px 10px;border:1px solid transparent;border-radius:10px;background:none;color:var(--fcz-t);font-family:inherit;cursor:pointer}
+.fcz-pl-i svg{flex:none;color:var(--fcz-ve)}
+.fcz-pl-i span{display:flex;flex-direction:column;min-width:0}
+.fcz-pl-i b,.fcz-pl-i small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fcz-pl-i b{font-size:14px;font-weight:600}.fcz-pl-i small{font-size:12px;color:var(--fcz-t2)}
+.fcz-pl-i:hover{background:var(--fcz-vc)}
+.fcz-pl-i.on{color:#fff;border-color:var(--rl-vb);background:linear-gradient(180deg,#1c9a50,#0f7038)}
+.fcz-pl-i.on svg,.fcz-pl-i.on small{color:#e8fff1}
+.fcz-pl-vazio{padding:26px;text-align:center;color:var(--fcz-t2)}
+.fcz-pl-rodape{padding:8px 16px;font-size:12px;color:var(--fcz-t2);border-top:1px solid var(--rl-borda)}
+.fcz-simc{display:block;margin-bottom:8px}.fcz-simc>span{display:block;margin-bottom:3px;font-size:12.5px;font-weight:600;color:var(--fcz-t2)}
+.fcz-simc .fcz-campo{margin:0;width:100%}
+.fcz-lcd{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border-radius:12px;color:#9dffc4;background:linear-gradient(180deg,#0b1510,#12201a);border:1px solid #04070a;box-shadow:inset 0 3px 8px rgba(0,0,0,.8)}
+.fcz-lcd b{font:700 27px ui-monospace,Consolas,monospace;color:#7dffb0}.fcz-lcd small{font-size:12.5px}
+.fcz-simg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.fcz-simg div{padding:8px 10px;border-radius:10px;border:1px solid var(--rl-borda);background:var(--fcz-f)}
+.fcz-simg small{display:block;font-size:12px;color:var(--fcz-t2)}.fcz-simg b{font-size:14px;color:var(--fcz-t);font-variant-numeric:tabular-nums}
+.fcz-sim-av{margin:6px 0;padding:8px 10px;border-radius:9px;font-size:13px;color:#6b4300;background:#fff1d6;border:1px solid #e3a13f}
+.fcz-cadp{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:start;margin:8px 0}
+.fcz-cadp .fcz-campo{margin:0}.fcz-cadp .fcz-fxesp{margin-top:6px;white-space:nowrap}
+.fcz-cadativa{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0;padding:6px 10px;border-radius:9px;background:var(--fcz-vc);color:var(--fcz-t);font-size:13px}
+@media (max-width:760px){.fcz-cadp{grid-template-columns:1fr auto}.fcz-cadp .fcz-campo{grid-column:1/-1;grid-row:2}}
+/* sino e engrenagem sempre à vista, mesmo em tela baixa */
+body.fcz-on #fcz-esq>*{flex-shrink:0}
+body.fcz-on .fcz-esqfim{position:sticky;bottom:0;z-index:3;width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0 4px;background:linear-gradient(90deg,var(--rl-aco1),var(--rl-aco3) 52%,var(--rl-aco1));border-top:1px solid var(--rl-borda)}
+@media (max-height:960px){body.fcz-on #fcz-esq{padding-bottom:0}body.fcz-on .fcz-eb{width:40px;height:36px;border-radius:11px}body.fcz-on .fcz-esqfim .fcz-avatar{display:none}}
+#fcz-dir .fcz-linha>.fcz-campo{min-width:0}#fcz-dir .fcz-linha>.fcz-mini{flex:none}
+
 .conv{position:relative}.conv .nl{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:#25D366;color:#fff;border-radius:10px;min-width:20px;padding:1px 6px;font:700 12px/18px Arial;text-align:center}
-
-
 </style>
 <style id="demo-celular">
 /* Só na demonstração: modo celular para o Sérgio testar tudo no próprio telefone (17/12/2026) */
@@ -311,7 +598,7 @@ body.fcz-escuro #fcz-sug{background:#1f2c33;border-color:#128C4C}
 .faixa button{color:#128C4C;background:#fff;border-radius:8px;padding:4px 10px;margin-left:8px;border:0;font:600 13.5px Inter,system-ui,sans-serif;cursor:pointer}
 #meuzap{white-space:nowrap;min-width:max-content;background:#25D366;color:#fff;border:0;border-radius:21px;height:42px;padding:0 12px;font:600 13px Inter,system-ui,sans-serif;cursor:pointer;flex:none}
 </style></head><body>
-<div id="app"><div class="faixa"><a href="index.html" style="background:transparent;color:#fff;border:1px solid #fff;margin:0">Início</a><span>Demonstração do WFC: use a barra verde da esquerda e o painel da direita. Conversas de exemplo.</span><a href="fcosta-zap.zip" download>Baixar a extensão (versão 2.9.1)</a><a href="extensao-whatsapp/LEIA-ME.txt" target="_blank">Como instalar</a><button type="button" id="bt-teste">Testar tudo</button><button type="button" id="bt-convs" class="so-cel">Conversas</button></div>
+<div id="app"><div class="faixa"><a href="index.html" style="background:transparent;color:#fff;border:1px solid #fff;margin:0">Início</a><span>Demonstração do WFC: use a barra verde da esquerda e o painel da direita. Conversas de exemplo.</span><a href="fcosta-zap.zip" download>Baixar a extensão (versão 2.12.0)</a><a href="extensao-whatsapp/LEIA-ME.txt" target="_blank">Como instalar</a><button type="button" id="bt-teste">Testar tudo</button><button type="button" id="bt-convs" class="so-cel">Conversas</button></div>
 <div class="app">
 <div id="side"><div class="sb-topo">WhatsApp</div><div class="sb-busca"><div contenteditable="true" id="busca"></div></div><div id="pane-side"><div id="convs"></div></div></div>
 <div id="main"><header><div class="av" id="av">J</div><span dir="auto" id="cnome" title="">João Pereira</span></header>
@@ -376,6 +663,9 @@ const T=[
  ['Robô do imóvel (simulado)','#fcz-esq [data-acao="robo"]'],
  ['Links de WhatsApp','#fcz-esq [data-acao="links"]'],
  ['Iniciar conversa com número','#fcz-esq [data-acao="iniciar"]'],
+ ['Busca rápida (Ctrl+K)','#fcz-esq [data-acao="busca"]'],
+ ['Simulador de financiamento','#fcz-esq [data-acao="simulador"]'],
+ ['Cadências de follow-up','#fcz-esq [data-acao="cadencia"]'],
  ['Configurações','#fcz-esq [data-acao="config"]'],
  ['Mandar teste para o MEU WhatsApp',()=>$('meuzap').click()]
 ];
@@ -405,7 +695,7 @@ $('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.
   if (window.__fcZap) return;
   window.__fcZap = true;
 
-  var VERSAO = '2.9.1';
+  var VERSAO = '2.12.0';
   var ROBO = 'https://ephemeral-kitten-41b175.netlify.app/.netlify/functions/whatsapp-robo';
   var MEU_NUMERO = '5511993509109';
   /* Mensagens rápidas e fluxos que o Claude mantém no repositório (sem chave, só texto público) */
@@ -417,6 +707,7 @@ $('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.
 
   /* ---------- funções que podem ser ligadas e desligadas ---------- */
   var MENU = [
+    { k: 'busca', nome: 'Busca rápida (Ctrl+K)', ico: 'lupa' },
     { k: 'painelres', nome: 'Painel de resultados', ico: 'grafico' },
     { k: 'crm', nome: 'CRM (contatos)', ico: 'crm' },
     { k: 'funil', nome: 'Funil CRM', ico: 'funil' },
@@ -430,6 +721,8 @@ $('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.
     { k: 'links', nome: 'Links', ico: 'link' },
     { k: 'iniciar', nome: 'Iniciar uma conversa', ico: 'nova' },
     { k: 'google', nome: 'Atalhos Google', ico: 'google' },
+    { k: 'simulador', nome: 'Simulador de financiamento', ico: 'wcalc' },
+    { k: 'cadencia', nome: 'Cadências de follow-up', ico: 'wcadencia' },
     { k: 'status', nome: 'Status (preparar e repostar)', ico: 'statusic' },
     { k: 'webhook', nome: 'WebHooks (avisar outro sistema)', ico: 'gancho' }
   ];
@@ -500,8 +793,21 @@ $('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.
       { nome: 'Atendimento de comprador', passos: ['Olá {nome}! Aqui é o Sérgio Costa, corretor de imóveis. Você procura imóvel para comprar ou alugar?', 'Em qual bairro ou região? E até qual valor?', 'Quantos quartos e vagas você precisa?', 'Vou separar as opções e te mando aqui. Posso te ligar?'] },
       { nome: 'Captação de proprietário', passos: ['Olá {nome}! Sou o Sérgio Costa, corretor (CRECI-SP 294791-F). Seu imóvel é para venda ou locação?', 'Qual o endereço, a metragem e o valor que deseja?', 'Pode me mandar algumas fotos? Faço a avaliação sem compromisso.'] }
     ],
+    cadencias: [
+      { id: 'cad-visita', nome: 'Pós-visita', etiqueta: '', hora: '09:00', passos: [
+        { dias: 1, texto: 'Oi {nome}, {bomdia}! Como foi a visita ao imóvel {imovel}? Ficou alguma dúvida?' },
+        { dias: 3, texto: '{nome}, conseguiu pensar sobre o imóvel? Posso fazer uma simulação de financiamento ou marcar outra visita.' },
+        { dias: 7, texto: 'Oi {nome}, tudo bem? Tenho outras opções parecidas com a que você viu. Quer que eu te mande?' }] },
+      { id: 'cad-lead', nome: 'Lead novo sem resposta', etiqueta: '', hora: '09:00', passos: [
+        { dias: 1, texto: 'Oi {nome}, {bomdia}! Vi seu interesse em imóveis. Posso te ajudar a encontrar o ideal?' },
+        { dias: 3, texto: '{nome}, ainda está procurando imóvel? Me diga bairro e valor que eu separo as melhores opções.' },
+        { dias: 7, texto: 'Oi {nome}, passando para saber se posso ajudar. Se já resolveu, sem problema, fico à disposição!' },
+        { dias: 15, texto: '{nome}, quer que eu te mande as opções que tenho agora? Sérgio Costa, CRECI-SP 294791-F.' }] }
+    ],
+    abas: [],      /* abas de cima: { id, nome, etiquetas:[] } */
     contatos: {},  /* nome -> { etiquetas:[], nota, lembrete, imovel, tel, status, fixo, atualizado } */
     agendados: [],
+    statusFila: [],
     envios: [],
     vistos: [],
     usos: {},      /* atalho -> vezes usada */
@@ -538,6 +844,15 @@ $('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.
     ['agendados', 'envios', 'vistos', 'fluxos'].forEach(function (k) { if (!Array.isArray(dados[k])) dados[k] = JSON.parse(JSON.stringify(PADRAO[k] || [])); });
     if (!dados.contatos || typeof dados.contatos !== 'object') dados.contatos = {};
     if (!dados.usos || typeof dados.usos !== 'object') dados.usos = {};
+    if (!Array.isArray(dados.statusFila)) dados.statusFila = [];
+    if (!Array.isArray(dados.abas)) dados.abas = [];
+    if (!Array.isArray(dados.cadencias)) dados.cadencias = JSON.parse(JSON.stringify(PADRAO.cadencias));
+    if (!dados.config.migTopo) { dados.config.menu.crm = false; dados.config.menu.funil = false; dados.config.migTopo = true; salvar(); }
+    if (dados.statusDiario && !dados.statusMigrado) {
+      var sd0 = dados.statusDiario;
+      if (sd0.nome || sd0.texto) dados.statusFila.push({ id: novoId(), nome: sd0.nome || '', texto: sd0.texto || '', tipo: 'texto', foto: '', arquivo: null, quando: (sd0.programado || sd0.ativo) && sd0.dia ? sd0.dia + 'T' + (sd0.hora || '09:00') : '', repetir: !!sd0.ativo, feito: sd0.ultimo || '' });
+      dados.statusMigrado = true;
+    }
     var v = dados.versao || 1;
     if (v < 3) {
       PADRAO.etiquetas.forEach(function (p) {
@@ -657,12 +972,12 @@ $('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.
     t = pn ? t.replace(/\{nome\}/g, pn) : t.replace(/(^|\n)\{nome\}[,!]?\s*(\S)/g, function (m, a, c) { return a + c.toUpperCase(); }).replace(/,?\s*\{nome\}/g, '');
     /* link: página fixa do imóvel (mostra a foto na prévia do WhatsApp) */
     var im = cod && (cacheImoveis || []).filter(function (x) { return String(x.codigo || '').toUpperCase() === cod; })[0];
+    var d0 = new Date(), dias = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+    t = t.replace(/\{bomdia\}/gi, function (m, p, tudo) { var b = periodoDia(); return /(^|[.!?\n])\s*$/.test(tudo.slice(0, p)) ? b : b.toLowerCase(); }).replace(/\{data\}/gi, dd(d0.getDate()) + '/' + dd(d0.getMonth() + 1) + '/' + d0.getFullYear()).replace(/\{dia\}/gi, dias[d0.getDay()])
+      .replace(/\{meunome\}/gi, dados.config.nome || '').replace(/\{creci\}/gi, dados.config.creci || '').replace(/\{telefone\}/gi, f.tel ? '+' + f.tel : '').replace(/\{valor\}/gi, f.valor ? reais(f.valor) : '');
     return t.replace(/\{imovel\}/g, cod)
       .replace(/\{link\}/g, im ? linkImovel(im) : cod ? SITE_IMOVEL + encodeURIComponent(cod) : 'https://fcostacorretor.com/comprar.html')
       .replace(/\s+([!,.?])/g, '$1').replace(/ {2,}/g, ' ');
-  }
-  function usarResposta(r) {
-    if (escreverNaCaixa(montarTexto(r.texto))) { dados.usos[r.atalho] = (dados.usos[r.atalho] || 0) + 1; salvar(); aviso('Texto colocado. Confira e envie.'); }
   }
   function ficha(nome) {
     if (!dados.contatos[nome]) dados.contatos[nome] = { etiquetas: [], nota: '', lembrete: '', imovel: '', tel: '', status: '', fixo: false, atualizado: Date.now() };
@@ -708,12 +1023,12 @@ $('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.
     var m = dados.config.menu;
     b.innerHTML = '<button type="button" class="fcz-logo-b" data-acao="painel" title="WFC (abrir ou fechar o painel)">WFC</button>' +
       MENU.filter(function (x) { return m[x.k]; }).map(function (x) { return botao('fcz-eb' + (x.k === 'filtro' && filtroEt ? ' on' : ''), x.ico, x.nome, x.k); }).join('') +
-      '<span class="fcz-esp"></span>' +
+      '<span class="fcz-esp"></span><div class="fcz-esqfim">' +
       '<button type="button" class="fcz-eb" data-acao="caixa" title="Notificações e lembretes" aria-label="Notificações e lembretes">' + ico('sino') + '<span id="fcz-bolinha" hidden></span></button>' +
       '<button type="button" class="fcz-eb" data-acao="chatbot" title="Chatbot FCosta (responder sozinho)" aria-label="Chatbot FCosta">' + ico('robo') + '<span id="fcz-robo-on" class="fcz-robo-on"' + (dados.config.chatbot ? '' : ' hidden') + '>ON</span></button>' +
       botao('fcz-eb', 'engrenagem', 'Configurações', 'config') +
       '<button type="button" class="fcz-avatar" data-acao="perfilmeu" title="Meu perfil">SC</button>' +
-      '<small class="fcz-ver" title="Versão do WFC">v' + VERSAO + '</small>';
+      '<small class="fcz-ver" title="Versão do WFC">v' + VERSAO + '</small></div>';
     sinal();
   }
   function acaoMenu(k, x) {
@@ -724,7 +1039,7 @@ $('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.
     if (k === 'perfilmeu') { abrirConfig('perfil'); return; }
     if (k === 'resposta') { abrirDir('respostas'); return; }
     if (k === 'filtro') { menuFiltro(x); return; }
-    ({ crm: telaCRM, funil: telaFunil, agenda: telaAgenda, fluxo: telaFluxos, follow: telaFollow, imoveis: telaImoveis, robo: telaRobo, links: telaLinks, iniciar: telaIniciar, google: telaGoogle, painelres: telaPainelRes, status: telaStatus, webhook: telaWebhook })[k]();
+    ({ busca: abrirPaleta, simulador: telaSimulador, cadencia: telaCadencias, crm: telaCRM, funil: telaFunil, agenda: telaAgenda, fluxo: telaFluxos, follow: telaFollow, imoveis: telaImoveis, robo: telaRobo, links: telaLinks, iniciar: telaIniciar, google: telaGoogle, painelres: telaPainelRes, status: telaStatus, webhook: telaWebhook })[k]();
   }
 
   /* painel fixo na direita */
@@ -869,7 +1184,7 @@ $('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.
         if (e.target.closest('[data-sugim]')) {
           var ped = sug._ped, nome = conversaAtual(); if (!ped || !ped.imoveis.length || !nome) return;
           var fc = ficha(nome); if (ped.imoveis.length === 1 && ped.imoveis[0].codigo) fc.imovel = String(ped.imoveis[0].codigo).toUpperCase();
-          if (ped.quer === 'aluguel' && (fc.etiquetas || []).indexOf('Lead de locação') < 0) { fc.etiquetas = (fc.etiquetas || []).concat('Lead de locação'); }
+          if (ped.quer === 'aluguel' && (fc.etiquetas || []).indexOf('Lead de locação') < 0) { fc.etiquetas = (fc.etiquetas || []).concat('Lead de locação'); cadPorEtiqueta(nome, 'Lead de locação'); }
           fc.atualizado = Date.now(); salvar();
           if (escreverNaCaixa(textoVariosImoveis(ped.imoveis, nome))) aviso('Imóveis colocados na caixa. Confira e envie.');
           return;
@@ -955,7 +1270,7 @@ $('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.
     }
     menuPop(x, html(), function (v) {
       var f = ficha(nome), i = f.etiquetas.indexOf(v);
-      if (i > -1) f.etiquetas.splice(i, 1); else f.etiquetas.push(v);
+      if (i > -1) f.etiquetas.splice(i, 1); else { f.etiquetas.push(v); cadPorEtiqueta(nome, v); }
       f.atualizado = Date.now(); limparFicha(nome); salvar(); el('#fcz-pop').innerHTML = html(); atualizarSelo(); atualizarBarra(); if (abaDir === 'perfil') mostrarDir();
     });
   }
@@ -967,7 +1282,7 @@ $('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.
     var conta = contagem();
     menuPop(x, '<p class="fcz-poptit">Mostrar só a etiqueta</p><button type="button" data-v="">Todas as conversas</button>' + dados.etiquetas.map(function (et) {
       return '<button type="button" data-v="' + esc(et.nome) + '" class="' + (filtroEt === et.nome ? 'on' : '') + '"><i style="background:' + esc(et.cor) + '"></i>' + esc(et.nome) + ' <b>' + (conta[et.nome] || 0) + '</b></button>';
-    }).join(''), function (v) { filtroEt = v; el('#fcz-pop').remove(); desenharBarraEsq(); atualizarBarra(); marcarLista(); aviso(v ? 'Mostrando só "' + v + '". As outras conversas ficam apagadas.' : 'Mostrando todas.'); });
+    }).join(''), function (v) { filtroEt = v; filtroAba = ''; el('#fcz-pop').remove(); desenharBarraEsq(); atualizarBarra(); marcarLista(); aviso(v ? 'Mostrando só "' + v + '". As outras conversas ficam apagadas.' : 'Mostrando todas.'); });
   }
 
   /* ---------- painel direito: Perfil do contato ---------- */
@@ -986,6 +1301,7 @@ $('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.
       '<p class="fcz-rot">Valor do negócio (R$) — para o Painel de resultados</p><input class="fcz-campo" id="fcz-valor" inputmode="decimal" placeholder="Ex.: 450000" value="' + esc(f.valor || '') + '">' +
       '<p class="fcz-rot">Lembrar de chamar em (follow-up)</p><input class="fcz-campo" type="date" id="fcz-lem" value="' + esc(f.lembrete || '') + '">' +
       '<div class="fcz-chips fcz-rapidos"><button type="button" class="fcz-mini" data-dias="1">Amanhã</button><button type="button" class="fcz-mini" data-dias="3">3 dias</button><button type="button" class="fcz-mini" data-dias="7">7 dias</button><button type="button" class="fcz-mini" data-dias="0">Sem lembrete</button></div>' +
+      '<p class="fcz-rot">Cadência de follow-up</p>' + cadAtivasHtml(nome) + '<button type="button" class="fcz-btn fcz-linha2" id="fcz-cadperfil">' + ico('wcadencia', 16) + ' Aplicar cadência…</button>' +
       '<button type="button" class="fcz-btn" id="fcz-salvar">Salvar</button>' +
       '<div class="fcz-linha"><button type="button" class="fcz-btn fcz-linha2" id="fcz-agendar">Agendar mensagem</button><button type="button" class="fcz-btn fcz-linha2" id="fcz-gcal">Google Agenda</button></div>';
     c.querySelector('.fcz-chips').onclick = function (e) { var b = e.target.closest('[data-et]'); if (b) b.classList.toggle('on'); };
@@ -996,13 +1312,13 @@ $('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.
     };
     function gravar() {
       var fi = ficha(nome);
-      fi.etiquetas = [].map.call(c.querySelectorAll('.fcz-chip.on'), function (b) { return b.dataset.et; });
       var antes = (dados.contatos[nome] && dados.contatos[nome].etiquetas || []).join('|');
+      fi.etiquetas = [].map.call(c.querySelectorAll('.fcz-chip.on'), function (b) { return b.dataset.et; });
       fi.valor = soValor(el('#fcz-valor').value);
       fi.lembrete = el('#fcz-lem').value; fi.imovel = el('#fcz-imv').value.trim().toUpperCase(); fi.atualizado = Date.now();
       var num = soNumero(nome); if (ehNumero(nome) && num.length >= 12) fi.tel = num;
       limparFicha(nome); salvar(); atualizarSelo(); atualizarBarra(); sinal();
-      if (fi.etiquetas.join('|') !== antes) webhook('etiqueta', nome);
+      if (fi.etiquetas.join('|') !== antes) { webhook('etiqueta', nome); var ja = antes.split('|'); fi.etiquetas.forEach(function (e) { if (ja.indexOf(e) < 0) cadPorEtiqueta(nome, e); }); }
     }
     el('#fcz-salvar').onclick = function () { gravar(); aviso('Contato salvo.'); };
     el('#fcz-imvmand').onclick = function () {
@@ -1011,70 +1327,16 @@ $('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.
       if (escreverNaCaixa(montarTexto(r ? r.texto : '{nome}, segue o imóvel {imovel}: {link}', nome))) aviso('Texto colocado. Confira e envie.');
     };
     el('#fcz-agendar').onclick = function () { gravar(); telaAgenda(nome); };
+    el('#fcz-cadperfil').onclick = function () {
+      menuPop(this, '<p class="fcz-poptit">Aplicar em ' + esc(nome) + '</p>' + dados.cadencias.map(function (x) { return '<button type="button" data-v="' + esc(x.id) + '">' + esc(x.nome) + ' <b>' + (x.passos || []).length + '</b></button>'; }).join('') + '<button type="button" data-v="">Ver ou criar cadências…</button>', function (v) {
+        var cd = cadPorId(v); el('#fcz-pop').remove(); if (!cd) { telaCadencias(); return; } gravar(); { aviso('Cadência aplicada: ' + aplicarCadencia(cd, nome) + ' lembretes na Caixa.'); }
+      });
+    };
+    c.querySelectorAll('[data-cadx]').forEach(function (b) { b.onclick = function () { aviso(cancelarCadencia(b.dataset.cadx, nome) + ' lembretes cancelados.'); mostrarDir(); }; });
     el('#fcz-gcal').onclick = function () { gravar(); googleAgenda(nome); };
   }
 
   /* ---------- painel direito: Respostas rápidas ---------- */
-  var filtroResp = 'tudo', catResp = '', abertas = {};
-  function dirRespostas(c) {
-    var cats = [];
-    dados.respostas.forEach(function (r) { if (cats.indexOf(r.cat || 'Sem categoria') < 0) cats.push(r.cat || 'Sem categoria'); });
-    if (!catResp || cats.indexOf(catResp) < 0) catResp = cats[0] || '';
-    c.innerHTML = '<div class="fcz-linha"><div class="fcz-busca">' + ico('lupa', 16) + '<input id="fcz-busca" placeholder="Pesquisar resposta rápida"></div>' +
-      '<button type="button" class="fcz-quad" id="fcz-nova" title="Nova resposta" aria-label="Nova resposta">' + ico('mais', 18) + '</button></div>' +
-      '<div class="fcz-filtros"><button type="button" data-f="tudo">Tudo</button><button type="button" data-f="cat">Por categoria</button><button type="button" data-f="mais">Mais usadas</button></div>' +
-      '<select class="fcz-campo" id="fcz-cat" ' + (filtroResp === 'cat' ? '' : 'hidden') + '>' + cats.map(function (k) { return '<option' + (k === catResp ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('') + '</select>' +
-      '<div id="fcz-lista"></div>' +
-      '<div id="fcz-form" hidden><p class="fcz-rot">Resposta</p><input class="fcz-campo" id="fcz-at" placeholder="Atalho (ex.: oi)">' +
-      '<input class="fcz-campo" id="fcz-ct" list="fcz-cats" placeholder="Categoria (ex.: Imóveis)"><datalist id="fcz-cats">' + cats.map(function (k) { return '<option value="' + esc(k) + '">'; }).join('') + '</datalist>' +
-      '<textarea class="fcz-campo" id="fcz-tx" rows="5" placeholder="Texto da resposta"></textarea>' +
-      '<p class="fcz-dica">{nome} = primeiro nome. {imovel} = código do imóvel do contato. {link} = página do imóvel no site. Na caixa do WhatsApp, digite /atalho e aperte Tab.</p>' +
-      '<div class="fcz-linha"><button type="button" class="fcz-btn" id="fcz-add">Salvar</button><button type="button" class="fcz-btn fcz-linha2" id="fcz-canc">Cancelar</button></div></div>';
-    c.querySelectorAll('[data-f]').forEach(function (b) { b.classList.toggle('on', b.dataset.f === filtroResp); });
-    function lista() {
-      var q = el('#fcz-busca').value.toLowerCase();
-      var l = dados.respostas.map(function (r, i) { return { r: r, i: i }; }).filter(function (x) { return (x.r.atalho + ' ' + x.r.texto).toLowerCase().indexOf(q) > -1; });
-      if (filtroResp === 'cat') l = l.filter(function (x) { return (x.r.cat || 'Sem categoria') === catResp; });
-      if (filtroResp === 'mais') l.sort(function (a, b) { return (dados.usos[b.r.atalho] || 0) - (dados.usos[a.r.atalho] || 0); });
-      el('#fcz-lista').innerHTML = l.length ? l.map(function (x) {
-        var a = abertas[x.r.atalho];
-        return '<div class="fcz-rlin"><span class="fcz-rnome" data-usar="' + x.i + '">' + ico('nota', 16) + '/' + esc(x.r.atalho) + (filtroResp === 'mais' && dados.usos[x.r.atalho] ? ' <small>' + dados.usos[x.r.atalho] + 'x</small>' : '') + '</span>' +
-          '<button type="button" class="fcz-ri" data-menu="' + x.i + '" title="Editar ou apagar" aria-label="Editar ou apagar">' + ico('pontos', 18) + '</button>' +
-          '<button type="button" class="fcz-ri' + (a ? ' on' : '') + '" data-ver="' + esc(x.r.atalho) + '" title="Ver o texto" aria-label="Ver o texto">' + ico('olho', 18) + '</button>' +
-          '<button type="button" class="fcz-ri" data-usar="' + x.i + '" title="Pôr na conversa" aria-label="Pôr na conversa">' + ico('seta', 18) + '</button>' +
-          (a ? '<div class="fcz-rtexto">' + esc(montarTexto(x.r.texto)) + '</div>' : '') + '</div>';
-      }).join('') : '<p class="fcz-dica">Nenhuma resposta.</p>';
-    }
-    lista();
-    el('#fcz-busca').oninput = lista;
-    el('#fcz-cat').onchange = function () { catResp = this.value; lista(); };
-    c.querySelector('.fcz-filtros').onclick = function (e) { var b = e.target.closest('[data-f]'); if (!b) return; filtroResp = b.dataset.f; mostrarDir(); };
-    function form(r) {
-      el('#fcz-form').hidden = false; editando = r || null;
-      el('#fcz-at').value = r ? r.atalho : ''; el('#fcz-ct').value = r ? (r.cat || '') : (filtroResp === 'cat' ? catResp : ''); el('#fcz-tx').value = r ? r.texto : '';
-      el('#fcz-at').focus();
-    }
-    el('#fcz-nova').onclick = function () { form(null); };
-    el('#fcz-canc').onclick = function () { el('#fcz-form').hidden = true; editando = null; };
-    el('#fcz-lista').onclick = function (e) {
-      var u = e.target.closest('[data-usar]'), v = e.target.closest('[data-ver]'), m = e.target.closest('[data-menu]');
-      if (u) usarResposta(dados.respostas[+u.dataset.usar]);
-      if (v) { abertas[v.dataset.ver] = !abertas[v.dataset.ver]; lista(); }
-      if (m) {
-        var i = +m.dataset.menu;
-        menuPop(m, '<button type="button" data-v="ed">Editar</button><button type="button" data-v="del">Apagar</button>', function (op, b) {
-          if (op === 'ed') { el('#fcz-pop').remove(); form(dados.respostas[i]); }
-          if (op === 'del' && confirmar('Apagar /' + dados.respostas[i].atalho + '?', b)) { dados.respostas.splice(i, 1); salvar(); el('#fcz-pop').remove(); lista(); }
-        });
-      }
-    };
-    el('#fcz-add').onclick = function () {
-      var at = el('#fcz-at').value.trim().replace(/^\//, '').replace(/\s+/g, ''), tx = el('#fcz-tx').value.trim(), ct = el('#fcz-ct').value.trim() || 'Sem categoria';
-      if (!at || !tx) { aviso('Preencha o atalho e o texto.'); return; }
-      dados.respostas = dados.respostas.filter(function (r) { return r.atalho !== at && r !== editando; });
-      dados.respostas.push({ atalho: at, cat: ct, texto: tx }); editando = null; salvar(); mostrarDir(); aviso('Resposta salva.');
-    };
-  }
   /* /atalho + Tab */
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Tab') return;
@@ -1082,6 +1344,7 @@ $('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.
     var m = (cx.innerText || '').trim().match(/^\/(\S+)$/); if (!m) return;
     var r = dados.respostas.filter(function (x) { return x.atalho.toLowerCase() === m[1].toLowerCase(); })[0]; if (!r) return;
     e.preventDefault(); e.stopPropagation();
+    if (r.midia || r.tipo === 'agenda') { document.execCommand('selectAll', false, null); document.execCommand('delete', false, null); usarResposta(r); return; }
     if (escreverNaCaixa(montarTexto(r.texto), true)) { dados.usos[r.atalho] = (dados.usos[r.atalho] || 0) + 1; salvar(); }
   }, true);
 
@@ -1107,7 +1370,7 @@ $('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.
     c.innerHTML = '<p class="fcz-rot">Caixa de entrada</p>' +
       (!ag.length && !lem.length && !env.length && !statusVencido() ? '<div class="fcz-vaziog">' + ico('caixaent', 28) + '<b>Caixa de entrada</b><span>Nada pendente agora.</span></div>' : '') +
       ag.map(cartaoAg).join('') +
-      (statusVencido() ? '<div class="fcz-ag"><b>' + ico('statusic', 14) + ' Hora de postar o status</b><span>' + esc((dados.statusDiario.nome || dados.statusDiario.texto || '').slice(0, 80)) + '</span><div class="fcz-linha"><button type="button" class="fcz-mini" data-stabrir="1">Abrir Status</button><button type="button" class="fcz-mini" data-stok="1">Feito hoje</button></div></div>' : '') +
+      statusVencidos().map(cartaoStatus).join('') +
       lem.map(function (n) {
         return '<div class="fcz-ag"><b>' + ico('alarme', 14) + ' Chamar ' + esc(n) + '</b><small>' + esc((dados.contatos[n].nota || '').slice(0, 80)) + '</small><div class="fcz-linha"><button type="button" class="fcz-mini" data-lemabrir="' + esc(n) + '">Abrir e pôr /retorno</button><button type="button" class="fcz-mini" data-lemok="' + esc(n) + '">Feito</button></div></div>';
       }).join('') +
@@ -1129,15 +1392,17 @@ $('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.
     else if (d.lemabrir) { var r = dados.respostas.filter(function (y) { return y.atalho === 'retorno'; })[0]; abrirConversa(d.lemabrir, montarTexto(r ? r.texto : 'Oi {nome}, tudo bem?', d.lemabrir)); return; }
     else if (d.lemok) { var f = ficha(d.lemok); f.lembrete = ''; f.atualizado = Date.now(); salvar(); }
     else if (d.robo) { telaRobo(); return; }
-    else if (d.stabrir) { telaStatus(); return; }
-    else if (d.stok) { dados.statusDiario.ultimo = hoje(); salvar(); }
+    else if (d.stabrir) { telaStatus(d.stabrir); return; }
+    else if (d.stok) { stFeito(d.stok); }
     else return;
     sinal(); redesenhar();
   }
   function redesenhar() { if (dados.config.dirAberto) mostrarDir(); var m = el('#fcz-modal'); if (m && m._re) m._re(); }
   function sinal() {
-    var n = vencidosAgenda().length + lembretesHoje().length + (statusVencido() ? 1 : 0);
+    var n = vencidosAgenda().length + lembretesHoje().length + statusVencidos().length;
     var b = el('#fcz-bolinha'); if (b) { b.hidden = !n; b.textContent = n > 9 ? '9+' : n; }
+    var svn = statusVencidos().filter(function (x) { return x.avisado !== hoje(); });
+    if (svn.length) { svn.forEach(function (x) { x.avisado = hoje(); }); salvar(); aviso('Hora de postar o status: ' + (svn[0].nome || svn[0].texto || '').slice(0, 40) + '. Veja o sino.'); }
     var novos = vencidosAgenda().filter(function (x) { return !x.avisado; });
     if (novos.length) { novos.forEach(function (x) { x.avisado = true; }); salvar(); aviso('Hora de mandar mensagem para ' + novos[0].nome + '. Veja o sino.'); }
   }
@@ -1207,7 +1472,7 @@ $('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.
       c.ondrop = function (e) {
         var col = e.target.closest('[data-etapa]'); if (!col || !arr) return; e.preventDefault();
         var f = ficha(arr), alvo = col.dataset.etapa, nomesEt = etapas.map(function (x) { return x.nome; });
-        f.etiquetas = f.etiquetas.filter(function (x) { return nomesEt.indexOf(x) < 0; }); f.etiquetas.push(alvo);
+        var tinha = f.etiquetas.indexOf(alvo) > -1; f.etiquetas = f.etiquetas.filter(function (x) { return nomesEt.indexOf(x) < 0; }); f.etiquetas.push(alvo); if (!tinha) cadPorEtiqueta(arr, alvo);
         f.atualizado = Date.now(); salvar(); webhook('crm', arr, { etapa: alvo }); aviso(arr + ' agora está em ' + alvo + '.'); arr = ''; redesenhar(); atualizarBarra();
       };
       c.onclick = function (e) { var b = e.target.closest('[data-abrir]'); if (b) abrirConversa(b.dataset.abrir); };
@@ -1231,6 +1496,7 @@ $('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.
         '<p class="fcz-rot">Próximas (' + prox.length + ')</p>' + (prox.length ? prox.map(cartaoAg).join('') : '<p class="fcz-vazio">Nenhuma.</p>') +
         (feitos.length ? '<details class="fcz-nova"><summary>Já feitas</summary>' + feitos.map(cartaoAg).join('') + '</details>' : '') + '</div></div>';
       el('#fcz-agr').onchange = function () { if (this.value !== '') el('#fcz-agt').value = dados.respostas[+this.value].texto; };
+      if (agendaTexto) { el('#fcz-agt').value = agendaTexto; agendaTexto = ''; }
       el('#fcz-agadd').onclick = function () {
         var n = el('#fcz-agn').value.trim(), t = el('#fcz-agt').value.trim(), dia = el('#fcz-agd').value, hh = el('#fcz-agh').value || '09:00';
         if (!n || !t || !dia) { aviso('Preencha contato, mensagem e dia.'); return; }
@@ -1249,39 +1515,6 @@ $('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.
   }
 
   /* Fluxo: roteiro de mensagens, um passo de cada vez (quem envia é o Sérgio) */
-  function escolherFluxo(nome) {
-    abrirModal('Iniciar um fluxo para ' + nome, 'fluxo', function (c) {
-      c.innerHTML = '<p class="fcz-dica">Escolha o roteiro. Cada clique põe aquele passo na caixa da conversa; você confere e envia.</p>' +
-        dados.fluxos.map(function (fl, i) {
-          return '<div class="fcz-ag"><b>' + esc(fl.nome) + '</b><span>' + fl.passos.length + ' passos</span><div class="fcz-linha">' +
-            fl.passos.map(function (p, j) { return '<button type="button" class="fcz-mini" data-fl="' + i + '" data-p="' + j + '" title="' + esc(p) + '">Passo ' + (j + 1) + '</button>'; }).join('') + '</div></div>';
-        }).join('');
-      c.onclick = function (e) {
-        var b = e.target.closest('[data-fl]'); if (!b) return;
-        if (escreverNaCaixa(montarTexto(dados.fluxos[+b.dataset.fl].passos[+b.dataset.p], nome), true)) { b.classList.add('on'); aviso('Passo ' + (+b.dataset.p + 1) + ' na caixa. Envie e clique no próximo.'); }
-      };
-    });
-  }
-  function telaFluxos() {
-    abrirModal('Fluxo', 'fluxo', function (c) {
-      c.innerHTML = '<p class="fcz-dica">Roteiros de conversa. Na conversa, use o botão de fluxo (em cima) para ir colocando os passos um por um.</p>' +
-        dados.fluxos.map(function (fl, i) {
-          return '<div class="fcz-ag"><div class="fcz-linha"><input class="fcz-campo" data-fnome="' + i + '" value="' + esc(fl.nome) + '"><button type="button" class="fcz-mini" data-fdel="' + i + '">Apagar</button></div>' +
-            '<textarea class="fcz-campo" rows="' + Math.max(3, fl.passos.length + 1) + '" data-fpassos="' + i + '">' + esc(fl.passos.join('\n')) + '</textarea></div>';
-        }).join('') +
-        '<p class="fcz-dica">Um passo por linha. Pode usar {nome}, {imovel} e {link}.</p>' +
-        '<div class="fcz-linha"><button type="button" class="fcz-btn" id="fcz-fsalvar">Salvar fluxos</button><button type="button" class="fcz-btn fcz-linha2" id="fcz-fnovo">Novo fluxo</button></div>';
-      function ler() {
-        dados.fluxos.forEach(function (fl, i) {
-          fl.nome = el('[data-fnome="' + i + '"]').value.trim() || 'Fluxo';
-          fl.passos = el('[data-fpassos="' + i + '"]').value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
-        });
-      }
-      el('#fcz-fsalvar').onclick = function () { ler(); salvar(); aviso('Fluxos salvos.'); };
-      el('#fcz-fnovo').onclick = function () { ler(); dados.fluxos.push({ nome: 'Novo fluxo', passos: ['Olá {nome}!'] }); salvar(); redesenhar(); };
-      c.onclick = function (e) { var b = e.target.closest('[data-fdel]'); if (b && confirmar('Apagar este fluxo?', b)) { ler(); dados.fluxos.splice(+b.dataset.fdel, 1); salvar(); redesenhar(); } };
-    });
-  }
 
   /* Follow up */
   function telaFollow() {
@@ -1352,7 +1585,7 @@ $('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.
   function eventosDia(dia) {
     var l = dados.agendados.filter(function (x) { return x.quando.slice(0, 10) === dia; }).map(function (x) { return { t: x.quando.slice(11, 16) + ' ' + x.nome, f: x.feito }; });
     Object.keys(dados.contatos).forEach(function (n) { if (dados.contatos[n].lembrete === dia) l.push({ t: 'Chamar ' + n, f: false, lem: true }); });
-    if (dados.statusDiario && dados.statusDiario.ativo && dia >= hoje()) l.push({ t: (dados.statusDiario.hora || '09:00') + ' Status', f: false });
+    fila().forEach(function (s) { if (!s.quando) return; var d0 = s.quando.slice(0, 10); if ((s.repetir && dia >= d0 && dia >= hoje()) || (!s.repetir && d0 === dia)) l.push({ t: s.quando.slice(11, 16) + ' Status ' + (s.nome || ''), f: !s.repetir && !!s.feito }); });
     return l;
   }
   function calendarioAg() {
@@ -1376,46 +1609,220 @@ $('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.
       }).join('') + '</div><p class="fcz-dica">Clique num dia para agendar nele.</p>';
   }
 
-  /* ---------- Status: preparar, programar e lembrar de repostar (quem posta é você) ---------- */
-  var statusImg = null;
-  function telaStatus() {
-    abrirModal('Criar status', 'statusic', function (c) {
-      var sd = dados.statusDiario || {};
-      c.innerHTML = '<p class="fcz-rot">Nome do status (opcional)</p><input class="fcz-campo" id="fcz-stn" placeholder="Ex.: Apartamento Itaim" value="' + esc(sd.nome || '') + '">' +
-        '<p class="fcz-rot">Texto (vai junto da foto, ou sozinho)</p><textarea class="fcz-campo" id="fcz-stt" rows="4" placeholder="Ex.: Novo imóvel no site! {link}">' + esc(sd.texto || '') + '</textarea>' +
-        '<div class="fcz-linha"><label class="fcz-btn fcz-linha2">Escolher foto<input type="file" id="fcz-stf" accept="image/*" hidden></label><select class="fcz-campo" id="fcz-sti"><option value="">ou um imóvel do site (código)...</option></select></div>' +
-        '<div id="fcz-stprev">' + (statusImg ? '<img class="fcz-stimg" src="' + statusImg + '" alt="Foto escolhida">' : '') + '</div>' +
-        '<label class="fcz-op"><input type="checkbox" id="fcz-stp"' + (sd.programado ? ' checked' : '') + '> Programar o status</label>' +
-        '<div class="fcz-linha"><input class="fcz-campo" type="date" id="fcz-std" value="' + esc(sd.dia || hoje()) + '"><input class="fcz-campo" type="time" id="fcz-sth" value="' + esc(sd.hora || '09:00') + '"></div>' +
-        '<label class="fcz-op"><input type="checkbox" id="fcz-str"' + (sd.ativo ? ' checked' : '') + '> Lembrar de repostar a cada 24 horas</label>' +
-        '<div class="fcz-linha"><button type="button" class="fcz-btn" id="fcz-stok">Postar agora</button><button type="button" class="fcz-btn fcz-linha2" id="fcz-stsalvar">Salvar programação</button></div>' +
-        '<p class="fcz-dica">"Postar agora" copia a foto (ou o texto) e abre o Status do WhatsApp. Lá, clique no + e aperte Ctrl+V. O WFC não posta sozinho (evita bloqueio); na hora marcada o sino avisa.</p>';
-      carregarImoveisSel(el('#fcz-sti'));
-      el('#fcz-stf').onchange = function () { var f = this.files[0]; if (!f) return; var r = new FileReader(); r.onload = function () { statusImg = r.result; redesenhar(); }; r.readAsDataURL(f); };
-      el('#fcz-sti').onchange = function () { var o = this.selectedOptions[0]; if (!o || !o.value) return; statusImg = o.dataset.foto || null; var t = el('#fcz-stt'); if (!t.value) t.value = o.textContent + '\n' + o.dataset.link; ler(); redesenhar(); };
-      function ler() { dados.statusDiario = { nome: el('#fcz-stn').value.trim(), texto: el('#fcz-stt').value, programado: el('#fcz-stp').checked, dia: el('#fcz-std').value, hora: el('#fcz-sth').value || '09:00', ativo: el('#fcz-str').checked, ultimo: (dados.statusDiario || {}).ultimo || '' }; }
-      el('#fcz-stsalvar').onclick = function () { ler(); salvar(); sinal(); aviso(dados.statusDiario.ativo ? 'Salvo. Todo dia às ' + dados.statusDiario.hora + ' o sino lembra de repostar.' : dados.statusDiario.programado ? 'Programado para ' + dataBR(dados.statusDiario.dia + 'T' + dados.statusDiario.hora) + '.' : 'Salvo.'); };
-      el('#fcz-stok').onclick = function () { ler(); dados.statusDiario.ultimo = hoje(); salvar(); postarStatus(); };
+  /* ---------- Status: fila de vários status (foto, vídeo ou texto), programação e aviso de tamanho. Quem posta é você ---------- */
+  /* Limites: status de vídeo até 90 s (FAQ do WhatsApp). Vídeo comum: 100 MB em internet rápida, 64 MB em lenta. 16 MB é o limite que muitos relatam para status. */
+  var LIM_STATUS = { seg: 90, mbAviso: 16, mbMax: 64 };
+  var stRasc = null;   /* status que está sendo montado na tela */
+  var stBlob = null;   /* vídeo escolhido agora, ainda não guardado */
+  var stArmado = null; /* vídeo esperando o campo de arquivo do WhatsApp */
+
+  function novoId() { return 'st' + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36); }
+  function fila() { if (!Array.isArray(dados.statusFila)) dados.statusFila = []; return dados.statusFila; }
+  function stVazio() { return { id: novoId(), nome: '', texto: '', tipo: 'texto', foto: '', arquivo: null, quando: '', repetir: false, feito: '' }; }
+  function mbTxt(bytes) { return (bytes / 1048576).toFixed(1).replace('.', ',') + ' MB'; }
+
+  /* vídeos ficam no IndexedDB (não cabem no armazenamento normal da extensão) */
+  function bdMidia(fn) {
+    try {
+      var r = indexedDB.open('wfc-status', 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore('midia'); };
+      r.onsuccess = function () { fn(null, r.result); };
+      r.onerror = function () { fn(r.error); };
+    } catch (e) { fn(e); }
+  }
+  function midiaSalvar(id, blob) { bdMidia(function (e, db) { if (!e) db.transaction('midia', 'readwrite').objectStore('midia').put(blob, id); }); }
+  function midiaLer(id, cb) { bdMidia(function (e, db) { if (e) return cb(null); var q = db.transaction('midia').objectStore('midia').get(id); q.onsuccess = function () { cb(q.result || null); }; q.onerror = function () { cb(null); }; }); }
+  function midiaApagar(id) { bdMidia(function (e, db) { if (!e) db.transaction('midia', 'readwrite').objectStore('midia')['delete'](id); }); }
+
+  /* aviso de tamanho e duração do vídeo: devolve { nivel: ok|amarelo|vermelho, msg } */
+  function avisoArquivo(a) {
+    if (!a || a.tipo !== 'video') return null;
+    var mb = (a.bytes || 0) / 1048576, p = [], nivel = 'ok';
+    if (a.seg && a.seg > LIM_STATUS.seg) { nivel = 'vermelho'; p.push('Tem ' + Math.round(a.seg) + ' s e o Status aceita até ' + LIM_STATUS.seg + ' s. Corte o vídeo antes, senão o WhatsApp vai pedir para cortar.'); }
+    if (mb > LIM_STATUS.mbMax) { nivel = 'vermelho'; p.push('Tem ' + mbTxt(a.bytes) + ', mais que o WhatsApp aceita (' + LIM_STATUS.mbMax + ' MB, ou 100 MB em internet rápida). Comprima o vídeo antes.'); }
+    else if (mb > LIM_STATUS.mbAviso) { if (nivel === 'ok') nivel = 'amarelo'; p.push('Tem ' + mbTxt(a.bytes) + '. Pode subir, mas muita gente tem o vídeo recusado ou lento acima de ' + LIM_STATUS.mbAviso + ' MB no Status. Se falhar, comprima.'); }
+    if (!a.seg) { if (nivel === 'ok') nivel = 'amarelo'; p.push('Não consegui ler a duração. Confira que o vídeo tem até ' + LIM_STATUS.seg + ' s.'); }
+    if (!p.length) p.push('Vídeo de ' + mbTxt(a.bytes) + ' e ' + Math.round(a.seg) + ' s: dentro do limite.');
+    return { nivel: nivel, msg: p.join(' ') };
+  }
+  function lerVideoInfo(file, cb) {
+    var v = document.createElement('video'), u = URL.createObjectURL(file), fim = false;
+    function sai(s) { if (fim) return; fim = true; URL.revokeObjectURL(u); cb(s); }
+    v.preload = 'metadata';
+    v.onloadedmetadata = function () { sai(isFinite(v.duration) ? v.duration : 0); };
+    v.onerror = function () { sai(0); };
+    setTimeout(function () { sai(0); }, 8000);
+    v.src = u;
+  }
+  function reduzirFoto(file, cb) {
+    var r = new FileReader();
+    r.onload = function () {
+      var im = new Image();
+      im.onload = function () {
+        var k = Math.min(1, 1600 / Math.max(im.width, im.height)), cv = document.createElement('canvas');
+        cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
+        cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+        cb(cv.toDataURL('image/jpeg', 0.8));
+      };
+      im.onerror = function () { cb(r.result); };
+      im.src = r.result;
+    };
+    r.readAsDataURL(file);
+  }
+
+  /* quando é a hora */
+  function stDevido(s) {
+    if (!s.quando) return false;
+    var ag = agoraISO(), dia = s.quando.slice(0, 10), hora = s.quando.slice(11, 16) || '09:00';
+    if (s.repetir) return s.feito !== hoje() && hoje() >= dia && ag.slice(11, 16) >= hora;
+    return !s.feito && ag >= s.quando;
+  }
+  function statusVencidos() { return fila().filter(stDevido); }
+  function statusVencido() { return statusVencidos().length > 0; }
+  function stRotulo(s) {
+    if (stDevido(s)) return 'Hora de postar!';
+    if (!s.quando) return 'Sem horário';
+    if (s.repetir) return 'Todo dia às ' + s.quando.slice(11, 16);
+    return s.feito ? 'Feito' : 'Programado para ' + dataBR(s.quando);
+  }
+  function cartaoStatus(s) {
+    return '<div class="fcz-ag"><b>' + ico('statusic', 14) + ' Hora de postar o status</b><span>' + esc((s.nome || s.texto || '').slice(0, 80)) + '</span><div class="fcz-linha"><button type="button" class="fcz-mini" data-stabrir="' + esc(s.id) + '">Abrir Status</button><button type="button" class="fcz-mini" data-stok="' + esc(s.id) + '">Feito hoje</button></div></div>';
+  }
+  function stFeito(id) { fila().forEach(function (s) { if (s.id === id) s.feito = hoje(); }); salvar(); }
+
+  function telaStatus(abrirId) {
+    if (abrirId) { var it = fila().filter(function (x) { return x.id === abrirId; })[0]; if (it) { stRasc = JSON.parse(JSON.stringify(it)); stRasc.edicao = true; stBlob = null; } }
+    if (!stRasc) { stRasc = stVazio(); stBlob = null; }
+    abrirModal('Status do WhatsApp', 'statusic', desenharStatus, true);
+  }
+  function lerFormStatus() {
+    var r = stRasc; if (!r || !el('#fcz-stn')) return;
+    r.nome = el('#fcz-stn').value.trim(); r.texto = el('#fcz-stt').value;
+    r.quando = el('#fcz-stp').checked ? (el('#fcz-std').value || hoje()) + 'T' + (el('#fcz-sth').value || '09:00') : '';
+    r.repetir = !!r.quando && el('#fcz-str').checked;
+  }
+  function desenharStatus(c) {
+    var r = stRasc, f = fila(), av = avisoArquivo(r.arquivo), dia = r.quando ? r.quando.slice(0, 10) : hoje(), hora = r.quando ? r.quando.slice(11, 16) : '09:00';
+    var lista = f.length ? f.map(function (s) {
+      var tp = s.tipo === 'video' ? 'Vídeo' : s.tipo === 'foto' ? 'Foto' : 'Texto', a2 = avisoArquivo(s.arquivo);
+      return '<div class="fcz-stit' + (stDevido(s) ? ' hora' : '') + '"><div class="fcz-stinfo"><b>' + esc(s.nome || String(s.texto || '').slice(0, 40) || 'Sem nome') + '</b><small>' + tp + ' · ' + esc(stRotulo(s)) + (a2 && a2.nivel !== 'ok' ? ' · atenção no arquivo' : '') + '</small></div>' +
+        '<button type="button" class="fcz-mini" data-ac="postar" data-id="' + esc(s.id) + '">Postar</button>' +
+        (s.tipo === 'video' ? '<button type="button" class="fcz-mini" data-ac="baixar" data-id="' + esc(s.id) + '">Salvar vídeo</button>' : '') +
+        '<button type="button" class="fcz-mini" data-ac="editar" data-id="' + esc(s.id) + '">Editar</button>' +
+        '<button type="button" class="fcz-mini" data-ac="excluir" data-id="' + esc(s.id) + '">Excluir</button></div>';
+    }).join('') : '<p class="fcz-dica">Nenhum status na fila. Monte o primeiro abaixo.</p>';
+    var prev = stBlob && r.tipo === 'video' ? '<video class="fcz-stvid" id="fcz-stv" controls></video>' : r.foto ? '<img class="fcz-stimg" src="' + r.foto + '" alt="Foto escolhida">' : '';
+    var info = r.arquivo ? '<p class="fcz-dica">Vídeo: ' + esc(r.arquivo.nome) + ' · ' + mbTxt(r.arquivo.bytes) + (r.arquivo.seg ? ' · ' + Math.round(r.arquivo.seg) + ' s' : '') + '</p>' : '';
+    c.innerHTML = '<p class="fcz-rot">Fila de status (' + f.length + ')</p>' + lista +
+      '<p class="fcz-rot">' + (r.edicao ? 'Editando este status' : 'Novo status') + '</p>' +
+      '<input class="fcz-campo" id="fcz-stn" placeholder="Nome (ex.: Apartamento Itaim)" value="' + esc(r.nome || '') + '">' +
+      '<textarea class="fcz-campo" id="fcz-stt" rows="3" placeholder="Texto ou legenda. Ex.: Novo imóvel no site! {link}">' + esc(r.texto || '') + '</textarea>' +
+      '<div class="fcz-linha"><label class="fcz-btn fcz-linha2">Escolher foto ou vídeo<input type="file" id="fcz-stf" accept="image/*,video/*" hidden></label><select class="fcz-campo" id="fcz-sti"><option value="">ou um imóvel do site (código)...</option></select></div>' +
+      '<div id="fcz-stprev">' + prev + '</div>' + info + (av ? '<div class="fcz-stav ' + av.nivel + '">' + esc(av.msg) + '</div>' : '') +
+      '<label class="fcz-op"><input type="checkbox" id="fcz-stp"' + (r.quando ? ' checked' : '') + '> Programar (a sineta avisa na hora)</label>' +
+      '<div class="fcz-linha"><input class="fcz-campo" type="date" id="fcz-std" value="' + esc(dia) + '"><input class="fcz-campo" type="time" id="fcz-sth" value="' + esc(hora) + '"></div>' +
+      '<label class="fcz-op"><input type="checkbox" id="fcz-str"' + (r.repetir ? ' checked' : '') + '> Lembrar de repostar todo dia nesse horário</label>' +
+      '<div class="fcz-linha"><button type="button" class="fcz-btn" data-ac="add">' + (r.edicao ? 'Salvar alterações' : 'Adicionar à fila') + '</button><button type="button" class="fcz-btn fcz-linha2" data-ac="agora">Postar agora</button><button type="button" class="fcz-mini" data-ac="novo">Limpar</button></div>' +
+      '<p class="fcz-dica">O WFC não posta sozinho (evita bloqueio do número): na hora marcada a sineta avisa e você aperta Enviar. Foto: copia e você cola com Ctrl+V. Vídeo: tenta colocar no Status sozinho; se não entrar, use "Salvar vídeo" e escolha o arquivo no WhatsApp.</p>';
+    carregarImoveisSel(el('#fcz-sti'));
+    if (stBlob && r.tipo === 'video') { var v = el('#fcz-stv'); if (v) v.src = URL.createObjectURL(stBlob); }
+    c.onchange = function (e) {
+      var t = e.target;
+      if (t.id === 'fcz-stf') { var fl = t.files[0]; if (fl) stArquivo(fl); }
+      else if (t.id === 'fcz-sti') { var o = t.selectedOptions[0]; if (!o || !o.value) return; lerFormStatus(); stRasc.foto = o.dataset.foto || ''; stRasc.arquivo = null; stBlob = null; if (!stRasc.texto) stRasc.texto = o.textContent + '\n' + o.dataset.link; redesenhar(); }
+    };
+    c.onclick = function (e) {
+      var b = e.target.closest('button[data-ac]'); if (!b) return;
+      var ac = b.dataset.ac, id = b.dataset.id, s = fila().filter(function (x) { return x.id === id; })[0];
+      if (ac === 'postar' && s) stPostar(s);
+      else if (ac === 'baixar' && s) stBaixar(s);
+      else if (ac === 'editar' && s) { stRasc = JSON.parse(JSON.stringify(s)); stRasc.edicao = true; stBlob = null; redesenhar(); }
+      else if (ac === 'excluir' && s) { dados.statusFila = fila().filter(function (x) { return x.id !== id; }); midiaApagar(id); if (stRasc && stRasc.id === id) { stRasc = stVazio(); stBlob = null; } salvar(); sinal(); redesenhar(); }
+      else if (ac === 'novo') { stRasc = stVazio(); stBlob = null; redesenhar(); }
+      else if (ac === 'add') { var x = stSalvar(); if (x) { aviso(x.item.quando ? 'Na fila. Programado para ' + dataBR(x.item.quando) + '.' : 'Adicionado à fila.'); stRasc = stVazio(); stBlob = null; redesenhar(); } }
+      else if (ac === 'agora') { var y = stSalvar(); if (y) stPostar(y.item, y.blob); }
+    };
+  }
+  function stArquivo(file) {
+    lerFormStatus();
+    if (/^video\//.test(file.type) || /\.(mp4|mov|mkv|avi|3gp|flv)$/i.test(file.name)) {
+      stBlob = file; stRasc.tipo = 'video'; stRasc.foto = '';
+      stRasc.arquivo = { tipo: 'video', nome: file.name, bytes: file.size, mime: file.type || 'video/mp4', seg: 0 };
+      redesenhar();
+      lerVideoInfo(file, function (seg) { if (stRasc && stRasc.arquivo) { stRasc.arquivo.seg = seg; redesenhar(); } });
+    } else {
+      stBlob = null; stRasc.arquivo = null; stRasc.tipo = 'foto';
+      reduzirFoto(file, function (d) { stRasc.foto = d; redesenhar(); });
+    }
+  }
+  function stSalvar() {
+    lerFormStatus(); var r = stRasc;
+    if (!r.foto && !r.arquivo && !String(r.texto || '').trim()) { aviso('Escolha uma foto ou vídeo, ou escreva o texto.'); return null; }
+    r.tipo = r.arquivo ? 'video' : r.foto ? 'foto' : 'texto';
+    var item = JSON.parse(JSON.stringify(r)); delete item.edicao; var blob = stBlob;
+    if (item.tipo === 'video' && blob) midiaSalvar(item.id, blob);
+    var f = fila(), i, ok = false;
+    for (i = 0; i < f.length; i++) { if (f[i].id === item.id) { f[i] = item; ok = true; } }
+    if (!ok) f.push(item);
+    salvar(); sinal();
+    return { item: item, blob: blob };
+  }
+  function stBaixar(s) {
+    midiaLer(s.id, function (b) {
+      if (!b) { aviso('O arquivo do vídeo não está mais guardado. Edite o status e escolha o vídeo de novo.'); return; }
+      var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = (s.arquivo && s.arquivo.nome) || 'status.mp4';
+      document.body.appendChild(a); a.click(); a.remove();
+      aviso('Vídeo salvo na pasta Downloads. No Status do WhatsApp, escolha esse arquivo.');
     });
   }
-  function statusVencido() {
-    var s = dados.statusDiario; if (!s || s.ultimo === hoje()) return false;
-    var agora = agoraISO();
-    if (s.ativo) return agora.slice(11, 16) >= (s.hora || '09:00');
-    if (s.programado && s.dia) return agora >= s.dia + 'T' + (s.hora || '09:00');
-    return false;
+  function abrirStatusWpp() {
+    /* acha o botão Status do WhatsApp, ignorando os botões do próprio WFC */
+    var sels = ['[data-icon="status-outline"]', '[data-icon="status-refreshed"]', '[aria-label="Status"]', 'button[aria-label*="Status"]'], i, k, l, b = null;
+    for (i = 0; i < sels.length && !b; i++) {
+      l = document.querySelectorAll(sels[i]);
+      for (k = 0; k < l.length; k++) { if (!l[k].closest('#fcz-esq,#fcz-dir,#fcz-modal,#fcz-topo,#fcz-lado,#fcz-baixo')) { b = l[k]; break; } }
+    }
+    if (b) (b.closest('button,[role="button"]') || b).click();
   }
-  function postarStatus() {
-    var s = dados.statusDiario || {}, txt = String(s.texto || '').replace(/\{nome\}/g, '').trim();
-    var copiar = statusImg && window.ClipboardItem ? fetch(statusImg).then(function (r) { return r.blob(); }).then(function (b) {
+  /* tenta colocar o vídeo no campo de arquivo "Fotos e vídeos" quando o WhatsApp o criar (nunca no campo de documento) */
+  function vigiarCampoArquivo() {
+    var iv = setInterval(function () {
+      if (!stArmado || Date.now() > stArmado.ate) { clearInterval(iv); stArmado = null; return; }
+      var ins = document.querySelectorAll('input[type="file"]'), i, x;
+      for (i = 0; i < ins.length; i++) {
+        x = ins[i];
+        if (x.closest('#fcz-modal') || x.dataset.fczUsado || !/video/.test(x.accept || '')) continue;
+        try {
+          var dt = new DataTransfer(); dt.items.add(stArmado.arq); x.files = dt.files; x.dataset.fczUsado = '1';
+          x.dispatchEvent(new Event('change', { bubbles: true }));
+          aviso('Vídeo colocado no Status. Confira e aperte Enviar.'); stArmado = null; clearInterval(iv);
+        } catch (e) {}
+        return;
+      }
+    }, 400);
+  }
+  function stPostar(s, blob) {
+    var txt = String(s.texto || '').replace(/\{nome\}/g, '').trim();
+    function marcar() { fila().forEach(function (x) { if (x.id === s.id) x.feito = hoje(); }); salvar(); }
+    if (s.tipo === 'video') {
+      var abrir = function (b) {
+        if (!b) { aviso('O arquivo do vídeo não está mais guardado. Edite o status e escolha o vídeo de novo.'); return; }
+        var arq = new File([b], (s.arquivo && s.arquivo.nome) || 'status.mp4', { type: (s.arquivo && s.arquivo.mime) || b.type || 'video/mp4' });
+        stArmado = { arq: arq, ate: Date.now() + 120000 };
+        if (txt && navigator.clipboard) navigator.clipboard.writeText(txt).catch(function () {});
+        marcar(); fecharModal(); sinal(); abrirStatusWpp(); vigiarCampoArquivo();
+        aviso('No Status, clique no + › Fotos e vídeos. Se o vídeo não entrar sozinho, escolha o arquivo "' + arq.name + '" (botão Salvar vídeo na fila).' + (txt ? ' O texto já está copiado: cole na legenda com Ctrl+V.' : ''));
+      };
+      if (blob) abrir(blob); else midiaLer(s.id, abrir);
+      return;
+    }
+    var copiar = s.tipo === 'foto' && s.foto && window.ClipboardItem ? fetch(s.foto).then(function (r) { return r.blob(); }).then(function (b) {
       return createImageBitmap(b).then(function (bm) { var cv = document.createElement('canvas'); cv.width = bm.width; cv.height = bm.height; cv.getContext('2d').drawImage(bm, 0, 0); return new Promise(function (ok) { cv.toBlob(ok, 'image/png'); }); });
     }).then(function (png) { return navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]); }) : navigator.clipboard.writeText(txt);
-    Promise.resolve(copiar).then(function () { aviso(statusImg ? 'Foto copiada. No Status: clique no +, depois Ctrl+V. A legenda: ' + (txt ? 'cole com Ctrl+V depois de colar o texto que fica na Caixa.' : 'opcional.') : 'Texto copiado. No Status: clique no + › Texto e aperte Ctrl+V.'); })
+    Promise.resolve(copiar).then(function () { aviso(s.tipo === 'foto' ? 'Foto copiada. No Status: clique no +, depois Ctrl+V.' + (txt ? ' A legenda você cola depois (Ctrl+V de novo no campo de legenda).' : '') : 'Texto copiado. No Status: clique no + › Texto e aperte Ctrl+V.'); })
       .catch(function () { aviso('Não consegui copiar. Clique na página do WhatsApp e tente de novo.'); });
-    if (statusImg && txt) { dados.ultimoTextoStatus = txt; salvar(); }
-    fecharModal(); sinal();
-    var b = el('[data-icon="status-outline"]') || el('[data-icon="status-refreshed"]') || el('[aria-label="Status"]') || el('button[aria-label*="Status"]');
-    if (b) (b.closest('button,[role="button"]') || b).click();
+    if (s.tipo === 'foto' && txt) { dados.ultimoTextoStatus = txt; }
+    marcar(); fecharModal(); sinal(); abrirStatusWpp();
   }
   function carregarImoveisSel(sel) {
     carregarImoveis(function (l) {
@@ -1785,7 +2192,7 @@ $('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.
         i = +d.etren; var velho = dados.etiquetas[i].nome, novo = (window.prompt('Novo nome da etiqueta:', velho) || '').trim();
         if (!novo || novo === velho) return; if (dados.etiquetas.some(function (x) { return x.nome === novo; })) { aviso('Esse nome já existe.'); return; }
         dados.etiquetas[i].nome = novo;
-        Object.keys(dados.contatos).forEach(function (k) { dados.contatos[k].etiquetas = dados.contatos[k].etiquetas.map(function (x) { return x === velho ? novo : x; }); }); fim();
+        Object.keys(dados.contatos).forEach(function (k) { dados.contatos[k].etiquetas = dados.contatos[k].etiquetas.map(function (x) { return x === velho ? novo : x; }); }); (dados.cadencias || []).forEach(function (x) { if (x.etiqueta === velho) x.etiqueta = novo; }); fim();
       } else if (d.etfun != null) { dados.etiquetas[+d.etfun].funil = !dados.etiquetas[+d.etfun].funil; fim(); }
       else if (d.etsob != null || d.etdes != null) {
         i = +(d.etsob != null ? d.etsob : d.etdes); var j = d.etsob != null ? i - 1 : i + 1; if (j < 0 || j >= dados.etiquetas.length) return;
@@ -1793,7 +2200,7 @@ $('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.
       } else if (d.etdel != null) {
         var et = dados.etiquetas[+d.etdel]; if (!confirmar('Apagar a etiqueta "' + et.nome + '"?', b)) return;
         dados.etiquetas.splice(+d.etdel, 1);
-        Object.keys(dados.contatos).forEach(function (k) { dados.contatos[k].etiquetas = dados.contatos[k].etiquetas.filter(function (x) { return x !== et.nome; }); }); fim();
+        Object.keys(dados.contatos).forEach(function (k) { dados.contatos[k].etiquetas = dados.contatos[k].etiquetas.filter(function (x) { return x !== et.nome; }); }); (dados.cadencias || []).forEach(function (x) { if (x.etiqueta === et.nome) x.etiqueta = ''; }); fim();
       }
       function fim() { salvar(); atualizarBarra(); redesenhar(); var dt = el('#fcz-mcorpo details'); if (dt) dt.open = true; }
     };
@@ -2034,21 +2441,6 @@ $('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.
   }
 
   /* ---------- abas de etiquetas em cima das conversas ---------- */
-  function atualizarBarra() {
-    var side = el('#side'), velha = el('#fcz-barra');
-    if (!side || !dados.config.barra || !dados.config.chat.abas) { if (velha) velha.remove(); return; }
-    var conta = contagem();
-    var html = '<button type="button" data-filtro=""' + (!filtroEt ? ' class="on"' : '') + ' style="--cor:#128C4C">Tudo</button>' + dados.etiquetas.map(function (et) {
-      return '<button type="button" style="--cor:' + esc(et.cor) + '" data-filtro="' + esc(et.nome) + '"' + (filtroEt === et.nome ? ' class="on"' : '') + '>' + esc(et.nome) + ' <b>' + (conta[et.nome] || 0) + '</b></button>';
-    }).join('');
-    if (!velha || velha.parentNode !== side) {
-      if (velha) velha.remove();
-      velha = document.createElement('div'); velha.id = 'fcz-barra';
-      velha.onclick = function (e) { var b = e.target.closest('[data-filtro]'); if (!b) return; filtroEt = b.dataset.filtro; atualizarBarra(); desenharBarraEsq(); marcarLista(); };
-      side.insertBefore(velha, side.firstChild);
-    }
-    if (velha._h !== html) { velha.innerHTML = html; velha._h = html; }
-  }
   /* etiqueta colorida e cor do atendimento em cada conversa da lista; apaga as que não são do filtro */
   function marcarLista() {
     var lista = listaConversas(); if (!lista) return;
@@ -2065,7 +2457,7 @@ $('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.
         if (!tag) { tag = document.createElement('span'); tag.className = 'fcz-ltag'; linha.appendChild(tag); }
         if (tag._h !== h) { tag.innerHTML = h; tag._h = h; }
       } else if (tag) tag.remove();
-      linha.classList.toggle('fcz-apagada', !!filtroEt && !(f && f.etiquetas.indexOf(filtroEt) > -1));
+      linha.classList.toggle('fcz-apagada', !!(filtroEt || filtroAba) && !passaFiltro(f));
     });
   }
   function atualizarSelo() {
@@ -2117,6 +2509,695 @@ $('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.
     } catch (e) {}
   }
 
+  /* ================= 2.11.0: mídia, respostas por categoria com leque, fluxo em cadeia, abas no topo ================= */
+  Object.assign(P, {
+    wimagem: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-9 9"/>',
+    waudio: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+    wvideo: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/>',
+    wdoc: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',
+    wespera: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',
+    wplay: '<path d="M7 4l13 8-13 8z"/>',
+    wstop: '<rect x="6" y="6" width="12" height="12" rx="1.5"/>',
+    wpular: '<path d="M5 5l10 7-10 7zM19 5v14"/>',
+    wsubir: '<path d="M6 15l6-6 6 6"/>',
+    wdescer: '<path d="M6 9l6 6 6-6"/>'
+  });
+  var TIPOS = [
+    { k: 'texto', nome: 'Texto', ico: 'nota' },
+    { k: 'imagem', nome: 'Imagem', ico: 'wimagem', acc: 'image/*' },
+    { k: 'audio', nome: 'Áudio', ico: 'waudio', acc: 'audio/*' },
+    { k: 'video', nome: 'Vídeo', ico: 'wvideo', acc: 'video/*' },
+    { k: 'doc', nome: 'Documento', ico: 'wdoc', acc: '.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip' },
+    { k: 'agenda', nome: 'Agenda', ico: 'agenda' }
+  ];
+  function tipoDe(k) { return TIPOS.filter(function (t) { return t.k === k; })[0] || TIPOS[0]; }
+  function ehMidia(k) { return k === 'imagem' || k === 'audio' || k === 'video' || k === 'doc'; }
+  function achaResp(at) { return dados.respostas.filter(function (r) { return r.atalho === at; })[0]; }
+
+  /* ---------- leque: botão + que abre os tipos em arco ---------- */
+  function leque(id, itens, dir) {
+    var cima = dir === 'cima', a0 = cima ? -175 : 100, a1 = cima ? -35 : 180, r = cima ? 104 : 144;
+    return '<div class="fcz-leque" data-leque="' + id + '"><button type="button" class="fcz-lq-main" data-lqtoggle title="Adicionar" aria-label="Adicionar">' + ico('mais', 22) + '</button>' +
+      itens.map(function (t, i) {
+        var a = itens.length > 1 ? a0 + (a1 - a0) * i / (itens.length - 1) : a0;
+        return '<button type="button" class="fcz-lq-i" data-lqnovo="' + t.k + '" title="' + esc(t.nome) + '" aria-label="' + esc(t.nome) + '" style="--a:' + a + 'deg;--r:' + r + 'px;--d:' + (i * 28) + 'ms">' + ico(t.ico, 18) + '<em>' + esc(t.nome) + '</em></button>';
+      }).join('') + '</div>';
+  }
+  function lqClick(e, raiz, aoEscolher) {
+    var t = e.target.closest('[data-lqtoggle]'), n = e.target.closest('[data-lqnovo]');
+    raiz.querySelectorAll('.fcz-leque.aberto').forEach(function (q) { if (!t || !q.contains(t)) q.classList.remove('aberto'); });
+    if (t) { t.closest('.fcz-leque').classList.toggle('aberto'); return true; }
+    if (n) { n.closest('.fcz-leque').classList.remove('aberto'); aoEscolher(n.dataset.lqnovo); return true; }
+    return false;
+  }
+
+  /* ---------- arquivos (imagem, áudio, vídeo, documento): ficam no IndexedDB do navegador ---------- */
+  function guardarArquivo(file, cb) {
+    var m = { id: 'm' + novoId(), nome: file.name || 'arquivo', mime: file.type || '', bytes: file.size || 0 };
+    if (m.bytes > 64 * 1048576) aviso('Arquivo grande (mais de 64 MB). O WhatsApp pode recusar.');
+    bdMidia(function (e, db) {
+      if (e) { aviso('O navegador não deixou guardar o arquivo.'); cb(null); return; }
+      var tx = db.transaction('midia', 'readwrite'); tx.objectStore('midia').put(file, m.id);
+      tx.oncomplete = function () { cb(m); };
+      tx.onerror = function () { aviso('Não consegui guardar o arquivo.'); cb(null); };
+    });
+  }
+  function legendaCampo() {
+    var cx = caixaMensagem();
+    var l = [].slice.call(document.querySelectorAll('#app div[contenteditable="true"]')).filter(function (x) { return x !== cx && !x.closest('#side'); });
+    return l.length ? l[l.length - 1] : null;
+  }
+  /* cola o arquivo na caixa como Ctrl+V: o WhatsApp abre a tela de envio e quem aperta Enviar é você */
+  function colocarMidia(m, texto, cb) {
+    var cx = caixaMensagem();
+    if (!cx) { aviso('Abra uma conversa primeiro.'); if (cb) cb(false); return; }
+    midiaLer(m.id, function (b) {
+      if (!b) { aviso('O arquivo "' + m.nome + '" não está mais guardado. Escolha de novo.'); if (cb) cb(false); return; }
+      var f = new File([b], m.nome || 'arquivo', { type: m.mime || b.type || '' });
+      var dt = new DataTransfer(); dt.items.add(f); cx.focus();
+      cx.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
+      if (texto) setTimeout(function () {
+        var leg = legendaCampo();
+        if (leg) { leg.focus(); document.execCommand('insertText', false, texto); } else copiar(texto);
+      }, 1700);
+      if (cb) cb(true);
+    });
+  }
+  function entregar(it, cb) {
+    if (it.midia) colocarMidia(it.midia, it.texto, cb);
+    else if (it.texto) cb(escreverNaCaixa(it.texto, true));
+    else cb(false);
+  }
+
+  /* ---------- usar uma resposta rápida ---------- */
+  var agendaTexto = '';
+  function usarResposta(r) {
+    var txt = r.texto ? montarTexto(r.texto) : '';
+    function contar() { dados.usos[r.atalho] = (dados.usos[r.atalho] || 0) + 1; salvar(); }
+    if (r.midia && r.midia.id) { colocarMidia(r.midia, txt, function (ok) { if (ok) { contar(); aviso('Arquivo colocado. Confira e envie.'); } }); return; }
+    if (r.tipo === 'agenda') { agendaTexto = txt; contar(); telaAgenda(conversaAtual()); return; }
+    if (escreverNaCaixa(txt)) { contar(); aviso('Texto colocado. Confira e envie.'); }
+  }
+
+  /* ---------- painel direito: Respostas rápidas por categoria ---------- */
+  var filtroResp = 'tudo', catResp = '', abertas = {}, formMidia = null, formTipo = 'texto';
+  function resumoResp(r) {
+    var t = tipoDe(r.tipo);
+    if (r.midia) return t.nome + ': ' + r.midia.nome + (r.texto ? ' + legenda' : '');
+    var x = (r.texto || '').replace(/\s+/g, ' ');
+    return (r.tipo === 'agenda' ? 'Agenda: ' : '') + (x.length > 46 ? x.slice(0, 46) + '…' : x);
+  }
+  function dirRespostas(c) {
+    var cats = [];
+    dados.respostas.forEach(function (r) { var k = r.cat || 'Sem categoria'; if (cats.indexOf(k) < 0) cats.push(k); });
+    cats.sort(function (a, b) { return a.localeCompare(b, 'pt-BR'); });
+    if (catResp && cats.indexOf(catResp) < 0) catResp = '';
+    function nCat(k) { return dados.respostas.filter(function (r) { return (r.cat || 'Sem categoria') === k; }).length; }
+    c.innerHTML = '<div class="fcz-linha fcz-rtop"><div class="fcz-busca">' + ico('lupa', 16) + '<input id="fcz-busca" placeholder="Pesquisar resposta rápida"></div>' + leque('resp', TIPOS, 'baixo') + '</div>' +
+      '<div class="fcz-rcats"><button type="button" data-cat="" class="' + (!catResp ? 'on' : '') + '">Todas <b>' + dados.respostas.length + '</b></button>' +
+      cats.map(function (k) { return '<button type="button" data-cat="' + esc(k) + '" class="' + (catResp === k ? 'on' : '') + '">' + esc(k) + ' <b>' + nCat(k) + '</b></button>'; }).join('') + '</div>' +
+      '<div class="fcz-filtros"><button type="button" data-f="tudo">Por categoria</button><button type="button" data-f="mais">Mais usadas</button></div>' +
+      '<div id="fcz-lista"></div>' +
+      '<div id="fcz-form" hidden><p class="fcz-rot" id="fcz-ftit"></p><input class="fcz-campo" id="fcz-at" placeholder="Atalho (ex.: oi)">' +
+      '<input class="fcz-campo" id="fcz-ct" list="fcz-cats" placeholder="Categoria (ex.: Imóveis). Escreva um nome novo para criar."><datalist id="fcz-cats">' + cats.map(function (k) { return '<option value="' + esc(k) + '">'; }).join('') + '</datalist>' +
+      '<div id="fcz-fmidia" hidden><label class="fcz-btn sec fcz-arq"><input type="file" id="fcz-farq" hidden>' + ico('mais', 16) + ' Escolher arquivo</label><p class="fcz-dica" id="fcz-fnome"></p></div>' +
+      '<textarea class="fcz-campo" id="fcz-tx" rows="5"></textarea>' +
+      '<p class="fcz-dica">{nome} = primeiro nome. {imovel} = código do imóvel do contato. {link} = página do imóvel no site. Também: {bomdia}, {data}, {dia}, {meunome}, {creci}, {telefone}, {valor}. Na caixa do WhatsApp, digite /atalho e aperte Tab. O arquivo entra na conversa e você aperta Enviar. Áudio entra como arquivo de áudio, não como voz gravada.</p>' +
+      '<div class="fcz-linha"><button type="button" class="fcz-btn" id="fcz-add">Salvar</button><button type="button" class="fcz-btn fcz-linha2" id="fcz-canc">Cancelar</button></div></div>';
+    c.querySelectorAll('[data-f]').forEach(function (b) { b.classList.toggle('on', b.dataset.f === filtroResp); });
+    function lin(x) {
+      var r = x.r, a = abertas[r.atalho], t = tipoDe(r.tipo);
+      return '<div class="fcz-rlin"><span class="fcz-rnome" data-usar="' + x.i + '"><i class="fcz-rtipo t-' + (r.tipo || 'texto') + '">' + ico(t.ico, 15) + '</i><span class="fcz-rtx"><b>/' + esc(r.atalho) + (filtroResp === 'mais' && dados.usos[r.atalho] ? ' <small>' + dados.usos[r.atalho] + 'x</small>' : '') + '</b><small>' + esc(resumoResp(r)) + '</small></span></span>' +
+        '<button type="button" class="fcz-ri" data-menu="' + x.i + '" title="Editar ou apagar" aria-label="Editar ou apagar">' + ico('pontos', 18) + '</button>' +
+        '<button type="button" class="fcz-ri' + (a ? ' on' : '') + '" data-ver="' + esc(r.atalho) + '" title="Ver o conteúdo" aria-label="Ver o conteúdo">' + ico('olho', 18) + '</button>' +
+        '<button type="button" class="fcz-ri" data-usar="' + x.i + '" title="Pôr na conversa" aria-label="Pôr na conversa">' + ico('seta', 18) + '</button>' +
+        (a ? '<div class="fcz-rtexto">' + (r.midia ? esc(t.nome + ': ' + r.midia.nome + ' (' + mbTxt(r.midia.bytes || 0) + ')') + (r.texto ? '\n' : '') : '') + esc(r.texto ? montarTexto(r.texto) : '') + '</div>' : '') + '</div>';
+    }
+    function lista() {
+      var q = el('#fcz-busca').value.toLowerCase();
+      var l = dados.respostas.map(function (r, i) { return { r: r, i: i }; }).filter(function (x) { return (x.r.atalho + ' ' + x.r.texto).toLowerCase().indexOf(q) > -1; });
+      if (catResp) l = l.filter(function (x) { return (x.r.cat || 'Sem categoria') === catResp; });
+      if (!l.length) { el('#fcz-lista').innerHTML = '<p class="fcz-dica">Nenhuma resposta.</p>'; return; }
+      if (filtroResp === 'mais') {
+        l.sort(function (a, b) { return (dados.usos[b.r.atalho] || 0) - (dados.usos[a.r.atalho] || 0); });
+        el('#fcz-lista').innerHTML = l.map(lin).join(''); return;
+      }
+      var grupos = {}; l.forEach(function (x) { var k = x.r.cat || 'Sem categoria'; (grupos[k] = grupos[k] || []).push(x); });
+      el('#fcz-lista').innerHTML = Object.keys(grupos).sort(function (a, b) { return a.localeCompare(b, 'pt-BR'); }).map(function (k) {
+        return '<div class="fcz-rgrupo"><span>' + ico('pasta', 15) + esc(k) + '</span><b>' + grupos[k].length + '</b></div>' + grupos[k].map(lin).join('');
+      }).join('');
+    }
+    lista();
+    el('#fcz-busca').oninput = lista;
+    function form(r, tipo) {
+      editando = r || null; formTipo = r ? (r.tipo || 'texto') : (tipo || 'texto'); formMidia = r && r.midia ? r.midia : null;
+      var t = tipoDe(formTipo);
+      el('#fcz-form').hidden = false;
+      el('#fcz-ftit').innerHTML = ico(t.ico, 16) + (r ? 'Editar resposta' : 'Nova resposta: ' + t.nome.toLowerCase());
+      el('#fcz-at').value = r ? r.atalho : ''; el('#fcz-ct').value = r ? (r.cat || '') : (catResp || ''); el('#fcz-tx').value = r ? r.texto : '';
+      el('#fcz-fmidia').hidden = !ehMidia(formTipo); el('#fcz-farq').accept = t.acc || '';
+      el('#fcz-fnome').textContent = formMidia ? formMidia.nome : 'Nenhum arquivo escolhido.';
+      el('#fcz-tx').placeholder = ehMidia(formTipo) ? 'Legenda (opcional)' : formTipo === 'agenda' ? 'Mensagem para agendar. Pode usar {nome}, {imovel} e {link}.' : 'Texto da resposta';
+      el('#fcz-at').focus(); el('#fcz-form').scrollIntoView({ block: 'nearest' });
+    }
+    el('#fcz-farq').onchange = function () {
+      var f = this.files && this.files[0]; if (!f) return;
+      guardarArquivo(f, function (m) {
+        if (!m) return;
+        if (formMidia && formMidia.id !== m.id && !(editando && editando.midia && editando.midia.id === formMidia.id)) midiaApagar(formMidia.id);
+        formMidia = m; el('#fcz-fnome').textContent = m.nome + ' (' + mbTxt(m.bytes) + ')';
+      });
+    };
+    el('#fcz-canc').onclick = function () { el('#fcz-form').hidden = true; editando = null; };
+    c.onclick = function (e) {
+      if (lqClick(e, c, function (tipo) { form(null, tipo); })) return;
+      var ct = e.target.closest('[data-cat]'), ff = e.target.closest('[data-f]');
+      if (ct) { catResp = ct.dataset.cat; mostrarDir(); return; }
+      if (ff) { filtroResp = ff.dataset.f; mostrarDir(); return; }
+      var u = e.target.closest('[data-usar]'), v = e.target.closest('[data-ver]'), m = e.target.closest('[data-menu]');
+      if (u) usarResposta(dados.respostas[+u.dataset.usar]);
+      if (v) { abertas[v.dataset.ver] = !abertas[v.dataset.ver]; lista(); }
+      if (m) {
+        var i = +m.dataset.menu;
+        menuPop(m, '<button type="button" data-v="ed">Editar</button><button type="button" data-v="del">Apagar</button>', function (op, b) {
+          if (op === 'ed') { el('#fcz-pop').remove(); form(dados.respostas[i]); }
+          if (op === 'del' && confirmar('Apagar /' + dados.respostas[i].atalho + '?', b)) {
+            if (dados.respostas[i].midia) midiaApagar(dados.respostas[i].midia.id);
+            dados.respostas.splice(i, 1); salvar(); el('#fcz-pop').remove(); mostrarDir();
+          }
+        });
+      }
+    };
+    el('#fcz-add').onclick = function () {
+      var at = el('#fcz-at').value.trim().replace(/^\//, '').replace(/\s+/g, ''), tx = el('#fcz-tx').value.trim(), ct = el('#fcz-ct').value.trim() || 'Sem categoria';
+      if (!at) { aviso('Escolha um atalho.'); return; }
+      if (ehMidia(formTipo) ? !formMidia : !tx) { aviso(ehMidia(formTipo) ? 'Escolha o arquivo.' : 'Escreva o texto.'); return; }
+      if (editando && editando.midia && (!formMidia || editando.midia.id !== formMidia.id)) midiaApagar(editando.midia.id);
+      var nova = { atalho: at, cat: ct, tipo: formTipo, texto: tx }; if (ehMidia(formTipo)) nova.midia = formMidia;
+      dados.respostas = dados.respostas.filter(function (r) { return r.atalho !== at && r !== editando; });
+      dados.respostas.push(nova); editando = null; salvar(); mostrarDir(); aviso('Resposta salva.');
+    };
+  }
+
+  /* ---------- Fluxo em cadeia: cada passo é uma resposta rápida, texto, imagem, áudio, vídeo ou documento ---------- */
+  var fluxoSel = 0, passoAberto = -1, run = null, runTimer = null;
+  var NOVOS_PASSOS = [{ k: 'resposta', nome: 'Resposta rápida', ico: 'raio' }].concat(TIPOS.filter(function (t) { return t.k !== 'agenda'; }));
+  function passoN(p) { return typeof p === 'string' ? { tipo: 'texto', texto: p, espera: 0 } : p; }
+  function normalizarFluxo(fl) { fl.passos = (fl.passos || []).map(function (p, i) { var o = passoN(p); if (typeof p === 'string' && i > 0) o.espera = 3; return o; }); return fl; }
+  function novoPasso(tipo) { return { tipo: tipo, texto: '', atalho: '', midia: null, espera: 3 }; }
+  function passoInfo(p) {
+    p = passoN(p);
+    if (p.tipo === 'resposta') {
+      var r = achaResp(p.atalho);
+      return r ? { t: '/' + r.atalho, s: resumoResp(r), ico: tipoDe(r.tipo).ico, tipo: r.tipo || 'texto' } : { t: p.atalho ? '/' + p.atalho : 'Escolha a resposta', s: p.atalho ? 'Resposta não encontrada' : 'Toque para escolher', ico: 'raio', tipo: 'texto', erro: true };
+    }
+    var t = tipoDe(p.tipo);
+    if (ehMidia(p.tipo)) return { t: p.midia ? p.midia.nome : t.nome, s: p.midia ? (p.texto ? 'Com legenda' : 'Sem legenda') : 'Toque para escolher o arquivo', ico: t.ico, tipo: p.tipo, erro: !p.midia };
+    var x = (p.texto || '').replace(/\s+/g, ' ');
+    return { t: 'Mensagem', s: x ? (x.length > 70 ? x.slice(0, 70) + '…' : x) : 'Toque para escrever', ico: 'nota', tipo: 'texto', erro: !x };
+  }
+  function editorPasso(p, i) {
+    p = passoN(p);
+    var h = '<div class="fcz-fxed">';
+    if (p.tipo === 'resposta') {
+      var g = {}; dados.respostas.forEach(function (r) { var k = r.cat || 'Sem categoria'; (g[k] = g[k] || []).push(r); });
+      h += '<select class="fcz-campo" data-fcamp="atalho"><option value="">Escolha a resposta rápida…</option>' + Object.keys(g).sort().map(function (k) {
+        return '<optgroup label="' + esc(k) + '">' + g[k].map(function (r) { return '<option value="' + esc(r.atalho) + '"' + (r.atalho === p.atalho ? ' selected' : '') + '>/' + esc(r.atalho) + ' · ' + esc(tipoDe(r.tipo).nome) + '</option>'; }).join('') + '</optgroup>';
+      }).join('') + '</select>';
+    } else if (ehMidia(p.tipo)) {
+      h += '<label class="fcz-btn sec fcz-arq"><input type="file" hidden data-farq="' + i + '" accept="' + (tipoDe(p.tipo).acc || '') + '">' + ico(tipoDe(p.tipo).ico, 16) + ' ' + (p.midia ? 'Trocar arquivo' : 'Escolher arquivo') + '</label>' +
+        (p.midia ? '<p class="fcz-dica">' + esc(p.midia.nome) + ' · ' + mbTxt(p.midia.bytes || 0) + '</p>' : '') +
+        '<textarea class="fcz-campo" rows="2" data-fcamp="texto" placeholder="Legenda (opcional)">' + esc(p.texto || '') + '</textarea>';
+    } else {
+      h += '<textarea class="fcz-campo" rows="4" data-fcamp="texto" placeholder="Texto da mensagem. Pode usar {nome}, {imovel} e {link}.">' + esc(p.texto || '') + '</textarea>';
+    }
+    return h + '</div>';
+  }
+  function mesaFluxo(fl) {
+    var h = '<div class="fcz-fxcab"><input class="fcz-campo" data-fnome value="' + esc(fl.nome) + '" aria-label="Nome do fluxo"><button type="button" class="fcz-btn" id="fcz-frodar">' + ico('wplay', 16) + ' Usar na conversa</button><button type="button" class="fcz-ri" id="fcz-fexcluir" title="Apagar este fluxo" aria-label="Apagar este fluxo">' + ico('x', 18) + '</button></div>' +
+      '<p class="fcz-dica">Ligue os passos em ordem. Cada passo espera o tempo marcado e entra sozinho na caixa da conversa. Você confere e aperta Enviar, e o próximo vem em seguida.</p>' +
+      '<div class="fcz-fxcadeia"><div class="fcz-fxno"><span class="fcz-fxbola">' + ico('wplay', 14) + '</span>Início</div>';
+    fl.passos.forEach(function (p, i) {
+      var inf = passoInfo(p), pp = passoN(p);
+      h += '<div class="fcz-fxcon"><i></i><label class="fcz-fxesp" title="Segundos de espera antes deste passo">' + ico('wespera', 14) + '<input type="number" min="0" max="600" data-esp="' + i + '" value="' + (pp.espera || 0) + '" aria-label="Segundos de espera">s</label><i></i></div>' +
+        '<div class="fcz-fxcard' + (inf.erro ? ' erro' : '') + (passoAberto === i ? ' aberto' : '') + '"><button type="button" class="fcz-fxcorpo" data-fedit="' + i + '"><span class="fcz-fxbadge t-' + inf.tipo + '">' + ico(inf.ico, 18) + '</span><span class="fcz-fxtxt"><b>' + esc(inf.t) + '</b><small>' + esc(inf.s) + '</small></span></button>' +
+        '<button type="button" class="fcz-ri" data-fup="' + i + '" title="Subir" aria-label="Subir"' + (i === 0 ? ' disabled' : '') + '>' + ico('wsubir', 16) + '</button>' +
+        '<button type="button" class="fcz-ri" data-fdn="' + i + '" title="Descer" aria-label="Descer"' + (i === fl.passos.length - 1 ? ' disabled' : '') + '>' + ico('wdescer', 16) + '</button>' +
+        '<button type="button" class="fcz-ri" data-fdel="' + i + '" title="Tirar este passo" aria-label="Tirar este passo">' + ico('x', 16) + '</button></div>' +
+        (passoAberto === i ? editorPasso(p, i) : '');
+    });
+    h += '<div class="fcz-fxcon"><i></i></div><div class="fcz-fxadd">' + leque('passo', NOVOS_PASSOS, 'cima') + '<span>Adicionar passo</span></div></div>';
+    return h;
+  }
+  function telaFluxos() {
+    abrirModal('Fluxo de mensagens', 'fluxo', function (c) {
+      var L = dados.fluxos; if (fluxoSel >= L.length) fluxoSel = Math.max(0, L.length - 1);
+      var fl = L[fluxoSel]; if (fl) normalizarFluxo(fl);
+      c.innerHTML = '<div class="fcz-fx"><div class="fcz-fxlado">' + L.map(function (f, i) {
+        return '<button type="button" class="fcz-fxit' + (i === fluxoSel ? ' on' : '') + '" data-fsel="' + i + '">' + ico('fluxo', 16) + '<span>' + esc(f.nome) + '</span><small>' + (f.passos || []).length + '</small></button>';
+      }).join('') + '<button type="button" class="fcz-fxnovo" id="fcz-fnovo">' + ico('mais', 16) + ' Novo fluxo</button></div>' +
+        '<div class="fcz-fxmesa">' + (fl ? mesaFluxo(fl) : '<p class="fcz-vaziog"><b>Nenhum fluxo ainda</b>Clique em Novo fluxo para montar o primeiro.</p>') + '</div></div>';
+      c.onclick = function (e) {
+        var fl = dados.fluxos[fluxoSel], b;
+        if (fl && lqClick(e, c, function (tipo) { var np = novoPasso(tipo); if (!fl.passos.length) np.espera = 0; fl.passos.push(np); delete fl.origem; passoAberto = fl.passos.length - 1; salvar(); redesenhar(); })) return;
+        if ((b = e.target.closest('[data-fsel]'))) { fluxoSel = +b.dataset.fsel; passoAberto = -1; redesenhar(); return; }
+        if (e.target.closest('#fcz-fnovo')) { dados.fluxos.push({ nome: 'Novo fluxo', passos: [] }); fluxoSel = dados.fluxos.length - 1; passoAberto = -1; salvar(); redesenhar(); return; }
+        if (!fl) return;
+        if ((b = e.target.closest('[data-fedit]'))) { var k = +b.dataset.fedit; passoAberto = passoAberto === k ? -1 : k; redesenhar(); return; }
+        if ((b = e.target.closest('[data-fup]')) || (b = e.target.closest('[data-fdn]'))) {
+          var i = +(b.dataset.fup !== undefined ? b.dataset.fup : b.dataset.fdn), j = b.dataset.fup !== undefined ? i - 1 : i + 1;
+          if (j < 0 || j >= fl.passos.length) return;
+          var t = fl.passos[i]; fl.passos[i] = fl.passos[j]; fl.passos[j] = t; delete fl.origem; passoAberto = j; salvar(); redesenhar(); return;
+        }
+        if ((b = e.target.closest('[data-fdel]'))) {
+          var d = +b.dataset.fdel, pd = passoN(fl.passos[d]); if (pd.midia) midiaApagar(pd.midia.id);
+          fl.passos.splice(d, 1); delete fl.origem; passoAberto = -1; salvar(); redesenhar(); return;
+        }
+        if ((b = e.target.closest('#fcz-fexcluir'))) {
+          if (!confirmar('Apagar o fluxo "' + fl.nome + '"?', b)) return;
+          fl.passos.forEach(function (p) { p = passoN(p); if (p.midia) midiaApagar(p.midia.id); });
+          dados.fluxos.splice(fluxoSel, 1); fluxoSel = 0; passoAberto = -1; salvar(); redesenhar(); return;
+        }
+        if (e.target.closest('#fcz-frodar')) {
+          var n = conversaAtual();
+          if (!n) { aviso('Abra uma conversa primeiro. Depois volte aqui e clique em Usar na conversa.'); return; }
+          if (!fl.passos.length) { aviso('Este fluxo ainda não tem passos.'); return; }
+          rodarFluxo(fl, n);
+        }
+      };
+      c.onchange = function (e) {
+        var fl = dados.fluxos[fluxoSel], t = e.target; if (!fl) return;
+        if (t.dataset.fnome !== undefined) { fl.nome = t.value.trim() || 'Fluxo'; delete fl.origem; salvar(); redesenhar(); return; }
+        if (t.dataset.esp !== undefined) { fl.passos[+t.dataset.esp].espera = Math.max(0, Math.min(600, +t.value || 0)); delete fl.origem; salvar(); return; }
+        if (t.dataset.fcamp && passoAberto > -1) { fl.passos[passoAberto][t.dataset.fcamp] = t.value; delete fl.origem; salvar(); if (t.dataset.fcamp === 'atalho') redesenhar(); return; }
+        if (t.dataset.farq !== undefined && t.files && t.files[0]) {
+          var i = +t.dataset.farq;
+          guardarArquivo(t.files[0], function (m) {
+            if (!m) return;
+            var p = fl.passos[i]; if (p.midia) midiaApagar(p.midia.id);
+            p.midia = m; delete fl.origem; salvar(); redesenhar();
+          });
+        }
+      };
+    }, true);
+  }
+
+  /* quem executa: o passo entra na caixa, você aperta Enviar e o próximo entra depois da espera */
+  function resolverPasso(p, nome) {
+    p = passoN(p);
+    if (p.tipo === 'resposta') {
+      var r = achaResp(p.atalho); if (!r) return { erro: 'A resposta /' + (p.atalho || '?') + ' não existe mais.' };
+      return { texto: r.texto ? montarTexto(r.texto, nome) : '', midia: r.midia || null, titulo: '/' + r.atalho };
+    }
+    var inf = passoInfo(p);
+    if (ehMidia(p.tipo) && !p.midia) return { erro: 'Falta escolher o arquivo.' };
+    return { texto: p.texto ? montarTexto(p.texto, nome) : '', midia: ehMidia(p.tipo) ? p.midia : null, titulo: inf.t };
+  }
+  function contarEnviadas() { return document.querySelectorAll('#main .message-out, #main div[data-id^="true_"]').length; }
+  function enviarQualquer() {
+    var b = el('[data-icon="send"]') || el('[data-icon="wds-ic-send-filled"]') || el('[aria-label="Enviar"]') || el('[aria-label="Send"]');
+    if (b && !b.closest('#fcz-run')) { (b.closest('button') || b.closest('[role="button"]') || b).click(); return true; }
+    return clicarEnviar();
+  }
+  function escolherFluxo(nome) {
+    abrirModal('Iniciar um fluxo para ' + nome, 'fluxo', function (c) {
+      c.innerHTML = '<p class="fcz-dica">Escolha o fluxo. Os passos entram na caixa um depois do outro, no tempo que você marcou.</p>' +
+        (dados.fluxos.length ? dados.fluxos.map(function (fl, i) {
+          return '<button type="button" class="fcz-item fcz-fxpick" data-fl="' + i + '"><b>' + ico('wplay', 16) + esc(fl.nome) + '</b><small>' + (fl.passos || []).length + ' passo(s)</small></button>';
+        }).join('') : '<p class="fcz-vazio">Nenhum fluxo. Crie um em Fluxo, na barra da esquerda.</p>');
+      c.onclick = function (e) { var b = e.target.closest('[data-fl]'); if (b) { var fl = dados.fluxos[+b.dataset.fl]; if (fl && (fl.passos || []).length) rodarFluxo(fl, nome); else aviso('Este fluxo não tem passos.'); } };
+    });
+  }
+  function rodarFluxo(fl, nome) {
+    fecharModal(); pararRun();
+    var passos = (fl.passos || []).map(passoN);
+    run = { nome: nome, fl: fl.nome, passos: passos, i: 0, est: 'espera', ate: Date.now() + (passos[0].espera || 0) * 1000, auto: false, base: 0, clicou: false, autoAt: 0, pintado: '' };
+    var p = el('#fcz-run'); if (!p) {
+      p = document.createElement('div'); p.id = 'fcz-run'; document.body.appendChild(p);
+      p.onclick = function (e) {
+        var b = e.target.closest('[data-rb]'); if (!b || !run) return;
+        if (b.dataset.rb === 'parar') pararRun('Fluxo parado.');
+        if (b.dataset.rb === 'pular') { run.i++; if (run.i >= run.passos.length) { pararRun('Fluxo concluído.'); return; } run.est = 'espera'; run.ate = Date.now() + (run.passos[run.i].espera || 0) * 1000; run.pintado = ''; }
+        if (b.dataset.rb === 'agora') { if (run.est === 'espera') run.ate = 0; else colocarPasso(); }
+      };
+      p.onchange = function (e) {
+        if (!e.target.matches('[data-runauto]') || !run) return;
+        if (e.target.checked) {
+          if (!ultimaRecebida()) { e.target.checked = false; aviso('O envio sozinho só liga quando o cliente já escreveu nesta conversa.'); return; }
+          if (run.passos.length > 10) { e.target.checked = false; aviso('Para enviar sozinho o fluxo pode ter no máximo 10 passos.'); return; }
+          if (!window.confirm('Enviar sozinho aperta Enviar por você. O WhatsApp pode bloquear números que mandam mensagens automáticas. Use só com cliente que já te escreveu. Ligar mesmo assim?')) { e.target.checked = false; return; }
+        }
+        run.auto = e.target.checked; run.pintado = '';
+      };
+    }
+    runTimer = setInterval(runTick, 500); runTick();
+  }
+  function pararRun(msg) {
+    if (runTimer) { clearInterval(runTimer); runTimer = null; }
+    var p = el('#fcz-run'); if (p) p.remove();
+    if (run && msg) aviso(msg);
+    run = null;
+  }
+  function colocarPasso() {
+    if (!run) return;
+    var it = resolverPasso(run.passos[run.i], run.nome);
+    run.est = 'caixa'; run.base = contarEnviadas(); run.clicou = false; run.autoAt = Infinity; run.pintado = '';
+    if (it.erro) { aviso(it.erro + ' Passo pulado.'); avancarRun(); return; }
+    entregar(it, function (ok) {
+      if (!run) return;
+      if (!ok) { pararRun('Não consegui colocar o passo na caixa. Fluxo parado.'); return; }
+      run.autoAt = Date.now() + (it.midia ? 4500 : 1800);
+    });
+  }
+  function avancarRun() {
+    run.i++; run.pintado = '';
+    if (run.i >= run.passos.length) { pararRun('Fluxo concluído.'); return; }
+    run.est = 'espera'; run.ate = Date.now() + (run.passos[run.i].espera || 0) * 1000;
+  }
+  function runTick() {
+    if (!run) return;
+    if (conversaAtual() !== run.nome) { pararRun('Fluxo parado: você trocou de conversa.'); return; }
+    if (run.est === 'caixa') {
+      if (contarEnviadas() > run.base) { avancarRun(); if (!run) return; }
+      else if (run.auto && !run.clicou && Date.now() >= run.autoAt) { run.clicou = true; enviarQualquer(); }
+    }
+    if (run && run.est === 'espera' && Date.now() >= run.ate) colocarPasso();
+    if (run) desenharRun();
+  }
+  function desenharRun() {
+    var p = el('#fcz-run'); if (!p || !run) return;
+    var main = el('#main'); if (main) { var r = main.getBoundingClientRect(); p.style.left = (r.left + r.width / 2) + 'px'; }
+    var seg = Math.max(0, Math.ceil((run.ate - Date.now()) / 1000));
+    var prox = passoInfo(run.passos[Math.min(run.i, run.passos.length - 1)]);
+    var chave = run.i + '|' + run.est + '|' + run.auto;
+    if (run.pintado !== chave) {
+      run.pintado = chave;
+      var msg = run.est === 'espera'
+        ? 'Próximo: <b>' + esc(prox.t) + '</b> em <b id="fcz-run-seg"></b>s'
+        : (run.auto ? 'Passo na caixa. Enviando sozinho…' : 'Passo na caixa. Aperte <b>Enviar</b> e o próximo entra sozinho.');
+      p.innerHTML = '<div class="fcz-run-lcd"><span>' + esc(run.fl) + '</span><b>' + (run.i + 1) + '/' + run.passos.length + '</b></div>' +
+        '<div class="fcz-run-msg">' + msg + '</div>' +
+        '<div class="fcz-run-bar"><i style="width:' + Math.round(run.i / run.passos.length * 100) + '%"></i></div>' +
+        '<div class="fcz-run-bt"><button type="button" data-rb="agora">' + (run.est === 'espera' ? 'Colocar agora' : 'Colocar de novo') + '</button><button type="button" data-rb="pular">' + ico('wpular', 14) + ' Pular</button><button type="button" data-rb="parar" class="parar">' + ico('wstop', 14) + ' Parar</button></div>' +
+        '<label class="fcz-run-auto"><input type="checkbox" data-runauto' + (run.auto ? ' checked' : '') + '> Enviar sozinho <small>(risco de bloqueio)</small></label>';
+    }
+    var s = el('#fcz-run-seg'); if (s) s.textContent = seg;
+  }
+
+  /* ---------- Abas e etiquetas na barra de cima ---------- */
+  var filtroAba = '';
+  function abaDe(id) { return (dados.abas || []).filter(function (a) { return a.id === id; })[0]; }
+  function passaFiltro(f) {
+    if (filtroEt) return !!(f && f.etiquetas.indexOf(filtroEt) > -1);
+    if (filtroAba) { var a = abaDe(filtroAba); return !a || !!(f && f.etiquetas.some(function (e) { return a.etiquetas.indexOf(e) > -1; })); }
+    return true;
+  }
+  function contaAba(a) { return Object.keys(dados.contatos).filter(function (n) { return dados.contatos[n].etiquetas.some(function (e) { return a.etiquetas.indexOf(e) > -1; }); }).length; }
+  function atualizarBarra() {
+    var side = el('#side'), velha = el('#fcz-barra');
+    if (!side || !dados.config.barra || !dados.config.chat.abas) { if (velha) velha.remove(); return; }
+    var conta = contagem(), total = Object.keys(dados.contatos).length;
+    var abas = '<button type="button" class="fcz-aba' + (!filtroEt && !filtroAba ? ' on' : '') + '" data-filtro="">Tudo <b>' + total + '</b></button>' +
+      '<button type="button" class="fcz-aba fcz-aba-fixa" data-top="crm">' + ico('crm', 15) + 'CRM</button>' +
+      '<button type="button" class="fcz-aba fcz-aba-fixa" data-top="funil">' + ico('funil', 15) + 'Funil</button>' +
+      (dados.abas || []).map(function (a) {
+        var on = filtroAba === a.id;
+        return '<button type="button" class="fcz-aba' + (on ? ' on' : '') + '" data-aba="' + esc(a.id) + '">' + esc(a.nome) + ' <b>' + contaAba(a) + '</b></button>' + (on ? '<button type="button" class="fcz-aba-ed" data-abaed="' + esc(a.id) + '" title="Editar esta aba" aria-label="Editar esta aba">' + ico('caneta', 13) + '</button>' : '');
+      }).join('') +
+      '<button type="button" class="fcz-aba fcz-aba-mais" data-top="novaaba">' + ico('mais', 14) + ' Nova aba</button>';
+    var et = dados.etiquetas.map(function (e) {
+      return '<button type="button" class="fcz-et' + (filtroEt === e.nome ? ' on' : '') + '" style="--cor:' + esc(e.cor) + '" data-filtro="' + esc(e.nome) + '">' + esc(e.nome) + ' <b>' + (conta[e.nome] || 0) + '</b></button>';
+    }).join('') + '<button type="button" class="fcz-et fcz-et-mais" data-top="novaet">' + ico('mais', 13) + ' Nova etiqueta</button>';
+    var html = '<div class="fcz-abas">' + abas + '</div><div class="fcz-etqs">' + et + '</div>';
+    if (!velha || velha.parentNode !== side) {
+      if (velha) velha.remove();
+      velha = document.createElement('div'); velha.id = 'fcz-barra';
+      velha.onclick = function (e) {
+        var b = e.target.closest('button'); if (!b) return;
+        if (b.dataset.top) { ({ crm: telaCRM, funil: telaFunil, novaaba: function () { telaAba(''); }, novaet: telaNovaEtiqueta })[b.dataset.top](); return; }
+        if (b.dataset.abaed) { telaAba(b.dataset.abaed); return; }
+        if (b.dataset.aba !== undefined) { filtroAba = b.dataset.aba; filtroEt = ''; }
+        else if (b.dataset.filtro !== undefined) { filtroEt = b.dataset.filtro; filtroAba = ''; }
+        atualizarBarra(); desenharBarraEsq(); marcarLista();
+      };
+      side.insertBefore(velha, side.firstChild);
+    }
+    if (velha._h !== html) { velha.innerHTML = html; velha._h = html; }
+  }
+  function chipsEtiquetas(sel) {
+    return dados.etiquetas.map(function (e) { return '<button type="button" class="fcz-chip' + (sel.indexOf(e.nome) > -1 ? ' on' : '') + '" style="--cor:' + esc(e.cor) + '" data-e="' + esc(e.nome) + '">' + esc(e.nome) + '</button>'; }).join('');
+  }
+  function telaAba(id) {
+    var a = id ? abaDe(id) : null, sel = a ? a.etiquetas.slice() : [];
+    abrirModal(a ? 'Editar aba' : 'Nova aba', 'pasta', function (c) {
+      c.innerHTML = '<p class="fcz-dica">Uma aba junta várias etiquetas. Ao clicar nela, a lista mostra só as conversas que têm alguma dessas etiquetas.</p>' +
+        '<input class="fcz-campo" id="fcz-abn" placeholder="Nome da aba (ex.: Quentes)" value="' + esc(a ? a.nome : '') + '">' +
+        '<p class="fcz-rot">Etiquetas da aba</p><div class="fcz-chips" id="fcz-abe">' + chipsEtiquetas(sel) + '</div>' +
+        '<div class="fcz-linha" style="margin-top:14px"><button type="button" class="fcz-btn" id="fcz-abs">Salvar aba</button>' + (a ? '<button type="button" class="fcz-btn fcz-linha2" id="fcz-abx">Apagar aba</button>' : '') + '</div>';
+      el('#fcz-abe').onclick = function (e) {
+        var b = e.target.closest('[data-e]'); if (!b) return;
+        var i = sel.indexOf(b.dataset.e); if (i > -1) sel.splice(i, 1); else sel.push(b.dataset.e);
+        b.classList.toggle('on', i < 0);
+      };
+      el('#fcz-abs').onclick = function () {
+        var nome = el('#fcz-abn').value.trim();
+        if (!nome) { aviso('Dê um nome para a aba.'); return; }
+        if (!sel.length) { aviso('Marque pelo menos uma etiqueta.'); return; }
+        if (!Array.isArray(dados.abas)) dados.abas = [];
+        if (a) { a.nome = nome; a.etiquetas = sel; } else { var n = { id: 'ab' + novoId(), nome: nome, etiquetas: sel }; dados.abas.push(n); filtroAba = n.id; filtroEt = ''; }
+        salvar(); fecharModal(); atualizarBarra(); marcarLista(); aviso('Aba salva.');
+      };
+      var x = el('#fcz-abx'); if (x) x.onclick = function () {
+        if (!confirmar('Apagar a aba "' + a.nome + '"? As etiquetas continuam.', x)) return;
+        dados.abas = dados.abas.filter(function (y) { return y.id !== a.id; }); if (filtroAba === a.id) filtroAba = '';
+        salvar(); fecharModal(); atualizarBarra(); marcarLista();
+      };
+      focar('#fcz-abn');
+    });
+  }
+  var CORES_ET = ['#E0533F', '#E3A13F', '#C9A96E', '#9AA05A', '#25D366', '#2BB3A3', '#3F8FE0', '#6FA8D8', '#8E6FD8', '#D86FA8'];
+  function telaNovaEtiqueta() {
+    var cor = CORES_ET[4];
+    abrirModal('Nova etiqueta', 'etiqueta', function (c) {
+      c.innerHTML = '<input class="fcz-campo" id="fcz-etn" placeholder="Nome da etiqueta (ex.: Quente)">' +
+        '<p class="fcz-rot">Cor</p><div class="fcz-cores" id="fcz-etc">' + CORES_ET.map(function (k) { return '<button type="button" class="fcz-cor' + (k === cor ? ' on' : '') + '" data-c="' + k + '" style="--cor:' + k + '" aria-label="Cor ' + k + '"></button>'; }).join('') + '<input type="color" id="fcz-etp" value="' + cor + '" aria-label="Outra cor"></div>' +
+        '<label class="fcz-opc"><input type="checkbox" id="fcz-etf"> Faz parte do funil (vira uma coluna)</label>' +
+        (conversaAtual() ? '<label class="fcz-opc"><input type="checkbox" id="fcz-eta" checked> Já colocar em ' + esc(conversaAtual()) + '</label>' : '') +
+        '<button type="button" class="fcz-btn" id="fcz-ets" style="margin-top:12px">Criar etiqueta</button>';
+      el('#fcz-etc').onclick = function (e) {
+        var b = e.target.closest('[data-c]'); if (!b) return; cor = b.dataset.c; el('#fcz-etp').value = cor;
+        c.querySelectorAll('.fcz-cor').forEach(function (x) { x.classList.toggle('on', x === b); });
+      };
+      el('#fcz-etp').oninput = function () { cor = this.value; c.querySelectorAll('.fcz-cor').forEach(function (x) { x.classList.remove('on'); }); };
+      el('#fcz-ets').onclick = function () {
+        var nome = el('#fcz-etn').value.trim();
+        if (!nome) { aviso('Dê um nome para a etiqueta.'); return; }
+        if (dados.etiquetas.some(function (e) { return e.nome.toLowerCase() === nome.toLowerCase(); })) { aviso('Já existe uma etiqueta com esse nome.'); return; }
+        var n = { nome: nome, cor: cor }; if (el('#fcz-etf').checked) n.funil = true;
+        dados.etiquetas.push(n);
+        var ap = el('#fcz-eta'); if (ap && ap.checked) { var f = ficha(conversaAtual()); f.etiquetas.push(nome); f.atualizado = Date.now(); }
+        salvar(); fecharModal(); atualizarBarra(); atualizarSelo(); marcarLista(); aviso('Etiqueta criada.');
+      };
+      focar('#fcz-etn');
+    });
+  }
+
+  function cadAtivasHtml(nome) {
+    return (dados.cadencias || []).map(function (c) { var n = pendentesCad(c.id, nome).length; return n ? '<div class="fcz-cadativa"><span>' + esc(c.nome) + ': ' + n + ' lembrete(s)</span><button type="button" class="fcz-mini" data-cadx="' + esc(c.id) + '">Cancelar</button></div>' : ''; }).join('');
+  }
+  /* ================= 2.12.0: busca rápida (Ctrl+K), simulador de financiamento, cadências de follow-up ================= */
+  Object.assign(P, {
+    wcalc: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>',
+    wcadencia: '<path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2M20 4v5h-5M4 20v-5h5"/>'
+  });
+
+  /* ---------- Busca rápida: contatos, respostas, fluxos, etiquetas e telas num lugar só ---------- */
+  function itensPaleta() {
+    var tel = [
+      ['CRM (contatos)', 'crm', telaCRM], ['Funil CRM', 'funil', telaFunil], ['Central de agendamentos', 'agenda', telaAgenda],
+      ['Fluxo de mensagens', 'fluxo', telaFluxos], ['Follow up', 'follow', telaFollow], ['Imóveis do site', 'casa', telaImoveis],
+      ['Painel de resultados', 'grafico', telaPainelRes], ['Status do WhatsApp', 'statusic', telaStatus],
+      ['Simulador de financiamento', 'wcalc', telaSimulador], ['Cadências de follow-up', 'wcadencia', telaCadencias],
+      ['Links', 'link', telaLinks], ['Iniciar uma conversa', 'nova', telaIniciar], ['Configurações', 'engrenagem', function () { abrirConfig('geral'); }],
+      ['Respostas rápidas (painel)', 'raio', function () { abrirDir('respostas'); }], ['Notas do contato', 'nota', function () { abrirDir('notas'); }]
+    ].map(function (t) { return { g: 'Telas', t: t[0], s: '', ico: t[1], run: t[2] }; });
+    var it = tel.slice();
+    Object.keys(dados.contatos).forEach(function (n) {
+      var f = dados.contatos[n];
+      it.push({ g: 'Contatos', t: n, s: (f.etiquetas || []).join(', ') + (f.imovel ? ' · ' + f.imovel : ''), ico: 'user', at: f.atualizado || 0, run: function () { abrirConversa(n); } });
+    });
+    dados.respostas.forEach(function (r) { it.push({ g: 'Respostas', t: '/' + r.atalho, s: resumoResp(r), ico: tipoDe(r.tipo).ico, run: function () { if (!conversaAtual()) { aviso('Abra uma conversa para usar a resposta.'); return; } usarResposta(r); } }); });
+    dados.fluxos.forEach(function (fl) { it.push({ g: 'Fluxos', t: fl.nome, s: (fl.passos || []).length + ' passo(s)', ico: 'fluxo', run: function () { var n = conversaAtual(); if (n && (fl.passos || []).length) rodarFluxo(fl, n); else telaFluxos(); } }); });
+    dados.etiquetas.forEach(function (e) { it.push({ g: 'Etiquetas', t: e.nome, s: 'Mostrar só estas conversas', ico: 'etiqueta', run: function () { filtroEt = e.nome; filtroAba = ''; atualizarBarra(); desenharBarraEsq(); marcarLista(); } }); });
+    (dados.cadencias || []).forEach(function (c) { it.push({ g: 'Cadências', t: 'Aplicar: ' + c.nome, s: (c.passos || []).length + ' lembretes', ico: 'wcadencia', run: function () { var n = conversaAtual(); if (!n) { aviso('Abra uma conversa primeiro.'); return; } aviso('Cadência aplicada: ' + aplicarCadencia(c, n) + ' lembretes.'); } }); });
+    return it;
+  }
+  function abrirPaleta() {
+    var velha = el('#fcz-paleta'); if (velha) { velha.remove(); return; }
+    var pop = el('#fcz-pop'); if (pop) pop.remove();
+    var p = document.createElement('div'); p.id = 'fcz-paleta';
+    p.innerHTML = '<div class="fcz-pl-caixa" role="dialog" aria-label="Busca rápida"><div class="fcz-pl-campo">' + ico('lupa', 18) + '<input id="fcz-pl-q" placeholder="Buscar contato, resposta, fluxo ou tela" autocomplete="off" aria-label="Buscar"><kbd>Esc</kbd></div><div class="fcz-pl-lista" id="fcz-pl-l" role="listbox"></div><div class="fcz-pl-rodape">↑ ↓ escolher, Enter abrir. Ctrl+K abre e fecha.</div></div>';
+    document.body.appendChild(p);
+    var todos = itensPaleta(), sel = 0, lista = [], q = el('#fcz-pl-q');
+    function filtrar() {
+      var termos = semAcento(q.value).split(/\s+/).filter(Boolean);
+      if (!termos.length) {
+        var rec = todos.filter(function (x) { return x.g === 'Contatos'; }).sort(function (a, b) { return b.at - a.at; }).slice(0, 5);
+        lista = rec.concat(todos.filter(function (x) { return x.g === 'Telas'; }).slice(0, 8));
+      } else {
+        lista = todos.map(function (x) {
+          var alvo = semAcento(x.t + ' ' + x.s + ' ' + x.g);
+          if (!termos.every(function (t) { return alvo.indexOf(t) > -1; })) return null;
+          return { x: x, pt: semAcento(x.t).indexOf(termos[0]) === 0 ? 0 : semAcento(x.t).indexOf(termos[0]) > -1 ? 1 : 2 };
+        }).filter(Boolean).sort(function (a, b) { return a.pt - b.pt; }).slice(0, 30).map(function (o) { return o.x; });
+        var ordem = []; lista.forEach(function (x) { if (ordem.indexOf(x.g) < 0) ordem.push(x.g); });
+        lista = ordem.reduce(function (ac, g) { return ac.concat(lista.filter(function (x) { return x.g === g; })); }, []);
+      }
+      sel = 0; pintar();
+    }
+    function pintar() {
+      var g = '';
+      el('#fcz-pl-l').innerHTML = lista.length ? lista.map(function (x, i) {
+        var cab = x.g !== g ? '<p class="fcz-pl-g">' + esc(x.g) + '</p>' : ''; g = x.g;
+        return cab + '<button type="button" role="option" class="fcz-pl-i' + (i === sel ? ' on' : '') + '" data-i="' + i + '">' + ico(x.ico, 17) + '<span><b>' + esc(x.t) + '</b>' + (x.s ? '<small>' + esc(x.s) + '</small>' : '') + '</span></button>';
+      }).join('') : '<p class="fcz-pl-vazio">Nada encontrado. Tente outro nome.</p>';
+      var on = el('#fcz-pl-l .on'); if (on) on.scrollIntoView({ block: 'nearest' });
+    }
+    function rodar(i) { var x = lista[i]; if (!x) return; p.remove(); setTimeout(x.run, 0); }
+    q.oninput = filtrar;
+    q.onkeydown = function (e) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); sel = Math.min(lista.length - 1, sel + 1); pintar(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(0, sel - 1); pintar(); }
+      else if (e.key === 'Enter') { e.preventDefault(); rodar(sel); }
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); p.remove(); }
+    };
+    p.onclick = function (e) { var b = e.target.closest('[data-i]'); if (b) rodar(+b.dataset.i); else if (e.target === p) p.remove(); };
+    filtrar(); q.focus();
+  }
+  document.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k') { e.preventDefault(); e.stopPropagation(); abrirPaleta(); }
+  }, true);
+
+  /* ---------- Simulador de financiamento (estimativa: taxa e seguros quem informa é você, conforme o banco) ---------- */
+  function calcFin(s) {
+    var P0 = Math.max(0, s.valor - s.entrada), n = Math.max(1, Math.round(s.prazo)), i = Math.pow(1 + s.taxa / 100, 1 / 12) - 1, ex = s.extras || 0, r = { P: P0, n: n, i: i, ex: ex };
+    if (s.sistema === 'sac') {
+      var am = P0 / n; r.p1 = am + P0 * i + ex; r.pn = am + am * i + ex; r.total = P0 + i * P0 * (n + 1) / 2 + ex * n;
+    } else {
+      var pm = i > 0 ? P0 * i / (1 - Math.pow(1 + i, -n)) : P0 / n; r.p1 = r.pn = pm + ex; r.total = (pm + ex) * n;
+    }
+    r.juros = r.total - P0 - ex * n; r.renda = r.p1 / 0.3; r.pct = s.valor ? s.entrada / s.valor * 100 : 0;
+    return r;
+  }
+  function resumoSim(s, r) {
+    return 'Segue a simulação, {nome}. É uma estimativa, sujeita à aprovação e às taxas do banco:\n' +
+      'Imóvel: ' + reais(s.valor) + '\nEntrada: ' + reais(s.entrada) + ' (' + r.pct.toFixed(0) + '%)\nFinanciado: ' + reais(r.P) + '\n' +
+      'Prazo: ' + r.n + ' meses (' + (r.n / 12).toFixed(r.n % 12 ? 1 : 0).replace('.', ',') + ' anos), tabela ' + (s.sistema === 'sac' ? 'SAC' : 'Price') + '\n' +
+      (s.sistema === 'sac' ? '1ª parcela: ' + reais(r.p1) + '\nÚltima parcela: ' + reais(r.pn) : 'Parcela: ' + reais(r.p1)) + '\n' +
+      'Renda familiar sugerida: ' + reais(r.renda);
+  }
+  function telaSimulador() {
+    var s = Object.assign({ valor: 500000, entrada: 100000, prazo: 360, taxa: 11, sistema: 'price', extras: 0, comissao: 6 }, dados.simulador || {});
+    function pct(t) { return Math.max(0, parseFloat(String(t).replace(/[^\d,.]/g, '').replace(',', '.')) || 0); }
+    function br(v) { return String(v).replace('.', ','); }
+    function campo(id, rot, v) { return '<label class="fcz-simc"><span>' + rot + '</span><input class="fcz-campo" id="' + id + '" inputmode="decimal" value="' + esc(br(v)) + '"></label>'; }
+    abrirModal('Simulador de financiamento', 'wcalc', function (c) {
+      c.innerHTML = '<div class="fcz-2col"><div>' + campo('fcz-s-valor', 'Valor do imóvel (R$)', s.valor) + campo('fcz-s-entrada', 'Entrada (R$)', s.entrada) +
+        '<div class="fcz-linha"><div style="flex:1">' + campo('fcz-s-prazo', 'Prazo (meses)', s.prazo) + '</div><div style="flex:1">' + campo('fcz-s-taxa', 'Juros (% ao ano)', s.taxa) + '</div></div>' +
+        campo('fcz-s-extras', 'Seguros e taxas por mês (R$)', s.extras) +
+        '<label class="fcz-simc"><span>Tabela</span><select class="fcz-campo" id="fcz-s-sis"><option value="price"' + (s.sistema === 'price' ? ' selected' : '') + '>Price (parcela fixa)</option><option value="sac"' + (s.sistema === 'sac' ? ' selected' : '') + '>SAC (parcela cai todo mês)</option></select></label>' +
+        campo('fcz-s-com', 'Comissão (%)', s.comissao) +
+        '<p class="fcz-dica">Taxa e seguros você coloca conforme a simulação do banco do cliente. O resultado é uma estimativa e não substitui a análise de crédito.</p></div><div><div id="fcz-s-res"></div><div class="fcz-linha"><button type="button" class="fcz-btn" id="fcz-s-pr">Pôr resumo na conversa</button><button type="button" class="fcz-btn fcz-linha2" id="fcz-s-cp">Copiar</button></div></div></div>';
+      function ler() {
+        s.valor = soValor(el('#fcz-s-valor').value); s.entrada = soValor(el('#fcz-s-entrada').value); s.prazo = soValor(el('#fcz-s-prazo').value) || 1;
+        s.taxa = Math.min(100, pct(el('#fcz-s-taxa').value)); s.extras = soValor(el('#fcz-s-extras').value); s.sistema = el('#fcz-s-sis').value; s.comissao = pct(el('#fcz-s-com').value);
+      }
+      function mostrar() {
+        ler(); var r = calcFin(s), av = [];
+        if (s.entrada >= s.valor) av.push('A entrada cobre todo o valor: não há financiamento.');
+        else if (r.pct < 20) av.push('Entrada abaixo de 20%: muitos bancos pedem entrada maior.');
+        if (r.n > 420) av.push('Prazo acima de 35 anos: a maioria dos bancos não aceita.');
+        el('#fcz-s-res').innerHTML = '<div class="fcz-lcd"><small>' + (s.sistema === 'sac' ? '1ª parcela' : 'Parcela mensal') + '</small><b>' + reais(r.p1) + '</b>' + (s.sistema === 'sac' ? '<small>Última parcela ' + reais(r.pn) + '</small>' : '') + '</div>' +
+          '<div class="fcz-simg"><div><small>Financiado</small><b>' + reais(r.P) + '</b></div><div><small>Entrada</small><b>' + r.pct.toFixed(0) + '%</b></div><div><small>Total pago</small><b>' + reais(r.total) + '</b></div><div><small>Juros no total</small><b>' + reais(r.juros) + '</b></div><div><small>Renda sugerida</small><b>' + reais(r.renda) + '</b></div><div><small>Comissão ' + br(s.comissao) + '%</small><b>' + reais(s.valor * s.comissao / 100) + '</b></div></div>' +
+          av.map(function (a) { return '<p class="fcz-sim-av">' + esc(a) + '</p>'; }).join('') +
+          '<p class="fcz-dica">Renda sugerida: parcela de até 30% da renda familiar.</p>';
+        el('#fcz-s-pr').onclick = function () { if (escreverNaCaixa(montarTexto(resumoSim(s, r)), true)) { fecharModal(); aviso('Resumo colocado. Confira e envie.'); } };
+        el('#fcz-s-cp').onclick = function () { copiar(montarTexto(resumoSim(s, r))); };
+      }
+      c.oninput = mostrar; c.onchange = function () { ler(); dados.simulador = Object.assign({}, s); salvar(); };
+      mostrar();
+    }, true);
+  }
+
+  /* ---------- Cadências: sequência de lembretes de follow-up. Só cria lembretes na Caixa; nada é enviado sozinho ---------- */
+  var cadSel = 0;
+  function cadPorId(id) { return (dados.cadencias || []).filter(function (c) { return c.id === id; })[0]; }
+  function pendentesCad(id, nome) { return dados.agendados.filter(function (a) { return a.cad === id && !a.feito && (!nome || a.nome === nome); }); }
+  function cancelarCadencia(id, nome) {
+    var n = pendentesCad(id, nome).length;
+    dados.agendados = dados.agendados.filter(function (a) { return !(a.cad === id && !a.feito && a.nome === nome); });
+    salvar(); sinal(); return n;
+  }
+  function aplicarCadencia(cad, nome) {
+    cancelarCadencia(cad.id, nome);
+    var hora = cad.hora || '09:00', k = 0;
+    (cad.passos || []).forEach(function (p, i) {
+      if (!p.texto) return;
+      dados.agendados.push({ id: 'ag' + novoId() + i, nome: nome, texto: p.texto, quando: maisDias(+p.dias || 0) + 'T' + hora, feito: false, cad: cad.id }); k++;
+    });
+    var f = ficha(nome), num = soNumero(nome); if (ehNumero(nome) && num.length >= 12) f.tel = num;
+    f.atualizado = Date.now(); salvar(); sinal(); redesenhar();
+    return k;
+  }
+  function cadPorEtiqueta(nome, etiqueta) {
+    if (!etiqueta) return;
+    setTimeout(function () {
+      (dados.cadencias || []).forEach(function (c) {
+        if (c.etiqueta !== etiqueta || pendentesCad(c.id, nome).length) return;
+        aviso('Cadência "' + c.nome + '" começou para ' + nome + ': ' + aplicarCadencia(c, nome) + ' lembretes.');
+      });
+    }, 0);
+  }
+  function telaCadencias() {
+    abrirModal('Cadências de follow-up', 'wcadencia', function (c) {
+      var L = dados.cadencias; if (cadSel >= L.length) cadSel = Math.max(0, L.length - 1);
+      var cd = L[cadSel], nome = conversaAtual();
+      var ed = cd ? '<div class="fcz-fxcab"><input class="fcz-campo" data-cn value="' + esc(cd.nome) + '" aria-label="Nome da cadência"><button type="button" class="fcz-ri" id="fcz-cadexc" title="Apagar esta cadência" aria-label="Apagar esta cadência">' + ico('x', 18) + '</button></div>' +
+        '<p class="fcz-dica">Cada passo vira um lembrete na Caixa de entrada, no dia marcado. Você abre, confere e envia. Nada sai sozinho.</p>' +
+        '<div class="fcz-linha"><label class="fcz-simc" style="flex:2"><span>Começa sozinha quando a etiqueta for colocada</span><select class="fcz-campo" data-ce><option value="">Não começar sozinha</option>' + dados.etiquetas.map(function (e) { return '<option value="' + esc(e.nome) + '"' + (cd.etiqueta === e.nome ? ' selected' : '') + '>' + esc(e.nome) + '</option>'; }).join('') + '</select></label>' +
+        '<label class="fcz-simc" style="flex:1"><span>Hora do lembrete</span><input type="time" class="fcz-campo" data-chora value="' + esc(cd.hora || '09:00') + '"></label></div>' +
+        (cd.passos || []).map(function (p, i) {
+          return '<div class="fcz-cadp"><label class="fcz-fxesp" title="Dias depois de aplicar">' + ico('wespera', 14) + 'em <input type="number" min="0" max="365" data-cd="' + i + '" value="' + (+p.dias || 0) + '"> dia(s)</label>' +
+            '<textarea class="fcz-campo" rows="2" data-ct="' + i + '" placeholder="Mensagem. Pode usar {nome}, {bomdia}, {imovel}, {link}.">' + esc(p.texto || '') + '</textarea><button type="button" class="fcz-ri" data-cdel="' + i + '" title="Tirar este passo" aria-label="Tirar este passo">' + ico('x', 16) + '</button></div>';
+        }).join('') +
+        '<button type="button" class="fcz-btn fcz-linha2" id="fcz-cadnp">' + ico('mais', 16) + ' Novo passo</button>' +
+        (nome ? '<button type="button" class="fcz-btn" id="fcz-cadap">Aplicar em ' + esc(nome) + '</button>' + (pendentesCad(cd.id, nome).length ? '<button type="button" class="fcz-btn fcz-linha2" id="fcz-cadcn">Cancelar os ' + pendentesCad(cd.id, nome).length + ' lembretes de ' + esc(nome) + '</button>' : '') : '<p class="fcz-dica">Abra uma conversa para aplicar esta cadência a um contato.</p>') : '<p class="fcz-vaziog"><b>Nenhuma cadência</b>Clique em Nova cadência.</p>';
+      c.innerHTML = '<div class="fcz-fx"><div class="fcz-fxlado">' + L.map(function (x, i) {
+        return '<button type="button" class="fcz-fxit' + (i === cadSel ? ' on' : '') + '" data-csel="' + i + '">' + ico('wcadencia', 16) + '<span>' + esc(x.nome) + '</span><small>' + (x.passos || []).length + '</small></button>';
+      }).join('') + '<button type="button" class="fcz-fxnovo" id="fcz-cadnova">' + ico('mais', 16) + ' Nova cadência</button></div><div class="fcz-fxmesa">' + ed + '</div></div>';
+      c.onclick = function (e) {
+        var cd = dados.cadencias[cadSel], b, nome = conversaAtual();
+        if ((b = e.target.closest('[data-csel]'))) { cadSel = +b.dataset.csel; redesenhar(); return; }
+        if (e.target.closest('#fcz-cadnova')) { dados.cadencias.push({ id: 'cad' + novoId(), nome: 'Nova cadência', etiqueta: '', hora: '09:00', passos: [{ dias: 1, texto: 'Oi {nome}, {bomdia}! Tudo bem?' }] }); cadSel = dados.cadencias.length - 1; salvar(); redesenhar(); return; }
+        if (!cd) return;
+        if (e.target.closest('#fcz-cadnp')) { var ult = cd.passos.length ? +cd.passos[cd.passos.length - 1].dias || 0 : 0; cd.passos.push({ dias: ult + 2, texto: '' }); salvar(); redesenhar(); return; }
+        if ((b = e.target.closest('[data-cdel]'))) { cd.passos.splice(+b.dataset.cdel, 1); salvar(); redesenhar(); return; }
+        if ((b = e.target.closest('#fcz-cadexc'))) { if (!confirmar('Apagar a cadência "' + cd.nome + '"? Os lembretes já criados continuam.', b)) return; dados.cadencias.splice(cadSel, 1); cadSel = 0; salvar(); redesenhar(); return; }
+        if (e.target.closest('#fcz-cadap') && nome) { aviso('Cadência aplicada: ' + aplicarCadencia(cd, nome) + ' lembretes na Caixa.'); return; }
+        if (e.target.closest('#fcz-cadcn') && nome) { aviso(cancelarCadencia(cd.id, nome) + ' lembretes cancelados.'); redesenhar(); }
+      };
+      c.onchange = function (e) {
+        var cd = dados.cadencias[cadSel], t = e.target; if (!cd) return;
+        if (t.dataset.cn !== undefined) { cd.nome = t.value.trim() || 'Cadência'; salvar(); redesenhar(); return; }
+        if (t.dataset.ce !== undefined) cd.etiqueta = t.value;
+        if (t.dataset.chora !== undefined) cd.hora = t.value || '09:00';
+        if (t.dataset.cd !== undefined) cd.passos[+t.dataset.cd].dias = Math.max(0, Math.min(365, +t.value || 0));
+        if (t.dataset.ct !== undefined) cd.passos[+t.dataset.ct].texto = t.value;
+        salvar();
+      };
+    }, true);
+  }
+
   carregar(function () {
     buscarConteudo(false); setInterval(function () { buscarConteudo(false); }, 30 * 60 * 1000);
     carregarImoveis(function () {});
@@ -2139,6 +3220,5 @@ $('tt-lista').onclick=ev=>{const ir=ev.target.closest('[data-ir]'),mk=ev.target.
     setInterval(botPasso, 15000);
   });
 })();
-
 </script>
 </body></html>
