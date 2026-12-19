@@ -12,7 +12,7 @@
   if (window.__fcZap) return;
   window.__fcZap = true;
 
-  var VERSAO = '2.12.5';
+  var VERSAO = '2.12.6';
   var ROBO = 'https://ephemeral-kitten-41b175.netlify.app/.netlify/functions/whatsapp-robo';
   var MEU_NUMERO = '5511993509109';
   /* Mensagens rápidas e fluxos que o Claude mantém no repositório (sem chave, só texto público) */
@@ -25,11 +25,12 @@
   /* ---------- funções que podem ser ligadas e desligadas ---------- */
   /* Só abre a Caixa FCosta numa aba nova. Não mexe no WhatsApp Web e não envia nada. */
   var CAIXA_ROBO = 'https://serfico21-arch.github.io/central_fcosta/caixa-fcosta.html';
-  /* Só abre o chat do robô oficial (final 4331) numa aba nova; quem escreve e envia é você. */
-  var ROBO_ZAP = 'https://wa.me/5511927614331?text=Ol%C3%A1%2C%20quero%20ver%20os%20im%C3%B3veis';
+  /* Leva ESTA aba do WhatsApp Web direto para o chat do robô oficial (final 4331), com o texto já na caixa.
+     É o link oficial do WhatsApp (só navega). Quem aperta Enviar é você. */
+  var ROBO_ZAP = 'https://web.whatsapp.com/send?phone=5511927614331&text=Ol%C3%A1%2C%20quero%20ver%20os%20im%C3%B3veis';
   var MENU = [
     { k: 'caixarobo', nome: 'Caixa do Robô (abre numa aba nova)', ico: 'robo' },
-    { k: 'falarrobo', nome: 'Falar com o Robô (abre o chat dele)', ico: 'chat' },
+    { k: 'falarrobo', nome: 'Falar com o Robô (vai para o chat dele)', ico: 'chat' },
     { k: 'busca', nome: 'Busca rápida (Ctrl+K)', ico: 'lupa' },
     { k: 'painelres', nome: 'Painel de resultados', ico: 'grafico' },
     { k: 'crm', nome: 'CRM (contatos)', ico: 'crm' },
@@ -376,7 +377,7 @@
     if (k === 'caixa') { abrirDir('caixa'); return; }
     if (k === 'config') { abrirConfig('geral'); return; }
     if (k === 'caixarobo') { abrirAba(CAIXA_ROBO); return; }
-    if (k === 'falarrobo') { abrirAba(ROBO_ZAP); return; }
+    if (k === 'falarrobo') { location.href = ROBO_ZAP; return; }
     if (k === 'perfilmeu') { abrirConfig('perfil'); return; }
     if (k === 'resposta') { abrirDir('respostas'); return; }
     if (k === 'filtro') { menuFiltro(x); return; }

@@ -1,5 +1,5 @@
 WFC - extensão pessoal para o WhatsApp Web (no lugar do WaSeller; antes se chamava FCosta Zap)
-Versão 2.12.5 - funciona no WhatsApp normal e no WhatsApp Business (pelo WhatsApp Web no Chrome).
+Versão 2.12.6 - funciona no WhatsApp normal e no WhatsApp Business (pelo WhatsApp Web no Chrome).
 
 COMO INSTALAR (uma vez só, no Chrome do computador)
 1. Descompacte o arquivo fcosta-zap.zip numa pasta (ex.: Documentos\WFC).
@@ -8,6 +8,9 @@ COMO INSTALAR (uma vez só, no Chrome do computador)
 4. Clique em "Carregar sem compactação" e escolha a pasta WFC.
 5. Abra o WhatsApp Web (web.whatsapp.com). Aparece a barra verde na esquerda
    e o painel na direita.
+
+NOVO NA 2.12.6
+- Botão ROBÔ agora vai direto para o chat do robô (final 4331) na própria aba do WhatsApp Web, sem página no meio e sem abrir segunda aba. A página recarrega uma vez. Você aperta Enviar.
 
 NOVO NA 2.12.5
 - Botões CAIXA (verde) e ROBÔ (dourado) maiores, com legenda e visual de botão 3D no topo da barra da esquerda.
