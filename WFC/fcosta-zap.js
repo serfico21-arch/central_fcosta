@@ -12,7 +12,7 @@
   if (window.__fcZap) return;
   window.__fcZap = true;
 
-  var VERSAO = '2.12.6';
+  var VERSAO = '2.12.7';
   var ROBO = 'https://ephemeral-kitten-41b175.netlify.app/.netlify/functions/whatsapp-robo';
   var MEU_NUMERO = '5511993509109';
   /* Mensagens rápidas e fluxos que o Claude mantém no repositório (sem chave, só texto público) */
@@ -90,7 +90,19 @@
   ];
   function ligados(lista) { var o = {}; lista.forEach(function (x) { o[x.k] = true; }); return o; }
 
-  var ROBO_TEXTO = 'Olá! Para ver os imóveis disponíveis e ser atendido na hora, toque neste link e fale com meu atendimento automático: https://wa.me/5511927614331?text=Ol%C3%A1%2C%20quero%20ver%20os%20im%C3%B3veis';
+  var ROBO_TEXTO_ANTIGO = 'Olá! Para ver os imóveis disponíveis e ser atendido na hora, toque neste link e fale com meu atendimento automático: https://wa.me/5511927614331?text=Ol%C3%A1%2C%20quero%20ver%20os%20im%C3%B3veis';
+  var LARA = 'https://wa.me/5511927614331';
+  var ROBO_TEXTO = 'Olá! Para ver os imóveis disponíveis e ser atendido na hora, fale com a Lara, nossa assistente virtual: ' + LARA + '?text=Ol%C3%A1%2C%20quero%20ver%20os%20im%C3%B3veis . Se preferir, é só continuar por aqui que eu respondo assim que puder.';
+  /* 2.12.7: respostas rápidas que levam o cliente para a Lara (assistente virtual) */
+  var LARA_RESPOSTAS = [
+    { atalho: 'lara', cat: 'Atendimento', texto: 'Oi {nome}! Para ver os imóveis agora, fale com a Lara, nossa assistente virtual: ' + LARA + ' . Ela responde na hora e, se precisar, me chama.' },
+    { atalho: 'ligou', cat: 'Atendimento', texto: 'Oi {nome}! Vi que você me ligou e não consegui atender. Fale agora com a Lara, assistente virtual: ' + LARA + ' . Se preferir, me diga o melhor horário que eu retorno.' },
+    { atalho: 'comprar', cat: 'Atendimento', texto: 'Para comprar, a Lara filtra por região, quartos e valor e já me deixa o recado com o que você procura: ' + LARA },
+    { atalho: 'alugar', cat: 'Atendimento', texto: 'Para alugar, a Lara anota o tipo de imóvel, o bairro e o valor que você quer pagar e me passa tudo: ' + LARA },
+    { atalho: 'avaliar', cat: 'Proprietário', texto: 'Para anunciar o seu imóvel, a Lara anota os dados e o endereço e eu entro em contato para combinar a avaliação: ' + LARA },
+    { atalho: 'financiar', cat: 'Atendimento', texto: 'Para simular financiamento ou usar o FGTS, a Lara anota o que você precisa e eu te oriento em seguida: ' + LARA },
+    { atalho: 'agendar', cat: 'Visitas', texto: 'Para agendar uma visita, fale com a Lara: ela anota o imóvel e o melhor horário e eu confirmo com você: ' + LARA }
+  ];
   var PADRAO = {
     respostas: [
       { atalho: 'oi', cat: 'Atendimento', texto: 'Olá {nome}! Aqui é o Sérgio Costa, corretor de imóveis (CRECI-SP 294791-F). Como posso te ajudar?' },
@@ -102,7 +114,7 @@
       { atalho: 'retorno', cat: 'Atendimento', texto: 'Oi {nome}, tudo bem? Passando para saber se ainda procura imóvel. Posso te ajudar?' },
       { atalho: 'robo', cat: 'Atendimento', texto: ROBO_TEXTO },
       { atalho: 'obrigado', cat: 'Atendimento', texto: 'Obrigado pelo contato, {nome}! Qualquer dúvida estou à disposição. Sérgio Costa, CRECI-SP 294791-F.' }
-    ],
+    ].concat(LARA_RESPOSTAS),
     etiquetas: [
       { nome: 'Lead de locação', cor: '#C9A96E' },
       { nome: 'Proprietário', cor: '#D86FA8' },
@@ -187,6 +199,14 @@
     if (!dados.config.migRobo) {
       if (!dados.respostas.some(function (x) { return x.atalho === 'robo'; })) dados.respostas.push({ atalho: 'robo', cat: 'Atendimento', texto: ROBO_TEXTO });
       dados.config.migRobo = true; salvar();
+    }
+    /* 2.12.7: respostas da Lara (entram uma vez só; se você apagar ou editar, não mexe mais) */
+    if (!dados.config.migLara) {
+      LARA_RESPOSTAS.forEach(function (p) {
+        if (!dados.respostas.some(function (x) { return x.atalho === p.atalho; })) dados.respostas.push(JSON.parse(JSON.stringify(p)));
+      });
+      dados.respostas.forEach(function (x) { if (x.atalho === 'robo' && x.texto === ROBO_TEXTO_ANTIGO) x.texto = ROBO_TEXTO; });
+      dados.config.migLara = true; salvar();
     }
     var v = dados.versao || 1;
     if (v < 3) {
