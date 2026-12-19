@@ -1,1 +1,10 @@
-[]
+[
+ {
+  "arquivo": "fcosta-zap.html",
+  "quando": "19/12/2026 10:54",
+  "linhas": 110,
+  "de": "mudanças de 17/12, 18/12",
+  "antes": "78b80c633aeb9aa27924aa3210cc4355b25a8066",
+  "commit": "96a06d02dbe95cba162dce29c52a11ae0966365b"
+ }
+]
