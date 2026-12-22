@@ -9,6 +9,8 @@
      WABA_ID       Identificação da conta do WhatsApp Business (para modelos e envio em massa)
     APP_SECRET     Chave secreta do app (Configurações do app › Básico) — confere que a mensagem veio da Meta
      SENHA_CAIXA    senha que a Caixa na Central pede uma vez em cada aparelho
+     TG_TOKEN       (opcional) token do robô do Telegram, criado no @BotFather
+     TG_CHAT        (opcional) número da sua conversa com esse robô — avisa quando um cliente NOVO escreve
    Ligação KV (Cloudflare › Worker › Configurações › Ligações): nome CAIXA
 
    Caminhos:
@@ -27,6 +29,7 @@
     POST /api/criar-modelo         pede um modelo novo à Meta
     POST /api/massa                envia um modelo para uma lista (até 20 por vez)
     POST /api/assinar              liga o número (conta WABA_ID) ao webhook deste app
+    POST /api/telegram             testa o aviso do Telegram (ou mostra o número para o TG_CHAT)
   Cron (Cloudflare › Worker › Configurações › Gatilhos › Cron, a cada 30 min): follow up automático.
 */
 const GRAPH = 'https://graph.facebook.com/v23.0';
@@ -73,20 +76,23 @@ function loja(env) {
 }
 async function lerJSON(env, k, padrao) { const v = await loja(env).get(k); return v ? JSON.parse(v) : padrao; }
 
-/* guarda uma mensagem e atualiza a lista de conversas */
+/* guarda uma mensagem e atualiza a lista de conversas. Devolve true se é a 1ª mensagem que este cliente manda na vida */
 async function guardar(env, wa, nome, msg) {
   const msgs = await lerJSON(env, 'm:' + wa, []);
-  if (msg.id && msgs.some(x => x.id === msg.id)) return;
+  if (msg.id && msgs.some(x => x.id === msg.id)) return false;
+  const jaEscreveu = msgs.some(x => x.de === 'cliente');
   msgs.push(msg); while (msgs.length > MAX_MSGS) msgs.shift();
   await loja(env).put('m:' + wa, JSON.stringify(msgs));
   const lista = await lerJSON(env, 'conversas', {});
   const c = lista[wa] || { wa, nome: '', naoLidas: 0 };
+  const novo = msg.de === 'cliente' && !jaEscreveu && !c.ultimaCliente;
   if (nome) c.nome = nome;
   c.ultima = (msg.texto || '').slice(0, 120); c.quando = msg.quando; c.de = msg.de;
   if (msg.de === 'cliente') { c.naoLidas = (c.naoLidas || 0) + 1; c.ultimaCliente = msg.quando; }
   if (msg.de === 'eu' && !msg.robo) c.ultimaMinha = msg.quando;
   lista[wa] = c;
   await loja(env).put('conversas', JSON.stringify(lista));
+  return novo;
 }
 function textoDe(m) {
   if (m.type === 'text') return m.text.body;
@@ -171,6 +177,40 @@ async function enviar(env, wa, texto, botoes) {
     : { messaging_product: 'whatsapp', recipient_type: 'individual', to: wa, type: 'text', text: { preview_url: true, body: texto } };
   const d = await chamarMeta(env, '/' + env.PHONE_ID + '/messages', corpo);
   return d.messages && d.messages[0] && d.messages[0].id;
+}
+
+/* ---------- Aviso no Telegram do Sérgio quando um cliente NOVO escreve (só na 1ª mensagem) ---------- */
+async function chamarTelegram(env, metodo, corpo) {
+  const tk = String(env.TG_TOKEN || '').trim();
+  let r, d;
+  try {
+    r = await fetch('https://api.telegram.org/bot' + tk + '/' + metodo, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo || {}), signal: AbortSignal.timeout(8000) });
+    d = await r.json();
+  } catch (e) { throw new Error('Telegram não respondeu'); } /* não repassa o erro original: ele pode trazer o endereço com o token */
+  if (!d.ok) throw new Error('Telegram: ' + (d.description || r.status));
+  return d.result;
+}
+function mandarTelegram(env, texto) { return chamarTelegram(env, 'sendMessage', { chat_id: String(env.TG_CHAT).trim(), text: texto }); }
+/* Reserva o aviso deste cliente, para não sair 2 vezes quando chegam várias mensagens juntas.
+   novo: cria a reserva. Senão: só pega de volta um aviso que falhou antes. */
+async function reservarAviso(env, k, novo) {
+  if (!env.DB) { const v = await loja(env).get(k); if (novo ? v : v !== 'falhou') return false; await loja(env).put(k, 'enviando'); return true; }
+  await prepD1(env);
+  const q = novo ? "INSERT INTO kv (k, v) VALUES (?, 'enviando') ON CONFLICT(k) DO NOTHING" : "UPDATE kv SET v = 'enviando' WHERE k = ? AND v = 'falhou'";
+  const x = await env.DB.prepare(q).bind(k).run();
+  return !!(x.meta && x.meta.changes);
+}
+async function avisarClienteNovo(env, wa, nome, texto, novo) {
+  if (!env.TG_TOKEN || !env.TG_CHAT) return;
+  const k = 'tg:' + wa;
+  if (!(await reservarAviso(env, k, novo))) return;
+  try {
+    await mandarTelegram(env, '🔔 Cliente novo no WhatsApp da empresa\n\nNome: ' + (nome || 'sem nome') + '\nTelefone: +' + wa + '\nMensagem: ' + String(texto || '').slice(0, 500) + '\n\nResponder na Caixa:\nhttps://serfico21-arch.github.io/central_fcosta/caixa-fcosta.html');
+    await loja(env).put(k, 'ok');
+  } catch (e) {
+    await loja(env).put(k, 'falhou'); /* tenta de novo na próxima mensagem deste cliente */
+    await loja(env).put('ultimoErroRobo', String(e.message || e));
+  }
 }
 
 /* ---------- Imóveis do site: cada imóvel vai em UMA mensagem (foto + legenda), para economizar ---------- */
@@ -354,8 +394,10 @@ export default {
         const nomes = {}; (v.contacts || []).forEach(c => { nomes[c.wa_id] = (c.profile && c.profile.name) || ''; });
         (v.messages || []).forEach(m => {
           tarefas.push((async () => {
-            await guardar(env, m.from, nomes[m.from], { id: m.id, de: 'cliente', texto: textoDe(m), midia: midiaDe(m), quando: Number(m.timestamp) * 1000 });
+            const novo = await guardar(env, m.from, nomes[m.from], { id: m.id, de: 'cliente', texto: textoDe(m), midia: midiaDe(m), quando: Number(m.timestamp) * 1000 });
+            const aviso = avisarClienteNovo(env, m.from, nomes[m.from], textoDe(m), novo).catch(() => {}); /* o Telegram nunca segura nem derruba a resposta ao cliente */
             try { await autoResponder(env, m.from, nomes[m.from], textoDe(m)); } catch (e) { await loja(env).put('ultimoErroRobo', String(e.message || e)); }
+            await aviso;
           })());
         });
         /* mensagens que o Sérgio mandou pelo app Business (coexistência) também aparecem */
@@ -434,6 +476,15 @@ export default {
         if (!env.WABA_ID) return json(req, { erro: 'Falta o segredo WABA_ID no Cloudflare' }, 400);
         try { await chamarMeta(env, '/' + env.WABA_ID + '/subscribed_apps', {}); const d = await chamarMeta(env, '/' + env.WABA_ID + '/subscribed_apps'); return json(req, { ok: true, apps: (d.data || []).length }); }
         catch (e) { return json(req, { erro: String(e.message || e) }, 502); }
+      }
+      if (url.pathname === '/api/telegram' && req.method === 'POST') {
+        if (!env.TG_TOKEN) return json(req, { erro: 'Falta o segredo TG_TOKEN no Cloudflare' }, 400);
+        try {
+          if (env.TG_CHAT) { await mandarTelegram(env, '✅ Teste da Caixa FCosta: os avisos de cliente novo vão chegar aqui.'); return json(req, { ok: true }); }
+          const chats = {};
+          (await chamarTelegram(env, 'getUpdates')).forEach(u => { const c = u.message && u.message.chat; if (c && c.type === 'private') chats[c.id] = [c.first_name, c.last_name].filter(Boolean).join(' '); });
+          return json(req, { ok: false, chats: Object.keys(chats).map(id => ({ id, nome: chats[id] })) });
+        } catch (e) { return json(req, { erro: String(e.message || e) }, 502); }
       }
       if (url.pathname === '/api/semrobo' && req.method === 'POST') {
         const b = await req.json().catch(() => ({})); const wa = String(b.wa || '').replace(/\D/g, '');

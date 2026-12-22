@@ -323,6 +323,7 @@ function desenharRobo(){
   '<div class="linha"><button type="button" class="b" id="r-padrao">Usar os textos recomendados (mais informação por mensagem)</button></div>'+
   '<div class="linha"><button type="button" class="b ve" id="r-assinar">Ligar este número ao robô (webhook)</button></div>'+
   (R.ultimoErro?'<p class="dica" style="color:#ffb4a8">Último erro do robô: '+esc(R.ultimoErro)+'</p>':'')+'</div>';
+ h+='<div class="card"><h3>Aviso no Telegram</h3><p class="dica">Quando um cliente novo escreve pela primeira vez, chega um aviso no seu Telegram.</p><div class="linha"><button type="button" class="b ve" id="r-tg">Testar o Telegram</button></div><p class="dica" id="r-tgres"></p></div>';
  h+='<div class="card"><h3>Auto atendimento</h3>'+R.auto.map(function(a,i){
   return'<div class="it"><b>'+esc(a.nome)+'</b>'+marca('auto',i,'ativo',a.ativo,'Ativo')+campoTxt('auto',i,a.texto)+
    '<label class="dica">Botões (até 3, separados por vírgula, até 20 letras cada)</label>'+campo('auto',i,'botoes',(a.botoes||[]).join(', '),'Comprar, Alugar, Vender meu imóvel')+
@@ -390,6 +391,7 @@ $('tela').addEventListener('click',function(e){var t=e.target.closest('button');
  if(t.id==='r-liga'){lerRobo();var antes=R.ligado;R.ligado=!R.ligado;salvarRobo(R.ligado?'Robô LIGADO. Ele responde sozinho pela API oficial.':'Robô desligado.',t,function(){R.ligado=antes});return}
  if(t.id==='r-salvar'){salvarRobo('Robô salvo.',t);return}
  if(t.id==='r-padrao'){if(!confirm('Trocar saudação, ausência e fluxos pelos textos recomendados? (o robô continua ligado ou desligado como está)'))return;api('/api/padrao').then(function(p){lerRobo();R.auto=p.auto;R.fluxos=p.fluxos;if(R.imoveis==null)R.imoveis=true;salvarRobo('Textos recomendados salvos.')}).catch(function(er){aviso('Não trocou: '+er.message,15000)});return}
+ if(t.id==='r-tg'){t.disabled=true;$('r-tgres').textContent='Testando...';api('/api/telegram',{}).then(function(d){return d.ok?'✓ Mandei um teste. Olhe o seu Telegram.':d.chats&&d.chats.length?'Falta só o segredo TG_CHAT no Cloudflare. Número: '+d.chats.map(function(c){return c.id+' ('+c.nome+')'}).join(' ou '):'Abra o seu robô no Telegram, mande um "oi" para ele e toque aqui de novo.'}).catch(function(er){return er.message==='caminho'?'Falta colar o worker.js novo no Cloudflare.':'Não deu: '+er.message}).then(function(m){t.disabled=false;if($('r-tgres'))$('r-tgres').textContent=m});return}
  if(t.id==='r-assinar'){t.disabled=true;api('/api/assinar',{}).then(function(){aviso('Pronto! O número está ligado ao robô. Mande um Olá para testar.',8000)}).catch(function(er){aviso('Não ligou: '+explicaErro(er.message).replace(/^Não enviou\. /,''),20000)}).then(function(){t.disabled=false});return}
  if(t.id==='r-novo'){lerRobo();R.fluxos.push({id:'f'+Date.now().toString(36),nome:'Novo fluxo',ativo:true,gatilhos:[],texto:'',botoes:[]});desenharRobo();return}
  if(t.dataset.apaga!=null){if(!confirm('Apagar este fluxo?'))return;lerRobo();R.fluxos.splice(+t.dataset.apaga,1);desenharRobo();return}
