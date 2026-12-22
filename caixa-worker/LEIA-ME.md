@@ -39,3 +39,10 @@ Limite do KV grátis: ~1.000 gravações por dia (cada mensagem grava 2-3 vezes)
 - Problema: o KV grátis aceita só 1 gravação por segundo na mesma chave e demora até 60 s para mostrar o que foi gravado. Com cliente mandando várias mensagens (e a Meta mandando "entregue/lida"), as gravações se atropelavam e só a primeira ficava.
 - Solução: banco **D1** (grátis, grava na hora). Cloudflare › Storage & Databases › D1 › Create › nome `caixa-fcosta` › Create. Depois Worker › Settings › Bindings › Add › D1 database › nome da variável `DB` › escolher `caixa-fcosta` › Deploy. A tabela `kv` é criada sozinha. Se não houver `DB`, o Worker continua usando o KV `CAIXA` (o que já estava gravado no KV é lido na primeira vez).
 - O webhook sempre responde 200 para a Meta (erro fica em `ultimoErroRobo`, mostrado na aba Robô), para a Meta não atrasar as entregas.
+
+## Aviso de cliente novo no Telegram (22/12/2026, Central v187)
+- Na 1ª mensagem de cada cliente chega um aviso no Telegram do Sérgio: nome, telefone e o começo da mensagem. Funciona mesmo com o robô desligado. Quem já escreveu antes não gera aviso.
+- Segredos no Cloudflare (nunca no código nem no chat): `TG_TOKEN` (o @BotFather dá) e `TG_CHAT` (número da conversa). Sem os dois, nada muda.
+- O Telegram não deixa o robô escrever primeiro: o Sérgio precisa abrir o robô dele e tocar em Iniciar.
+- Para achar o `TG_CHAT`: grave só o `TG_TOKEN`, mande "oi" ao robô no Telegram e toque em Caixa › Robô › **Testar o Telegram**. Depois de gravar o `TG_CHAT`, o mesmo botão manda um aviso de teste.
+- Se o Telegram falhar, o cliente é atendido normalmente, o erro aparece em "Último erro do robô" e o aviso é tentado de novo na próxima mensagem dele. Controle no banco: `tg:<numero>`.
