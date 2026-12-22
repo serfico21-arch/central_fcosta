@@ -39,3 +39,32 @@ Limite do KV grátis: ~1.000 gravações por dia (cada mensagem grava 2-3 vezes)
 - Problema: o KV grátis aceita só 1 gravação por segundo na mesma chave e demora até 60 s para mostrar o que foi gravado. Com cliente mandando várias mensagens (e a Meta mandando "entregue/lida"), as gravações se atropelavam e só a primeira ficava.
 - Solução: banco **D1** (grátis, grava na hora). Cloudflare › Storage & Databases › D1 › Create › nome `caixa-fcosta` › Create. Depois Worker › Settings › Bindings › Add › D1 database › nome da variável `DB` › escolher `caixa-fcosta` › Deploy. A tabela `kv` é criada sozinha. Se não houver `DB`, o Worker continua usando o KV `CAIXA` (o que já estava gravado no KV é lido na primeira vez).
 - O webhook sempre responde 200 para a Meta (erro fica em `ultimoErroRobo`, mostrado na aba Robô), para a Meta não atrasar as entregas.
+
+## Fotos, vídeos, áudios, documentos e gravação (22/12/2026, Central v192)
+- Na conversa: 📎 anexa (também vale colar com Ctrl+V ou arrastar) e 🎤 grava áudio, que chega como mensagem de voz. O que o cliente manda aparece e toca na conversa.
+- Precisa colar o `worker.js` novo no Cloudflare e apertar **Deploy**. Não tem segredo novo. Antes disso a Caixa avisa "Falta colar o código novo no Cloudflare".
+- Rotas novas: `/api/subir` (passa o arquivo direto para a Meta), `/api/enviar-midia` e `/api/midia` (baixa). Todas pedem a senha.
+- Limites da Meta: foto JPG/PNG 5 MB; vídeo MP4 H.264/AAC 16 MB; áudio 16 MB (OGG só Opus mono); documento 100 MB (aqui 90, por causa do Cloudflare grátis). `caixa-midia.js` diminui foto e vídeo no próprio aparelho com a biblioteca Mediabunny (`libs/`, licença MPL-2.0). Vídeo: até uns 5 minutos.
+- Só dentro das 24 horas da última mensagem do cliente. Cada arquivo conta como uma mensagem.
+- O arquivo não fica no D1, só a identificação. A Meta guarda 7 dias os do cliente e 30 dias os enviados; para ficar com ele, "Baixar no aparelho". Mensagens de mídia antigas, de antes desta versão, continuam só com o texto "[foto]".
+- Se a Meta recusar um arquivo depois de aceitar o envio, a mensagem mostra "Não chegou ao cliente" e o motivo.
+
+## Aviso de cliente novo no Telegram (22/12/2026, Central v192)
+- Na 1ª mensagem de cada cliente chega um aviso no Telegram do Sérgio: nome, telefone e o começo da mensagem. Funciona mesmo com o robô desligado. Quem já escreveu antes não gera aviso.
+- Segredos no Cloudflare (nunca no código nem no chat): `TG_TOKEN` (o @BotFather dá) e `TG_CHAT` (número da conversa). Sem os dois, nada muda.
+- O Telegram não deixa o robô escrever primeiro: o Sérgio precisa abrir o robô dele e tocar em Iniciar.
+- Para achar o `TG_CHAT`: grave só o `TG_TOKEN`, mande "oi" ao robô no Telegram e toque em Caixa › Robô › **Testar o Telegram**. Depois de gravar o `TG_CHAT`, o mesmo botão manda um aviso de teste.
+- Se o Telegram falhar, o cliente é atendido normalmente, o erro aparece em "Último erro do robô" e o aviso é tentado de novo na próxima mensagem dele. Controle no banco: `tg:<numero>`.
+
+## Lara com inteligência artificial (22/12/2026, Central v193)
+- Começa **desligada**. Liga em Caixa › Robô › **Lara com inteligência artificial**. No mesmo lugar dá para conversar com ela em teste, sem mandar nada no WhatsApp.
+- Precisa: `worker.js` novo no Cloudflare, banco D1 (`DB`) e o segredo `GEMINI_KEY`.
+- ⚠️ `GEMINI_KEY` = chave de um projeto do Google **só da Lara**, com pagamento ligado. **Não ligar o pagamento no projeto da chave que a Central já usa**: todas as ferramentas grátis passariam a cobrar. Deixar a recarga automática desligada: sem crédito, a Lara para e os botões respondem.
+- Não usar o plano grátis com clientes: nele o Google usa as conversas.
+- Modelo `gemini-3.1-flash-lite`. Mil respostas custam cerca de R$ 8,50 (dólar a 5,68). A Caixa conta com dólar a 6,30, para sobrar folga.
+- Quem responde: "oi" e botões = textos prontos de sempre. Texto livre = Lara. Áudio, foto e documento = ela avisa e chama o Sérgio, sem gastar.
+- Travas: preço, código ou link que não está no site barra a resposta e chama o Sérgio; teto por mês e por dia (reservado no banco antes de cada pergunta); 30 respostas por pessoa por dia; endereço do imóvel, telefone do cliente no WhatsApp e CPF não vão para o Google.
+- Sem chave, sem crédito, no teto ou com o Google fora do ar: ficam os botões e o Sérgio é chamado.
+- "🙋 A Lara está chamando você" aparece na conversa (e no Telegram, se ligado). Some quando o Sérgio responde.
+- Gasto no banco: `ia$:AAAA-MM`, `ia$:AAAA-MM-DD`, `ian:AAAA-MM`.
+- Teste: `node caixa-worker/testar-lara.mjs`.
