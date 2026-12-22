@@ -162,3 +162,7 @@ Desde a 2.0.0 a **disposição dos botões segue o WaSeller** (pedido do Sérgio
 - **WebHooks por evento** (`telaWebhook`, `webhook(ev,nome,extra)`, `config.webhooks={url,eventos}`): etiqueta, crm (funil), agendamento, follow, encerrar. POST `no-cors` text/plain com JSON. Log em `dados.whlog` (30).
 - Automático de verdade (auto atendimento, fluxos de chatbot, follow-up que envia, envio em massa) fica na **Caixa FCosta** pela API oficial da Meta.
 - 2.9.1 (v184): versão visível: nome da extensão "WFC 2.9.1" em chrome://extensions, selo verde vX.Y.Z na barra, aviso "WFC atualizado" na 1ª abertura (config.verVista). Ao subir versão: mudar VERSAO, manifest version/name/default_title, texto no index.html e no fcosta-zap.html.
+
+## ATENÇÃO (22/12/2026): o código que o Sérgio usa está na pasta `WFC/` (raiz do repo, 2.12.x)
+- A pasta `extensao-whatsapp/` parou na 2.9.1. As versões 2.10 a 2.12.7 foram enviadas para `WFC/` (upload). Mexer em `WFC/` e refazer o `fcosta-zap.zip` a partir dela.
+- 2.12.8 (Central v188): cores diferentes por categoria nas respostas rápidas (`corCat`: Pastor roxo, Corretor azul, Pessoal laranja, Imóveis verde, Locação azul-esverdeado, Proprietário rosa; outras por sorteio fixo) e botões da conversa numa faixa própria `#fcz-faixa` entre as mensagens e a caixa de texto (não tapam mais as últimas mensagens).

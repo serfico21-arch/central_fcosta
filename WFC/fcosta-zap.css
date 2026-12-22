@@ -550,3 +550,19 @@ body.fcz-on #fcz-esq .fcz-rb-caixa:active{box-shadow:inset 0 3px 6px rgba(0,0,0,
 body.fcz-on #fcz-esq .fcz-rb-zap:active{box-shadow:inset 0 3px 6px rgba(0,0,0,.35),0 0 0 #6f4a0e,0 1px 2px rgba(0,0,0,.35)}
 body.fcz-on #fcz-esq .fcz-rb-zap{margin-bottom:8px}
 @media (prefers-reduced-motion:reduce){body.fcz-on #fcz-esq .fcz-rb{transition:none}}
+
+/* 2.12.8 — cores por categoria e faixa de botões que não tapa a conversa */
+.fcz-rgrupo[style*="--cc"]{background:var(--cc)!important;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 2px 0 rgba(0,0,0,.25)}
+.fcz-rgrupo[style*="--cc"] svg{color:#fff}
+.fcz-rgrupo[style*="--cc"] b{color:#fff}
+.fcz-rbloco{border-left:4px solid var(--cc);padding-left:4px;margin-left:2px}
+.fcz-rcats button[style*="--cc"]{border-top:3px solid var(--cc)}
+.fcz-rcats button.on[style*="--cc"]{background:var(--cc)!important;border-color:var(--cc)!important}
+#fcz-faixa{flex:none;display:flex;align-items:center;gap:8px;padding:5px 10px;min-height:52px;overflow-x:auto;scrollbar-width:thin;background:rgba(240,242,245,.96);border-top:1px solid #d1d7db;position:relative;z-index:2}
+body.fcz-escuro #fcz-faixa{background:#1f2c34;border-top-color:#2a3942}
+#fcz-faixa[hidden]{display:none}
+#fcz-faixa #fcz-lado,#fcz-faixa #fcz-baixo,#fcz-faixa #fcz-raio,#fcz-faixa #fcz-sug{position:static!important;flex:none}
+#fcz-faixa #fcz-lado{flex-direction:row;gap:6px}
+#fcz-faixa #fcz-sug{flex:1 1 auto;min-width:120px}
+#fcz-faixa #fcz-raio{margin-left:auto}
+#fcz-faixa .fcz-lb{width:38px!important;height:38px!important}
