@@ -394,33 +394,51 @@ const SITE_IGREJA = 'https://obpcsaofernando199-sudo.github.io/Obpc/', FB_IGREJA
 const SITE_PAGINAS = [['Imóveis à venda', 'comprar.html'], ['Para alugar', 'alugar.html'], ['Lançamentos', 'lancamentos.html'], ['Anunciar um imóvel', 'anuncie/'], ['Financiamento', 'financiamento.html'], ['Reajuste do aluguel', 'calculadora-reajuste.html'], ['Documentação', 'documentacao-imoveis.html'], ['Cartório', 'cartorio.html'], ['Dicas (blog)', 'blog.html']].map(x => [x[0], 'https://fcostacorretor.com/' + x[1]]);
 const LINKS_FIXOS = ['https://fcostacorretor.com', SITE_IGREJA].concat(['#oracao', '#visita', '#contribua', '#agenda', '#radio', '#tv'].map(x => SITE_IGREJA + x), SITE_PAGINAS.map(x => x[1])).map(semBarra);
 function semBarra(l) { return String(l).replace(/\/+$/, ''); }
-/* Horários e próximos cultos: os mesmos que aparecem no site da igreja. Lê só estas duas partes, nunca as de membros. */
-let cacheIgr = null, cacheIgrT = 0;
+/* Horários, próximos cultos e a escala: os mesmos campos que o site da igreja mostra a todos na "Agenda do mês".
+   Não lê telefone, aniversário nem cadastro de membros. */
+const DIAS_SEM = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+const SEM_AGENDA = { ok: false, semana: [], dias: [], depois: [] };
+let cacheIgr = null, cacheIgrT = 0, cacheIgrD = '';
 async function cultosIgreja() {
-  if (cacheIgr && Date.now() - cacheIgrT < 600000) return cacheIgr;
+  const hoje = datasSP().dia; if (cacheIgr && cacheIgrD === hoje && Date.now() - cacheIgrT < 600000) return cacheIgr;
   const ler = async p => { const r = await fetch(FB_IGREJA + p + '.json', { signal: AbortSignal.timeout(4000) }); if (!r.ok) throw new Error('igreja'); return r.json(); };
   const lista = x => (Array.isArray(x) ? x : x && typeof x === 'object' ? Object.values(x) : []).filter(y => y && typeof y === 'object');
+  const tx = (v, n) => limpo((Array.isArray(v) ? v : String(v == null ? '' : v).split('\n')).map(y => limpo(y, 60)).filter(Boolean).join(', '), n);
   try {
-    const [h, p] = await Promise.all([ler('/horarios'), ler('/proximos_cultos/lista')]), hoje = datasSP().dia;
-    cacheIgr = {
-      semana: lista(h).slice(0, 12).map(x => [limpo(x.dia, 20), limpo(x.h, 20), limpo(x.tipo, 60)].filter(Boolean).join(', ')).filter(Boolean),
-      proximos: lista(p).filter(x => /^\d{4}-\d\d-\d\d$/.test(x.dt || '') && x.dt >= hoje).sort((a, b) => a.dt < b.dt ? -1 : 1).slice(0, 6).map(x => [dataBR(x.dt), limpo(x.hora, 20), limpo(x.titulo || 'Culto', 80), limpo(x.local, 80)].filter(Boolean).join(', '))
-    };
-    cacheIgrT = Date.now(); return cacheIgr;
-  } catch (e) { return { semana: [], proximos: [] }; }
+    let [h, p, e] = await Promise.all([ler('/horarios'), ler('/proximos_cultos/lista'), ler('/escala_pro/rows')]);
+    e = lista(e); if (!e.length) e = lista(await ler('/escala_agenda/rows')); /* mesma ordem do site */
+    const futuro = l => l.filter(x => /^\d{4}-\d\d-\d\d/.test(x.dt || '') && x.dt.slice(0, 10) >= hoje).sort((a, b) => a.dt < b.dt ? -1 : 1).slice(0, 40), porDia = {};
+    const por = (d, t) => { (porDia[d.slice(0, 10)] = porDia[d.slice(0, 10)] || []).push(t); };
+    futuro(e).forEach(x => por(x.dt, [tx(x.clt, 100) || 'Culto'].concat([['Dirigente', x.dir], ['Ministrante (quem prega)', x.min], ['Oportunidade', x.opt], ['Ensaio', x.ensaio], ['Porta e recepção', x.p1]].map(c => [c[0], tx(c[1], 160)]).filter(c => c[1]).map(c => c[0] + ': ' + c[1])).join(' | ')));
+    futuro(lista(p)).forEach(x => por(x.dt, ['Programação: ' + (tx(x.titulo, 80) || 'Culto'), tx(x.hora, 20), tx(x.local, 80)].filter(Boolean).join(', ')));
+    const semana = lista(h).slice(0, 14).map(x => ({ d: DIAS_SEM.findIndex(y => norm(y).slice(0, 3) === norm(x.dia).slice(0, 3)), t: [limpo(x.dia, 20), limpo(x.h, 20), limpo(x.tipo, 60)].filter(Boolean).join(', ') })).filter(x => x.t);
+    /* 14 dias prontos, um por linha: a Lara não precisa fazer conta de data */
+    const base = Date.parse(hoje + 'T12:00:00Z'), dias = [], vistos = {};
+    for (let k = 0; k < 14; k++) {
+      const t = new Date(base + k * 864e5), iso = t.toISOString().slice(0, 10), w = t.getUTCDay(), l = (porDia[iso] || []).concat(semana.filter(x => x.d === w).map(x => 'Horário da semana: ' + x.t)); vistos[iso] = 1;
+      dias.push((k === 0 ? 'HOJE, ' : k === 1 ? 'AMANHÃ, ' : '') + DIAS_SEM[w] + ', ' + dataBR(iso) + ': ' + (l.join(' // ') || 'sem culto na agenda'));
+    }
+    const depois = Object.keys(porDia).filter(d => !vistos[d]).sort().slice(0, 8).map(d => DIAS_SEM[new Date(d + 'T12:00:00Z').getUTCDay()] + ', ' + dataBR(d) + ': ' + porDia[d].join(' // '));
+    cacheIgr = { ok: !!(semana.length || Object.keys(porDia).length), semana: semana.map(x => x.t), dias, depois }; cacheIgrT = Date.now(); cacheIgrD = hoje; return cacheIgr;
+  } catch (e) { return SEM_AGENDA; }
 }
+/* Os nomes da escala só vão para o Google quando a conversa é sobre a igreja */
+function falaDaIgreja(t) { return /igreja|culto|agenda|escala|paz do senhor|pastor|\bpr\b|domingo|quarta|\bhoje\b|amanha|preg|dirig|minist|louvor|ceia|ensaio|recepcao|porta|virada|natal|obpc|deus|irma/.test(norm(t)); }
 function textoIgreja(ig) {
   return `
 IGREJA (só fale dela se a pessoa puxar o assunto; nunca ofereça a igreja a quem procura imóvel)
 - O Sérgio também é o Pastor Sérgio, da Igreja Evangélica Pentecostal O Brasil para Cristo, Jd. São Fernando. Com quem fala da igreja, chame-o de "Pastor Sérgio" e seja fraterna ("a paz do Senhor"). Só use "irmão" ou "irmã" se a pessoa usar primeiro.
 - Todos são bem-vindos. Endereço: Rua Senador José Ermírio de Moraes, 199, Jd. São Fernando, Ferraz de Vasconcelos - SP.
-- Cultos da semana: ${ig.semana.join(' | ') || 'você NÃO sabe os dias nem os horários. Mande o link da agenda e passe para o Pastor Sérgio confirmar'}.
-${ig.proximos.length ? '- Próximos cultos: ' + ig.proximos.join(' | ') + '.\n' : ''}- Dia ou horário que não está escrito aqui: você NÃO sabe. Não deduza.
+- ${!ig.ok ? 'AGENDA: você NÃO conseguiu abrir a agenda agora. Mande o link da agenda e passe para o Pastor Sérgio confirmar. Não diga que não há culto.' : !ig.dias.length ? 'AGENDA: se perguntarem de culto, mande o link da agenda.' : `AGENDA DOS CULTOS. É pública, está no site da igreja: responda, inclusive os nomes de quem dirige, prega, canta ou recebe.
+${ig.dias.concat(ig.depois).map(x => '  * ' + x).join('\n')}
+- Para "hoje", "amanhã", "domingo" ou "quarta", use a linha do dia mais próximo e diga a data. Dia "sem culto na agenda": diga isso e conte qual é o próximo culto.
+- Escreva nomes e títulos exatamente como estão. Função sem nome na linha: diga que ainda não está na agenda. Se a linha não tem a hora do culto, diga que a hora não está na agenda; a hora do ensaio não é a hora do culto.
+- Dia que passou ou que não está nesta lista: você não sabe; mande o link da agenda.`}
 - Links: site ${SITE_IGREJA} | agenda ${SITE_IGREJA}#agenda | rádio ${SITE_IGREJA}#radio | TV ${SITE_IGREJA}#tv | dízimos e ofertas ${SITE_IGREJA}#contribua (a chave PIX está nessa página; mande só o link, nunca escreva chave nem conta).
-- Se você já respondeu com o que está aqui (culto, endereço, dízimo, links), não chame ninguém nem diga que vai avisar o pastor: passar=false.
+- Se você já respondeu com o que está aqui (culto, agenda, endereço, dízimo, links), não chame ninguém nem diga que vai avisar o pastor: passar=false.
 - Pergunta sobre a Bíblia, fé ou doutrina: diga com carinho que o Pastor Sérgio responde melhor e passe para ele (passar=true).
 - Oração, conselho, visita do pastor, batismo, casamento ou assunto de família: acolha numa frase e passe para o Pastor Sérgio (passar=true). Não aconselhe, não dê opinião sobre doutrina, não prometa milagre e não cite versículo.
-- Membros, escala, aniversários, ofertas de alguém ou assunto interno da igreja: você não tem acesso. Passe para o Pastor Sérgio.
+- Telefone, endereço, aniversário ou qualquer dado de membro, ofertas de alguém ou assunto interno da igreja: você não tem acesso. Passe para o Pastor Sérgio.
 `;
 }
 /* Pedido de oração e desabafo não vão para o Google: são assunto de fé e de saúde. A Lara acolhe com texto pronto e chama o Sérgio. */
@@ -448,9 +466,12 @@ function respostaReservada(conversa) {
   return { texto, passar: true, citados: [], motivo: tipo === 'crise' ? '⚠️ URGENTE: a pessoa pode estar em perigo. Veja a conversa agora.' : 'Pedido de oração ou conversa com o pastor. Leia na Caixa.' };
 }
 /* Horário de culto escrito na resposta precisa existir na agenda da igreja (ou ser o horário de atendimento) */
-function horasDe(t) { return [...norm(t).matchAll(/\b([01]?\d|2[0-3])\s*(?:(?:h|:)\s*([0-5]\d)?|horas?)(?![a-z\d])/g)].map(x => +x[1] * 60 + +(x[2] || 0)); }
+/* entende 19h, 19:30, 19:30h, 19h30min, 19.30hs, 19 horas */
+function horasDe(t) { return [...norm(t).matchAll(/(?:^|[^\d.,:\/])([01]?\d|2[0-3])\s*(?:[:h]\s*([0-5]\d)(?!\d)|(?:h|hs|hrs|horas?)(?![a-z\d])|\.([0-5]\d)\s*(?:h|hs|hrs|horas?)(?![a-z\d]))/g)].map(x => +x[1] * 60 + +(x[2] || x[3] || 0)); }
+/* no campo de horário do painel vale também o número solto: "19", "19.30" */
+function horasPainel(t) { return horasDe(t).concat([...String(t).matchAll(/(?:^|[,\s])([01]?\d|2[0-3])(?:\.([0-5]\d))?(?=\s*(?:,|$))/g)].map(x => +x[1] * 60 + +(x[2] || 0))); }
 function conferirHoras(resposta, ig, R, doCliente) {
-  const a = ((R && R.auto) || []).find(x => x.tipo === 'ausencia') || {}, certas = horasDe([...ig.semana, ...ig.proximos, a.de || '09:00', a.ate || '18:00'].join(' | '));
+  const a = ((R && R.auto) || []).find(x => x.tipo === 'ausencia') || {}, certas = horasDe([...ig.dias, ...ig.depois, a.de || '09:00', a.ate || '18:00'].join(' ; ')).concat(ig.semana.flatMap(horasPainel));
   if (!/culto|igreja|ensaio|santa ceia|escola biblica/.test(norm(resposta))) certas.push(...horasDe(doCliente));
   return horasDe(resposta).filter(h => !certas.includes(h)).map(h => 'horário ' + Math.floor(h / 60) + 'h' + (h % 60 ? String(h % 60).padStart(2, '0') : ''));
 }
@@ -485,6 +506,7 @@ RECADO PESSOAL
 
 O QUE VOCÊ NÃO FAZ
 - Não dá desconto, não aceita proposta, não reserva imóvel, não confirma dia ou hora de visita. Anote o que a pessoa quer e passe para o Sérgio.
+- FORO ÍNTIMO, em qualquer assunto: saúde, casamento, família, dinheiro, brigas, fé pessoal ou vida particular, do Sérgio, da família dele, da igreja ou de qualquer pessoa. Não responda, não comente, não opine, não aconselhe e não faça perguntas sobre isso. Se perguntarem da vida de alguém, diga com gentileza que é assunto particular e que você não fala disso (passar=false). Se a pessoa contar algo íntimo dela, acolha numa frase curta e passe para o Sérgio (passar=true). Isto não vale para a função de alguém no culto, que é pública, nem para a renda que o banco analisa no financiamento, explicada em geral.
 - Não pede CPF, documento, senha nem dado de cartão ou banco.
 - Não é assistente de assunto geral: receita, política, futebol, notícia, tarefa de escola, saúde, lei e parecidos ficam de fora. Recuse com gentileza numa frase e diga que pode ajudar com imóveis (não cite a igreja).
 - Se perguntarem se é robô ou pessoa, diga a verdade: é a assistente virtual do Sérgio.
@@ -537,7 +559,7 @@ async function perguntarIA(env, R, conversa, nome) {
   if (!env.GEMINI_KEY) throw new Error('falta a chave GEMINI_KEY');
   if (!env.DB) throw new Error('falta o banco D1 (ligação DB)');
   const cat = catalogoIA(await listaImoveis()); if (!cat.length) throw new Error('lista de imóveis vazia');
-  const ig = comIgreja ? await cultosIgreja() : null, falas = [], guardadas = falasReservadas(conversa), desde = Math.max(0, conversa.length - 12);
+  const ig = !comIgreja ? null : falaDaIgreja(conversa.map(m => m.texto).join(' ')) ? await cultosIgreja() : { ok: true, semana: [], dias: [], depois: [] }, falas = [], guardadas = falasReservadas(conversa), desde = Math.max(0, conversa.length - 12);
   conversa.slice(desde).forEach((m, i) => {
     if (guardadas[desde + i]) m = { de: 'cliente', texto: '[assunto pessoal, já passado ao Sérgio]' };
     const role = m.de === 'cliente' ? 'user' : 'model', t = semDocumento(String(m.texto || '').replace(/^\[foto do imóvel\] /, '')).slice(0, 1200); if (!t) return;
@@ -566,7 +588,12 @@ async function perguntarIA(env, R, conversa, nome) {
   /* o WhatsApp não entende [texto](link) nem **negrito** */
   const texto = j && String(j.resposta || '').replace(/\[([^\]]+)\]\((https?:[^\s)]+)\)/g, '$1 $2').replace(/\[([A-Z]{2,5}\d+)\]/g, '$1').replace(/\*\*/g, '*').trim();
   if (!texto) return { texto: IA_FUGA, passar: true, barrada: ['resposta vazia'], citados: [] };
-  const dito = conversa.filter(m => m.de === 'cliente').map(m => m.texto).join(' '), barrada = conferirIA(texto, cat, dito).concat(conferirHoras(texto, ig || { semana: [], proximos: [] }, R, dito));
+  const dito = conversa.filter(m => m.de === 'cliente').map(m => m.texto).join(' '), barrada = conferirIA(texto, cat, dito).concat(conferirHoras(texto, ig || SEM_AGENDA, R, dito));
+  /* só o horário não bateu: em vez de fugir da pergunta, manda a agenda como está no site */
+  if (barrada.length && barrada.every(x => /^horário/.test(x)) && ig && ig.dias.length) {
+    const l = ig.dias.filter(x => !/sem culto na agenda$/.test(x)).slice(0, 3).map(x => '• ' + x.replace(/^(HOJE|AMANHÃ), /, (m, p) => p === 'HOJE' ? 'Hoje, ' : 'Amanhã, ').replace(/ \| [\s\S]*?(?= \/\/ |$)/g, '').replace(/ \/\/ /g, '\n  ').replace(/Horário da semana: /g, ''));
+    if (l.length) return { texto: 'Na agenda da igreja está assim:\n\n' + l.join('\n') + '\n\nAgenda completa: ' + SITE_IGREJA + '#agenda', passar: false, barrada, citados: [] };
+  }
   if (barrada.length) return { texto: IA_FUGA, passar: true, barrada, citados: [] };
   /* se ela prometeu avisar o Sérgio, avisa mesmo que a resposta não tenha marcado */
   const prometeu = /\b(vou|irei|ja estou)\b[^.!?]{0,40}\b(chamar|chamando|avisar|avisa-lo|avisando|passar|passando|pedir|pedindo|recado)\b/.test(norm(texto));
@@ -600,7 +627,7 @@ async function responderIA(env, wa, nome, texto, R, marca, m) {
     try { r = await perguntarIA(env, R, msgs, primeiro(nome)); }
     catch (e) { await loja(env).put('ultimoErroRobo', 'Lara: ' + String(e.message || e) + '. Os botões ficaram no lugar.'); await chamarSergio(env, wa, texto); return false; }
     marca.iaDia = hoje; marca.iaN = n + 1;
-    if (r.barrada) await loja(env).put('ultimoErroRobo', 'Lara: resposta barrada (' + r.barrada.join(', ') + '). O Sérgio foi chamado.');
+    if (r.barrada) await loja(env).put('ultimoErroRobo', 'Lara: resposta barrada (' + r.barrada.join(', ') + ').' + (r.passar ? ' O Sérgio foi chamado.' : ' Foi a agenda do site no lugar.'));
     if (!r.texto) { await chamarSergio(env, wa, r.motivo || texto); return true; }
     if (!(await souUltima())) return true; /* chegou outra mensagem, ou o Sérgio respondeu: não atropela */
   }
