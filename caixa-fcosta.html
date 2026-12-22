@@ -154,7 +154,7 @@ function carregarLista(){
   document.title=(nl?'('+nl+') ':'')+'Caixa FCosta';
   var e=$('estado');if(e)e.textContent=l.length?(nl?nl+' mensagem(ns) nova(s).':'Tudo lido.'):'Nenhuma conversa ainda. Quando um cliente escrever, aparece aqui.';
   var d=$('lista');if(!d)return;
-  d.innerHTML=l.map(function(c){var n=nomeDe(c);return'<button type="button" class="conv" data-wa="'+esc(c.wa)+'"><span class="av">'+esc((n.replace('+55 ','')[0]||'?').toUpperCase())+'</span><div><b>'+esc(n)+'</b><small>'+(c.de==='eu'?'Você: ':'')+esc(c.ultima||'')+'</small></div><span class="q">'+(c.quando?hora(c.quando):'')+(c.naoLidas?'<br><span class="nl">'+c.naoLidas+'</span>':'')+'</span></button>'}).join('');
+  d.innerHTML=l.map(function(c){var n=nomeDe(c);return'<button type="button" class="conv" data-wa="'+esc(c.wa)+'"><span class="av">'+esc((n.replace('+55 ','')[0]||'?').toUpperCase())+'</span><div><b>'+esc(n)+'</b>'+(c.chamar?'<small style="color:#ffd279;font-weight:600">🙋 A Lara está chamando você</small>':'')+'<small>'+(c.de==='eu'?'Você: ':'')+esc(c.ultima||'')+'</small></div><span class="q">'+(c.quando?hora(c.quando):'')+(c.naoLidas?'<br><span class="nl">'+c.naoLidas+'</span>':'')+'</span></button>'}).join('');
  }).catch(function(er){var e=$('estado');if(er.message==='senha'){aviso('Senha da Caixa errada.');telaAjustes();return}if(e)e.textContent='Sem conexão com o recebedor: '+er.message})}
 function abrir(wa){
  aberta=wa;var c=lista.filter(function(x){return x.wa===wa})[0]||{wa:wa},n=nomeDe(c);
@@ -206,7 +206,7 @@ function desenharMsgs(box,ms){
    var t=document.createElement('span');t.textContent=m.midia?(m.midia.legenda||''):(m.texto||'');n.appendChild(t);
    n._p=document.createElement('span');n.appendChild(n._p)}
   var st=m.de!=='eu'?'':m.status==='failed'?' ✗':m.status==='read'?' ✓✓ lida':m.status==='delivered'?' ✓✓':' ✓';
-  var p=(m.status==='failed'?'<span class="falha">Não chegou ao cliente. '+esc(m.erro||'')+'</span>':'')+'<span class="h">'+(m.robo?'Robô · ':'')+hora(m.quando)+st+'</span>';
+  var p=(m.status==='failed'?'<span class="falha">Não chegou ao cliente. '+esc(m.erro||'')+'</span>':'')+'<span class="h">'+(m.ia?'Lara · ':m.robo?'Robô · ':'')+hora(m.quando)+st+'</span>';
   if(n._h!==p){n._p.innerHTML=p;n._h=p}
   if(box.children[i]!==n)box.insertBefore(n,box.children[i]||null)});
 }
@@ -311,7 +311,7 @@ function irAba(a){if(a==='robo')telaRobo();else if(a==='massa')telaMassa();else 
 var R=null,DIAS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 function telaRobo(){
  pararTimer();$('tela').innerHTML=abas('robo')+'<p class="dica">Carregando o robô...</p>';
- api('/api/regras').then(function(r){R=r;desenharRobo()}).catch(function(er){$('tela').innerHTML=abas('robo')+'<p class="dica">Não carregou: '+esc(er.message)+'. Se o erro for "caminho", cole o worker.js novo no Cloudflare e aperte Deploy.</p>'})}
+ api('/api/regras').then(function(r){R=r;R.ia=Object.assign({ligada:false,tetoMes:15,tetoDia:2},r.ia);desenharRobo()}).catch(function(er){$('tela').innerHTML=abas('robo')+'<p class="dica">Não carregou: '+esc(er.message)+'. Se o erro for "caminho", cole o worker.js novo no Cloudflare e aperte Deploy.</p>'})}
 function campoTxt(k,i,v,ph){return'<textarea class="campo" data-k="'+k+'" data-i="'+i+'" data-c="texto" placeholder="'+esc(ph||'Mensagem. Use {nome} para o primeiro nome.')+'">'+esc(v||'')+'</textarea>'}
 function campo(k,i,c,v,ph,tipo){return'<input class="campo" '+(tipo?'type="'+tipo+'" ':'')+'data-k="'+k+'" data-i="'+i+'" data-c="'+c+'" placeholder="'+esc(ph||'')+'" value="'+esc(v==null?'':v)+'">'}
 function marca(k,i,c,v,t){return'<label class="chk"><input type="checkbox" data-k="'+k+'" data-i="'+i+'" data-c="'+c+'"'+(v?' checked':'')+'> '+t+'</label>'}
@@ -323,6 +323,10 @@ function desenharRobo(){
   '<div class="linha"><button type="button" class="b" id="r-padrao">Usar os textos recomendados (mais informação por mensagem)</button></div>'+
   '<div class="linha"><button type="button" class="b ve" id="r-assinar">Ligar este número ao robô (webhook)</button></div>'+
   (R.ultimoErro?'<p class="dica" style="color:#ffb4a8">Último erro do robô: '+esc(R.ultimoErro)+'</p>':'')+'</div>';
+ h+='<div class="card"><h3>Lara com inteligência artificial</h3><p class="dica">Conversa como gente e usa só os imóveis e preços do site. Quando não sabe, chama você. Os botões continuam, e respondem no lugar dela se o teto acabar.</p>'+
+  '<div class="linha"><button type="button" class="b '+(R.ia.ligada?'v':'')+' liga" id="r-ia">'+(R.ia.ligada?'LARA INTELIGENTE LIGADA (toque para desligar)':'LARA INTELIGENTE DESLIGADA (toque para ligar)')+'</button></div><p class="dica" id="r-iast">Vendo o gasto...</p>'+
+  '<div class="lin2"><div style="flex:1"><label class="dica">Teto por mês (R$)</label>'+campo('ia',0,'tetoMes',R.ia.tetoMes,'15','number')+'</div><div style="flex:1"><label class="dica">Teto por dia (R$)</label>'+campo('ia',0,'tetoDia',R.ia.tetoDia,'2','number')+'</div></div>'+
+  '<label class="dica" for="r-iatx">Testar aqui (nada vai para o WhatsApp)</label><div id="r-iacv"></div><div class="lin2"><input class="campo" id="r-iatx" placeholder="Escreva como se fosse um cliente" style="flex:1 1 100%"><button type="button" class="b ve" id="r-iaok">Perguntar</button></div></div>';
  h+='<div class="card"><h3>Aviso no Telegram</h3><p class="dica">Quando um cliente novo escreve pela primeira vez, chega um aviso no seu Telegram.</p><div class="linha"><button type="button" class="b ve" id="r-tg">Testar o Telegram</button></div><p class="dica" id="r-tgres"></p></div>';
  h+='<div class="card"><h3>Auto atendimento</h3>'+R.auto.map(function(a,i){
   return'<div class="it"><b>'+esc(a.nome)+'</b>'+marca('auto',i,'ativo',a.ativo,'Ativo')+campoTxt('auto',i,a.texto)+
@@ -337,11 +341,21 @@ function desenharRobo(){
  h+='<div class="card"><h3>Follow up automático</h3><p class="dica">Se você (ou o robô) foi o último a falar e o cliente não respondeu, o robô manda 1 lembrete. Só dentro das 24h do WhatsApp (grátis). Precisa do Cron no Cloudflare (o Claude explica).</p>'+R.follow.map(function(f,i){
   return'<div class="it"><b>'+esc(f.nome)+'</b>'+marca('follow',i,'ativo',f.ativo,'Ativo')+'<label class="dica">Depois de quantas horas sem resposta</label>'+campo('follow',i,'horas',f.horas||4,'4','number')+campoTxt('follow',i,f.texto)+'</div>'}).join('')+'</div>';
  h+='<div class="linha"><button type="button" class="b v" id="r-salvar">Salvar o robô</button></div>';
- $('tela').innerHTML=h;
+ $('tela').innerHTML=h;verIA();desenharTeste();
 }
+/* ---------- Lara com inteligência artificial ---------- */
+var iaInfo=null,teste=[];
+function reais(v){return'R$ '+(+v||0).toFixed(2).replace('.',',')}
+function verIA(){return api('/api/ia').then(function(d){iaInfo=d;return !d.chave?'Falta a chave do Google (GEMINI_KEY) no Cloudflare. O Claude explica.':!d.banco?'Falta o banco D1 no Cloudflare.':'Este mês: '+d.n+' resposta(s), cerca de '+reais(d.mes)+'. Hoje: '+reais(d.dia)+'.'+(d.mes>=R.ia.tetoMes||d.dia>=R.ia.tetoDia?' Teto atingido: os botões estão respondendo.':'')+(R.ia.ligada&&!R.ligado?' O robô geral está desligado, então ela não responde.':'')})
+ .catch(function(er){iaInfo=null;return er.message==='caminho'?'Falta colar o worker.js novo no Cloudflare.':'Não consegui ver: '+er.message}).then(function(t){if($('r-iast'))$('r-iast').textContent=t})}
+function desenharTeste(){var d=$('r-iacv');if(!d)return;d.innerHTML=teste.map(function(m){return'<p class="dica" style="margin:6px 0;padding:8px 11px;border-radius:10px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere;color:#e9edef;background:'+(m.de==='cliente'?'#2a3942':'#144d37')+'">'+esc(m.texto)+(m.passar?'<br><small>Aqui ela chama você</small>':'')+'</p>'}).join('')}
+function perguntarTeste(){var i=$('r-iatx'),t=i.value.trim(),b=$('r-iaok');if(!t||b.disabled)return;teste.push({de:'cliente',texto:t});i.value='';b.disabled=true;b.textContent='Pensando';desenharTeste();
+ api('/api/ia',{conversa:teste.filter(function(m){return!m.aviso})}).then(function(r){teste.push({de:'eu',texto:r.texto,passar:r.passar})}).catch(function(er){teste.push({de:'eu',aviso:true,texto:'Não respondeu: '+(er.message==='caminho'?'falta colar o worker.js novo no Cloudflare':er.message)})})
+ .then(function(){var c=$('r-iaok');if(c){c.disabled=false;c.textContent='Perguntar'}desenharTeste();verIA()})}
 function lerRobo(){
  document.querySelectorAll('#tela [data-k]').forEach(function(e){var k=e.dataset.k,i=+e.dataset.i,c=e.dataset.c;
   if(k==='g'){R.pausaMin=Math.max(1,+e.value||30);return}
+  if(k==='ia'){R.ia[c]=Math.max(1,+e.value||1);return}
   var o=R[k][i];if(e.dataset.dia!=null){return}
   if(e.type==='checkbox')o[c]=e.checked;else if(c==='botoes'||c==='gatilhos')o[c]=e.value.split(',').map(function(x){return x.trim()}).filter(Boolean).slice(0,c==='botoes'?3:30).map(function(x){return c==='botoes'?x.slice(0,20):x});
   else if(e.type==='number')o[c]=Math.max(1,+e.value||1);else o[c]=e.value});
@@ -385,10 +399,15 @@ function enviarMassa(){
   $('m-res').textContent='Enviando '+Math.min(i+20,l.length)+' de '+l.length+'...';
   api('/api/massa',{modelo:m.name,idioma:m.language||'pt_BR',usaNome:usaNome,contatos:l.slice(i,i+20)}).then(function(r){r.forEach(function(x){if(x.ok)feitos++;else erros.push(x.erro)});lote(i+20)}).catch(function(er){bt.disabled=false;$('m-res').textContent='Parou: '+er.message})})(0)}
 $('tela').addEventListener('change',function(e){if(e.target.id==='m-todos'){document.querySelectorAll('[data-mwa]').forEach(function(x){x.checked=e.target.checked})}if($('m-custo'))custo()});
+$('tela').addEventListener('keydown',function(e){if(e.target.id==='r-iatx'&&e.key==='Enter'){e.preventDefault();perguntarTeste()}});
 $('tela').addEventListener('input',function(e){if(e.target.id==='m-extra')custo()});
 $('tela').addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;
  if(t.dataset.aba){irAba(t.dataset.aba);return}
  if(t.id==='r-liga'){lerRobo();var antes=R.ligado;R.ligado=!R.ligado;salvarRobo(R.ligado?'Robô LIGADO. Ele responde sozinho pela API oficial.':'Robô desligado.',t,function(){R.ligado=antes});return}
+ if(t.id==='r-ia'){if(!R.ia.ligada&&!(iaInfo&&iaInfo.chave&&iaInfo.banco)){aviso('Ainda não dá para ligar: '+$('r-iast').textContent,9000);return}
+  if(!R.ia.ligada&&!confirm('Ligar a Lara inteligente para os clientes? Teto: R$ '+$('tela').querySelector('[data-c="tetoMes"]').value+' por mês.'))return;
+  lerRobo();var ia0=R.ia.ligada;R.ia.ligada=!ia0;salvarRobo(R.ia.ligada?'Lara inteligente LIGADA.':'Lara inteligente desligada. Os botões continuam.',t,function(){R.ia.ligada=ia0});return}
+ if(t.id==='r-iaok'){perguntarTeste();return}
  if(t.id==='r-salvar'){salvarRobo('Robô salvo.',t);return}
  if(t.id==='r-padrao'){if(!confirm('Trocar saudação, ausência e fluxos pelos textos recomendados? (o robô continua ligado ou desligado como está)'))return;api('/api/padrao').then(function(p){lerRobo();R.auto=p.auto;R.fluxos=p.fluxos;if(R.imoveis==null)R.imoveis=true;salvarRobo('Textos recomendados salvos.')}).catch(function(er){aviso('Não trocou: '+er.message,15000)});return}
  if(t.id==='r-tg'){t.disabled=true;$('r-tgres').textContent='Testando...';api('/api/telegram',{}).then(function(d){return d.ok?'✓ Mandei um teste. Olhe o seu Telegram.':d.chats&&d.chats.length?'Falta só o segredo TG_CHAT no Cloudflare. Número: '+d.chats.map(function(c){return c.id+' ('+c.nome+')'}).join(' ou '):'Abra o seu robô no Telegram, mande um "oi" para ele e toque aqui de novo.'}).catch(function(er){return er.message==='caminho'?'Falta colar o worker.js novo no Cloudflare.':'Não deu: '+er.message}).then(function(m){t.disabled=false;if($('r-tgres'))$('r-tgres').textContent=m});return}
