@@ -55,3 +55,16 @@ Limite do KV grátis: ~1.000 gravações por dia (cada mensagem grava 2-3 vezes)
 - O Telegram não deixa o robô escrever primeiro: o Sérgio precisa abrir o robô dele e tocar em Iniciar.
 - Para achar o `TG_CHAT`: grave só o `TG_TOKEN`, mande "oi" ao robô no Telegram e toque em Caixa › Robô › **Testar o Telegram**. Depois de gravar o `TG_CHAT`, o mesmo botão manda um aviso de teste.
 - Se o Telegram falhar, o cliente é atendido normalmente, o erro aparece em "Último erro do robô" e o aviso é tentado de novo na próxima mensagem dele. Controle no banco: `tg:<numero>`.
+
+## Lara com inteligência artificial (22/12/2026, Central v193)
+- Começa **desligada**. Liga em Caixa › Robô › **Lara com inteligência artificial**. No mesmo lugar dá para conversar com ela em teste, sem mandar nada no WhatsApp.
+- Precisa: `worker.js` novo no Cloudflare, banco D1 (`DB`) e o segredo `GEMINI_KEY`.
+- ⚠️ `GEMINI_KEY` = chave de um projeto do Google **só da Lara**, com pagamento ligado. **Não ligar o pagamento no projeto da chave que a Central já usa**: todas as ferramentas grátis passariam a cobrar. Deixar a recarga automática desligada: sem crédito, a Lara para e os botões respondem.
+- Não usar o plano grátis com clientes: nele o Google usa as conversas.
+- Modelo `gemini-3.1-flash-lite`. Mil respostas custam cerca de R$ 8,50 (dólar a 5,68). A Caixa conta com dólar a 6,30, para sobrar folga.
+- Quem responde: "oi" e botões = textos prontos de sempre. Texto livre = Lara. Áudio, foto e documento = ela avisa e chama o Sérgio, sem gastar.
+- Travas: preço, código ou link que não está no site barra a resposta e chama o Sérgio; teto por mês e por dia (reservado no banco antes de cada pergunta); 30 respostas por pessoa por dia; endereço do imóvel, telefone do cliente no WhatsApp e CPF não vão para o Google.
+- Sem chave, sem crédito, no teto ou com o Google fora do ar: ficam os botões e o Sérgio é chamado.
+- "🙋 A Lara está chamando você" aparece na conversa (e no Telegram, se ligado). Some quando o Sérgio responde.
+- Gasto no banco: `ia$:AAAA-MM`, `ia$:AAAA-MM-DD`, `ian:AAAA-MM`.
+- Teste: `node caixa-worker/testar-lara.mjs`.
