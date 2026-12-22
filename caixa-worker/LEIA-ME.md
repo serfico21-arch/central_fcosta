@@ -81,3 +81,12 @@ Limite do KV grátis: ~1.000 gravações por dia (cada mensagem grava 2-3 vezes)
 
 ## Vídeo recusado: "No video stream found in given video file" (22/12/2026, Central v195)
 - A Meta aceita o envio e recusa depois (erro 131053) quando o som vem antes da imagem dentro do MP4, comum em vídeo de celular e de editor. `caixa-midia.js` agora arruma todo vídeo antes de mandar: imagem primeiro, índice no começo, sem perder qualidade. Só mudou a página: não precisa colar o `worker.js` de novo.
+
+## Assuntos da Lara (22/12/2026, Central v196)
+- **Imóveis e site**: imóveis do Firebase, serviços e páginas públicas do fcostacorretor.com.
+- **Igreja e pastor**: só se a pessoa puxar o assunto. Endereço, links e horários. Os horários vêm do site da igreja (`obpc/horarios` e `obpc/proximos_cultos/lista`), só estas duas partes. Mudou no painel da igreja, a Lara muda em até 10 minutos. Sem horário lá, ela não inventa e chama o Pastor Sérgio. Dá para desligar em Caixa › Robô.
+- **Oração e desabafo**: texto pronto, sem Google. Chama o Sérgio, e esse aviso no Telegram não mostra o que a pessoa contou (o aviso de cliente novo ainda mostra a primeira mensagem).
+- **Pessoa em perigo** (fala de suicídio): manda o CVV 188 e o SAMU 192 e avisa URGENTE no Telegram. O reconhecimento é por palavras e pode falhar.
+- **Recado pessoal**: anota e chama.
+- **Fora**: clientes, contratos, recibos, financeiro, senhas, membros da igreja, chave PIX e assunto geral. A Lara não tem acesso a esses dados.
+- Trava nova: horário de culto que não está na agenda barra a resposta.
