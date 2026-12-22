@@ -311,7 +311,7 @@ function irAba(a){if(a==='robo')telaRobo();else if(a==='massa')telaMassa();else 
 var R=null,DIAS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 function telaRobo(){
  pararTimer();$('tela').innerHTML=abas('robo')+'<p class="dica">Carregando o robô...</p>';
- api('/api/regras').then(function(r){R=r;R.ia=Object.assign({ligada:false,tetoMes:15,tetoDia:2},r.ia);R.semZap=!r.zap;R.zap=Object.assign({ativo:true,mes:900,dia:40},r.zap);desenharRobo()}).catch(function(er){$('tela').innerHTML=abas('robo')+'<p class="dica">Não carregou: '+esc(er.message)+'. Se o erro for "caminho", cole o worker.js novo no Cloudflare e aperte Deploy.</p>'})}
+ api('/api/regras').then(function(r){R=r;R.ia=Object.assign({ligada:false,igreja:true,tetoMes:15,tetoDia:2},r.ia);R.semZap=!r.zap;R.zap=Object.assign({ativo:true,mes:900,dia:40},r.zap);desenharRobo()}).catch(function(er){$('tela').innerHTML=abas('robo')+'<p class="dica">Não carregou: '+esc(er.message)+'. Se o erro for "caminho", cole o worker.js novo no Cloudflare e aperte Deploy.</p>'})}
 function campoTxt(k,i,v,ph){return'<textarea class="campo" data-k="'+k+'" data-i="'+i+'" data-c="texto" placeholder="'+esc(ph||'Mensagem. Use {nome} para o primeiro nome.')+'">'+esc(v||'')+'</textarea>'}
 function campo(k,i,c,v,ph,tipo){return'<input class="campo" '+(tipo?'type="'+tipo+'" ':'')+'data-k="'+k+'" data-i="'+i+'" data-c="'+c+'" placeholder="'+esc(ph||'')+'" value="'+esc(v==null?'':v)+'">'}
 function marca(k,i,c,v,t){return'<label class="chk"><input type="checkbox" data-k="'+k+'" data-i="'+i+'" data-c="'+c+'"'+(v?' checked':'')+'> '+t+'</label>'}
@@ -323,9 +323,10 @@ function desenharRobo(){
   '<div class="linha"><button type="button" class="b" id="r-padrao">Usar os textos recomendados (mais informação por mensagem)</button></div>'+
   '<div class="linha"><button type="button" class="b ve" id="r-assinar">Ligar este número ao robô (webhook)</button></div>'+
   (R.ultimoErro?'<p class="dica" style="color:#ffb4a8">Último erro do robô: '+esc(R.ultimoErro)+'</p>':'')+'</div>';
- h+='<div class="card"><h3>Lara com inteligência artificial</h3><p class="dica">Conversa como gente e usa só os imóveis e preços do site. Quando não sabe, chama você. Os botões continuam, e respondem no lugar dela se o teto acabar.</p>'+
+ h+='<div class="card"><h3>Lara com inteligência artificial</h3><p class="dica">Conversa como gente sobre imóveis, o site, a igreja e recados para você. Usa só o que é público. Quando não sabe, chama você. Pedido de oração vai direto para você. Os botões continuam, e respondem no lugar dela se o teto acabar.</p>'+
   '<div class="linha"><button type="button" class="b '+(R.ia.ligada?'v':'')+' liga" id="r-ia">'+(R.ia.ligada?'LARA INTELIGENTE LIGADA (toque para desligar)':'LARA INTELIGENTE DESLIGADA (toque para ligar)')+'</button></div><p class="dica" id="r-iast">Vendo o gasto...</p>'+
   '<div class="lin2"><div style="flex:1"><label class="dica">Teto por mês (R$)</label>'+campo('ia',0,'tetoMes',R.ia.tetoMes,'15','number')+'</div><div style="flex:1"><label class="dica">Teto por dia (R$)</label>'+campo('ia',0,'tetoDia',R.ia.tetoDia,'2','number')+'</div></div>'+
+  '<label class="chk"><input type="checkbox" id="r-igr"'+(R.ia.igreja!==false?' checked':'')+'> Falar também da igreja (toque em Salvar o robô)</label>'+
   '<label class="dica" for="r-iatx">Testar aqui (nada vai para o WhatsApp)</label><div id="r-iacv"></div><div class="lin2"><input class="campo" id="r-iatx" placeholder="Escreva como se fosse um cliente" style="flex:1 1 100%"><button type="button" class="b ve" id="r-iaok">Perguntar</button></div></div>';
  h+='<div class="card"><h3>Limite do WhatsApp</h3><p class="dica">A Meta dá 1.000 mensagens grátis por mês, somando o robô e você. Aqui ele para antes disso. As últimas do mês ficam só para você.</p>'+
   '<div class="linha"><button type="button" class="b '+(R.zap.ativo?'v':'')+' liga" id="r-zap">'+(R.zap.ativo?'PROTEÇÃO LIGADA (toque para desligar)':'PROTEÇÃO DESLIGADA (toque para ligar)')+'</button></div><p class="dica" id="r-zapst">Vendo quantas já foram...</p>'+
@@ -360,7 +361,7 @@ function verIA(){return api('/api/ia').then(function(d){iaInfo=d;if($('r-zapst')
  .catch(function(er){iaInfo=null;if($('r-zapst'))$('r-zapst').textContent=er.message==='caminho'?textoZap():'Não consegui ver: '+er.message;return er.message==='caminho'?'Falta colar o worker.js novo no Cloudflare.':'Não consegui ver: '+er.message}).then(function(t){if($('r-iast'))$('r-iast').textContent=t})}
 function desenharTeste(){var d=$('r-iacv');if(!d)return;d.innerHTML=teste.map(function(m){return'<p class="dica" style="margin:6px 0;padding:8px 11px;border-radius:10px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere;color:#e9edef;background:'+(m.de==='cliente'?'#2a3942':'#144d37')+'">'+esc(m.texto)+(m.passar?'<br><small>Aqui ela chama você</small>':'')+'</p>'}).join('')}
 function perguntarTeste(){var i=$('r-iatx'),t=i.value.trim(),b=$('r-iaok');if(!t||b.disabled)return;teste.push({de:'cliente',texto:t});i.value='';b.disabled=true;b.textContent='Pensando';desenharTeste();
- api('/api/ia',{conversa:teste.filter(function(m){return!m.aviso})}).then(function(r){teste.push({de:'eu',texto:r.texto,passar:r.passar})}).catch(function(er){teste.push({de:'eu',aviso:true,texto:'Não respondeu: '+(er.message==='caminho'?'falta colar o worker.js novo no Cloudflare':er.message)})})
+ api('/api/ia',{conversa:teste.filter(function(m){return!m.aviso})}).then(function(r){teste.push({de:'eu',texto:r.texto||'(Ela fica quieta e deixa com você.)',aviso:!r.texto,passar:r.passar})}).catch(function(er){teste.push({de:'eu',aviso:true,texto:'Não respondeu: '+(er.message==='caminho'?'falta colar o worker.js novo no Cloudflare':er.message)})})
  .then(function(){var c=$('r-iaok');if(c){c.disabled=false;c.textContent='Perguntar'}desenharTeste();verIA()})}
 function lerRobo(){
  document.querySelectorAll('#tela [data-k]').forEach(function(e){var k=e.dataset.k,i=+e.dataset.i,c=e.dataset.c;
@@ -371,7 +372,7 @@ function lerRobo(){
   if(e.type==='checkbox')o[c]=e.checked;else if(c==='botoes'||c==='gatilhos')o[c]=e.value.split(',').map(function(x){return x.trim()}).filter(Boolean).slice(0,c==='botoes'?3:30).map(function(x){return c==='botoes'?x.slice(0,20):x});
   else if(e.type==='number')o[c]=Math.max(1,+e.value||1);else o[c]=e.value});
  R.auto.forEach(function(a,i){if(a.tipo!=='ausencia')return;a.dias=[].filter.call(document.querySelectorAll('[data-k="auto"][data-i="'+i+'"][data-dia]'),function(x){return x.checked}).map(function(x){return+x.dataset.dia})});
- if($('r-imv'))R.imoveis=$('r-imv').checked;
+ if($('r-imv'))R.imoveis=$('r-imv').checked;if($('r-igr'))R.ia.igreja=$('r-igr').checked;
  R.fluxos.forEach(function(f){if(!f.id)f.id='f'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)});
 }
 function resRobo(ok,t){var d=$('r-res');if(d)d.innerHTML='<p class="res '+(ok?'ok':'erro')+'">'+esc(t)+'</p>'}

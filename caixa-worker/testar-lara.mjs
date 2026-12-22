@@ -2,14 +2,14 @@
 // Uso: node caixa-worker/testar-lara.mjs   (Node 22.5 ou mais novo)
 import fs from 'node:fs'; import assert from 'node:assert'; import { DatabaseSync } from 'node:sqlite';
 const codigo = fs.readFileSync(new URL('./worker.js', import.meta.url), 'utf8');
-const W = await import('data:text/javascript;base64,' + Buffer.from(codigo + '\nexport { conferirIA, catalogoIA, semDocumento, regrasIA };').toString('base64'));
+const W = await import('data:text/javascript;base64,' + Buffer.from(codigo + '\nexport { ehOracao, ehCrise, conferirHoras, conferirIA, catalogoIA, semDocumento, regrasIA };').toString('base64'));
 const IMOVEIS = {
   a: { codigo: 'FCV014', titulo: 'Apartamento São Mateus', tipo: 'Apartamento', preco: '296.000', status: 'venda', bairro: 'São Mateus', cidade: 'São Paulo', quartos: 2, area: '43 m²', slug: 'comprar-ap-fcv014', endereco: 'Rua Secreta, 10', fotoDestaque: 'https://x.com/a.jpg', descricao: 'Condomínio R$ 350. Fone (11) 99999-8888' },
   b: { codigo: 'FCV003', titulo: 'Galpão', preco: 900000, status: 'venda', bairro: 'Cidade Kemel', slug: 'galpao-fcv003' },
   c: { codigo: 'FCA001', titulo: 'Casa', preco: '1.200', status: 'aluguel', bairro: 'Itaim Paulista', slug: 'alugar-fca001' },
   d: { codigo: 'FCV099', titulo: 'Apagado', preco: '1', status: 'venda', bairro: 'X', _del: true }
 };
-let env, enviadas, google, pedidos, telegram;
+const lidos = []; let env, enviadas, google, pedidos, telegram;
 function novo(ia, extra) {
   const db = new DatabaseSync(':memory:'); db.exec('CREATE TABLE kv (k TEXT PRIMARY KEY, v TEXT)');
   env = Object.assign({ PHONE_ID: '1', WA_TOKEN: 't', SENHA_CAIXA: 's', GEMINI_KEY: 'k', TG_TOKEN: 't', TG_CHAT: '1', IA_ESPERA: 0, DB: { prepare: q => { const st = db.prepare(q); let a = []; const o = { bind: (...x) => { a = x; return o; }, run: async () => ({ meta: { changes: Number(st.run(...a).changes) } }), first: async () => st.get(...a) || null, all: async () => ({ results: st.all(...a) }) }; return o; } } }, extra);
@@ -19,6 +19,7 @@ function novo(ia, extra) {
 const resp = (o, s = 200) => new Response(JSON.stringify(o), { status: s });
 globalThis.fetch = async (u, o) => {
   u = String(u);
+  if (u.includes('obpc-saofernando')) { lidos.push(u); return resp(u.includes('/horarios') ? [{ dia: 'Domingo', h: '18:00', tipo: 'Culto da Família' }, { dia: 'Quarta', h: '19:30', tipo: 'Oração' }] : [{ dt: '2099-01-03', hora: '18h', titulo: 'Santa Ceia' }, { dt: '2020-01-01', titulo: 'Culto Antigo' }]); }
   if (u.includes('firebaseio')) return resp(IMOVEIS);
   if (u.includes('api.telegram')) { telegram.push(JSON.parse(o.body).text); return resp({ ok: true, result: {} }); }
   if (u.includes('graph.facebook')) { if (env.META_RECUSA) return resp({ error: { code: 1, message: 'recusada' } }, 400); enviadas.push(JSON.parse(o.body)); return resp({ messages: [{ id: 'r' + Math.random() }] }); }
@@ -69,11 +70,20 @@ const casos = {
   'mensagem recusada pela Meta não conta': async () => { await novo({ ligada: false }, { META_RECUSA: 1 }); await api('/api/enviar', { wa: WA, texto: 'x' }); assert.equal((await api('/api/ia')).zap.usadasMes, 0); },
   'a Meta avisou que cobrou: trava até o mês que vem': async () => { await novo(LIGADA); const st = p => chamar('/webhook', { entry: [{ changes: [{ value: { statuses: [{ id: 'x', recipient_id: WA, status: 'delivered', pricing: p }] } }] }] }); await st({ billable: false, type: 'free_customer_service', category: 'service' }); await st({ billable: true, category: 'marketing' }); assert.equal((await api('/api/ia')).zap.voce, ''); await st({ billable: true, type: 'regular', category: 'service' }); assert.equal((await api('/api/ia')).zap.voce, 'cobrou'); await manda(msg('oi')); assert.equal(enviadas.length, 0); },
   'teto da Lara mostra a data em que volta': async () => { await novo({ ligada: true, tetoMes: 15, tetoDia: .001 }); assert.match((await api('/api/ia')).volta, /^\d{4}-/); await novo(LIGADA); assert.equal((await api('/api/ia')).volta, ''); },
+  'igreja: usa os horários do site e não lê dados de membros': async () => { await novo(LIGADA); google = () => ({ resposta: 'A paz! O culto é domingo, às 18h.', passar: false }); await manda(msg('paz do Senhor, que dia tem culto?')); assert.equal(ultimo(), 'A paz! O culto é domingo, às 18h.'); const p = JSON.stringify(pedidos[0]); assert.ok(p.includes('Quarta, 19:30, Oração') && p.includes('03/01/2099') && !p.includes('Culto Antigo')); assert.ok(lidos.every(u => /\/obpc\/(horarios|proximos_cultos\/lista)\.json$/.test(u)), lidos.join()); },
+  'horário de culto inventado: barrado': async () => { await novo(LIGADA); google = () => ({ resposta: 'O culto de quarta é às 20h.', passar: false }); await manda(msg('o culto é às 20h?')); assert.match(ultimo(), /confirmar com o Sérgio/); google = () => ({ resposta: 'Anotei a visita para 15h e vou avisar o Sérgio.', passar: true }); await manda(msg('quero ver o apê às 15h')); assert.match(ultimo(), /15h/); },
+  'prometeu avisar o Sérgio: avisa mesmo sem marcar': async () => { await novo(LIGADA); google = () => ({ resposta: 'Vou pedir para o Pastor Sérgio confirmar.', passar: false }); await manda(msg('tem culto na sexta?')); assert.ok((await api('/api/conversas'))[0].chamar); },
+  'igreja desligada: não entra no assunto': async () => { await novo({ ...LIGADA, igreja: false }); await manda(msg('onde fica a igreja?')); assert.ok(!JSON.stringify(pedidos[0]).includes('Ermírio')); },
+  'pedido de oração: acolhe, chama o Sérgio e nada vai para o Google, nem depois': async () => {
+    await novo(LIGADA); await manda(msg('ore pela minha mãe, ela está com câncer')); assert.match(ultimo(), /Pastor Sérgio/); await manda(msg('o nome dela é Dalva')); assert.match(ultimo(), /vai ler tudo/); const e = enviadas.length; await manda(msg('ela opera amanhã')); assert.equal(enviadas.length, e); assert.equal(pedidos.length, 0);
+    assert.ok(telegram.every(t => !/câncer|Dalva/.test(t.replace(/^🔔[\s\S]*/, '')))); await manda(msg('qual o endereço da igreja?')); assert.equal(pedidos.length, 1); assert.ok(!/câncer|Dalva|opera/.test(JSON.stringify(pedidos[0].contents))); },
+  'pessoa em perigo: CVV na hora e aviso urgente': async () => { await novo(LIGADA); await manda(msg('ore por mim')); await manda(msg('não aguento mais viver')); assert.match(ultimo(), /188/); assert.equal(pedidos.length, 0); assert.ok(telegram.some(t => /URGENTE/.test(t))); },
+  'reconhece oração e perigo sem confundir': async () => { for (const t of ['Pode orar por mim?', 'pedido de oração', 'preciso desabafar']) assert.ok(W.ehOracao(t), t); for (const t of ['que horas é o culto de oração?', 'quero morar perto', 'tem horário de oração?', 'agora sim', 'decoração']) assert.ok(!W.ehOracao(t), t); for (const t of ['penso em suicídio', 'quero morrer']) assert.ok(W.ehCrise(t), t); for (const t of ['quero morar aí', 'a vista é de morrer de linda']) assert.ok(!W.ehCrise(t), t); },
   'trava de preço, código e link': async () => {
     const c = W.catalogoIA(Object.values(IMOVEIS).slice(0, 3)), ok = t => assert.deepEqual(W.conferirIA(t, c), [], t), nao = t => assert.ok(W.conferirIA(t, c).length, t);
     ok('O *FCV014* custa R$ 296.000,00.'); ok('FCV 014 por R$ 296 mil'); ok('FCV014: condomínio R$ 350'); ok('casa até R$ 1.500 no Itaim'); ok('A FCA001 é R$ 1.200/mês'); ok('Tem 43 m² e 2 quartos'); ok('veja https://fcostacorretor.com/comprar-ap-fcv014.');
     assert.deepEqual(W.conferirIA('O FCV016 não está mais disponível.', c, 'e o fcv016?'), []); assert.ok(W.conferirIA('O FCV016 não está por R$ 296.000', c, 'fcv016').length); assert.ok(W.conferirIA('O FCV016 está disponível', c, 'fcv016').length);
-    nao('FCV014 por R$ 900.000'); nao('FCV003 até 100 mil'); nao('fica por 100 mil sim'); nao('FCV077 é lindo'); nao('https://golpe.com'); nao('https://fcostacorretor.com/outro');
+    nao('FCV014 por R$ 900.000'); nao('FCV003 até 100 mil'); nao('fica por 100 mil sim'); nao('FCV077 é lindo'); nao('https://golpe.com'); ok('https://fcostacorretor.com/anuncie/'); ok('https://obpcsaofernando199-sudo.github.io/Obpc/#contribua.'); nao('https://fcostacorretor.com/outro');
   }
 };
 let ruim = 0; for (const [t, f] of Object.entries(casos)) try { await f(); console.log('✓', t); } catch (e) { ruim++; console.log('✗', t, '\n   ', e.message); }
