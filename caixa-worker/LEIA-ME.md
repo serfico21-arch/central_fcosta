@@ -84,9 +84,11 @@ Limite do KV grátis: ~1.000 gravações por dia (cada mensagem grava 2-3 vezes)
 
 ## Assuntos da Lara (22/12/2026, Central v196)
 - **Imóveis e site**: imóveis do Firebase, serviços e páginas públicas do fcostacorretor.com.
-- **Igreja e pastor**: só se a pessoa puxar o assunto. Endereço, links e horários. Os horários vêm do site da igreja (`obpc/horarios` e `obpc/proximos_cultos/lista`), só estas duas partes. Mudou no painel da igreja, a Lara muda em até 10 minutos. Sem horário lá, ela não inventa e chama o Pastor Sérgio. Dá para desligar em Caixa › Robô.
+- **Igreja e pastor**: só se a pessoa puxar o assunto. Endereço, links e horários. Os horários vêm do site da igreja (`obpc/horarios`, `obpc/proximos_cultos/lista` e `obpc/escala_pro/rows`), só os campos que o site mostra a todos: culto, dirigente, ministrante, oportunidade, ensaio e porta. Mudou no painel da igreja, a Lara muda em até 10 minutos. Sem horário lá, ela não inventa e chama o Pastor Sérgio. Dá para desligar em Caixa › Robô.
 - **Oração e desabafo**: texto pronto, sem Google. Chama o Sérgio, e esse aviso no Telegram não mostra o que a pessoa contou (o aviso de cliente novo ainda mostra a primeira mensagem).
 - **Pessoa em perigo** (fala de suicídio): manda o CVV 188 e o SAMU 192 e avisa URGENTE no Telegram. O reconhecimento é por palavras e pode falhar.
 - **Recado pessoal**: anota e chama.
 - **Fora**: clientes, contratos, recibos, financeiro, senhas, membros da igreja, chave PIX e assunto geral. A Lara não tem acesso a esses dados.
-- Trava nova: horário de culto que não está na agenda barra a resposta.
+- Trava nova: horário de culto que não está na agenda não sai. No lugar vai a agenda como está no site.
+- Os nomes da escala só vão para o Google quando a conversa é sobre a igreja (v197).
+- **Foro íntimo** (saúde, família, dinheiro, vida particular de qualquer pessoa): a Lara não responde (v197).
