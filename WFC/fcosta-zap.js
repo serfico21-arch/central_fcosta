@@ -12,7 +12,7 @@
   if (window.__fcZap) return;
   window.__fcZap = true;
 
-  var VERSAO = '2.12.7';
+  var VERSAO = '2.12.8';
   var ROBO = 'https://ephemeral-kitten-41b175.netlify.app/.netlify/functions/whatsapp-robo';
   var MEU_NUMERO = '5511993509109';
   /* Mensagens rápidas e fluxos que o Claude mantém no repositório (sem chave, só texto público) */
@@ -535,6 +535,15 @@
   }
 
   /* botões do lado da conversa e da caixa de texto (presos à posição da conversa) */
+  /* cor fixa para cada categoria das respostas rápidas (2.12.8) */
+  var CORES_CAT = { pastor: '#7b3fbf', corretor: '#1f6fd1', pessoal: '#e07b00', imoveis: '#128C4C', locacao: '#0f9a9a', proprietario: '#c2185b', 'sem categoria': '#6b7680', 'do weseller': '#5d4037' };
+  var PALETA = ['#d84315', '#2e7d32', '#6a1b9a', '#00838f', '#ad1457', '#4527a0', '#ef6c00', '#1565c0', '#558b2f', '#8d6e63'];
+  function corCat(k) {
+    var n = String(k || 'sem categoria').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+    if (CORES_CAT[n]) return CORES_CAT[n];
+    var h = 0; for (var i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) >>> 0;
+    return PALETA[h % PALETA.length];
+  }
   function botoesConversa() {
     var main = el('#main'), lado = el('#fcz-lado'), baixo = el('#fcz-baixo'), raio = el('#fcz-raio');
     var c = dados.config.chat;
@@ -562,11 +571,19 @@
       lado.onclick = baixo.onclick = function (e) { var x = e.target.closest('[data-acao]'); if (x) acaoChat(x.dataset.acao, x); };
       raio.onclick = function () { abrirDir('respostas'); };
     }
+    /* 2.12.8: os botões ficam numa faixa própria entre as mensagens e a caixa de texto (não tapam as últimas mensagens) */
+    var faixa = el('#fcz-faixa');
+    if (ft && ft.parentNode && (!faixa || faixa.nextElementSibling !== ft)) {
+      if (!faixa) { faixa = document.createElement('div'); faixa.id = 'fcz-faixa'; }
+      try { ft.parentNode.insertBefore(faixa, ft); } catch (e) {}
+    }
+    if (faixa && faixa.isConnected) { [lado, baixo, sug, raio].forEach(function (x) { if (x && x.parentNode !== faixa) faixa.appendChild(x); }); }
     var hl = CHAT_LADO.filter(function (x) { return c[x.k]; }).map(function (x) { return botao('fcz-lb', x.ico, x.nome, x.k); }).join('');
     if (lado._h !== hl) { lado.innerHTML = hl; lado._h = hl; }
     var hb = CHAT_BAIXO.filter(function (x) { return c[x.k]; }).map(function (x) { return botao('fcz-bb' + (x.k === 'assinatura' && dados.config.assinatura ? ' on' : ''), x.ico, x.nome, x.k); }).join('');
     if (baixo._h !== hb) { baixo.innerHTML = hb; baixo._h = hb; }
     lado.hidden = !hl; baixo.hidden = !hb; raio.hidden = !c.respb;
+    if (faixa && faixa.isConnected) { faixa.hidden = !hl && !hb && !c.respb; sugestao(sug, 0, 0); sug.style.maxWidth = ''; return; }
     lado.style.left = (r.left + 10) + 'px';
     lado.style.top = Math.max(r.top + 70, rf.top - 58 - lado.offsetHeight) + 'px';
     baixo.style.left = (r.left + 10) + 'px'; baixo.style.top = (rf.top - 46) + 'px';
@@ -1887,7 +1904,7 @@
     function nCat(k) { return dados.respostas.filter(function (r) { return (r.cat || 'Sem categoria') === k; }).length; }
     c.innerHTML = '<div class="fcz-linha fcz-rtop"><div class="fcz-busca">' + ico('lupa', 16) + '<input id="fcz-busca" placeholder="Pesquisar resposta rápida"></div>' + leque('resp', TIPOS, 'baixo') + '</div>' +
       '<div class="fcz-rcats"><button type="button" data-cat="" class="' + (!catResp ? 'on' : '') + '">Todas <b>' + dados.respostas.length + '</b></button>' +
-      cats.map(function (k) { return '<button type="button" data-cat="' + esc(k) + '" class="' + (catResp === k ? 'on' : '') + '">' + esc(k) + ' <b>' + nCat(k) + '</b></button>'; }).join('') + '</div>' +
+      cats.map(function (k) { return '<button type="button" data-cat="' + esc(k) + '" style="--cc:' + corCat(k) + '" class="' + (catResp === k ? 'on' : '') + '">' + esc(k) + ' <b>' + nCat(k) + '</b></button>'; }).join('') + '</div>' +
       '<div class="fcz-filtros"><button type="button" data-f="tudo">Por categoria</button><button type="button" data-f="mais">Mais usadas</button></div>' +
       '<div id="fcz-lista"></div>' +
       '<div id="fcz-form" hidden><p class="fcz-rot" id="fcz-ftit"></p><input class="fcz-campo" id="fcz-at" placeholder="Atalho (ex.: oi)">' +
@@ -1916,7 +1933,7 @@
       }
       var grupos = {}; l.forEach(function (x) { var k = x.r.cat || 'Sem categoria'; (grupos[k] = grupos[k] || []).push(x); });
       el('#fcz-lista').innerHTML = Object.keys(grupos).sort(function (a, b) { return a.localeCompare(b, 'pt-BR'); }).map(function (k) {
-        return '<div class="fcz-rgrupo"><span>' + ico('pasta', 15) + esc(k) + '</span><b>' + grupos[k].length + '</b></div>' + grupos[k].map(lin).join('');
+        return '<div class="fcz-rgrupo" style="--cc:' + corCat(k) + '"><span>' + ico('pasta', 15) + esc(k) + '</span><b>' + grupos[k].length + '</b></div><div class="fcz-rbloco" style="--cc:' + corCat(k) + '">' + grupos[k].map(lin).join('') + '</div>';
       }).join('');
     }
     lista();
