@@ -109,6 +109,8 @@ nav button.on{color:var(--ink);background:#e9e2d2}
 </div>
 
 <div class="tab" id="t-video">
+ <div class="card"><h2>Estilo do vídeo</h2>
+  <label>Tipo de visita<select id="tipoVideo"><option value="musica">Visita sem voz (fotos e música)</option><option value="narrada">Visita narrada (com voz e música)</option></select></label></div>
  <div class="card"><h2>1. Música de fundo</h2><p class="dica">Escolha uma só: trilha pronta, arquivo seu ou música com IA.</p>
   <label>Trilhas prontas (grátis, sem chave)<select id="pronta"><option value="">Nenhuma</option></select></label>
   <audio id="ouvirPronta" controls loop hidden style="width:100%;margin-top:8px"></audio>
@@ -119,12 +121,13 @@ nav button.on{color:var(--ink);background:#e9e2d2}
   <label>Estilo da música da IA<select id="estilo"><option value="warm acoustic guitar and soft piano, welcoming">Acolhedora</option><option value="elegant modern lounge, sophisticated">Elegante</option><option value="upbeat cheerful pop, energetic">Animada</option><option value="cinematic strings and piano, luxury property">Luxo cinematográfico</option><option value="smooth bossa nova, nylon guitar, Brazilian">Bossa nova</option><option value="calm ambient pads, peaceful home">Calma</option><option value="light corporate, optimistic, marimba">Otimista</option><option value="chill lo-fi beat, relaxed, urban apartment">Lo-fi urbano</option><option value="beach house, breezy tropical, ukulele">Praia</option><option value="rural countryside acoustic, fingerpicked guitar">Campo</option></select></label>
   <button class="b" id="compor">🎵 Gerar música (30 s)</button>
   <audio id="ouvirMusica" controls hidden style="width:100%;margin-top:8px"></audio></div>
- <div class="card"><h2>2. Narração</h2><p class="dica">Opcional. O texto vem dos dados do imóvel.</p>
+ <div class="card"><h2>2. Narração</h2><p class="dica">Usada na visita narrada. Grátis: leia o texto e grave com a sua voz. As vozes de IA pedem a chave do Google.</p>
   <label>Texto da narração<textarea id="roteiro"></textarea></label>
   <button class="b sec" id="refazer">Montar texto com os dados do imóvel</button>
+  <button class="b" id="gravarVoz">🔴 Gravar minha voz</button>
   <div class="g"><label>Voz<select id="voz"><option value="Kore">Kore · firme</option><option value="Aoede">Aoede · leve</option><option value="Leda">Leda · jovem</option><option value="Callirrhoe">Callirrhoe · tranquila</option><option value="Autonoe">Autonoe · brilhante</option><option value="Despina">Despina · suave</option><option value="Erinome">Erinome · clara</option><option value="Laomedeia">Laomedeia · animada</option><option value="Achernar">Achernar · macia</option><option value="Gacrux">Gacrux · madura</option><option value="Pulcherrima">Pulcherrima · direta</option><option value="Vindemiatrix">Vindemiatrix · gentil</option><option value="Sulafat">Sulafat · acolhedora</option><option value="Zephyr">Zephyr · brilhante</option><option value="Puck">Puck · animada</option><option value="Charon">Charon · informativa</option><option value="Fenrir">Fenrir · empolgada</option><option value="Orus">Orus · firme</option><option value="Enceladus">Enceladus · sussurrada</option><option value="Iapetus">Iapetus · clara</option><option value="Umbriel">Umbriel · tranquila</option><option value="Algieba">Algieba · suave</option><option value="Algenib">Algenib · rouca</option><option value="Rasalgethi">Rasalgethi · informativa</option><option value="Alnilam">Alnilam · firme</option><option value="Schedar">Schedar · equilibrada</option><option value="Achird">Achird · amigável</option><option value="Zubenelgenubi">Zubenelgenubi · casual</option><option value="Sadachbia">Sadachbia · viva</option><option value="Sadaltager">Sadaltager · experiente</option></select></label>
   <label>Qualidade<select id="modeloVoz"><option value="gemini-3.8-flash-lite-tts">Econômica</option><option value="gemini-3.8-flash-tts">Alta</option></select></label></div>
-  <button class="b" id="narrar">🎙️ Gerar narração</button>
+  <button class="b" id="narrar">🎙️ Gerar narração com IA</button>
   <audio id="ouvirVoz" controls hidden style="width:100%;margin-top:8px"></audio>
   <button class="b sec" id="tirarAudio">Remover narração e trilha</button></div>
  <div class="card"><h2>3. Aparência</h2>
@@ -178,7 +181,7 @@ Leia o contrato inteiro e tire todas as dúvidas. Em caso de dúvida jurídica, 
 <script>
 const $=i=>document.getElementById(i), v=i=>$(i).value.trim();
 const SANS='system-ui,sans-serif', SERIF='Georgia,serif';
-const CAMPOS='ebTitulo ebTexto voz modeloVoz estilo anuncio titulo local quartos banheiros vagas area extras selo cta preco marca insta zap creci cor1 cor2 fcor ftexto ffundo fpos dur trans visual zoom px py'.split(' ');
+const CAMPOS='tipoVideo ebTitulo ebTexto voz modeloVoz estilo anuncio titulo local quartos banheiros vagas area extras selo cta preco marca insta zap creci cor1 cor2 fcor ftexto ffundo fpos dur trans visual zoom px py'.split(' ');
 const IMOVEL='anuncio titulo local quartos banheiros vagas area extras preco'.split(' ');
 let fotos=[],logo=null,formato=0,modelo=0,tema=0,tom=0,slide=0,ocupado=false;
 
@@ -352,8 +355,9 @@ function desenhaSlide(){
 
 /* ---------- vídeo ---------- */
 const FIM=3.5;
-let voz=null,trilha=null,segVoz=0;
-const durFoto=()=>Math.max(+v('dur'),(segVoz+.8-FIM)/Math.max(fotos.length,1));
+let voz=null,trilha=null,segVoz=0,vozMinha=false,microfone=null;
+const narracao=()=>v('tipoVideo')==='narrada'?voz:null;
+const durFoto=()=>Math.max(+v('dur'),((narracao()?segVoz:0)+.8-FIM)/Math.max(fotos.length,1));
 const total=()=>Math.max(fotos.length,1)*durFoto()+FIM;
 function quadro(t){
   const c=$('video').getContext('2d'),W=720,H=1280,n=Math.max(fotos.length,1),d=durFoto(),P=v('cor1'),D=v('cor2');
@@ -369,6 +373,7 @@ function quadro(t){
     faixa(c,W,H,Math.min(t/.7,1));
     for(let j=0;j<n;j++){const w=(W-40-(n-1)*8)/n,x=20+j*(w+8);ret(c,x,22,w,6,'#fff6',3);const q=Math.max(0,Math.min(1,t/d-j));if(q)ret(c,x,22,w*q,6,'#fff',3)}
     if(v('selo'))pilula(c,v('selo').toUpperCase(),30,48,D,sobre(D),22);
+    if(logo){const e=Math.min(150/logo.width,90/logo.height),w=logo.width*e,a=logo.height*e,y=v('fpos')==='topo'?H-a-60:48;ret(c,W-w-44,y,w+20,a+20,'#fffffff0',14);c.drawImage(logo,W-w-34,y+10,w,a)}
   }else{
     const k=Math.min((t-n*d)/.6,1),T=sobre(P);
     c.save();c.globalAlpha=k;
@@ -395,16 +400,18 @@ async function gravar(){
   const cv=$('video');
   if(!fotos.length)return avisa('Adicione as fotos na aba Imóvel');
   if(!window.MediaRecorder||!cv.captureStream)return avisa('Este navegador não grava vídeo. Abra no Chrome.');
+  if(microfone)return avisa('Pare a gravação da voz primeiro');
+  if(v('tipoVideo')==='narrada'&&!voz)return avisa('Grave ou gere a narração no passo 2');
   ocupado=true;$('gravar').disabled=$('previa').disabled=true;$('prog').hidden=false;
   let ac;
   try{
-    const stream=cv.captureStream(30),mus=$('musica').files[0]||trilha,fontes=[];
-    if(voz||mus){
+    const stream=cv.captureStream(30),mus=$('musica').files[0]||trilha,fala=narracao(),fontes=[];
+    if(fala||mus){
       ac=new AudioContext();await ac.resume();
       const dest=ac.createMediaStreamDestination();
       const prepara=async(blob,vol,loop)=>{const x=ac.createBufferSource(),g=ac.createGain();x.buffer=await ac.decodeAudioData(await blob.arrayBuffer());x.loop=loop;g.gain.value=vol;x.connect(g).connect(dest);fontes.push(x)};
-      if(voz)await prepara(voz,1,false);
-      if(mus)await prepara(mus,voz?.22:.9,true);
+      if(fala)await prepara(fala,1,false);
+      if(mus)await prepara(mus,fala?.22:.9,true);
       dest.stream.getAudioTracks().forEach(a=>stream.addTrack(a));
     }
     const tipo=['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4','video/webm'].find(x=>MediaRecorder.isTypeSupported(x));
@@ -455,7 +462,7 @@ function roteiro(forcar){
   ultimoRoteiro=$('roteiro').value=novo;descartaVoz();
 }
 function descartaVoz(){
-  if(!voz)return;
+  if(!voz||vozMinha)return;
   voz=null;segVoz=0;audio('ouvirVoz');avisa('O texto mudou. Gere a narração de novo.');
 }
 async function gemini(modeloIA,corpo){
@@ -478,8 +485,33 @@ async function comBotao(id,fn){
 $('narrar').onclick=()=>comBotao('narrar',async()=>{
   if(!v('roteiro'))roteiro();
   voz=await gemini(v('modeloVoz'),{contents:[{role:'user',parts:[{text:v('roteiro'),speech_metadata:{style:'corretor brasileiro, caloroso e natural, em português do Brasil'}}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{voice:v('voz')}}}});
-  segVoz=await duracao(voz);audio('ouvirVoz',voz);resumo();avisa('Narração pronta. Agora gere o vídeo no passo 4.');
+  vozMinha=false;$('tipoVideo').value='narrada';guarda('tipoVideo','narrada');segVoz=await duracao(voz);audio('ouvirVoz',voz);resumo();avisa('Narração pronta. Agora gere o vídeo no passo 4.');
 });
+/* narração gravada no próprio aparelho */
+async function segundos(blob){const ac=new AudioContext();try{return (await ac.decodeAudioData(await blob.arrayBuffer())).duration}finally{ac.close()}}
+$('gravarVoz').onclick=async()=>{
+  const b=$('gravarVoz');
+  if(microfone){if(microfone.state==='recording')microfone.stop();return}
+  b.disabled=true;
+  try{
+    const s=await navigator.mediaDevices.getUserMedia({audio:true}),partes=[];
+    $('ouvirPronta').pause();
+    microfone=new MediaRecorder(s);
+    microfone.ondataavailable=e=>partes.push(e.data);
+    microfone.onstop=async()=>{
+      s.getTracks().forEach(t=>t.stop());
+      try{
+        const blob=new Blob(partes,{type:microfone.mimeType});
+        segVoz=await segundos(blob);voz=blob;vozMinha=true;
+        $('tipoVideo').value='narrada';guarda('tipoVideo','narrada');
+        audio('ouvirVoz',voz);avisa('Voz gravada. Ouça antes de gerar o vídeo.');
+      }catch(e){avisa('A gravação falhou. Tente de novo.')}
+      microfone=null;b.textContent='🔴 Gravar minha voz';tudo();
+    };
+    microfone.start();b.textContent='⏹ Parar gravação';
+  }catch(e){microfone=null;avisa('Não consegui usar o microfone. Libere a permissão no navegador.')}
+  b.disabled=false;
+};
 $('compor').onclick=()=>comBotao('compor',async()=>{
   trilha=await gemini('lyria-3-clip-preview',{contents:[{parts:[{text:'Instrumental only, no vocals. Background music for a real estate video: '+v('estilo')}]}],generationConfig:{responseModalities:['AUDIO','TEXT']}});
   audio('ouvirMusica',trilha);$('musica').value='';$('pronta').value='';$('ouvirPronta').hidden=true;$('ouvirPronta').pause();resumo();avisa('Música pronta');
@@ -541,7 +573,7 @@ $('pronta').onchange=async()=>{
 };
 function resumo(){
   const m=$('musica').files[0]?'arquivo seu':$('pronta').value!==''?TRILHAS[$('pronta').value][0]:trilha?'música com IA':'sem música';
-  $('resumo').textContent='🎵 '+m+'  ·  🎙️ '+(voz?'com narração':'sem narração')+'  ·  📷 '+fotos.length+' foto(s)';
+  $('resumo').textContent='🎵 '+m+'  ·  🎙️ '+(narracao()?'com narração':'sem narração')+'  ·  📷 '+fotos.length+' foto(s)';
 }
 ['change','click'].forEach(e=>$('t-video').addEventListener(e,()=>setTimeout(resumo)));
 function toqueOff(){audio('ouvirMusica')}
