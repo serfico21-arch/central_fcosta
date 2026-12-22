@@ -6,6 +6,8 @@
   O que faz: Caixa de conversas FCosta. Mostra as conversas do WhatsApp
   (número oficial da Meta) e deixa responder SEM abrir o WhatsApp.
   As mensagens chegam pelo recebedor no Cloudflare (pasta caixa-worker/).
+  Anexar (clipe) e gravar áudio (microfone): caixa-midia.js deixa o arquivo do
+  jeito que o WhatsApp aceita e o recebedor sobe para a Meta.
   Guarda só no aparelho: o endereço do recebedor e a senha da Caixa
   (localStorage "caixa_cfg"). Nenhuma chave da Meta fica aqui.
   ============================================================
@@ -60,6 +62,7 @@ main{padding:10px 12px 30px;max-width:760px;margin:0 auto}
 .rodape .b{flex:none;border-radius:50%;width:50px;height:50px;padding:0;font-size:20px}
 #aviso{position:fixed;left:12px;right:12px;bottom:90px;z-index:30;background:#1fc47a;color:#032414;font-weight:600;border-radius:12px;padding:12px 14px;display:none}
 #aviso.on{display:block}
+#conversa:has(#painel.on)~#aviso{bottom:auto;top:76px}
 .abas{display:flex;gap:10px;margin:8px 0 4px;flex-wrap:wrap}.abas .b{flex:1 1 30%;font-size:16px;padding:11px 8px}.abas .b.on{--cap1:#8cf7c3;--cap2:#1fc47a;--k-ink:#032414}
 .it{background:rgba(255,255,255,.03);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);border-radius:10px;padding:10px;margin:10px 0}
 .it textarea.campo{min-height:90px;resize:vertical}
@@ -75,6 +78,29 @@ main{padding:10px 12px 30px;max-width:760px;margin:0 auto}
 .custo{background:#3b2a08;color:#ffd98a;border-radius:10px;padding:10px 12px;margin:10px 0}
 .roboc{flex:none;border:0;border-radius:16px;padding:6px 10px;font:600 13px Inter;cursor:pointer;background:#2a3942;color:#e9edef}.roboc.on{background:#1fc47a;color:#032414}
 .m.r{background:#1d4d40}
+/* fotos, áudios, vídeos e documentos */
+.m .mid{display:block;margin-bottom:4px}
+.m .mid img,.m .mid video{display:block;max-width:100%;max-height:340px;border-radius:8px;cursor:zoom-in}
+.m .mid video{cursor:auto}
+.m .mid audio{display:block;width:290px;max-width:100%}
+.m .mid.fig img{max-height:150px;cursor:auto}
+.mbt{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:10px;padding:11px 14px;background:rgba(255,255,255,.13);color:#e9edef;font:600 16px Inter,sans-serif;cursor:pointer;text-align:left;overflow-wrap:anywhere}
+.mbt:disabled{opacity:.7;cursor:wait}
+.bxr{border:0;background:none;color:#8ee6b4;font:600 14px Inter,sans-serif;padding:8px 2px;cursor:pointer;text-decoration:underline}
+.m .falha{display:block;margin-top:4px;color:#ffb4a8;font-size:14px}
+.rodape .b.gr{--cap1:#d5dbe3;--cap2:#8e99a8;--k-ink:#10151c}
+@media(max-width:480px){.rodape{gap:7px;padding-left:7px;padding-right:7px}.rodape .b{width:46px;height:46px}.rodape textarea{padding:11px 10px}}
+#painel{display:none;background:#1f2c34;padding:12px 12px calc(12px + env(safe-area-inset-bottom));max-height:75%;overflow:auto;border-top:1px solid #33444e}
+#painel.on{display:block}
+#painel h3{margin:0 0 8px;font:700 19px var(--kf);letter-spacing:.03em}
+.anx{display:flex;align-items:center;gap:10px;background:#2a3942;border-radius:10px;padding:8px 10px;margin:8px 0}
+.anx .mini{flex:none;width:56px;height:56px;border-radius:8px;object-fit:cover;background:#16222a;display:grid;place-items:center;font-size:26px}
+.anx div{flex:1}.anx b{display:block;overflow-wrap:anywhere;font-size:15px;line-height:1.3}.anx small{display:block;color:#a9bac3;font-size:14px}.anx small.ruim{color:#ffb4a8}.anx small.bom{color:#8cf7c3}
+.anx .tira{flex:none;border:0;background:none;color:#e9edef;font-size:24px;width:44px;height:44px;cursor:pointer}
+#painel audio{width:100%;margin:6px 0}
+.grav{display:flex;align-items:center;gap:12px;font:700 26px var(--kf)}.grav i{width:18px;height:18px;border-radius:50%;background:#ff4d3d;animation:pisca 1s infinite alternate}@keyframes pisca{to{opacity:.25}}
+#zoom{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.92);display:none;place-items:center;border:0;padding:10px;width:100%;cursor:zoom-out}#zoom.on{display:grid}#zoom img{max-width:100%;max-height:96vh}
+@media(prefers-reduced-motion:reduce){.grav i{animation:none}}
 @media(prefers-reduced-motion:reduce){.b{transition:none}}
 </style></head><body>
 <header><a class="logo" href="index.html" aria-label="Voltar para a Central">WFC</a><h1>Caixa FCosta<small id="sub">Conversas do WhatsApp sem abrir o WhatsApp</small></h1><button type="button" class="b peq" id="bt-ajustes" style="padding:9px 12px;font-size:15px">Ajustes</button></header>
@@ -83,9 +109,13 @@ main{padding:10px 12px 30px;max-width:760px;margin:0 auto}
  <div class="topo"><button type="button" class="voltar" id="voltar" aria-label="Voltar">‹</button><span class="av" id="c-av">?</span><div style="flex:1"><b id="c-nome"></b><small id="c-num"></small></div><button type="button" class="roboc" id="c-robo" title="Robô nesta conversa">Robô: sim</button></div>
  <div id="msgs"></div>
  <div class="aviso24" id="aviso24">Passaram 24 horas desde a última mensagem do cliente. O WhatsApp só deixa responder com um modelo aprovado. Peça para o cliente mandar um "oi" ou use o WhatsApp do celular.</div>
- <div class="rodape"><textarea id="txt" placeholder="Mensagem" rows="1"></textarea><button type="button" class="b v" id="env" aria-label="Enviar">➤</button></div>
+ <div id="painel" aria-live="polite"></div>
+ <div class="rodape" id="rodape"><button type="button" class="b gr" id="anexar" aria-label="Anexar foto, vídeo, áudio ou documento" title="Anexar foto, vídeo, áudio ou documento">📎</button><button type="button" class="b gr" id="gravar" aria-label="Gravar áudio" title="Gravar áudio">🎤</button><textarea id="txt" placeholder="Mensagem" rows="1"></textarea><button type="button" class="b v" id="env" aria-label="Enviar">➤</button></div>
 </section>
+<input type="file" id="arq" multiple hidden accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv">
+<button type="button" id="zoom" aria-label="Fechar a foto"></button>
 <div id="aviso" role="status"></div>
+<script src="caixa-midia.js"></script>
 <script>
 (function(){
 'use strict';
@@ -132,14 +162,145 @@ function abrir(wa){
  $('msgs').innerHTML='<p class="dica">Carregando...</p>';$('conversa').classList.add('on');
  history.pushState({c:1},'');carregarMsgs(false);api('/api/lida',{wa:wa}).catch(function(){});
 }
+/* ---------- fotos, áudios, vídeos e documentos da conversa ---------- */
+var passou24=false,arquivos={};/* id da Meta -> {url,blob}: fica na memória enquanto a página está aberta */
+function guardaArq(id,blob){return arquivos[id]=arquivos[id]||{blob:blob,url:URL.createObjectURL(blob)}}
+function baixarArq(md){
+ if(arquivos[md.id])return Promise.resolve(arquivos[md.id]);
+ return fetch(cfg.url.replace(/\/+$/,'')+'/api/midia?id='+encodeURIComponent(md.id),{headers:{'X-Senha':cfg.senha||''}}).then(function(r){
+  if(!r.ok)return r.json().catch(function(){return{}}).then(function(d){throw new Error(d.erro||('Erro '+r.status))});
+  return r.blob()}).then(function(b){return guardaArq(md.id,new Blob([b],{type:md.mime||b.type}))})}
+function nomeArq(md,q){if(md.nome)return md.nome;var e={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','video/mp4':'mp4','video/3gpp':'3gp','audio/ogg':'ogg','audio/mpeg':'mp3','audio/mp4':'m4a','audio/aac':'aac','audio/amr':'amr','application/pdf':'pdf'}[String(md.mime||'').split(';')[0]]||'arquivo';
+ return({image:'foto',video:'video',audio:'audio'}[md.tipo]||'documento')+'-'+new Date(q||Date.now()).toISOString().slice(0,10)+'.'+e}
+function salvarArq(a,nome){var l=document.createElement('a');l.href=a.url;l.download=nome;document.body.appendChild(l);l.click();l.remove()}
+function botaoMid(t,f){var b=document.createElement('button');b.type='button';b.className='mbt';b.textContent=t;b.onclick=f;return b}
+function erroArq(e){return /caminho/.test(e.message)?'Falta colar o código novo no Cloudflare.':/senha/.test(e.message)?'Senha da Caixa errada (Ajustes).':/Failed to fetch|NetworkError/i.test(e.message)?'Sem internet. Tente de novo.':'Este arquivo não está mais na Meta. Ela guarda só 7 dias os do cliente e 30 dias os seus.'}
+function montarMid(m,box){
+ var md=m.midia,d=document.createElement('div');d.className='mid'+(md.tipo==='sticker'?' fig':'');
+ var rot={image:'📷 Ver foto',sticker:'Ver figurinha',audio:'▶ Ouvir áudio',video:'▶ Ver vídeo',document:'📄 '+(md.nome||'Documento')}[md.tipo]||'Abrir arquivo';
+ function mostrar(a,tocar){
+  if(md.tipo==='document'){salvarArq(a,nomeArq(md,m.quando));return}
+  var e=document.createElement(md.tipo==='audio'?'audio':md.tipo==='video'?'video':'img');
+  if(e.tagName==='IMG'){e.alt=md.legenda||'Foto';e.onload=function(){if(d._baixo)box.scrollTop=1e9};if(md.tipo==='image')e.onclick=function(){var z=$('zoom');z.innerHTML='';var g=new Image();g.src=a.url;g.alt=e.alt;z.appendChild(g);z.classList.add('on')}}
+  else{e.controls=true;if(tocar)e.autoplay=true}
+  e.src=a.url;d.innerHTML='';d.appendChild(e);
+  if(md.tipo!=='sticker'){var s=document.createElement('button');s.type='button';s.className='bxr';s.textContent='Baixar no aparelho';s.onclick=function(){salvarArq(a,nomeArq(md,m.quando))};d.appendChild(s)}
+ }
+ function buscar(tocar){var b=d.querySelector('.mbt');if(b){b.disabled=true;b.textContent='Buscando...'}
+  baixarArq(md).then(function(a){if(b){b.disabled=false;b.textContent=rot}mostrar(a,tocar)}).catch(function(er){if(b){b.disabled=false;b.textContent=rot}aviso(erroArq(er),9000)})}
+ d.appendChild(botaoMid(rot,function(){buscar(true)}));
+ if(arquivos[md.id]&&md.tipo!=='document')mostrar(arquivos[md.id]);
+ else if(md.tipo==='image'||md.tipo==='sticker'){d._baixo=box.scrollHeight-box.scrollTop-box.clientHeight<80||!box.children.length;d._buscar=function(){baixarArq(md).then(function(a){mostrar(a)}).catch(function(){})}}
+ return d}
+/* fotos só são buscadas quando aparecem na tela */
+var olho='IntersectionObserver' in window?new IntersectionObserver(function(l){l.forEach(function(x){if(x.isIntersecting){olho.unobserve(x.target);x.target._buscar()}})}):null;
+/* troca só o que mudou: assim um áudio tocando não para quando chega outra mensagem */
+function desenharMsgs(box,ms){
+ if(!box._ok||!box.querySelector('.m'))box.innerHTML='';box._ok=true;
+ if(!ms.length){box.innerHTML='<p class="dica">Sem mensagens.</p>';return}
+ var chaves={},atual={};ms=ms.map(function(m,i){var k=m.id||('q'+m.quando+'_'+i);chaves[k]=1;return{k:k,m:m}});
+ [].slice.call(box.children).forEach(function(n){if(n._k&&chaves[n._k])atual[n._k]=n;else n.remove()});
+ ms.forEach(function(x,i){var m=x.m,n=atual[x.k];
+  if(!n){n=document.createElement('div');n._k=x.k;n.className='m '+(m.de==='eu'?(m.robo?'e r':'e'):'c');
+   if(m.midia){var d=montarMid(m,box);n.appendChild(d);if(d._buscar){if(olho)olho.observe(d);else d._buscar()}}
+   var t=document.createElement('span');t.textContent=m.midia?(m.midia.legenda||''):(m.texto||'');n.appendChild(t);
+   n._p=document.createElement('span');n.appendChild(n._p)}
+  var st=m.de!=='eu'?'':m.status==='failed'?' ✗':m.status==='read'?' ✓✓ lida':m.status==='delivered'?' ✓✓':' ✓';
+  var p=(m.status==='failed'?'<span class="falha">Não chegou ao cliente. '+esc(m.erro||'')+'</span>':'')+'<span class="h">'+(m.robo?'Robô · ':'')+hora(m.quando)+st+'</span>';
+  if(n._h!==p){n._p.innerHTML=p;n._h=p}
+  if(box.children[i]!==n)box.insertBefore(n,box.children[i]||null)});
+}
+$('zoom').onclick=function(){this.classList.remove('on');this.innerHTML=''};
+
+/* ---------- anexar arquivos e gravar áudio ---------- */
+var fila=[],gravador=null,enviando=false,ICONE={image:'📷',video:'🎬',audio:'🎵',document:'📄'};
+function tam(n){return n>=1048576?(n/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(n/1024))+' KB'}
+function pode24(){if(!passou24)return true;aviso('Passaram 24 horas da última mensagem do cliente. O WhatsApp não deixa mandar arquivo agora. Espere ele escrever.',9000);return false}
+function abrirPainel(){$('painel').classList.add('on');$('rodape').style.display='none'}
+function fecharPainel(){
+ if(gravador){gravador.cancelado=true;gravador.parar()}
+ fila.forEach(function(x){x.fora=true;if(x.mini)URL.revokeObjectURL(x.mini)});fila=[];
+ $('painel').classList.remove('on');$('painel').innerHTML='';$('rodape').style.display=''}
+function porNaFila(fs,op){
+ if(!aberta||enviando||gravador)return;if(!pode24())return;
+ [].forEach.call(fs,function(f){
+  var x={f:f,nome:f.name||'arquivo',tipo:op&&op.voz?'audio':CaixaMidia.tipoDe(f),estado:'Preparando...',voz:!!(op&&op.voz)};
+  if(x.tipo==='image'||x.voz)x.mini=URL.createObjectURL(f);fila.push(x);
+  /* um de cada vez, para não travar o aparelho */
+  prepara=prepara.then(function(){if(x.fora)return;return CaixaMidia.preparar(f,{voz:x.voz,progresso:function(p){x.estado=(x.tipo==='video'?'Diminuindo o vídeo... ':'Preparando... ')+Math.round(p*100)+'%';estado(x)}})
+   .then(function(r){x.r=r;x.tipo=r.tipo;x.estado='Pronto · '+tam(r.blob.size)+(r.blob.size<f.size*.9?' (era '+tam(f.size)+')':'')})
+   .catch(function(e){x.ruim=true;x.estado=e.simples?e.message:'Não consegui preparar este arquivo.'}).then(function(){if(!x.fora)desenharFila()})})});
+ desenharFila()}
+var prepara=Promise.resolve();
+function estado(x){var e=x.el&&x.el.querySelector('small');if(e){e.textContent=x.estado;e.className=x.ruim?'ruim':x.r?'bom':''}}
+function desenharFila(){
+ if(!fila.length){fecharPainel();return}
+ var p=$('painel'),leg=$('p-leg')?$('p-leg').value:$('txt').value,voz=fila[0].voz,bons=fila.filter(function(x){return!x.ruim}),espera=bons.some(function(x){return!x.r});
+ var comLegenda=bons.length&&bons[0].tipo!=='audio';
+ p.innerHTML='<h3>'+(voz?'Ouça antes de mandar':'Mandar para '+esc($('c-nome').textContent))+'</h3><div id="p-itens"></div>'+
+  (comLegenda?'<input class="campo" id="p-leg" maxlength="1024" placeholder="Escreva algo junto (se quiser)">':'')+
+  (bons.length>1?'<p class="dica">São '+bons.length+' arquivos: contam como '+bons.length+' mensagens.</p>':'')+
+  '<div class="linha"><button type="button" class="b" id="p-nao">Cancelar</button>'+(voz?'<button type="button" class="b" id="p-de-novo">Gravar de novo</button>':'<button type="button" class="b" id="p-mais">+ Outro arquivo</button>')+
+  '<button type="button" class="b v" id="p-sim"'+(!bons.length||espera?' disabled':'')+'>'+(espera?'Espere...':'Enviar')+'</button></div>';
+ fila.forEach(function(x){var d=document.createElement('div');d.className='anx';x.el=d;
+  d.innerHTML=(x.mini&&!x.voz?'<img class="mini" alt="">':'<span class="mini">'+(x.voz?'🎤':ICONE[x.tipo]||'❔')+'</span>')+'<div><b></b><small></small></div><button type="button" class="tira" aria-label="Tirar este arquivo">✕</button>';
+  if(x.mini&&!x.voz)d.querySelector('img').src=x.mini;d.querySelector('b').textContent=x.voz?'Sua gravação':x.nome;
+  d.querySelector('.tira').onclick=function(){if(enviando)return;x.fora=true;fila.splice(fila.indexOf(x),1);desenharFila()};
+  $('p-itens').appendChild(d);if(x.voz){var a=document.createElement('audio');a.controls=true;a.src=x.mini;$('p-itens').appendChild(a)}estado(x)});
+ if($('p-leg'))$('p-leg').value=leg;
+ $('p-nao').onclick=function(){if(!enviando)fecharPainel()};
+ if($('p-mais'))$('p-mais').onclick=function(){if(!enviando)$('arq').click()};
+ if($('p-de-novo'))$('p-de-novo').onclick=function(){if(!enviando){fecharPainel();gravar()}};
+ $('p-sim').onclick=mandarFila;abrirPainel()}
+/* sobe mostrando a porcentagem */
+function subir(r,anda){return new Promise(function(ok,nao){var h=new XMLHttpRequest();h.open('POST',cfg.url.replace(/\/+$/,'')+'/api/subir');h.setRequestHeader('X-Senha',cfg.senha||'');h.setRequestHeader('Content-Type',r.mime);
+ h.upload.onprogress=function(e){if(e.lengthComputable)anda(e.loaded/e.total)};
+ h.onload=function(){var d={};try{d=JSON.parse(h.responseText)}catch(e){}if(h.status===200&&d.id)ok(d.id);else nao(new Error(d.erro||('Erro '+h.status)))};
+ h.onerror=function(){nao(new Error('Failed to fetch'))};h.send(r.blob)})}
+function mandarFila(){
+ if(enviando||!aberta)return;var wa=aberta,leg=$('p-leg')?$('p-leg').value.trim():'',l=fila.filter(function(x){return x.r&&!x.ruim});if(!l.length)return;
+ enviando=true;['p-sim','p-nao','p-mais','p-de-novo'].forEach(function(i){if($(i))$(i).disabled=true});$('p-sim').textContent='Enviando...';
+ var usouTxt=leg&&leg===$('txt').value.trim();
+ (function um(i){
+  if(i>=l.length){enviando=false;if(usouTxt)$('txt').value='';if(aberta===wa){fecharPainel();carregarMsgs(false)}aviso(l.length>1?'Enviados: '+l.length+' arquivos.':'Enviado.');return}
+  var x=l[i],r=x.r;x.estado='Enviando...';estado(x);
+  (x.id?Promise.resolve(x.id):subir(r,function(p){x.estado='Enviando... '+Math.round(p*100)+'%';estado(x)})).then(function(id){x.id=id;guardaArq(id,r.blob);
+   return api('/api/enviar-midia',{wa:wa,tipo:r.tipo,id:id,mime:r.mime,nome:r.nome,voz:!!r.voz,legenda:leg})}).then(function(){leg='';x.foi=true;um(i+1)})
+  .catch(function(er){enviando=false;var t=er.message==='caminho'?'Não enviou. Falta colar o código novo no Cloudflare.':explicaErro(er.message);aviso(t,20000);
+   if(aberta!==wa)return;/* o que já foi sai da fila; o resto fica para tentar de novo */
+   fila=fila.filter(function(y){return!y.foi});x.estado='Não enviou. Toque em Enviar para tentar de novo.';desenharFila();if($('p-leg'))$('p-leg').value=leg;carregarMsgs(true)})})(0)}
+function gravar(){
+ if(!aberta||enviando||gravador||!pode24())return;
+ if(!navigator.mediaDevices||!window.MediaRecorder){aviso('Este navegador não grava áudio. Use o Chrome.',8000);return}
+ var wa=aberta;gravador={parar:function(){}};
+ navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true}}).then(function(st){
+  function solta(){st.getTracks().forEach(function(t){t.stop()})}
+  if(gravador.cancelado||aberta!==wa){solta();gravador=null;return}
+  var tp=['audio/webm;codecs=opus','audio/mp4'].filter(function(t){return MediaRecorder.isTypeSupported(t)})[0],mr=new MediaRecorder(st,tp?{mimeType:tp,audioBitsPerSecond:32000}:{}),ped=[],ini=Date.now(),g=gravador,rel;
+  mr.ondataavailable=function(e){if(e.data.size)ped.push(e.data)};
+  mr.onstop=function(){clearInterval(rel);solta();gravador=null;if(g.cancelado||aberta!==wa)return;
+   var tm=mr.mimeType||tp||'audio/webm',b=new Blob(ped,{type:tm});if(!b.size||Date.now()-ini<700){fecharPainel();aviso('Gravação muito curta. Tente de novo.');return}
+   porNaFila([new File([b],'gravacao.'+(/mp4/.test(tm)?'m4a':'webm'),{type:tm})],{voz:true})};
+  g.parar=function(){if(mr.state!=='inactive')mr.stop()};
+  $('painel').innerHTML='<div class="grav"><i></i><span id="g-t">Gravando 0:00</span></div><p class="dica">Fale agora. Quando terminar, toque em Parar.</p><div class="linha"><button type="button" class="b" id="g-nao">Cancelar</button><button type="button" class="b v" id="g-ok">Parar</button></div>';
+  $('g-nao').onclick=fecharPainel;$('g-ok').onclick=g.parar;abrirPainel();mr.start(1000);
+  rel=setInterval(function(){var s=Math.floor((Date.now()-ini)/1000),e=$('g-t');if(e)e.textContent='Gravando '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s>=600)g.parar()},300);
+ }).catch(function(e){gravador=null;aviso(/NotAllowed|Permission/i.test(e.name)?'O Chrome não deixou usar o microfone. Toque no cadeado ao lado do endereço e permita o Microfone.':/NotFound/i.test(e.name)?'Não achei microfone neste aparelho.':'Não consegui gravar: '+e.message,12000)})}
+$('anexar').onclick=function(){if(aberta&&pode24())$('arq').click()};
+$('arq').onchange=function(){var fs=[].slice.call(this.files);this.value='';if(fs.length)porNaFila(fs)};
+$('gravar').onclick=gravar;
+/* colar uma foto (Ctrl+V) ou arrastar o arquivo para a conversa também serve */
+$('conversa').addEventListener('paste',function(e){var fs=e.clipboardData?[].slice.call(e.clipboardData.files):[];if(fs.length){e.preventDefault();porNaFila(fs)}});
+$('conversa').addEventListener('dragover',function(e){e.preventDefault()});
+$('conversa').addEventListener('drop',function(e){e.preventDefault();if(e.dataTransfer.files.length)porNaFila(e.dataTransfer.files)});
+
 function carregarMsgs(silencioso){
  if(!aberta)return;var wa=aberta;
  api('/api/msgs?wa='+encodeURIComponent(wa)).then(function(ms){if(wa!==aberta)return;var box=$('msgs'),embaixo=box.scrollHeight-box.scrollTop-box.clientHeight<80;
-  var h=ms.map(function(m){var st=m.de==='eu'?(m.status==='read'?' ✓✓ lida':m.status==='delivered'?' ✓✓':' ✓'):'';return'<div class="m '+(m.de==='eu'?(m.robo?'e r':'e'):'c')+'">'+esc(m.texto)+'<span class="h">'+(m.robo?'Robô · ':'')+hora(m.quando)+st+'</span></div>'}).join('');
-  if(box._h!==h){box.innerHTML=h||'<p class="dica">Sem mensagens.</p>';box._h=h;if(!silencioso||embaixo)box.scrollTop=1e9}
-  var ult=0;ms.forEach(function(m){if(m.de==='cliente')ult=m.quando});$('aviso24').style.display=ult&&Date.now()-ult>24*3600e3?'block':'none';
+  desenharMsgs(box,ms);if(!silencioso||embaixo)box.scrollTop=1e9;
+  var ult=0;ms.forEach(function(m){if(m.de==='cliente')ult=m.quando});passou24=!!ult&&Date.now()-ult>24*3600e3;$('aviso24').style.display=passou24?'block':'none';
  }).catch(function(er){if(!silencioso)$('msgs').innerHTML='<p class="dica">Não carregou: '+esc(er.message)+'</p>'})}
-function fecharConversa(){aberta='';$('conversa').classList.remove('on');carregarLista()}
+function fecharConversa(){aberta='';fecharPainel();$('msgs').innerHTML='';$('conversa').classList.remove('on');carregarLista()}
 $('voltar').onclick=function(){history.back()};
 window.addEventListener('popstate',function(){if(aberta)fecharConversa()});
 $('tela').onclick=function(ev){var b=ev.target.closest('[data-wa]');if(b)abrir(b.dataset.wa)};

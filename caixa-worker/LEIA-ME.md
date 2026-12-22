@@ -39,3 +39,12 @@ Limite do KV grátis: ~1.000 gravações por dia (cada mensagem grava 2-3 vezes)
 - Problema: o KV grátis aceita só 1 gravação por segundo na mesma chave e demora até 60 s para mostrar o que foi gravado. Com cliente mandando várias mensagens (e a Meta mandando "entregue/lida"), as gravações se atropelavam e só a primeira ficava.
 - Solução: banco **D1** (grátis, grava na hora). Cloudflare › Storage & Databases › D1 › Create › nome `caixa-fcosta` › Create. Depois Worker › Settings › Bindings › Add › D1 database › nome da variável `DB` › escolher `caixa-fcosta` › Deploy. A tabela `kv` é criada sozinha. Se não houver `DB`, o Worker continua usando o KV `CAIXA` (o que já estava gravado no KV é lido na primeira vez).
 - O webhook sempre responde 200 para a Meta (erro fica em `ultimoErroRobo`, mostrado na aba Robô), para a Meta não atrasar as entregas.
+
+## Fotos, vídeos, áudios, documentos e gravação (22/12/2026, Central v192)
+- Na conversa: 📎 anexa (também vale colar com Ctrl+V ou arrastar) e 🎤 grava áudio, que chega como mensagem de voz. O que o cliente manda aparece e toca na conversa.
+- Precisa colar o `worker.js` novo no Cloudflare e apertar **Deploy**. Não tem segredo novo. Antes disso a Caixa avisa "Falta colar o código novo no Cloudflare".
+- Rotas novas: `/api/subir` (passa o arquivo direto para a Meta), `/api/enviar-midia` e `/api/midia` (baixa). Todas pedem a senha.
+- Limites da Meta: foto JPG/PNG 5 MB; vídeo MP4 H.264/AAC 16 MB; áudio 16 MB (OGG só Opus mono); documento 100 MB (aqui 90, por causa do Cloudflare grátis). `caixa-midia.js` diminui foto e vídeo no próprio aparelho com a biblioteca Mediabunny (`libs/`, licença MPL-2.0). Vídeo: até uns 5 minutos.
+- Só dentro das 24 horas da última mensagem do cliente. Cada arquivo conta como uma mensagem.
+- O arquivo não fica no D1, só a identificação. A Meta guarda 7 dias os do cliente e 30 dias os enviados; para ficar com ele, "Baixar no aparelho". Mensagens de mídia antigas, de antes desta versão, continuam só com o texto "[foto]".
+- Se a Meta recusar um arquivo depois de aceitar o envio, a mensagem mostra "Não chegou ao cliente" e o motivo.

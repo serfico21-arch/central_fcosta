@@ -17,6 +17,9 @@
      GET  /api/conversas            lista de conversas (precisa da senha)
      GET  /api/msgs?wa=55119...     mensagens de uma conversa (precisa da senha)
      POST /api/enviar {wa, texto}   responde o cliente (precisa da senha)
+     POST /api/subir                sobe um arquivo para a Meta (o arquivo é o corpo do pedido) e devolve o id
+     POST /api/enviar-midia         manda foto, vídeo, áudio ou documento {wa, tipo, id, mime, nome, legenda, voz}
+     GET  /api/midia?id=...         baixa uma foto, áudio, vídeo ou documento da conversa
      POST /api/lida {wa}            marca como lida na Caixa
     GET/POST /api/regras           robô oficial: saudação, ausência, fluxos, follow up
     POST /api/semrobo {wa,valor}   desliga o robô só para um contato
@@ -96,6 +99,60 @@ function textoDe(m) {
   if (m.type === 'location') return '[localização] ' + (m.location.name || '') + ' ' + m.location.latitude + ',' + m.location.longitude;
   if (m.type === 'sticker') return '[figurinha]';
   return '[' + m.type + ']';
+}
+/* Foto, áudio, vídeo e documento: guarda só a identificação. O arquivo fica na Meta
+   (7 dias os do cliente, 30 dias os que a gente manda) e a Caixa busca quando abre a conversa. */
+const TIPOS_MIDIA = ['image', 'video', 'audio', 'document', 'sticker'];
+function midiaDe(m) {
+  const x = TIPOS_MIDIA.includes(m.type) && m[m.type]; if (!x || !x.id) return undefined;
+  return { id: String(x.id), tipo: m.type, mime: x.mime_type || '', nome: x.filename || '', legenda: x.caption || '', voz: !!x.voice };
+}
+const EXT_MIDIA = {
+  'image/jpeg': 'jpg', 'image/png': 'png', 'video/mp4': 'mp4', 'video/3gpp': '3gp',
+  'audio/ogg': 'ogg', 'audio/mpeg': 'mp3', 'audio/mp4': 'm4a', 'audio/aac': 'aac', 'audio/amr': 'amr',
+  'application/pdf': 'pdf', 'text/plain': 'txt', 'application/msword': 'doc', 'application/vnd.ms-excel': 'xls', 'application/vnd.ms-powerpoint': 'ppt',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'xlsx',
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'pptx'
+};
+/* Passa o arquivo direto do navegador para a Meta, sem guardar na memória do Worker (aguenta vídeo e PDF grande) */
+async function subirMidia(env, req) {
+  const mime = (req.headers.get('Content-Type') || '').trim(), ext = EXT_MIDIA[mime.split(';')[0].trim()];
+  const tam = Number(req.headers.get('Content-Length') || 0);
+  if (!ext) throw new Error('O WhatsApp não aceita este tipo de arquivo');
+  if (!tam || !req.body) throw new Error('Arquivo vazio');
+  const lim = 'fcosta' + crypto.randomUUID().replace(/-/g, ''), te = new TextEncoder();
+  const campo = (n, v) => '--' + lim + '\r\nContent-Disposition: form-data; name="' + n + '"\r\n\r\n' + v + '\r\n';
+  const antes = te.encode(campo('messaging_product', 'whatsapp') + campo('type', mime) + '--' + lim + '\r\nContent-Disposition: form-data; name="file"; filename="arquivo.' + ext + '"\r\nContent-Type: ' + mime + '\r\n\r\n');
+  const depois = te.encode('\r\n--' + lim + '--\r\n');
+  const { readable, writable } = new FixedLengthStream(antes.length + tam + depois.length);
+  const passar = (async () => {
+    let w = writable.getWriter(); await w.write(antes); w.releaseLock();
+    await req.body.pipeTo(writable, { preventClose: true });
+    w = writable.getWriter(); await w.write(depois); await w.close();
+  })();
+  passar.catch(() => {}); /* se a Meta recusar no meio, vale o erro dela */
+  const r = await fetch(GRAPH + '/' + env.PHONE_ID + '/media', { method: 'POST', headers: { 'Authorization': 'Bearer ' + env.WA_TOKEN, 'Content-Type': 'multipart/form-data; boundary=' + lim }, body: readable });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || !d.id) throw new Error((d.error && ((d.error.code ? '(#' + d.error.code + ') ' : '') + (d.error.error_user_msg || d.error.message))) || ('Erro ' + r.status));
+  await passar;
+  return String(d.id);
+}
+async function enviarMidia(env, wa, x) {
+  const corpo = { id: x.id };
+  if (x.legenda && x.tipo !== 'audio') corpo.caption = x.legenda;
+  if (x.tipo === 'document') corpo.filename = x.nome || 'documento';
+  if (x.tipo === 'audio' && x.voz) corpo.voice = true;
+  const d = await chamarMeta(env, '/' + env.PHONE_ID + '/messages', { messaging_product: 'whatsapp', recipient_type: 'individual', to: wa, type: x.tipo, [x.tipo]: corpo });
+  return d.messages && d.messages[0] && d.messages[0].id;
+}
+async function baixarMidia(env, req, id) {
+  const m = await chamarMeta(env, '/' + id);
+  const r = await fetch(m.url, { headers: { 'Authorization': 'Bearer ' + env.WA_TOKEN, 'User-Agent': 'caixa-fcosta' } });
+  if (!r.ok) throw new Error('A Meta não entregou o arquivo (' + r.status + ')');
+  const h = Object.assign({ 'Content-Type': m.mime_type || 'application/octet-stream', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'private, max-age=86400' }, cors(req));
+  if (r.headers.get('Content-Length')) h['Content-Length'] = r.headers.get('Content-Length');
+  return new Response(r.body, { headers: h });
 }
 async function chamarMeta(env, caminho, corpo, metodo) {
   const r = await fetch(GRAPH + caminho, {
@@ -297,19 +354,21 @@ export default {
         const nomes = {}; (v.contacts || []).forEach(c => { nomes[c.wa_id] = (c.profile && c.profile.name) || ''; });
         (v.messages || []).forEach(m => {
           tarefas.push((async () => {
-            await guardar(env, m.from, nomes[m.from], { id: m.id, de: 'cliente', texto: textoDe(m), quando: Number(m.timestamp) * 1000 });
+            await guardar(env, m.from, nomes[m.from], { id: m.id, de: 'cliente', texto: textoDe(m), midia: midiaDe(m), quando: Number(m.timestamp) * 1000 });
             try { await autoResponder(env, m.from, nomes[m.from], textoDe(m)); } catch (e) { await loja(env).put('ultimoErroRobo', String(e.message || e)); }
           })());
         });
         /* mensagens que o Sérgio mandou pelo app Business (coexistência) também aparecem */
         (v.message_echoes || []).forEach(m => {
-          tarefas.push(guardar(env, m.to, '', { id: m.id, de: 'eu', texto: textoDe(m), quando: Number(m.timestamp) * 1000, app: true }));
+          tarefas.push(guardar(env, m.to, '', { id: m.id, de: 'eu', texto: textoDe(m), midia: midiaDe(m), quando: Number(m.timestamp) * 1000, app: true }));
         });
         (v.statuses || []).forEach(s => {
           tarefas.push((async () => {
             const msgs = await lerJSON(env, 'm:' + s.recipient_id, []);
             const x = msgs.find(y => y.id === s.id); if (!x) return;
-            x.status = s.status; await loja(env).put('m:' + s.recipient_id, JSON.stringify(msgs));
+            x.status = s.status;
+            if (s.status === 'failed') { const e = (s.errors || [])[0] || {}; x.erro = (e.code ? '(#' + e.code + ') ' : '') + ((e.error_data && e.error_data.details) || e.title || 'não entregue'); }
+            await loja(env).put('m:' + s.recipient_id, JSON.stringify(msgs));
           })());
         });
       }));
@@ -345,6 +404,26 @@ export default {
         } catch (e) {
           return json(req, { erro: String(e.message || e) }, 502);
         }
+      }
+      if (url.pathname === '/api/subir' && req.method === 'POST') {
+        try { return json(req, { ok: true, id: await subirMidia(env, req) }); }
+        catch (e) { return json(req, { erro: String(e.message || e) }, 502); }
+      }
+      if (url.pathname === '/api/enviar-midia' && req.method === 'POST') {
+        const b = await req.json().catch(() => ({})), wa = String(b.wa || '').replace(/\D/g, '');
+        const x = { id: String(b.id || ''), tipo: String(b.tipo || ''), mime: String(b.mime || '').slice(0, 120), nome: String(b.nome || '').slice(0, 200), legenda: String(b.legenda || '').trim().slice(0, 1024), voz: !!b.voz };
+        if (wa.length < 12 || !/^\d+$/.test(x.id) || !['image', 'video', 'audio', 'document'].includes(x.tipo)) return json(req, { erro: 'Falta número ou arquivo' }, 400);
+        try {
+          const id = await enviarMidia(env, wa, x);
+          const rotulo = { image: '[foto]', video: '[vídeo]', audio: '[áudio]', document: '[documento] ' + x.nome }[x.tipo];
+          await guardar(env, wa, '', { id, de: 'eu', texto: rotulo + (x.legenda ? ' ' + x.legenda : ''), midia: x, quando: Date.now(), status: 'sent' });
+          return json(req, { ok: true, id });
+        } catch (e) { return json(req, { erro: String(e.message || e) }, 502); }
+      }
+      if (url.pathname === '/api/midia' && req.method === 'GET') {
+        const id = url.searchParams.get('id') || ''; if (!/^\d+$/.test(id)) return json(req, { erro: 'arquivo' }, 400);
+        try { return await baixarMidia(env, req, id); }
+        catch (e) { return json(req, { erro: String(e.message || e) }, 502); }
       }
       if (url.pathname === '/api/regras') {
         if (req.method === 'POST') { const b = await req.json().catch(() => null); if (!b || !Array.isArray(b.auto)) return json(req, { erro: 'regras inválidas' }, 400); await loja(env).put('regras', JSON.stringify(b)); return json(req, { ok: true }); }
