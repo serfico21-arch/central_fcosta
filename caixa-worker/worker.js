@@ -30,7 +30,7 @@
     POST /api/criar-modelo         pede um modelo novo à Meta
     POST /api/massa                envia um modelo para uma lista (até 20 por vez)
     POST /api/assinar              liga o número (conta WABA_ID) ao webhook deste app
-    GET/POST /api/ia               Lara com inteligência artificial: gasto do mês / conversa de teste
+    GET/POST /api/ia               Lara com inteligência artificial: gasto do mês e limite do WhatsApp / conversa de teste
     POST /api/telegram             testa o aviso do Telegram (ou mostra o número para o TG_CHAT)
   Cron (Cloudflare › Worker › Configurações › Gatilhos › Cron, a cada 30 min): follow up automático.
 */
@@ -151,7 +151,7 @@ async function enviarMidia(env, wa, x) {
   if (x.legenda && x.tipo !== 'audio') corpo.caption = x.legenda;
   if (x.tipo === 'document') corpo.filename = x.nome || 'documento';
   if (x.tipo === 'audio' && x.voz) corpo.voice = true;
-  const d = await chamarMeta(env, '/' + env.PHONE_ID + '/messages', { messaging_product: 'whatsapp', recipient_type: 'individual', to: wa, type: x.tipo, [x.tipo]: corpo });
+  const d = await mandarContando(env, false, { messaging_product: 'whatsapp', recipient_type: 'individual', to: wa, type: x.tipo, [x.tipo]: corpo });
   return d.messages && d.messages[0] && d.messages[0].id;
 }
 async function baixarMidia(env, req, id) {
@@ -169,15 +169,67 @@ async function chamarMeta(env, caminho, corpo, metodo) {
     body: corpo ? JSON.stringify(corpo) : undefined
   });
   const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error((d.error && ((d.error.code ? '(#' + d.error.code + ') ' : '') + (d.error.error_user_msg || d.error.message))) || ('Erro ' + r.status));
+  if (!r.ok) throw Object.assign(new Error((d.error && ((d.error.code ? '(#' + d.error.code + ') ' : '') + (d.error.error_user_msg || d.error.message))) || ('Erro ' + r.status)), { recusada: true });
   return d;
 }
-async function enviar(env, wa, texto, botoes) {
+/* ---------- Limite do WhatsApp: a Meta dá 1.000 mensagens grátis por mês neste número (robô e Sérgio somados) ----------
+   Conta ANTES de mandar, dentro do banco D1. O limite do dia vale só para o robô; o do mês vale para os dois,
+   e os últimos 10% do mês ficam só para o Sérgio. Conta a enviada (a Meta conta a entregue), então sobra folga.
+   Modelos (envio em massa) são sempre pagos e ficam fora desta conta. */
+const ZAP_PADRAO = { ativo: true, mes: 900, dia: 40 }, ZAP_TETO = 950;
+function zapRegras(R) {
+  const z = Object.assign({}, ZAP_PADRAO, (R && R.zap) || {});
+  return { ativo: z.ativo !== false, mes: Math.min(ZAP_TETO, Math.max(1, Math.floor(+z.mes) || ZAP_PADRAO.mes)), dia: Math.max(1, Math.floor(+z.dia) || ZAP_PADRAO.dia) };
+}
+function datasSP() {
+  const d = new Date(Date.now() - 3 * 3600e3), a = d.getUTCFullYear(), m = d.getUTCMonth(), x = d.toISOString(), so = t => new Date(t).toISOString().slice(0, 10);
+  return { dia: x.slice(0, 10), mes: x.slice(0, 7), amanha: so(Date.UTC(a, m, d.getUTCDate() + 1)), mesQueVem: so(Date.UTC(a, m + 1, 1)) };
+}
+function dataBR(x) { return x.split('-').reverse().join('/'); }
+/* 1ª vez no mês: começa pelo que já está guardado nas conversas, para não zerar no meio do mês */
+async function prepararZap(env, h) {
+  await prepD1(env);
+  if (await env.DB.prepare('SELECT v FROM kv WHERE k = ?').bind('zap:' + h.mes).first()) return;
+  const desde = Date.parse(h.mes + '-01T03:00:00Z'); let n = 0;
+  ((await env.DB.prepare("SELECT v FROM kv WHERE k LIKE 'm:%'").all()).results || []).forEach(l => { try { JSON.parse(l.v).forEach(x => { if (x.de === 'eu' && !x.massa && !x.app && x.quando >= desde && x.status !== 'failed') n++; }); } catch (e) {} });
+  await env.DB.prepare('INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO NOTHING').bind('zap:' + h.mes, n).run();
+}
+function motivoZap(z, robo, mes, dia, cobrou) {
+  if (!z.ativo) return '';
+  if (cobrou) return 'cobrou';
+  if (mes >= (robo ? Math.max(1, Math.floor(z.mes * .9)) : z.mes)) return 'mes';
+  return robo && dia >= z.dia ? 'dia' : '';
+}
+async function estadoZap(env, R) {
+  const z = zapRegras(R), h = datasSP(); if (!env.DB) return Object.assign({ banco: false, usadasMes: 0, usadasDia: 0, robo: '', voce: '', volta: '' }, z, { limMes: z.mes, limDia: z.dia });
+  await prepararZap(env, h);
+  const l = async k => Number((await loja(env).get(k)) || 0), mes = await l('zap:' + h.mes), dia = await l('zapr:' + h.dia), cobrou = !!(await loja(env).get('zapcobrou:' + h.mes));
+  const robo = motivoZap(z, true, mes, dia, cobrou), voce = motivoZap(z, false, mes, dia, cobrou);
+  return { banco: true, ativo: z.ativo, limMes: z.mes, limDia: z.dia, usadasMes: mes, usadasDia: dia, robo, voce, volta: robo === 'dia' ? h.amanha : robo ? h.mesQueVem : '' };
+}
+/* Reserva 1 mensagem e manda. Se a Meta recusar, devolve. Se a ligação cair, fica contada: ela pode ter saído. */
+async function mandarContando(env, robo, corpo) {
+  const caminho = '/' + env.PHONE_ID + '/messages'; if (!env.DB) return chamarMeta(env, caminho, corpo);
+  const z = zapRegras(await regras(env)), h = datasSP(); await prepararZap(env, h);
+  const kM = 'zap:' + h.mes, kD = 'zapr:' + h.dia, cobrou = !!(await loja(env).get('zapcobrou:' + h.mes));
+  const mes = await somarD1(env, kM, 1), dia = robo ? await somarD1(env, kD, 1) : 0;
+  const devolver = async () => { await somarD1(env, kM, -1); if (robo) await somarD1(env, kD, -1); };
+  const motivo = motivoZap(z, robo, mes - 1, dia - 1, cobrou);
+  if (motivo) { await devolver(); throw new Error('LIMITE: ' + (motivo === 'dia' ? 'o robô chegou ao limite do dia. Volta sozinho em ' + dataBR(h.amanha) : (motivo === 'cobrou' ? 'a Meta avisou que começou a cobrar' : 'acabou o limite grátis do mês') + '. Volta sozinho em ' + dataBR(h.mesQueVem)) + '.'); }
+  try { return await chamarMeta(env, caminho, corpo); } catch (e) { if (e.recusada) await devolver(); throw e; }
+}
+/* Robô parado pelo limite: avisa o Sérgio 1 vez por dia no Telegram */
+async function avisarLimite(env, est) {
+  await loja(env).put('ultimoErroRobo', 'Limite do WhatsApp: o robô parou e volta sozinho em ' + dataBR(est.volta) + '.');
+  if (!env.TG_TOKEN || !env.TG_CHAT || !(await reservarAviso(env, 'zapaviso:' + datasSP().dia, true))) return;
+  await mandarTelegram(env, '⏸ O robô do WhatsApp parou para não passar do limite.\n\nVolta sozinho em ' + dataBR(est.volta) + '.\n' + (est.voce ? 'As mensagens grátis do mês acabaram também para você.' : 'Você ainda pode responder pela Caixa.')).catch(() => {});
+}
+async function enviar(env, wa, texto, botoes, humano) {
   const bt = (botoes || []).map(b => String(b || '').trim()).filter(Boolean).slice(0, 3);
   const corpo = bt.length
     ? { messaging_product: 'whatsapp', recipient_type: 'individual', to: wa, type: 'interactive', interactive: { type: 'button', body: { text: texto.slice(0, 1024) }, action: { buttons: bt.map((b, i) => ({ type: 'reply', reply: { id: 'b' + i + '_' + norm(b).slice(0, 100), title: b.slice(0, 20) } })) } } }
     : { messaging_product: 'whatsapp', recipient_type: 'individual', to: wa, type: 'text', text: { preview_url: true, body: texto } };
-  const d = await chamarMeta(env, '/' + env.PHONE_ID + '/messages', corpo);
+  const d = await mandarContando(env, !humano, corpo);
   return d.messages && d.messages[0] && d.messages[0].id;
 }
 
@@ -263,7 +315,7 @@ function legendaImv(o, nome, outros) {
   return (t + '\n\nQuer marcar uma visita?').slice(0, 1024);
 }
 async function enviarImagem(env, wa, foto, legenda) {
-  const d = await chamarMeta(env, '/' + env.PHONE_ID + '/messages', { messaging_product: 'whatsapp', recipient_type: 'individual', to: wa, type: 'image', image: { link: foto, caption: legenda } });
+  const d = await mandarContando(env, true, { messaging_product: 'whatsapp', recipient_type: 'individual', to: wa, type: 'image', image: { link: foto, caption: legenda } });
   return d.messages && d.messages[0] && d.messages[0].id;
 }
 /* Responde com o imóvel pedido. 1 mensagem só: foto principal + legenda (e as outras opções na mesma legenda) */
@@ -305,7 +357,7 @@ function norm(t) { return String(t || '').toLowerCase().normalize('NFD').replace
 function escRe(t) { return t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 function primeiro(n) { n = String(n || '').trim().split(/\s+/)[0] || ''; return /\d/.test(n) ? '' : n.charAt(0).toUpperCase() + n.slice(1).toLowerCase(); }
 function preencher(t, nome) { const p = primeiro(nome); return String(t || '').replace(/\{nome\}/g, p).replace(/^Olá !/, 'Olá!').replace(/^Ótimo, !/, 'Ótimo!').replace(/^Perfeito, !/, 'Perfeito!').replace(/^Que bom, !/, 'Que bom!').replace(/^, /, '').replace(/ ,/g, ','); }
-async function regras(env) { const r = (await lerJSON(env, 'regras', null)) || JSON.parse(JSON.stringify(REGRAS_PADRAO)); r.ia = iaRegras(r); return r; }
+async function regras(env) { const r = (await lerJSON(env, 'regras', null)) || JSON.parse(JSON.stringify(REGRAS_PADRAO)); r.ia = iaRegras(r); r.zap = zapRegras(r); return r; }
 function agoraSP() { const d = new Date(Date.now() - 3 * 3600e3); return { dia: d.getUTCDay(), hm: String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0') }; }
 function foraHorario(a) { const n = agoraSP(); const dias = a.dias || [1, 2, 3, 4, 5, 6]; return dias.indexOf(n.dia) < 0 || n.hm < (a.de || '09:00') || n.hm >= (a.ate || '18:00'); }
 function achaFluxo(R, texto) {
@@ -319,6 +371,7 @@ const IA_MODELO = 'gemini-3.1-flash-lite';
 /* Preço em R$ por milhão de tokens: US$ 0,25 (lê) e US$ 1,50 (escreve), com o dólar a R$ 6,30 para sobrar folga */
 const IA_LE = 0.25 * 6.3, IA_ESCREVE = 1.5 * 6.3, IA_MAX_SAIDA = 600;
 const IA_PADRAO = { ligada: false, tetoMes: 15, tetoDia: 2 };
+const IA_FOLGA = .04; /* perto disso do teto, a próxima pergunta já não cabe */
 const IA_POR_PESSOA = 30; /* respostas por dia para a mesma pessoa */
 const IA_FUGA = 'Essa eu prefiro confirmar com o Sérgio para não te passar nada errado. Vou chamar ele aqui na conversa, tudo bem?';
 function iaRegras(R) { return Object.assign({}, IA_PADRAO, (R && R.ia) || {}); }
@@ -490,6 +543,8 @@ async function autoResponder(env, wa, nome, texto, m) {
   const lista = await lerJSON(env, 'conversas', {}); const c = lista[wa] || {};
   if (c.semRobo) return;
   if (c.ultimaMinha && Date.now() - c.ultimaMinha < (R.pausaMin || 30) * 60000) return; /* você está conversando: o robô fica quieto */
+  const est = await estadoZap(env, R);
+  if (est.robo) { await avisarLimite(env, est); await chamarSergio(env, wa, texto); return; } /* sem mensagem grátis: nem gasta com o Google */
   const marca = await lerJSON(env, 'auto:' + wa, {});
   if (await responderIA(env, wa, nome || c.nome, texto, R, marca, m)) return;
   if (!marca['imv'] || Date.now() - marca['imv'] > 60000) {
@@ -526,6 +581,7 @@ async function autoResponder(env, wa, nome, texto, m) {
 async function rodarFollow(env) {
   const R = await regras(env); if (!R.ligado) return 0;
   const fus = (R.follow || []).filter(f => f.ativo); if (!fus.length) return 0;
+  if ((await estadoZap(env, R)).robo) return 0;
   const lista = await lerJSON(env, 'conversas', {}); let n = 0;
   for (const wa of Object.keys(lista)) {
     if (n >= 10) break;
@@ -581,6 +637,8 @@ export default {
           tarefas.push(guardar(env, m.to, '', { id: m.id, de: 'eu', texto: textoDe(m), midia: midiaDe(m), quando: Number(m.timestamp) * 1000, app: true }));
         });
         (v.statuses || []).forEach(s => {
+          /* a Meta avisou que esta resposta foi cobrada: trava o resto do mês */
+          if (s.pricing && s.pricing.billable === true && s.pricing.category === 'service') tarefas.push(loja(env).put('zapcobrou:' + datasSP().mes, String(Date.now())));
           tarefas.push((async () => {
             const msgs = await lerJSON(env, 'm:' + s.recipient_id, []);
             const x = msgs.find(y => y.id === s.id); if (!x) return;
@@ -616,7 +674,7 @@ export default {
         const wa = String(b.wa || '').replace(/\D/g, ''), texto = String(b.texto || '').trim();
         if (wa.length < 12 || !texto) return json(req, { erro: 'Falta número ou texto' }, 400);
         try {
-          const id = await enviar(env, wa, texto);
+          const id = await enviar(env, wa, texto, null, true);
           await guardar(env, wa, '', { id, de: 'eu', texto, quando: Date.now(), status: 'sent' });
           return json(req, { ok: true, id });
         } catch (e) {
@@ -648,7 +706,7 @@ export default {
         const R = await regras(env); R.ultimoErro = await loja(env).get('ultimoErroRobo'); return json(req, R);
       }
       if (url.pathname === '/api/ia') {
-        if (req.method !== 'POST') return json(req, Object.assign({ chave: !!env.GEMINI_KEY, banco: !!env.DB, telegram: !!(env.TG_TOKEN && env.TG_CHAT) }, await gastoIA(env)));
+        if (req.method !== 'POST') { const R = await regras(env), g = await gastoIA(env), h = datasSP(); return json(req, Object.assign({ zap: await estadoZap(env, R), volta: g.mes > R.ia.tetoMes - IA_FOLGA ? h.mesQueVem : g.dia > R.ia.tetoDia - IA_FOLGA ? h.amanha : '', chave: !!env.GEMINI_KEY, banco: !!env.DB, telegram: !!(env.TG_TOKEN && env.TG_CHAT) }, g)); }
         /* conversa de teste: não manda nada no WhatsApp; gasta do mesmo teto */
         const b = await req.json().catch(() => ({})), conversa = (Array.isArray(b.conversa) ? b.conversa : []).slice(-12).map(x => ({ de: x.de === 'cliente' ? 'cliente' : 'eu', texto: String(x.texto || '').slice(0, 1200) }));
         try { const r = await perguntarIA(env, await regras(env), conversa, ''); return json(req, { texto: r.texto, passar: r.passar, barrada: r.barrada }); }

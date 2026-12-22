@@ -123,7 +123,7 @@ var K='caixa_cfg',cfg={};try{cfg=JSON.parse(localStorage.getItem(K)||'{}')}catch
 var $=function(i){return document.getElementById(i)},aberta='',lista=[],timer=null;
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function aviso(t,ms){var a=$('aviso');a.textContent=t;a.classList.add('on');clearTimeout(a._t);a._t=setTimeout(function(){a.classList.remove('on')},ms||3500)}
-function explicaErro(m){m=String(m||'');var x='';if(/131030|allowed list|lista/i.test(m))x='O número do cliente não está na lista de teste da Meta (API Setup › Para).';else if(/190|token|OAuth|expired|Session|Authentication/i.test(m))x='A chave WA_TOKEN venceu ou está errada: gere outra e grave só no Cloudflare.';else if(/131047|24|re-engage/i.test(m))x='Passou de 24h desde a última mensagem do cliente: só modelo aprovado pode iniciar.';else if(/100|PHONE|phone number id/i.test(m))x='Confira o PHONE_ID no Cloudflare.';else if(/senha/i.test(m))x='Senha da Caixa errada (Ajustes).';else if(/Failed to fetch|NetworkError/i.test(m))x='Sem ligação com o Worker: confira o endereço em Ajustes.';return 'Não enviou. '+(x?x+' ':'')+'(Erro: '+m+')'}
+function explicaErro(m){m=String(m||'');if(/^LIMITE: /.test(m))return 'Não enviou: '+m.slice(8)+' Para mandar mesmo assim, desligue a proteção em Robô › Limite do WhatsApp (a Meta pode cobrar).';var x='';if(/131030|allowed list|lista/i.test(m))x='O número do cliente não está na lista de teste da Meta (API Setup › Para).';else if(/190|token|OAuth|expired|Session|Authentication/i.test(m))x='A chave WA_TOKEN venceu ou está errada: gere outra e grave só no Cloudflare.';else if(/131047|24|re-engage/i.test(m))x='Passou de 24h desde a última mensagem do cliente: só modelo aprovado pode iniciar.';else if(/100|PHONE|phone number id/i.test(m))x='Confira o PHONE_ID no Cloudflare.';else if(/senha/i.test(m))x='Senha da Caixa errada (Ajustes).';else if(/Failed to fetch|NetworkError/i.test(m))x='Sem ligação com o Worker: confira o endereço em Ajustes.';return 'Não enviou. '+(x?x+' ':'')+'(Erro: '+m+')'}
 function salvarCfg(){try{localStorage.setItem(K,JSON.stringify(cfg))}catch(e){}}
 function api(c,corpo){
  return fetch(cfg.url.replace(/\/+$/,'')+c,{method:corpo?'POST':'GET',headers:Object.assign({'X-Senha':cfg.senha||''},corpo?{'Content-Type':'application/json'}:{}),body:corpo?JSON.stringify(corpo):undefined})
@@ -311,7 +311,7 @@ function irAba(a){if(a==='robo')telaRobo();else if(a==='massa')telaMassa();else 
 var R=null,DIAS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 function telaRobo(){
  pararTimer();$('tela').innerHTML=abas('robo')+'<p class="dica">Carregando o robô...</p>';
- api('/api/regras').then(function(r){R=r;R.ia=Object.assign({ligada:false,tetoMes:15,tetoDia:2},r.ia);desenharRobo()}).catch(function(er){$('tela').innerHTML=abas('robo')+'<p class="dica">Não carregou: '+esc(er.message)+'. Se o erro for "caminho", cole o worker.js novo no Cloudflare e aperte Deploy.</p>'})}
+ api('/api/regras').then(function(r){R=r;R.ia=Object.assign({ligada:false,tetoMes:15,tetoDia:2},r.ia);R.semZap=!r.zap;R.zap=Object.assign({ativo:true,mes:900,dia:40},r.zap);desenharRobo()}).catch(function(er){$('tela').innerHTML=abas('robo')+'<p class="dica">Não carregou: '+esc(er.message)+'. Se o erro for "caminho", cole o worker.js novo no Cloudflare e aperte Deploy.</p>'})}
 function campoTxt(k,i,v,ph){return'<textarea class="campo" data-k="'+k+'" data-i="'+i+'" data-c="texto" placeholder="'+esc(ph||'Mensagem. Use {nome} para o primeiro nome.')+'">'+esc(v||'')+'</textarea>'}
 function campo(k,i,c,v,ph,tipo){return'<input class="campo" '+(tipo?'type="'+tipo+'" ':'')+'data-k="'+k+'" data-i="'+i+'" data-c="'+c+'" placeholder="'+esc(ph||'')+'" value="'+esc(v==null?'':v)+'">'}
 function marca(k,i,c,v,t){return'<label class="chk"><input type="checkbox" data-k="'+k+'" data-i="'+i+'" data-c="'+c+'"'+(v?' checked':'')+'> '+t+'</label>'}
@@ -327,6 +327,10 @@ function desenharRobo(){
   '<div class="linha"><button type="button" class="b '+(R.ia.ligada?'v':'')+' liga" id="r-ia">'+(R.ia.ligada?'LARA INTELIGENTE LIGADA (toque para desligar)':'LARA INTELIGENTE DESLIGADA (toque para ligar)')+'</button></div><p class="dica" id="r-iast">Vendo o gasto...</p>'+
   '<div class="lin2"><div style="flex:1"><label class="dica">Teto por mês (R$)</label>'+campo('ia',0,'tetoMes',R.ia.tetoMes,'15','number')+'</div><div style="flex:1"><label class="dica">Teto por dia (R$)</label>'+campo('ia',0,'tetoDia',R.ia.tetoDia,'2','number')+'</div></div>'+
   '<label class="dica" for="r-iatx">Testar aqui (nada vai para o WhatsApp)</label><div id="r-iacv"></div><div class="lin2"><input class="campo" id="r-iatx" placeholder="Escreva como se fosse um cliente" style="flex:1 1 100%"><button type="button" class="b ve" id="r-iaok">Perguntar</button></div></div>';
+ h+='<div class="card"><h3>Limite do WhatsApp</h3><p class="dica">A Meta dá 1.000 mensagens grátis por mês, somando o robô e você. Aqui ele para antes disso. As últimas do mês ficam só para você.</p>'+
+  '<div class="linha"><button type="button" class="b '+(R.zap.ativo?'v':'')+' liga" id="r-zap">'+(R.zap.ativo?'PROTEÇÃO LIGADA (toque para desligar)':'PROTEÇÃO DESLIGADA (toque para ligar)')+'</button></div><p class="dica" id="r-zapst">Vendo quantas já foram...</p>'+
+  '<div class="lin2"><div style="flex:1"><label class="dica">Por mês (até 950)</label>'+campo('zap',0,'mes',R.zap.mes,'900','number')+'</div><div style="flex:1"><label class="dica">Por dia (só o robô)</label>'+campo('zap',0,'dia',R.zap.dia,'40','number')+'</div></div>'+
+  '<p class="dica">O envio em massa é sempre pago e não entra nesta conta.</p></div>';
  h+='<div class="card"><h3>Aviso no Telegram</h3><p class="dica">Quando um cliente novo escreve pela primeira vez, chega um aviso no seu Telegram.</p><div class="linha"><button type="button" class="b ve" id="r-tg">Testar o Telegram</button></div><p class="dica" id="r-tgres"></p></div>';
  h+='<div class="card"><h3>Auto atendimento</h3>'+R.auto.map(function(a,i){
   return'<div class="it"><b>'+esc(a.nome)+'</b>'+marca('auto',i,'ativo',a.ativo,'Ativo')+campoTxt('auto',i,a.texto)+
@@ -346,8 +350,14 @@ function desenharRobo(){
 /* ---------- Lara com inteligência artificial ---------- */
 var iaInfo=null,teste=[];
 function reais(v){return'R$ '+(+v||0).toFixed(2).replace('.',',')}
-function verIA(){return api('/api/ia').then(function(d){iaInfo=d;return !d.chave?'Falta a chave do Google (GEMINI_KEY) no Cloudflare. O Claude explica.':!d.banco?'Falta o banco D1 no Cloudflare.':'Este mês: '+d.n+' resposta(s), cerca de '+reais(d.mes)+'. Hoje: '+reais(d.dia)+'.'+(d.mes>=R.ia.tetoMes||d.dia>=R.ia.tetoDia?' Teto atingido: os botões estão respondendo.':'')+(R.ia.ligada&&!R.ligado?' O robô geral está desligado, então ela não responde.':'')})
- .catch(function(er){iaInfo=null;return er.message==='caminho'?'Falta colar o worker.js novo no Cloudflare.':'Não consegui ver: '+er.message}).then(function(t){if($('r-iast'))$('r-iast').textContent=t})}
+function diaBR(x){return String(x||'').split('-').reverse().join('/')}
+function textoZap(z){if(!z)return'Falta colar o worker.js novo no Cloudflare.';if(!z.banco)return'Falta o banco D1 no Cloudflare. Sem ele o limite não funciona.';
+ var t='Este mês: '+z.usadasMes+' de '+z.limMes+'. Hoje, o robô: '+z.usadasDia+' de '+z.limDia+'. ';
+ if(!z.ativo)return t+'Proteção desligada: a Meta pode cobrar depois de 1.000.';
+ if(!z.robo)return t+'O robô pode ficar ligado.';
+ return t+(z.robo==='cobrou'?'A Meta avisou que cobrou uma mensagem. ':'')+'O robô parou. Pode voltar em '+diaBR(z.volta)+', e volta sozinho.'+(z.voce?' Até lá, você também não consegue mandar por aqui.':' Você ainda pode responder.')}
+function verIA(){return api('/api/ia').then(function(d){iaInfo=d;if($('r-zapst'))$('r-zapst').textContent=textoZap(d.zap);return !d.chave?'Falta a chave do Google (GEMINI_KEY) no Cloudflare. O Claude explica.':!d.banco?'Falta o banco D1 no Cloudflare.':'Este mês: '+d.n+' resposta(s), cerca de '+reais(d.mes)+'. Hoje: '+reais(d.dia)+'.'+(d.volta?' Teto atingido: os botões estão respondendo. Ela pode voltar em '+diaBR(d.volta)+(R.ia.ligada?', e volta sozinha.':'.'):'')+(R.ia.ligada||d.volta?'':' Pode ligar quando quiser.')+(R.ia.ligada&&!R.ligado?' O robô geral está desligado, então ela não responde.':'')})
+ .catch(function(er){iaInfo=null;if($('r-zapst'))$('r-zapst').textContent=er.message==='caminho'?textoZap():'Não consegui ver: '+er.message;return er.message==='caminho'?'Falta colar o worker.js novo no Cloudflare.':'Não consegui ver: '+er.message}).then(function(t){if($('r-iast'))$('r-iast').textContent=t})}
 function desenharTeste(){var d=$('r-iacv');if(!d)return;d.innerHTML=teste.map(function(m){return'<p class="dica" style="margin:6px 0;padding:8px 11px;border-radius:10px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere;color:#e9edef;background:'+(m.de==='cliente'?'#2a3942':'#144d37')+'">'+esc(m.texto)+(m.passar?'<br><small>Aqui ela chama você</small>':'')+'</p>'}).join('')}
 function perguntarTeste(){var i=$('r-iatx'),t=i.value.trim(),b=$('r-iaok');if(!t||b.disabled)return;teste.push({de:'cliente',texto:t});i.value='';b.disabled=true;b.textContent='Pensando';desenharTeste();
  api('/api/ia',{conversa:teste.filter(function(m){return!m.aviso})}).then(function(r){teste.push({de:'eu',texto:r.texto,passar:r.passar})}).catch(function(er){teste.push({de:'eu',aviso:true,texto:'Não respondeu: '+(er.message==='caminho'?'falta colar o worker.js novo no Cloudflare':er.message)})})
@@ -355,6 +365,7 @@ function perguntarTeste(){var i=$('r-iatx'),t=i.value.trim(),b=$('r-iaok');if(!t
 function lerRobo(){
  document.querySelectorAll('#tela [data-k]').forEach(function(e){var k=e.dataset.k,i=+e.dataset.i,c=e.dataset.c;
   if(k==='g'){R.pausaMin=Math.max(1,+e.value||30);return}
+  if(k==='zap'){R.zap[c]=Math.min(c==='mes'?950:9999,Math.max(1,Math.floor(+e.value)||1));return}
   if(k==='ia'){R.ia[c]=Math.max(1,+e.value||1);return}
   var o=R[k][i];if(e.dataset.dia!=null){return}
   if(e.type==='checkbox')o[c]=e.checked;else if(c==='botoes'||c==='gatilhos')o[c]=e.value.split(',').map(function(x){return x.trim()}).filter(Boolean).slice(0,c==='botoes'?3:30).map(function(x){return c==='botoes'?x.slice(0,20):x});
@@ -365,7 +376,7 @@ function lerRobo(){
 }
 function resRobo(ok,t){var d=$('r-res');if(d)d.innerHTML='<p class="res '+(ok?'ok':'erro')+'">'+esc(t)+'</p>'}
 function erroCF(m){m=String(m||'');if(/Failed to fetch|NetworkError|Unexpected token|DOCTYPE|1101|1027/i.test(m))return 'O recebedor no Cloudflare deu erro ao gravar. Pode ser o limite grátis do dia (1.000 gravações) ou a ligação CAIXA (KV) que sumiu. Abra o endereço do recebedor no Chrome e mande a foto ao Claude. ('+m+')';return m}
-function salvarRobo(msg,botao,voltar){lerRobo();var c=JSON.parse(JSON.stringify(R));delete c.ultimoErro;if(botao){botao.classList.add('esperando');botao.disabled=true;botao.textContent='SALVANDO'}
+function salvarRobo(msg,botao,voltar){lerRobo();var c=JSON.parse(JSON.stringify(R));delete c.ultimoErro;delete c.semZap;if(botao){botao.classList.add('esperando');botao.disabled=true;botao.textContent='SALVANDO'}
  return api('/api/regras',c).then(function(){desenharRobo();var t=(msg||'Robô salvo.')+' ('+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+')';resRobo(true,'✓ '+t);aviso(t)})
  .catch(function(er){if(voltar)voltar();desenharRobo();resRobo(false,'Não salvou. '+erroCF(er.message))})}
 /* ---------- Envio em massa oficial (modelos aprovados pela Meta) ---------- */
@@ -407,6 +418,9 @@ $('tela').addEventListener('click',function(e){var t=e.target.closest('button');
  if(t.id==='r-ia'){if(!R.ia.ligada&&!(iaInfo&&iaInfo.chave&&iaInfo.banco)){aviso('Ainda não dá para ligar: '+$('r-iast').textContent,9000);return}
   if(!R.ia.ligada&&!confirm('Ligar a Lara inteligente para os clientes? Teto: R$ '+$('tela').querySelector('[data-c="tetoMes"]').value+' por mês.'))return;
   lerRobo();var ia0=R.ia.ligada;R.ia.ligada=!ia0;salvarRobo(R.ia.ligada?'Lara inteligente LIGADA.':'Lara inteligente desligada. Os botões continuam.',t,function(){R.ia.ligada=ia0});return}
+ if(t.id==='r-zap'){if(R.semZap){aviso('Falta colar o worker.js novo no Cloudflare.',9000);return}
+  if(R.zap.ativo&&!confirm('Desligar a proteção? Depois de 1.000 mensagens no mês, a Meta pode cobrar cada uma.'))return;
+  lerRobo();var z0=R.zap.ativo;R.zap.ativo=!z0;salvarRobo(R.zap.ativo?'Proteção LIGADA.':'Proteção desligada.',t,function(){R.zap.ativo=z0});return}
  if(t.id==='r-iaok'){perguntarTeste();return}
  if(t.id==='r-salvar'){salvarRobo('Robô salvo.',t);return}
  if(t.id==='r-padrao'){if(!confirm('Trocar saudação, ausência e fluxos pelos textos recomendados? (o robô continua ligado ou desligado como está)'))return;api('/api/padrao').then(function(p){lerRobo();R.auto=p.auto;R.fluxos=p.fluxos;if(R.imoveis==null)R.imoveis=true;salvarRobo('Textos recomendados salvos.')}).catch(function(er){aviso('Não trocou: '+er.message,15000)});return}
