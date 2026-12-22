@@ -68,3 +68,13 @@ Limite do KV grátis: ~1.000 gravações por dia (cada mensagem grava 2-3 vezes)
 - "🙋 A Lara está chamando você" aparece na conversa (e no Telegram, se ligado). Some quando o Sérgio responde.
 - Gasto no banco: `ia$:AAAA-MM`, `ia$:AAAA-MM-DD`, `ian:AAAA-MM`.
 - Teste: `node caixa-worker/testar-lara.mjs`.
+
+## Limite do WhatsApp (22/12/2026, Central v194)
+- A Meta dá 1.000 mensagens grátis por mês neste número, somando robô e Sérgio. A Caixa para em 900 (dá para mudar, no máximo 950).
+- Por dia: 40, só para o robô. Os últimos 10% do mês ficam só para o Sérgio.
+- Conta no D1 antes de mandar: `zap:AAAA-MM` (todas) e `zapr:AAAA-MM-DD` (robô). Na primeira vez do mês, começa pelo que já está nas conversas. Texto, imóvel, foto, áudio, vídeo e documento contam 1 cada.
+- Parou: mostra a data em Caixa › Robô › Limite do WhatsApp, avisa no Telegram 1 vez por dia e volta sozinho.
+- Se a Meta avisar que cobrou uma resposta (`billable` no aviso de entrega), trava até o mês seguinte: `zapcobrou:AAAA-MM`.
+- Fora da conta: envio em massa (modelo), que é sempre pago. Mensagens mandadas por fora da Caixa também não entram.
+- A Meta vira o mês no fuso da conta dela, que pode não ser o de Brasília. Por isso o máximo é 950.
+- Dá para desligar a proteção. Aí a Meta pode cobrar depois de 1.000.

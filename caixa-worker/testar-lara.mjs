@@ -12,7 +12,7 @@ const IMOVEIS = {
 let env, enviadas, google, pedidos, telegram;
 function novo(ia, extra) {
   const db = new DatabaseSync(':memory:'); db.exec('CREATE TABLE kv (k TEXT PRIMARY KEY, v TEXT)');
-  env = Object.assign({ PHONE_ID: '1', WA_TOKEN: 't', SENHA_CAIXA: 's', GEMINI_KEY: 'k', TG_TOKEN: 't', TG_CHAT: '1', IA_ESPERA: 0, DB: { prepare: q => { const st = db.prepare(q); let a = []; const o = { bind: (...x) => { a = x; return o; }, run: async () => ({ meta: { changes: Number(st.run(...a).changes) } }), first: async () => st.get(...a) || null }; return o; } } }, extra);
+  env = Object.assign({ PHONE_ID: '1', WA_TOKEN: 't', SENHA_CAIXA: 's', GEMINI_KEY: 'k', TG_TOKEN: 't', TG_CHAT: '1', IA_ESPERA: 0, DB: { prepare: q => { const st = db.prepare(q); let a = []; const o = { bind: (...x) => { a = x; return o; }, run: async () => ({ meta: { changes: Number(st.run(...a).changes) } }), first: async () => st.get(...a) || null, all: async () => ({ results: st.all(...a) }) }; return o; } } }, extra);
   enviadas = []; pedidos = []; telegram = []; google = () => ({ resposta: 'Oi! Aqui é a Lara.', passar: false });
   return api('/api/regras', { ligado: true, imoveis: true, auto: [{ id: 'saudacao', nome: 'Saudação', tipo: 'saudacao', ativo: true, cadaHoras: 24, botoes: ['Comprar'], texto: 'SAUDACAO' }], fluxos: [{ id: 'comprar', nome: 'Comprar', ativo: true, gatilhos: ['comprar'], botoes: [], texto: 'FLUXO' }], follow: [], ia });
 }
@@ -21,7 +21,7 @@ globalThis.fetch = async (u, o) => {
   u = String(u);
   if (u.includes('firebaseio')) return resp(IMOVEIS);
   if (u.includes('api.telegram')) { telegram.push(JSON.parse(o.body).text); return resp({ ok: true, result: {} }); }
-  if (u.includes('graph.facebook')) { enviadas.push(JSON.parse(o.body)); return resp({ messages: [{ id: 'r' + Math.random() }] }); }
+  if (u.includes('graph.facebook')) { if (env.META_RECUSA) return resp({ error: { code: 1, message: 'recusada' } }, 400); enviadas.push(JSON.parse(o.body)); return resp({ messages: [{ id: 'r' + Math.random() }] }); }
   if (u.includes('generativelanguage')) { pedidos.push(JSON.parse(o.body)); const g = await google(); if (g.http) return resp({ error: { message: 'x' } }, g.http); return resp({ candidates: [{ content: { parts: [{ text: typeof g === 'string' ? g : JSON.stringify(g) }] } }], usageMetadata: { promptTokenCount: env.MUITOS ? Math.round(o.body.length / 4) : 5600, candidatesTokenCount: 65 } }); }
   throw new Error('endereço inesperado ' + u);
 };
@@ -32,6 +32,7 @@ const msg = (t, tipo = 'text') => Object.assign({ id: 'm' + (++n), from: WA, tim
 const manda = (...ms) => chamar('/webhook', { entry: [{ changes: [{ value: { contacts: [{ wa_id: WA, profile: { name: 'Marta Teste' } }], messages: ms } }] }] });
 const ultimo = () => { const e = enviadas.at(-1); return e && (e.text?.body || e.image?.caption || e.interactive?.body?.text); };
 const LIGADA = { ligada: true, tetoMes: 15, tetoDia: 2 };
+const limites = async z => api('/api/regras', Object.assign(await api('/api/regras'), { zap: z }));
 const casos = {
   'desligada: tudo igual a antes, sem chamar o Google': async () => { await novo({ ligada: false }); await manda(msg('tem quintal?')); assert.equal(pedidos.length, 0); assert.equal(ultimo(), 'SAUDACAO'); },
   'regras antigas, sem o campo ia: começa desligada': async () => { await novo(undefined); await manda(msg('tem quintal?')); assert.equal(pedidos.length, 0); assert.equal((await api('/api/regras')).ia.ligada, false); },
@@ -55,6 +56,19 @@ const casos = {
   'limite de 30 por pessoa no dia': async () => { await novo({ ligada: true, tetoMes: 99, tetoDia: 99 }); for (let i = 0; i < 32; i++) await manda(msg('pergunta ' + i)); assert.equal(pedidos.length, 30); },
   'teste na Caixa não manda nada no WhatsApp': async () => { await novo({ ligada: false }); assert.equal((await api('/api/ia', { conversa: [{ de: 'cliente', texto: 'oi' }] })).texto, 'Oi! Aqui é a Lara.'); assert.equal(enviadas.length, 0); assert.equal((await chamar('/api/ia', { conversa: [] })).status, 401); },
   'endereço, telefone, CPF e imóvel apagado não vão para o Google': async () => { await novo(LIGADA); await manda(msg('meu cpf é 123.456.789-09, me liga no 11993509109')); const p = JSON.stringify(pedidos[0]); for (const x of ['Secreta', '99999-8888', '123.456', 'FCV099', WA]) assert.ok(!p.includes(x), x); assert.ok(p.includes('11993509109')); assert.ok(p.includes('R$ 1.200/mês')); },
+  'limite do dia: o robô para sem gastar com o Google, o Sérgio ainda manda': async () => {
+    await novo(LIGADA); await limites({ dia: 2 }); for (let i = 0; i < 4; i++) await manda(msg('pergunta ' + i));
+    assert.equal(enviadas.length, 2); assert.equal(pedidos.length, 2); const z = (await api('/api/ia')).zap; assert.equal(z.robo, 'dia'); assert.equal(z.voce, ''); assert.match(z.volta, /^\d{4}-\d\d-\d\d$/); assert.ok(z.volta > new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10));
+    assert.equal(telegram.filter(t => /parou/.test(t)).length, 1); assert.ok((await api('/api/conversas'))[0].chamar); assert.ok((await api('/api/enviar', { wa: WA, texto: 'oi' })).ok); },
+  'limite do mês: robô para antes, depois para os dois, com a data': async () => {
+    await novo(LIGADA); await limites({ mes: 10, dia: 99 }); for (let i = 0; i < 12; i++) await manda(msg('pergunta ' + i)); assert.equal(enviadas.length, 9);
+    assert.ok((await api('/api/enviar', { wa: WA, texto: 'a' })).ok); assert.match((await api('/api/enviar', { wa: WA, texto: 'b' })).erro, /^LIMITE: .*01\/\d\d\/\d{4}/); assert.match((await api('/api/enviar-midia', { wa: WA, id: '1', tipo: 'image' })).erro, /^LIMITE/); assert.equal(enviadas.length, 10);
+    await limites({ mes: 10, dia: 99, ativo: false }); assert.ok((await api('/api/enviar', { wa: WA, texto: 'c' })).ok); },
+  'muitas mensagens juntas não furam o limite do mês': async () => { await novo({ ligada: false }); await limites({ mes: 5 }); await api('/api/ia'); await Promise.all(Array.from({ length: 20 }, () => api('/api/enviar', { wa: WA, texto: 'x' }))); assert.ok(enviadas.length <= 5 && enviadas.length >= 1, enviadas.length); },
+  'começa contando o que já foi mandado no mês': async () => { await novo({ ligada: false }); const a = Date.now(); env.DB.prepare('INSERT INTO kv VALUES (?, ?)').bind('m:' + WA, JSON.stringify([{ de: 'eu', quando: a }, { de: 'eu', quando: a, robo: true }, { de: 'cliente', quando: a }, { de: 'eu', massa: true, quando: a }, { de: 'eu', quando: a - 40 * 864e5 }])).run(); assert.equal((await api('/api/ia')).zap.usadasMes, 2); },
+  'mensagem recusada pela Meta não conta': async () => { await novo({ ligada: false }, { META_RECUSA: 1 }); await api('/api/enviar', { wa: WA, texto: 'x' }); assert.equal((await api('/api/ia')).zap.usadasMes, 0); },
+  'a Meta avisou que cobrou: trava até o mês que vem': async () => { await novo(LIGADA); const st = p => chamar('/webhook', { entry: [{ changes: [{ value: { statuses: [{ id: 'x', recipient_id: WA, status: 'delivered', pricing: p }] } }] }] }); await st({ billable: false, type: 'free_customer_service', category: 'service' }); await st({ billable: true, category: 'marketing' }); assert.equal((await api('/api/ia')).zap.voce, ''); await st({ billable: true, type: 'regular', category: 'service' }); assert.equal((await api('/api/ia')).zap.voce, 'cobrou'); await manda(msg('oi')); assert.equal(enviadas.length, 0); },
+  'teto da Lara mostra a data em que volta': async () => { await novo({ ligada: true, tetoMes: 15, tetoDia: .001 }); assert.match((await api('/api/ia')).volta, /^\d{4}-/); await novo(LIGADA); assert.equal((await api('/api/ia')).volta, ''); },
   'trava de preço, código e link': async () => {
     const c = W.catalogoIA(Object.values(IMOVEIS).slice(0, 3)), ok = t => assert.deepEqual(W.conferirIA(t, c), [], t), nao = t => assert.ok(W.conferirIA(t, c).length, t);
     ok('O *FCV014* custa R$ 296.000,00.'); ok('FCV 014 por R$ 296 mil'); ok('FCV014: condomínio R$ 350'); ok('casa até R$ 1.500 no Itaim'); ok('A FCA001 é R$ 1.200/mês'); ok('Tem 43 m² e 2 quartos'); ok('veja https://fcostacorretor.com/comprar-ap-fcv014.');
