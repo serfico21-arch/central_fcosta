@@ -12,7 +12,7 @@
   if (window.__fcZap) return;
   window.__fcZap = true;
 
-  var VERSAO = '2.12.8';
+  var VERSAO = '2.12.9';
   var ROBO = 'https://ephemeral-kitten-41b175.netlify.app/.netlify/functions/whatsapp-robo';
   var MEU_NUMERO = '5511993509109';
   /* Mensagens rápidas e fluxos que o Claude mantém no repositório (sem chave, só texto público) */
@@ -1811,7 +1811,7 @@
     wsubir: '<path d="M6 15l6-6 6 6"/>',
     wdescer: '<path d="M6 9l6 6 6-6"/>'
   });
-  var TIPOS = [
+  var TIPOS_RESP = [
     { k: 'texto', nome: 'Texto', ico: 'nota' },
     { k: 'imagem', nome: 'Imagem', ico: 'wimagem', acc: 'image/*' },
     { k: 'audio', nome: 'Áudio', ico: 'waudio', acc: 'audio/*' },
@@ -1819,7 +1819,7 @@
     { k: 'doc', nome: 'Documento', ico: 'wdoc', acc: '.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip' },
     { k: 'agenda', nome: 'Agenda', ico: 'agenda' }
   ];
-  function tipoDe(k) { return TIPOS.filter(function (t) { return t.k === k; })[0] || TIPOS[0]; }
+  function tipoDe(k) { return TIPOS_RESP.filter(function (t) { return t.k === k; })[0] || TIPOS_RESP[0]; }
   function ehMidia(k) { return k === 'imagem' || k === 'audio' || k === 'video' || k === 'doc'; }
   function achaResp(at) { return dados.respostas.filter(function (r) { return r.atalho === at; })[0]; }
 
@@ -1902,7 +1902,7 @@
     cats.sort(function (a, b) { return a.localeCompare(b, 'pt-BR'); });
     if (catResp && cats.indexOf(catResp) < 0) catResp = '';
     function nCat(k) { return dados.respostas.filter(function (r) { return (r.cat || 'Sem categoria') === k; }).length; }
-    c.innerHTML = '<div class="fcz-linha fcz-rtop"><div class="fcz-busca">' + ico('lupa', 16) + '<input id="fcz-busca" placeholder="Pesquisar resposta rápida"></div>' + leque('resp', TIPOS, 'baixo') + '</div>' +
+    c.innerHTML = '<div class="fcz-linha fcz-rtop"><div class="fcz-busca">' + ico('lupa', 16) + '<input id="fcz-busca" placeholder="Pesquisar resposta rápida"></div>' + leque('resp', TIPOS_RESP, 'baixo') + '</div>' +
       '<div class="fcz-rcats"><button type="button" data-cat="" class="' + (!catResp ? 'on' : '') + '">Todas <b>' + dados.respostas.length + '</b></button>' +
       cats.map(function (k) { return '<button type="button" data-cat="' + esc(k) + '" style="--cc:' + corCat(k) + '" class="' + (catResp === k ? 'on' : '') + '">' + esc(k) + ' <b>' + nCat(k) + '</b></button>'; }).join('') + '</div>' +
       '<div class="fcz-filtros"><button type="button" data-f="tudo">Por categoria</button><button type="button" data-f="mais">Mais usadas</button></div>' +
@@ -1990,7 +1990,7 @@
 
   /* ---------- Fluxo em cadeia: cada passo é uma resposta rápida, texto, imagem, áudio, vídeo ou documento ---------- */
   var fluxoSel = 0, passoAberto = -1, run = null, runTimer = null;
-  var NOVOS_PASSOS = [{ k: 'resposta', nome: 'Resposta rápida', ico: 'raio' }].concat(TIPOS.filter(function (t) { return t.k !== 'agenda'; }));
+  var NOVOS_PASSOS = [{ k: 'resposta', nome: 'Resposta rápida', ico: 'raio' }].concat(TIPOS_RESP.filter(function (t) { return t.k !== 'agenda'; }));
   function passoN(p) { return typeof p === 'string' ? { tipo: 'texto', texto: p, espera: 0 } : p; }
   function normalizarFluxo(fl) { fl.passos = (fl.passos || []).map(function (p, i) { var o = passoN(p); if (typeof p === 'string' && i > 0) o.espera = 3; return o; }); return fl; }
   function novoPasso(tipo) { return { tipo: tipo, texto: '', atalho: '', midia: null, espera: 3 }; }
