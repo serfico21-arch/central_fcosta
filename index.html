@@ -52,7 +52,7 @@
 <script src="aniversarios-igreja.js"></script>
 <script>try{document.documentElement.setAttribute('data-theme',JSON.parse(localStorage.getItem('painel_tema2'))||'light')}catch(e){}</script>
 <script>/* VERSÃO DA CENTRAL: a cada atualização do arquivo, aumente SÓ este número (ex.: 10 → 11). Ele aparece grande na tela inicial e também dispara a limpeza de cache nos aparelhos. */
-window.VERSAO_CENTRAL={n:185,d:'18/12/2026'};</script>
+window.VERSAO_CENTRAL={n:186,d:'21/12/2026'};</script>
 <style>
 :root{--bg:#1f2a3d;--card:#283550;--card2:#2e3c5b;--line:rgba(255,255,255,.13);--tx:#eef2fa;--texto-muted:#b3bfd6;--tx2:#d3dcef;--in:#1d283b;--inb:rgba(255,255,255,.2);--okbg:rgba(111,216,174,.12);--brand:#8ab4ff;--onbrand:#10203f;--cy:#6fd6e8;--em:#6fd8ae;--am:#f4cd7a;--vi:#bba8f5;--ro:#f5949f;--sk:#86b8f7;--or:#f6aa6c;--ac:var(--brand);--dock:92px;--hh:64px}
 [data-theme=light]{--bg:#f2f5fa;--card:#fff;--card2:#fff;--line:rgba(30,41,59,.1);--tx:#1e293b;--texto-muted:#64748b;--tx2:#334155;--in:#f3f6fb;--inb:rgba(30,41,59,.16);--okbg:#ecf8f2;--brand:#4c7ef3;--onbrand:#fff;--cy:#2aa6bd;--em:#2fa37a;--am:#d99a1c;--vi:#8b6fe0;--ro:#e0607a;--sk:#4c8df0;--or:#e8863a}
@@ -993,6 +993,7 @@ var FERRAMENTAS = [
   {oculto:1 /* v146: juntado no Tour Aéreo (aba Voo do Globo) */, m:"corretor", g:"videos", t:"Voo do Globo até o Imóvel", s:"Mapa 3D do Google: sai do planeta e desce voando até o endereço", i:"ti-world", h:"voo-globo.html", k:"video voo globo terra planeta 3d mapa google aereo drone gravar endereco", b:"Novo"},
   {m:"corretor", g:"videos", t:"Tour de Imóveis", s:"Fazer um vídeo do imóvel a partir das fotos", i:"ti-movie", h:"tour-imoveis.html", k:"video tour fotos reels", b:"Novo"},
   {m:"corretor", g:"videos", t:"Vídeo em Fotos", s:"Tirar fotos bonitas de um vídeo e apagar letras e preços", i:"ti-photo-video", h:"video-em-fotos.html", k:"video fotos png jpg quadros apagar texto preco", b:"Novo"},
+  {m:"corretor", g:"videos", t:"Vitrine Fcosta", s:"Posts, carrossel, vídeo e ebook do imóvel", i:"ti-movie", h:"vitrine-fcosta.html", k:"vitrine fcosta video reels post carrossel stories ebook narracao musica anuncio", b:"Novo"},
   {m:"corretor", g:"videos", t:"TV FCosta", s:"Seus imóveis em vídeo, num canal só", i:"ti-device-tv", h:"tv-fcosta.html", k:"tv videos canal imoveis", b:"Novo"},
   {m:"corretor", g:"videos", t:"Gravador com Teleprompter", s:"Grave vídeo lendo o roteiro na tela", i:"ti-video", h:"gravador-teleprompter.html", k:"gravar video roteiro teleprompter"},
   {oculto:1 /* juntado em "Follow-up de Clientes" (v71, 10/12/2026): abre pela faixa "Tudo junto" */, m:"corretor", g:"clientes", t:"Gestor de Leads", s:"Contatos interessados e o andamento de cada um", i:"ti-address-book", h:"gestor-leads.html", k:"leads contatos interessados", b:"Novo"},
@@ -1562,6 +1563,7 @@ var FERRAMENTAS = [
     "Tour de Imóveis": ["Transforma as fotos do imóvel em um vídeo de apresentação.", ["Escolha as fotos, na ordem em que quer mostrar.", "Se quiser, coloque música.", "Gere o vídeo e baixe para enviar ao cliente ou postar."], "Use fotos na horizontal, bem claras e arrumadas."],
     "TV FCosta": ["Mostra imóveis em vídeo, ideal para deixar rodando numa TV.", ["Abra a página na TV ou no celular.", "Escolha o vídeo ou a lista de imóveis.", "Toque para começar a exibir."]],
     "Foto Editor": ["Coloca a sua logo nas fotos, monta o book 9:16, trata PDFs de laudos e limpa as fotos.", ["Escolha a aba: Logo nas fotos, Book 9:16, Laudos ou Depurador.", "Escolha uma ou várias fotos e confira a posição e o tamanho da logo.", "Baixe as fotos prontas."]],
+    "Vitrine Fcosta": ["Monta posts, carrossel, vídeo e ebook a partir dos dados do imóvel.", ["Preencha a aba Imóvel.", "Confira sua marca na aba Marca.", "Abra Posts, Carrossel, Vídeo ou Ebook e baixe o que precisar."]],
     "Portfólio cliente": ["Vitrine para mostrar ao cliente os imóveis à venda, com opção de panfleto.", ["Abra a vitrine.", "Escolha o imóvel que combina com o cliente.", "Mostre na tela ou envie o link ou panfleto."]],
     "Portfólio editor": ["Aqui você cadastra, corrige e tira imóveis da vitrine.", ["Cadastre o imóvel com fotos, preço e descrição.", "Corrija o que mudou quando preciso.", "Exporte a vitrine para o cliente ver a versão nova."], "Mantenha os preços sempre atualizados."],
     "Central do Correspondente": ["Tudo de financiamento num lugar só: simulador SAC e Price, comparação de bancos, Minha Casa Minha Vida, FGTS, documentos, modelos e o guia para ser correspondente.", ["Entre antes no painel do site fcostacorretor.com (a página é só sua).", "Toque em Simulador e preencha os dados do cliente.", "Toque em PDF ou WhatsApp para enviar."], "É simulação. O banco dá o valor final. Confira as taxas de tempos em tempos."],
