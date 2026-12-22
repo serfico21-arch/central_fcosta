@@ -48,7 +48,7 @@ window.CaixaMidia = (function () {
   /* ---------- conversão de áudio e vídeo ---------- */
   async function converter(M, entrada, formato, op, precisa, progresso) {
     var saida = new M.Output({ format: formato, target: new M.BufferTarget() });
-    var c = await M.Conversion.init(Object.assign({ input: entrada, output: saida, showWarnings: false }, op));
+    var c = await M.Conversion.init(Object.assign({ input: entrada, output: saida, tracks: 'primary', showWarnings: false }, op));
     /* se perder o som ou a imagem no caminho, é melhor avisar do que mandar pela metade */
     var perdeu = precisa.some(function (t) { return c.utilizedTracks.indexOf(t) < 0; });
     if (!c.isValid || perdeu) throw erro('perdeu');
@@ -89,7 +89,15 @@ window.CaixaMidia = (function () {
         larg = await v.getDisplayWidth(); alt = await v.getDisplayHeight();
       } catch (e) { throw erro('Não consegui abrir este vídeo. Tente um vídeo em MP4.'); }
       var aac = a && (await a.getCodec()) === 'aac', h264 = (await v.getCodec()) === 'avc' && (!a || aac);
-      if (h264 && f.size <= LIM.video && /^(mp4|m4v)$/.test(ext(f.name))) return { blob: f, mime: 'video/mp4', tipo: 'video', nome: trocaExt(f.name, 'mp4') };
+      /* Vídeo que já serve: só arruma por dentro, sem perder qualidade (imagem antes do som, índice no começo).
+         Vídeo de celular e de editor às vezes grava o som primeiro, e a Meta recusa:
+         erro 131053 "No video stream found in given video file". */
+      if (h264 && f.size <= LIM.video) {
+        try {
+          var arrumado = await converter(M, ent, new M.Mp4OutputFormat({ fastStart: 'in-memory' }), {}, a ? [v, a] : [v], progresso);
+          if (arrumado.byteLength <= LIM.video) return { blob: new Blob([arrumado], { type: 'video/mp4' }), mime: 'video/mp4', tipo: 'video', nome: trocaExt(f.name, 'mp4') };
+        } catch (e) { /* não deu para só arrumar: refaz o vídeo abaixo */ }
+      }
       /* a qualidade cabe no tempo do vídeo: 14 MB no total, com folga até os 16 */
       /* som que já é AAC vai igual (nem todo navegador sabe criar AAC) */
       var taxaSom = aac ? (await a.computePacketStats(500)).averageBitrate || 128000 : a ? 96000 : 0;

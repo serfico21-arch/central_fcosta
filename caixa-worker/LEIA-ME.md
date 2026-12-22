@@ -78,3 +78,6 @@ Limite do KV grátis: ~1.000 gravações por dia (cada mensagem grava 2-3 vezes)
 - Fora da conta: envio em massa (modelo), que é sempre pago. Mensagens mandadas por fora da Caixa também não entram.
 - A Meta vira o mês no fuso da conta dela, que pode não ser o de Brasília. Por isso o máximo é 950.
 - Dá para desligar a proteção. Aí a Meta pode cobrar depois de 1.000.
+
+## Vídeo recusado: "No video stream found in given video file" (22/12/2026, Central v195)
+- A Meta aceita o envio e recusa depois (erro 131053) quando o som vem antes da imagem dentro do MP4, comum em vídeo de celular e de editor. `caixa-midia.js` agora arruma todo vídeo antes de mandar: imagem primeiro, índice no começo, sem perder qualidade. Só mudou a página: não precisa colar o `worker.js` de novo.
