@@ -19,13 +19,16 @@ on:
       so_conferir:
         description: "Só conferir a chave e o Instagram, sem postar? (sim/nao)"
         default: "nao"
+      estilo:
+        description: "Número do estilo do vídeo, 0 a 6 (vazio = o do dia)"
+        default: ""
 concurrency: postar-redes
 permissions:
   contents: write
 jobs:
   postar:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -35,7 +38,13 @@ jobs:
         if: ${{ github.event.inputs.so_conferir != 'sim' }}
         continue-on-error: true
         timeout-minutes: 6
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-inter fontconfig
+        run: |
+          mkdir -p /tmp/ff && cd /tmp/ff && npm init -y >/dev/null
+          if timeout 120 npm install --no-audit --no-fund ffmpeg-static@5.3.0 && node_modules/ffmpeg-static/ffmpeg -version | head -1; then
+            echo "FFMPEG=/tmp/ff/node_modules/ffmpeg-static/ffmpeg" >> "$GITHUB_ENV"
+          else
+            sudo timeout 200 apt-get install -y -qq ffmpeg || { sudo timeout 60 apt-get update -qq; sudo timeout 90 apt-get install -y -qq ffmpeg; }
+          fi
       - name: Postar
         if: ${{ hashFiles('divulgar/PAUSADO') == '' }}
         env:
@@ -44,6 +53,7 @@ jobs:
           SO_PREVIA: ${{ github.event.inputs.so_conferir == 'sim' && 'nao' || github.event.inputs.so_previa || 'nao' }}
           SO_CONFERIR: ${{ github.event.inputs.so_conferir || 'nao' }}
           IMOVEL: ${{ github.event.inputs.imovel || '' }}
+          ESTILO: ${{ github.event.inputs.estilo || '' }}
           VIDEO: ${{ github.event.inputs.video || 'sim' }}
         run: node .github/robo/postar-redes.mjs
       - name: Guardar o vídeo para ver (7 dias)
