@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "WFC 2.12.9",
+  "name": "WFC 2.13.0",
   "short_name": "WFC",
-  "version": "2.12.9",
+  "version": "2.13.0",
   "description": "Respostas rápidas, etiquetas, funil, agenda, follow-up e cadastro de imóvel dentro do WhatsApp Web (normal ou Business). Uso pessoal do Sérgio Costa.",
   "permissions": [
     "storage"
@@ -37,7 +37,7 @@
     "128": "icone-128.png"
   },
   "action": {
-    "default_title": "WFC versão 2.12.9",
+    "default_title": "WFC versão 2.13.0",
     "default_icon": {
       "16": "icone-16.png",
       "48": "icone-48.png",
