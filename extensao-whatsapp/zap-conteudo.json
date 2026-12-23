@@ -1,7 +1,12 @@
 {
-  "versao": 5,
+  "versao": 6,
   "nota": "Mensagens rápidas e fluxos que o Claude mantém para o FCosta Zap. Arquivo público: nunca pôr nome, telefone ou dado de cliente aqui. Para mandar mudança, suba o número de versao.",
   "respostas": [
+    {
+      "atalho": "ocupado",
+      "cat": "Atendimento",
+      "texto": "Olá! 😊 Que bom receber sua mensagem! Estou em um atendimento agora e já falo com você.\nSe quiser adiantar, converse com o FCosta Virtual: https://wa.me/5511927614331?text=Oi\nDeus abençoe!"
+    },
     {
       "atalho": "bomdia",
       "cat": "Atendimento",

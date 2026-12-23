@@ -64,6 +64,10 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <div class="row">
     <a class="btn p big" id="abrirWa" href="https://web.whatsapp.com" target="_blank" rel="noopener"><i class="ti ti-brand-whatsapp"></i> Abrir o WhatsApp</a>
   </div>
+  <div class="row">
+    <button class="btn big" id="ocupado" type="button" style="background:#fff6d6;color:#7a5a00;border-color:#e8d59a"><i class="ti ti-clock"></i> Estou ocupado: mandar mensagem simpática</button>
+  </div>
+  <p class="mut">Abre o WhatsApp com o recado pronto. Se o número estiver em branco, você escolhe o cliente lá. Confira e aperte enviar.</p>
   <p class="mut">Nada disso fica guardado. Ao fechar a página, some.</p>
 </div>
 
@@ -170,6 +174,8 @@ function preencher(x,semNome){var nm=semNome?'':$('nome').value.trim();
 function linkWa(texto){var n=numero();return 'https://wa.me/'+(n||'')+'?text='+encodeURIComponent(texto);}
 function copiar(t){if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){toast('Copiado ✓');},function(){prompt('Copie:',t);});else prompt('Copie:',t);}
 function abrir(texto){window.open(linkWa(texto),'_blank','noopener');}
+var OCUPADO="Olá! 😊 Que bom receber sua mensagem! Estou em um atendimento agora e já falo com você.\nSe quiser adiantar, converse com o FCosta Virtual: https://wa.me/5511927614331?text=Oi\nDeus abençoe!";
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#ocupado'))abrir(OCUPADO);});
 
 function atualizaAbrir(){var a=$('abrirWa'),n=numero();
   if(n){a.href='https://wa.me/'+n;a.innerHTML='<i class="ti ti-brand-whatsapp"></i> Abrir conversa com esse número';}
