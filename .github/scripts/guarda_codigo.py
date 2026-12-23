@@ -43,7 +43,21 @@ for c in commits:
                         perdidas.add(s)
                         de.add(git('log', '-1', '--format=%ad', '--date=format:%d/%m', p).strip())
         sumiu = len(perdidas)
-        if sumiu >= MINIMO:
+        # (23/12/2026, v213) TROCA DE VERSÃO NÃO É PERDA: se a subida trouxe mais coisa nova do que tirou
+        # (ex.: WFC 2.12, +1.251 / -171), é uma versão nova, não uma cópia velha. Só avisa quando
+        # o arquivo subido é uma cópia VELHA: tirou mais do que trouxe, ou ficou igual a uma versão antiga.
+        novas = set(l for l in novo if len(l.strip()) > 3) - velho
+        def igual_a_antiga():
+            for q in git('log', '-n', '15', '--format=%H', f'{c}~2', '--', f).split():
+                ant = set(l for l in git('show', f'{q}:{f}').splitlines() if len(l.strip()) > 3)
+                nv = set(l for l in novo if len(l.strip()) > 3)
+                if ant and nv and len(ant & nv) / len(ant | nv) >= 0.95:
+                    return True
+            return False
+        copia_velha = sumiu > len(novas) or (sumiu >= MINIMO and igual_a_antiga())
+        if sumiu >= MINIMO and not copia_velha:
+            print(f'OK: {f} é versão nova (+{len(novas)} linhas novas, -{sumiu} antigas) — sem aviso')
+        if sumiu >= MINIMO and copia_velha:
             quando = git('log', '-1', '--format=%ad', '--date=format:%d/%m/%Y %H:%M', c).strip()
             avisos.append({'arquivo': f, 'quando': quando, 'linhas': sumiu,
                            'de': 'mudanças de ' + ', '.join(sorted(de)), 'antes': git('rev-parse', f'{c}~1').strip(),
@@ -60,6 +74,11 @@ for a in avisos:
         velho = set(l for l in git('show', f'{ant}:{f}').splitlines() if len(l.strip()) > 3)
         sumidas = velho - set(git('show', f'{c}:{f}').splitlines())
         atual = set(git('show', f'HEAD:{f}').splitlines())
+        trouxe = set(l for l in git('show', f'{c}:{f}').splitlines() if len(l.strip()) > 3) - velho
+        if len(trouxe) >= a.get('linhas', 0):
+            resolvidos += 1
+            print(f'TIRADO: {f} era versão nova, não perda')
+            continue
         if sumidas and len(sumidas - atual) < MINIMO:
             resolvidos += 1
             print(f'RESOLVIDO: {f} já tem de volta as linhas')
