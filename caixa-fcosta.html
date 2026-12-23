@@ -116,6 +116,7 @@ main{padding:10px 12px 30px;max-width:760px;margin:0 auto}
 <button type="button" id="zoom" aria-label="Fechar a foto"></button>
 <div id="aviso" role="status"></div>
 <script src="caixa-midia.js"></script>
+<script src="painel-som.js?v=2"></script>
 <script>
 (function(){
 'use strict';
@@ -139,7 +140,9 @@ function telaAjustes(){
  $('tela').innerHTML='<div class="card"><h3>Ligar a Caixa</h3><p class="dica">Coloque o endereço do recebedor (Cloudflare) e a senha da Caixa. O Claude te passa os dois. Fica guardado só neste aparelho.</p>'+
   '<label class="dica">Endereço do recebedor</label><input class="campo" id="a-url" placeholder="https://caixa-fcosta.....workers.dev" value="'+esc(cfg.url||'')+'">'+
   '<label class="dica">Senha da Caixa</label><input class="campo" id="a-senha" type="password" value="'+esc(cfg.senha||'')+'">'+
-  '<div class="linha"><button type="button" class="b v" id="a-ok">Salvar e abrir</button></div></div>';
+  '<div class="linha"><button type="button" class="b v" id="a-ok">Salvar e abrir</button></div></div>'+
+  '<div class="card"><h3>Som do chamado</h3><p class="dica">Quando o FCosta Virtual chamar você, a Caixa e a Central tocam alto e falam. Precisam estar abertas (pode ser minimizadas).</p><div class="linha"><button type="button" class="b" id="a-som">🔔 Testar o som do chamado</button></div></div>';
+ $('a-som').onclick=function(){if(window.fcChamada)window.fcChamada.testar()};
  $('a-ok').onclick=function(){var u=$('a-url').value.trim();if(!/^https:\/\/[^ ]+$/.test(u)){aviso('Endereço precisa começar com https://');return}
   cfg.url=u;cfg.senha=$('a-senha').value;salvarCfg();telaLista()};
 }
@@ -464,6 +467,9 @@ $('txt').addEventListener('input',function(){this.style.height='auto';this.style
 /* teclas acendem ao toque, igual à Central */
 document.addEventListener('pointerdown',function(e){var t=e.target.closest&&e.target.closest('.b');if(!t)return;t.classList.add('led');setTimeout(function(){t.classList.remove('led')},1200)},{passive:true});
 telaLista();
+window.fcAbrirConversa=function(wa){api('/api/conversas').then(function(l){lista=l;if(aberta!==wa)abrir(wa)}).catch(function(er){aviso('Não abriu: '+er.message)})};
+var ir=/^#wa=(\d+)$/.exec(location.hash);if(ir&&cfg.url){history.replaceState(null,'',location.pathname);window.fcAbrirConversa(ir[1])}
 })();
 </script>
+<script src="chamada-virtual.js?v=1"></script>
 </body></html>

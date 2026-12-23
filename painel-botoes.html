@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html data-som-proprio lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -170,6 +170,7 @@ body{overflow:hidden}
 </div>
 <div id="aviso"></div>
 
+<script src="painel-som.js?v=2"></script>
 <script>
 (function () {
   "use strict";
@@ -193,48 +194,10 @@ body{overflow:hidden}
      Gravação de verdade de um interruptor sendo apertado e solto
      (domínio público). Aperto = 1º estalo, soltar = 2º estalo.
      Depois da 1ª vez fica guardado no aparelho e funciona sem internet. */
-  var SOM_URL = 'https://upload.wikimedia.org/wikipedia/commons/8/8e/Clickick_switch.ogg';
-  var SOM_CHAVE = 'painel_botoes_som_b64';
-  var VOLUME = 2.4; /* um pouco mais alto que a gravação original */
   var somLigado = ler('painel_botoes_som', true);
-  var ctx = null, buf = null, aperto = null, solta = null;
-
-  function b64ParaBuf(b64) { var s = atob(b64), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; }
-  function bufParaB64(ab) { var u = new Uint8Array(ab), s = ''; for (var i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s); }
-
-  function achaEstalos(b) {
-    /* acha os dois estalos da gravação pelo volume */
-    var d = b.getChannelData(0), sr = b.sampleRate, w = Math.round(sr * 0.004), picos = [], ult = -1e9;
-    for (var i = 0; i < d.length; i += w) {
-      var m = 0; for (var j = i; j < i + w && j < d.length; j++) m = Math.max(m, Math.abs(d[j]));
-      if (m > 0.15 && i - ult > sr * 0.06) { picos.push(i / sr); ult = i; }
-    }
-    var a = picos[0] != null ? picos[0] : 0.06, s = picos[1] != null ? picos[1] : a + 0.14;
-    aperto = { ini: Math.max(0, a - 0.004), dur: Math.min(0.13, s - a - 0.006) };
-    solta = { ini: Math.max(0, s - 0.004), dur: 0.16 };
-  }
-  function prepararSom() {
-    if (buf || prepararSom.indo) return; prepararSom.indo = true;
-    try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
-    var guardado = null; try { guardado = localStorage.getItem(SOM_CHAVE); } catch (e) {}
-    var pega = guardado ? Promise.resolve(b64ParaBuf(guardado)) : fetch(SOM_URL).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (ab) { try { localStorage.setItem(SOM_CHAVE, bufParaB64(ab)); } catch (e) {} return ab; });
-    pega.then(function (ab) { return new Promise(function (ok, erro) { ctx.decodeAudioData(ab, ok, erro); }); })
-      .then(function (b) { buf = b; achaEstalos(b); })
-      .catch(function () { prepararSom.indo = false; try { localStorage.removeItem(SOM_CHAVE); } catch (e) {} });
-  }
-  function tocar(parte) {
-    if (!somLigado || !buf || !parte) return;
-    if (ctx.state === 'suspended') ctx.resume();
-    var src = ctx.createBufferSource(), g = ctx.createGain(), comp = tocar.comp;
-    if (!comp) { comp = tocar.comp = ctx.createDynamicsCompressor(); comp.threshold.value = -3; comp.knee.value = 0; comp.ratio.value = 12; comp.attack.value = 0.001; comp.release.value = 0.05; comp.connect(ctx.destination); }
-    src.buffer = buf; g.gain.value = VOLUME;
-    src.connect(g); g.connect(comp);
-    src.start(0, parte.ini, parte.dur);
-  }
-  function acordarSom() { prepararSom(); if (ctx && ctx.state === 'suspended') ctx.resume(); }
-  document.addEventListener('pointerdown', acordarSom, { capture: true });
-  document.addEventListener('keydown', acordarSom, { capture: true });
-  prepararSom();
+  /* (v210) o som sai do painel-som.js (mesma gravação, bem mais alto) */
+  var aperto = 'aperta', solta = 'solta';
+  function tocar(parte) { if (somLigado && window.fcSomForte) window.fcSomForte.tocar('painel', parte); }
 
   var bSom = document.getElementById('b-som');
   function mostrarSom() { bSom.classList.toggle('off', !somLigado); bSom.querySelector('i').className = 'ti ' + (somLigado ? 'ti-volume' : 'ti-volume-off'); bSom.querySelector('.txt').textContent = somLigado ? 'Som' : 'Sem som'; }
