@@ -141,7 +141,7 @@ a.btn{display:block;text-align:center;text-decoration:none;background:#25D366;co
         <label>Texto da narração (você pode editar)</label>
         <textarea id="aiTxt" rows="5" maxlength="1500" placeholder="Escolha um roteiro pronto ou escreva aqui."></textarea>
         <div class="line" style="margin-top:8px"><button id="aiIA">✨ Escrever roteiro com IA</button><button id="aiAmo">🎙 Ouvir amostra da voz</button></div>
-        <label>Trilha de fundo <span class="h">(24 estilos, música gerada pelo Lyria)</span></label><select id="aiMus"></select>
+        <label>Trilha de fundo <span class="h">(24 estilos, música grátis, feita no seu aparelho)</span></label><select id="aiMus"></select>
         <label>Volume da voz: <b id="vvV"></b>%</label><input type="range" id="aiVv" min="20" max="150">
         <label>Volume da música: <b id="mvV"></b>%</label><input type="range" id="aiMv" min="0" max="100">
         <div class="ck"><input type="checkbox" id="aiDuck"><label for="aiDuck" style="margin:0;color:var(--ink)">Baixar a música enquanto a voz fala</label></div>
@@ -170,6 +170,7 @@ a.btn{display:block;text-align:center;text-decoration:none;background:#25D366;co
     </div>
   </div>
 </div>
+<script src="musica-local.js?v=1"></script>
 <script>
 const $=s=>document.querySelector(s);
 const LS=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){}};
@@ -445,25 +446,8 @@ async function tts(text,voice,estilo){
   throw new Error(/429|quota|RESOURCE_EXHAUSTED/i.test(last)?'Limite de uso do Google atingido. Espere um pouco e tente de novo.':/API key|401|403|PERMISSION/i.test(last)?'Chave inválida ou sem permissão.':'Erro do Google: '+last.slice(0,160));
 }
 
-/* música: Lyria RealTime (WebSocket) */
-function musica(secs,idx){return new Promise((ok,no)=>{
-  const [,tags,bpm]=MUS[idx],pr=tags.split('+').map((t,i)=>({text:t.trim(),weight:i?0.6:1})),need=secs*48000*4,parts=[],vers=['v1beta','v1alpha'];
-  let got=0,vi=0,fim=false,rec=false,tm=null;
-  function fin(ws){if(fim)return;fim=true;clearTimeout(tm);try{ws.close()}catch(e){}
-    if(got<48000*4*3)return no(new Error('A música não chegou. Confira se sua chave tem acesso ao Lyria RealTime.'));
-    const b=mk(parts,2,48000,secs);fade(b,.3,1.5);ok(b)}
-  function abrir(){
-    const ws=new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.'+vers[vi]+'.GenerativeService.BidiGenerateMusic?key='+encodeURIComponent(key()));ws.binaryType='arraybuffer';
-    let tentou=false;const retry=()=>{if(tentou||fim)return;tentou=true;if(!rec&&vi<vers.length-1){vi++;abrir()}else fin(ws)};
-    clearTimeout(tm);tm=setTimeout(()=>fin(ws),(secs+45)*1000);
-    ws.onopen=()=>ws.send(JSON.stringify({setup:{model:'models/lyria-realtime-exp'}}));
-    ws.onmessage=e=>{let m;try{m=JSON.parse(typeof e.data==='string'?e.data:new TextDecoder().decode(e.data))}catch(x){return}
-      if(m.setupComplete){ws.send(JSON.stringify({clientContent:{weightedPrompts:pr}}));ws.send(JSON.stringify({musicGenerationConfig:{bpm,density:.6,brightness:.6}}));ws.send(JSON.stringify({playbackControl:'PLAY'}))}
-      const c=m.serverContent&&m.serverContent.audioChunks;
-      if(c){for(const k of c){const p=i16(k.data);parts.push(p);got+=p.length*2}rec=true;msg('Gerando música… '+Math.min(100,Math.round(got/need*100))+'%');if(got>=need)fin(ws)}};
-    ws.onerror=retry;ws.onclose=retry;
-  }
-  abrir()})}
+/* música: feita no próprio aparelho, grátis (musica-local.js). O Google desligou o Lyria RealTime em 15/12/2026. */
+async function musica(secs,idx){if(!window.FCMusica)throw new Error('A música não carregou. Atualize a página e tente de novo.');return FCMusica.gerar(secs,idx,MUS[idx][2])}
 
 /* tocar / parar (prévia e gravação) */
 function stop(){A.nodes.forEach(n=>{try{n.stop()}catch(e){}});A.nodes=[]}
@@ -483,11 +467,11 @@ function info(){const n=A.nar?A.nar.duration:0,m=A.mus?A.mus.duration:0;$('#aiDN
   let t='Narração: '+(n?n.toFixed(1)+' s':'—')+' · Música: '+(m?m.toFixed(0)+' s (repete se precisar)':'—')+' · Vídeo: '+total().toFixed(1)+' s.';
   if(n&&n+.6>total()+.2)t+=' A voz é maior que o vídeo: use "Ajustar tempo das fotos à voz".';msg(t)}
 let busy=false;
-async function run(fn){if(busy)return;if(!key())return msg('Cole sua chave do Google AI Studio acima.');busy=true;document.querySelectorAll('#aiCard button').forEach(b=>b.disabled=true);
+async function run(fn,semChave){if(busy)return;if(!semChave&&!key())return msg('Cole sua chave do Google AI Studio acima.');busy=true;document.querySelectorAll('#aiCard button').forEach(b=>b.disabled=true);
   try{await fn()}catch(e){msg('⚠ '+(e.message||e))}busy=false;document.querySelectorAll('#aiCard button').forEach(b=>b.disabled=false)}
 const estilo=()=>EST[+$('#aiEst').value][1],voz=()=>VOZ[+$('#aiVoz').value][0];
 const gerarN=async()=>{const tx=$('#aiTxt').value.trim();if(!tx)throw new Error('Escreva ou escolha o texto da narração.');msg('Gerando a voz…');A.nar=await tts(tx,voz(),estilo());info()};
-const gerarM=async()=>{const secs=Math.max(15,Math.min(60,Math.ceil(total())+2));msg('Conectando ao gerador de música…');A.mus=await musica(secs,+$('#aiMus').value);info()};
+const gerarM=async()=>{const secs=Math.max(15,Math.min(120,Math.ceil(total())+2));msg('Fazendo a música…');A.mus=await musica(secs,+$('#aiMus').value);info()};
 
 opts('#aiVoz',VOZ,(v,i)=>'<option value="'+i+'">'+v[0]+' · '+(v[1]==='F'?'Feminina':'Masculina')+' · '+v[2]+'</option>');
 opts('#aiEst',EST,(v,i)=>'<option value="'+i+'">'+v[0]+'</option>');
@@ -501,7 +485,7 @@ $('#aiDuck').checked=Lg('duck')!=='0';$('#aiDuck').onchange=e=>Ls('duck',e.targe
 $('#aiTxt').value=Lg('txt')||'';$('#aiTxt').oninput=e=>Ls('txt',e.target.value);
 $('#aiFill').onclick=()=>{$('#aiTxt').value=roteiro(+$('#aiRot').value);Ls('txt',$('#aiTxt').value)};
 $('#aiAll').onclick=()=>run(async()=>{await gerarN();await gerarM()});
-$('#aiGN').onclick=()=>run(gerarN);$('#aiGM').onclick=()=>run(gerarM);
+$('#aiGN').onclick=()=>run(gerarN);$('#aiGM').onclick=()=>run(gerarM,true);
 $('#aiAmo').onclick=()=>run(async()=>{msg('Gerando amostra…');playBuf(await tts('Olá! Eu sou a voz que vai apresentar o seu imóvel com muito entusiasmo.',voz(),estilo()));msg('Tocando a amostra da voz '+voz()+'.')});
 $('#aiIA').onclick=()=>run(async()=>{msg('Escrevendo o roteiro…');const T=S.T;
   const p='Escreva um roteiro de narração em português do Brasil, de 25 a 35 segundos (80 a 100 palavras), para o vídeo de um corretor de imóveis. Tom: '+estilo()+'. Imóvel: '+(T.title||'não informado')+'. Preço: '+(T.price||'não informado')+'. Dados: '+(T.facts||'não informados')+'. Telefone: '+(T.zapN||'não informado')+'. Seja envolvente e convincente, abra com um gancho forte e termine com chamada para ação. Não invente características que não foram informadas. Devolva somente o texto falado, sem títulos, emojis ou asteriscos.';
