@@ -260,7 +260,15 @@ function zap(texto,nome){
  /* Android: abre direto no app escolhido (WhatsApp normal ou Business), sem perguntar */
  var ap=appZap(),pk=ap==='business'?'com.whatsapp.w4b':ap==='normal'?'com.whatsapp':'';
  if(pk&&/Android/i.test(navigator.userAgent)){url='intent://send/?'+(num?'phone='+num+'&':'')+'text='+encodeURIComponent(texto||'')+'#Intent;scheme=whatsapp;package='+pk+';S.browser_fallback_url='+encodeURIComponent(url)+';end'}
- window.location.href=url;
+ abrirZap(url);
+}
+/* Dentro da Central (quadro/iframe) o WhatsApp não abre: o link precisa sair do quadro. */
+function abrirZap(url){
+ var quadro=false;try{quadro=window.top!==window.self}catch(e){quadro=true}
+ if(!quadro){window.location.href=url;return}
+ if(url.indexOf('intent://')===0){try{window.top.location.href=url;return}catch(e){}}
+ var w=null;try{w=window.open(url,'_blank')}catch(e){}
+ if(!w){try{window.top.location.href=url}catch(e){var a=document.createElement('a');a.href=url;a.target='_top';document.body.appendChild(a);a.click();a.remove()}}
 }
 function copiar(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){aviso('Copiado. Cole no WhatsApp.')},function(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');aviso('Copiado. Cole no WhatsApp.')}catch(e){}a.remove()})}
 
