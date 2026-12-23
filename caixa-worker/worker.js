@@ -1,3 +1,4 @@
+/* Versão do código do robô: v205 (23/12/2026). Mudou este arquivo? Troque o número aqui: o botão "Copiar código do robô" mostra. */
 /* Caixa de conversas FCosta — recebedor do WhatsApp oficial (Meta Cloud API)
    Roda grátis no Cloudflare Workers. NÃO tem senha nem chave aqui dentro:
    tudo secreto fica nas "Variáveis e segredos" do Worker, que só o Sérgio vê.

@@ -322,6 +322,7 @@ function desenharRobo(){
   '<label class="chk"><input type="checkbox" id="r-imv"'+(R.imoveis!==false?' checked':'')+'> Quando pedirem um imóvel (código, bairro, casa/apto), mandar em 1 mensagem só: foto + legenda com preço e link</label>'+
   '<div class="linha"><button type="button" class="b" id="r-padrao">Usar os textos recomendados (mais informação por mensagem)</button></div>'+
   '<div class="linha"><button type="button" class="b ve" id="r-assinar">Ligar este número ao robô (webhook)</button></div>'+
+  '<div class="linha"><button type="button" class="b ve" id="r-copia" style="font-size:19px;padding:16px">📋 Copiar código do robô</button></div><p class="dica" id="r-copiares" aria-live="polite">Copia tudo com um toque, para colar no Cloudflare.</p>'+
   (R.ultimoErro?'<p class="dica" style="color:#ffb4a8">Último erro do robô: '+esc(R.ultimoErro)+'</p>':'')+'</div>';
  h+='<div class="card"><h3>FCosta Virtual com inteligência artificial</h3><p class="dica">Conversa como gente sobre imóveis, o site, a igreja e recados para você. Usa só o que é público. Quando não sabe, chama você. Pedido de oração vai direto para você. Os botões continuam, e respondem no lugar dele se o teto acabar.</p>'+
   '<div class="linha"><button type="button" class="b '+(R.ia.ligada?'v':'')+' liga" id="r-ia">'+(R.ia.ligada?'FCOSTA VIRTUAL LIGADO (toque para desligar)':'FCOSTA VIRTUAL DESLIGADO (toque para ligar)')+'</button></div><p class="dica" id="r-iast">Vendo o gasto...</p>'+
@@ -346,7 +347,7 @@ function desenharRobo(){
  h+='<div class="card"><h3>Follow up automático</h3><p class="dica">Se você (ou o robô) foi o último a falar e o cliente não respondeu, o robô manda 1 lembrete. Só dentro das 24h do WhatsApp (grátis). Precisa do Cron no Cloudflare (o Claude explica).</p>'+R.follow.map(function(f,i){
   return'<div class="it"><b>'+esc(f.nome)+'</b>'+marca('follow',i,'ativo',f.ativo,'Ativo')+'<label class="dica">Depois de quantas horas sem resposta</label>'+campo('follow',i,'horas',f.horas||4,'4','number')+campoTxt('follow',i,f.texto)+'</div>'}).join('')+'</div>';
  h+='<div class="linha"><button type="button" class="b v" id="r-salvar">Salvar o robô</button></div>';
- $('tela').innerHTML=h;verIA();verAgenda();desenharTeste();
+ $('tela').innerHTML=h;codigo=null;buscarCodigo().catch(function(){});verIA();verAgenda();desenharTeste();
 }
 /* ---------- FCosta Virtual com inteligência artificial ---------- */
 var iaInfo=null,teste=[];
@@ -359,6 +360,20 @@ function textoZap(z){if(!z)return'Falta colar o worker.js novo no Cloudflare.';i
  return t+(z.robo==='cobrou'?'A Meta avisou que cobrou uma mensagem. ':'')+'O robô parou. Pode voltar em '+diaBR(z.volta)+', e volta sozinho.'+(z.voce?' Até lá, você também não consegue mandar por aqui.':' Você ainda pode responder.')}
 function verIA(){return api('/api/ia').then(function(d){iaInfo=d;if($('r-zapst'))$('r-zapst').textContent=textoZap(d.zap);return !d.chave?'Falta a chave do Google (GEMINI_KEY) no Cloudflare. O Claude explica.':!d.banco?'Falta o banco D1 no Cloudflare.':'Este mês: '+d.n+' resposta(s), cerca de '+reais(d.mes)+'. Hoje: '+reais(d.dia)+'.'+(d.volta?' Teto atingido: os botões estão respondendo. Ele pode voltar em '+diaBR(d.volta)+(R.ia.ligada?', e volta sozinho.':'.'):'')+(R.ia.ligada||d.volta?'':' Pode ligar quando quiser.')+(R.ia.ligada&&!R.ligado?' O robô geral está desligado, então ele não responde.':'')})
  .catch(function(er){iaInfo=null;if($('r-zapst'))$('r-zapst').textContent=er.message==='caminho'?textoZap():'Não consegui ver: '+er.message;return er.message==='caminho'?'Falta colar o worker.js novo no Cloudflare.':'Não consegui ver: '+er.message}).then(function(t){if($('r-iast'))$('r-iast').textContent=t})}
+/* ---------- Copiar o código do robô (worker.js, arquivo público deste site) ----------
+   Já busca ao abrir a aba: no celular, a cópia só é aceita logo depois do toque. */
+var codigo=null;
+function buscarCodigo(){if(codigo)return Promise.resolve(codigo);
+ return fetch('caixa-worker/worker.js?t='+Date.now(),{cache:'no-store'}).catch(function(){throw new Error('sem internet, ou o site não respondeu')}).then(function(r){if(!r.ok)throw new Error('o site respondeu erro '+r.status);return r.text()}).then(function(t){
+  /* confere se veio inteiro: código pela metade pararia o robô */
+  if(!/export default/.test(t)||!/\};\s*$/.test(t))throw new Error('o código não veio inteiro');return codigo=t})}
+function porNaMemoria(t){
+ function antigo(){var x=document.createElement('textarea'),ok=false;x.value=t;x.readOnly=true;x.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(x);x.focus({preventScroll:true});x.select();x.setSelectionRange(0,t.length);try{ok=document.execCommand('copy')}catch(e){}x.remove();if(!ok)throw new Error('toque')}
+ return navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t).catch(antigo):Promise.resolve().then(antigo)}
+function copiarCodigo(b){var d=$('r-copiares');b.disabled=true;d.textContent='Copiando...';
+ buscarCodigo().then(function(t){return porNaMemoria(t).then(function(){var v=(t.match(/Versão do código do robô: (v\d+)/)||[])[1];
+  d.innerHTML='<b style="color:#8cf7c3;font-size:17px">✅ Copiado! '+t.replace(/\n$/,'').split('\n').length+' linhas'+(v?', código '+v:'')+'.</b><br>Agora é só colar no Cloudflare, no lugar do código antigo.'})})
+ .catch(function(er){d.innerHTML='<b style="color:#ffb4a8;font-size:17px">❌ Não copiou.</b><br>'+(er.message==='toque'?'O celular não deixou copiar. Toque no botão mais uma vez.':'Motivo: '+esc(er.message)+'. Espere um pouco e toque de novo. Não cole nada no Cloudflare ainda.')}).then(function(){b.disabled=false})}
 /* mostra o que o FCosta Virtual leu da agenda da igreja: uma foto deste quadro basta para saber se ele enxerga */
 function verAgenda(){if(!$('r-ag'))return;return api('/api/agenda').then(function(d){var P=d.partes||{},N={escala:'Escala dos cultos',horarios:'Horários da semana',proximos:'Próximos cultos'};
   return'<b>'+(d.copia?'⚠️ O banco da igreja falhou. O FCosta Virtual está usando a leitura de '+new Date(d.copia).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'.':d.ok?'✅ O FCosta Virtual está lendo a agenda da igreja.':'❌ O FCosta Virtual NÃO está lendo a agenda da igreja. Ele não vai deduzir: manda o link e chama você.')+'</b><br>'+
@@ -432,6 +447,7 @@ $('tela').addEventListener('click',function(e){var t=e.target.closest('button');
  if(t.id==='r-salvar'){salvarRobo('Robô salvo.',t);return}
  if(t.id==='r-padrao'){if(!confirm('Trocar saudação, ausência e fluxos pelos textos recomendados? (o robô continua ligado ou desligado como está)'))return;api('/api/padrao').then(function(p){lerRobo();R.auto=p.auto;R.fluxos=p.fluxos;if(R.imoveis==null)R.imoveis=true;salvarRobo('Textos recomendados salvos.')}).catch(function(er){aviso('Não trocou: '+er.message,15000)});return}
  if(t.id==='r-tg'){t.disabled=true;$('r-tgres').textContent='Testando...';api('/api/telegram',{}).then(function(d){return d.ok?'✓ Mandei um teste. Olhe o seu Telegram.':d.chats&&d.chats.length?'Falta só o segredo TG_CHAT no Cloudflare. Número: '+d.chats.map(function(c){return c.id+' ('+c.nome+')'}).join(' ou '):'Abra o seu robô no Telegram, mande um "oi" para ele e toque aqui de novo.'}).catch(function(er){return er.message==='caminho'?'Falta colar o worker.js novo no Cloudflare.':'Não deu: '+er.message}).then(function(m){t.disabled=false;if($('r-tgres'))$('r-tgres').textContent=m});return}
+ if(t.id==='r-copia'){copiarCodigo(t);return}
  if(t.id==='r-assinar'){t.disabled=true;api('/api/assinar',{}).then(function(){aviso('Pronto! O número está ligado ao robô. Mande um Olá para testar.',8000)}).catch(function(er){aviso('Não ligou: '+explicaErro(er.message).replace(/^Não enviou\. /,''),20000)}).then(function(){t.disabled=false});return}
  if(t.id==='r-novo'){lerRobo();R.fluxos.push({id:'f'+Date.now().toString(36),nome:'Novo fluxo',ativo:true,gatilhos:[],texto:'',botoes:[]});desenharRobo();return}
  if(t.dataset.apaga!=null){if(!confirm('Apagar este fluxo?'))return;lerRobo();R.fluxos.splice(+t.dataset.apaga,1);desenharRobo();return}
