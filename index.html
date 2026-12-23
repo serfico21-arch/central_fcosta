@@ -52,7 +52,7 @@
 <script src="aniversarios-igreja.js"></script>
 <script>try{document.documentElement.setAttribute('data-theme',JSON.parse(localStorage.getItem('painel_tema2'))||'light')}catch(e){}</script>
 <script>/* VERSÃO DA CENTRAL: a cada atualização do arquivo, aumente SÓ este número (ex.: 10 → 11). Ele aparece grande na tela inicial e também dispara a limpeza de cache nos aparelhos. */
-window.VERSAO_CENTRAL={n:208,d:'23/12/2026'};</script>
+window.VERSAO_CENTRAL={n:209,d:'23/12/2026'};</script>
 <style>
 :root{--bg:#1f2a3d;--card:#283550;--card2:#2e3c5b;--line:rgba(255,255,255,.13);--tx:#eef2fa;--texto-muted:#b3bfd6;--tx2:#d3dcef;--in:#1d283b;--inb:rgba(255,255,255,.2);--okbg:rgba(111,216,174,.12);--brand:#8ab4ff;--onbrand:#10203f;--cy:#6fd6e8;--em:#6fd8ae;--am:#f4cd7a;--vi:#bba8f5;--ro:#f5949f;--sk:#86b8f7;--or:#f6aa6c;--ac:var(--brand);--dock:92px;--hh:64px}
 [data-theme=light]{--bg:#f2f5fa;--card:#fff;--card2:#fff;--line:rgba(30,41,59,.1);--tx:#1e293b;--texto-muted:#64748b;--tx2:#334155;--in:#f3f6fb;--inb:rgba(30,41,59,.16);--okbg:#ecf8f2;--brand:#4c7ef3;--onbrand:#fff;--cy:#2aa6bd;--em:#2fa37a;--am:#d99a1c;--vi:#8b6fe0;--ro:#e0607a;--sk:#4c8df0;--or:#e8863a}
@@ -996,6 +996,7 @@ var FERRAMENTAS = [
   {m:"corretor", g:"videos", t:"Vídeo em Fotos", s:"Tirar fotos bonitas de um vídeo e apagar letras e preços", i:"ti-photo-video", h:"video-em-fotos.html", k:"video fotos png jpg quadros apagar texto preco", b:"Novo"},
   {m:"corretor", g:"videos", t:"Vitrine Fcosta", s:"Posts, carrossel, vídeo e ebook do imóvel", i:"ti-movie", h:"vitrine-fcosta.html", k:"vitrine fcosta video reels post carrossel stories ebook narracao musica anuncio", b:"Novo"},
   {m:"corretor", g:"videos", t:"TV FCosta", s:"Seus imóveis em vídeo, num canal só", i:"ti-device-tv", h:"tv-fcosta.html", k:"tv videos canal imoveis", b:"Novo"},
+  {m:"corretor", g:"videos", t:"Vídeo do dia no meu grupo", s:"Copia o texto com o vídeo de hoje e abre o seu grupo do Facebook", i:"ti-users-group", h:"grupo-facebook.html", k:"video do dia grupo facebook compartilhar reels divulgar publicar colar", b:"Novo"},
   {m:"corretor", g:"videos", t:"Roteiro de Vídeo", s:"Escreve o que falar no vídeo do imóvel e a legenda das redes", i:"ti-movie", h:"roteiro-video.html", k:"roteiro video reels tiktok youtube shorts instagram facebook legenda gancho falar gravar ia", b:"Novo"},
   {m:"corretor", g:"videos", t:"Gravador com Teleprompter", s:"Grave vídeo lendo o roteiro na tela", i:"ti-video", h:"gravador-teleprompter.html", k:"gravar video roteiro teleprompter"},
   {oculto:1 /* juntado em "Follow-up de Clientes" (v71, 10/12/2026): abre pela faixa "Tudo junto" */, m:"corretor", g:"clientes", t:"Gestor de Leads", s:"Contatos interessados e o andamento de cada um", i:"ti-address-book", h:"gestor-leads.html", k:"leads contatos interessados", b:"Novo"},
@@ -2381,6 +2382,7 @@ var FERRAMENTAS = [
     var DIV_SIMPLES = true;
     if (m === 'divulgacao' && !edicao) html += (DIV_SIMPLES ? '' : metaDivulgarHtml()) + '<div class="sub-abas">' +
       '<a class="sub-aba" href="divulgar-tudo.html" style="--c:#16a34a;text-decoration:none;color:inherit;border:2px solid #16a34a"><i class="ti ti-rocket"></i><span><b>🚀 Divulgar em tudo (1 toque)</b><small>Facebook nas 2 Páginas posta sozinho. Status, stories, Messenger, Instagram, grupos, Marketplace, Google e OLX: 1 toque cada.</small></span><i class="ti ti-chevron-right"></i></a>' +
+      '<a class="sub-aba" href="grupo-facebook.html" style="--c:#1877f2;text-decoration:none;color:inherit;border:2px solid #1877f2"><i class="ti ti-users-group"></i><span><b>📣 Vídeo do dia no meu grupo</b><small>Copia o texto com o vídeo de hoje e abre o seu grupo do Facebook. Você cola e publica.</small></span><i class="ti ti-chevron-right"></i></a>' +
       '<a class="sub-aba" href="video-automatico.html" style="--c:#0a7d3b;text-decoration:none;color:inherit;border:2px solid #0a7d3b"><i class="ti ti-bolt"></i><span><b>⚡ Vídeo Automático</b><small>Escolha o imóvel do site. O vídeo sai pronto, com fotos, preço e música.</small></span><i class="ti ti-chevron-right"></i></a>' +
       '<a class="sub-aba" href="roteiro-video.html" style="--c:#dc2626;text-decoration:none;color:inherit;border:2px solid #dc2626"><i class="ti ti-movie"></i><span><b>🎬 Roteiro de Vídeo</b><small>Escolha o imóvel. A I.A. escreve o que falar no vídeo e a legenda do Instagram, TikTok, YouTube e Facebook.</small></span><i class="ti ti-chevron-right"></i></a>' +
       '<a class="sub-aba" href="trafego.html" style="--c:#2563eb;text-decoration:none;color:inherit;border:2px solid #2563eb"><i class="ti ti-chart-arrows-vertical"></i><span><b>💰 Anúncio pago com I.A.</b><small>Escolha o imóvel e quanto quer gastar. A I.A. monta a campanha e os textos; você só confere e toca em Publicar no Facebook.</small></span><i class="ti ti-chevron-right"></i></a>' +

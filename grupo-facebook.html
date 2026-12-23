@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<script src="copias-seguranca.js"></script>
+<script src="nuvem-sync.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vídeo do dia no meu grupo</title>
+<meta name="description" content="Copia o texto com o vídeo do dia e abre o seu grupo do Facebook.">
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#f1f5fa;--c:#ffffff;--tx:#0d1b2e;--m:#4f5d75;--l:#d3dce8;--az:#1d6fb8;--ok:#0a7d3b;--okbg:#e5f6ec;--am:#9a5b00;--ambg:#fff4dd;--fb:#1877f2;--wa:#128c4a;--ig:#c13584}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1220;--c:#131d30;--tx:#eef3ff;--m:#a4b0c8;--l:#2a3854;--az:#5aa8ec;--ok:#4ade80;--okbg:#10291b;--am:#fbbf24;--ambg:#2b2110}}
+:root[data-theme="dark"]{--bg:#0b1220;--c:#131d30;--tx:#eef3ff;--m:#a4b0c8;--l:#2a3854;--az:#5aa8ec;--ok:#4ade80;--okbg:#10291b;--am:#fbbf24;--ambg:#2b2110}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:18px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding-bottom:calc(30px + env(safe-area-inset-bottom,0))}
+header{background:#1E3A5F;color:#fff;padding:calc(12px + env(safe-area-inset-top,0)) 16px 12px}
+header .in{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:10px}
+header h1{font-size:20px;margin:0;flex:1}
+header a{color:#fff;font-size:15px;white-space:nowrap}
+main{max-width:640px;margin:0 auto;padding:12px 16px}
+.card{background:var(--c);border:1px solid var(--l);border-radius:16px;padding:16px;margin-bottom:14px}
+h2{font-size:19px;margin:0 0 10px}
+p{margin:0 0 10px}
+.mut{color:var(--m);font-size:16px}
+.btn{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:60px;padding:10px 16px;margin-top:10px;border-radius:14px;border:1px solid var(--l);background:var(--c);color:var(--tx);font:700 18px system-ui,sans-serif;text-decoration:none;cursor:pointer;text-align:center}
+.btn.fb{background:#1464cc;border-color:#1464cc;color:#fff;min-height:72px;font-size:20px}
+.btn.ok{background:#0a7d3b;border-color:#0a7d3b;color:#fff}
+.vd{display:flex;gap:12px;align-items:center}
+.vd img{width:96px;height:96px;object-fit:cover;border-radius:10px;flex:none;background:var(--l)}
+.vd b{display:block}
+.aviso{border-radius:12px;padding:12px 14px;background:var(--ambg);border:1px solid var(--am);font-size:16px;margin-bottom:12px}
+.dica{border-radius:12px;padding:12px 14px;background:var(--okbg);border:1px solid var(--ok);margin-bottom:12px}
+ol{margin:0;padding-left:24px}li{margin-bottom:6px}
+label{display:block;font-weight:700;margin-bottom:6px}
+input,textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid var(--l);border-radius:12px;background:var(--bg);color:var(--tx)}
+summary{cursor:pointer;font-weight:700;padding:6px 0}
+main a:not(.btn){color:var(--az)}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0));transform:translateX(-50%);background:#0d1b2e;color:#fff;padding:12px 18px;border-radius:12px;font:700 16px system-ui,sans-serif;z-index:50;display:none;width:max-content;max-width:90vw;text-align:center}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+#cpy{position:fixed;left:-9999px;top:0;opacity:0}
+</style>
+<script src="juntar.js?v=146" defer></script>
+<script src="ajuda.js?v=146" defer></script>
+</head>
+<body>
+<header><div class="in"><h1>📣 Vídeo do dia no meu grupo</h1><a href="index.html">← Central</a></div></header>
+<main id="app"><p>🔄 Buscando o vídeo do dia…</p></main>
+<textarea id="cpy" aria-hidden="true" tabindex="-1"></textarea>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){"use strict";
+/* ═══ VÍDEO DO DIA NO GRUPO (23/12/2026)
+   O robô (postar-redes.mjs) guarda o link do vídeo de cada dia em divulgar/video-do-dia.json.
+   Aqui o Sérgio toca 1 vez: o texto com o link é copiado e o grupo dele abre. Quem publica é ele,
+   porque o Facebook não deixa robô postar em grupo.
+   O link do grupo fica em "grupo_fb_fcosta" (vai para a nuvem: vale no PC e no celular). ═══ */
+var FONTES=["https://raw.githubusercontent.com/serfico21-arch/central_fcosta/main/divulgar/video-do-dia.json","divulgar/video-do-dia.json"];
+var KG="grupo_fb_fcosta",KF="grupo_fb_feito",V=null,PRONTO=false,TROCAR=false,ABRIU=false;
+var VOLTA=new URLSearchParams(location.search).get("volta");
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function ler(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}}
+var tt;function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(tt);tt=setTimeout(function(){t.style.display="none"},3500)}
+function copiar(txt){try{var a=$("cpy");a.value=txt;a.focus();a.select();a.setSelectionRange(0,txt.length);document.execCommand("copy");a.blur()}catch(e){}
+ try{if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(txt).catch(function(){})}catch(e){}}
+function hoje(){return new Date(Date.now()-3*3600e3).toISOString().slice(0,10)} /* dia de Brasília, igual ao robô */
+function dataBr(d){return String(d||"").split("-").reverse().slice(0,2).join("/")}
+
+/* Só aceita link de grupo do Facebook (ou o link curto que o botão Compartilhar do grupo copia). */
+function linkGrupo(t){var m=String(t||"").match(/(?:https?:\/\/)?(?:(?:www|m|web|mbasic|pt-br)\.)?facebook\.com\/(groups\/[^\s\/?#]+|share\/g\/[^\s\/?#]+)/i);
+ return m&&!/^groups\/(joins|feed|discover|create)$/i.test(m[1])?"https://www.facebook.com/"+m[1]+"/":""}
+function grupo(){var g=ler(KG);return g&&linkGrupo(g.u)?g:null}
+/* Grupos que ele já tinha cadastrado nos publicadores */
+function salvos(){var out=[];function add(n,u){u=linkGrupo(u);if(u&&!out.some(function(x){return x.u===u}))out.push({n:n||u.split("/").slice(-2)[0],u:u})}
+ function lista(l,f){if(Array.isArray(l))l.forEach(function(g){if(g)f(g)})}
+ lista(((ler("pub2_fcosta")||{}).listas||{}).fb,function(g){add(g.nome,g.url)});lista((ler("painel_corretor_v1")||{}).grupos,function(g){add(g.nome,g.url)});
+ lista((ler("pubfc")||{}).g,function(g){add(g.n,g.l)});lista(ler("fcosta_grupos_idx"),function(g){add(g.n||g.nome,g.l||g.url)});return out}
+function salvar(u,n){localStorage.setItem(KG,JSON.stringify({u:u,n:n||""}));TROCAR=false;
+ if(VOLTA){location.href="divulgar-tudo.html?id="+encodeURIComponent(VOLTA);return}toast("✅ Grupo salvo!");render()}
+
+/* O link do vídeo vem primeiro: é dele que o Facebook faz a imagem do post. */
+function texto(){var t=String(V.titulo||"").replace(/\s*[–—-]\s*FC[A-Z]*\d+\s*$/i,"");
+ return[(V.status==="aluguel"?"🔑 PARA ALUGAR":V.status==="lancamento"?"🚀 LANÇAMENTO":"🏡 À VENDA")+" – "+t,"📍 "+(V.onde||"").replace(/\s*[–—-]\s*SP$/i,"/SP").replace(/(^|\s)(?!(?:d[aeo]s?|e)\s)[a-zà-ú]/g,function(m){return m.toUpperCase()}),"💰 "+(V.preco||"Consulte").replace(/,00(?=$|\/)/,""),V.detalhes?"📐 "+V.detalhes:"","",
+  (V.tipo==="video"?"▶️ Veja o vídeo: ":"📷 Veja as fotos: ")+V.post,"👉 Detalhes: "+V.link,"💬 WhatsApp: (11) 99350-9109","","Sérgio Costa · CRECI-SP 294791-F"+(V.codigo?" · Cód. "+V.codigo:"")].filter(function(x,n,a){return x||a[n-1]}).join("\n")}
+
+function telaGrupo(){var l=salvos();
+ return'<div class="card"><h2>Qual é o seu grupo?</h2><p>Só na primeira vez.</p>'
+ +(l.length?'<p>Toque no seu grupo:</p>'+l.slice(0,30).map(function(g,n){return'<button class="btn" type="button" data-g="'+n+'">👥 '+esc(g.n)+'</button>'}).join("")+'<p style="margin-top:16px">Ou cole outro link:</p>':'')
+ +'<label for="lk">Link do grupo</label><input id="lk" type="url" inputmode="url" autocomplete="off" placeholder="facebook.com/groups/…"><button class="btn ok" type="button" data-a="salvar">Salvar o grupo</button>'
+ +(TROCAR?'<button class="btn" type="button" data-a="cancelar">Cancelar</button>':'')
+ +'<details style="margin-top:12px"'+(l.length?'':' open')+'><summary>Como pegar o link?</summary><ol><li>Abra <a href="https://www.facebook.com/groups/joins/" target="_blank" rel="noopener">seus grupos no Facebook</a>.</li><li>Entre no seu grupo.</li><li>Toque em <b>Compartilhar</b> e em <b>Copiar link</b>.</li><li>Volte aqui, segure o dedo no campo e toque em <b>Colar</b>.</li></ol></details></div>'}
+function render(){var g=grupo(),h="";
+ if(!g||TROCAR){$("app").innerHTML=telaGrupo();return}
+ if(!V){$("app").innerHTML='<div class="card">'+(PRONTO?'<h2>⚠️ Não consegui buscar o vídeo</h2><p>Confira a internet e tente de novo.</p><button class="btn" type="button" data-a="denovo">🔄 Tentar de novo</button>':'<p>🔄 Buscando o vídeo do dia…</p>')+'</div>';return}
+ var f=ler(KF),feito=f===V.post,oq=V.tipo==="video"?"vídeo":"post";
+ if(V.dia!==hoje())h+='<div class="aviso">⏳ O '+oq+' de hoje ainda não saiu. Este é o do dia <b>'+esc(dataBr(V.dia))+'</b>. Volte mais tarde para pegar o novo.</div>';
+ if(feito)h+='<div class="dica">✅ <b>Este já foi para o grupo.</b></div>';
+ h+='<div class="card"><div class="vd">'+(V.foto?'<img src="'+esc(V.foto)+'" alt="">':'')+'<div><b>'+esc(V.titulo)+'</b><span class="mut">'+esc(V.preco)+'</span></div></div>'
+ +'<a class="btn fb" data-a="abrir" href="'+esc(g.u)+'" target="_blank" rel="noopener">👥 Copiar o texto e abrir o grupo</a>'
+ +(ABRIU&&!feito?'<button class="btn ok" type="button" data-a="feito">✅ Já publiquei no grupo</button>':'')+'</div>'
+ +'<div class="card"><h2>No grupo, faça assim:</h2><ol><li>Toque em <b>Escreva algo</b>.</li><li>Segure o dedo e toque em <b>Colar</b>.</li><li>Espere aparecer a imagem do '+oq+'.</li><li>Toque em <b>Publicar</b>.</li></ol></div>'
+ +'<div class="card"><details><summary>Outro jeito: compartilhar o '+oq+'</summary><p class="mut">Abra o '+oq+', toque em <b>Compartilhar</b>, depois em <b>Grupo</b>, e escolha o seu grupo.</p><a class="btn" href="'+esc(V.post)+'" target="_blank" rel="noopener">▶️ Abrir o '+oq+'</a></details>'
+ +'<details><summary>Ver o texto</summary><textarea rows="11" readonly aria-label="Texto que vai para o grupo">'+esc(texto())+'</textarea></details>'
+ +'<details><summary>Trocar o grupo</summary><p class="mut">Grupo de agora: '+esc(g.n||g.u)+'</p><button class="btn" type="button" data-a="trocar">Escolher outro grupo</button></details></div>';
+ $("app").innerHTML=h}
+function certo(d){return d&&/^https:\/\/www\.facebook\.com\//.test(d.post||"")&&/^https:\/\//.test(d.link||"")}
+function buscar(n){fetch(FONTES[n]+"?t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){if(!certo(d))throw 0;V=d;PRONTO=true;if(!TROCAR&&grupo())render()})
+ .catch(function(){if(n+1<FONTES.length)return buscar(n+1);PRONTO=true;if(!TROCAR&&grupo())render()})}
+document.addEventListener("click",function(e){var t=e.target.closest("[data-a],[data-g]");if(!t)return;
+ if(t.dataset.g){var x=salvos()[+t.dataset.g];if(x)salvar(x.u,x.n);return}
+ var a=t.dataset.a;
+ if(a==="abrir"){copiar(texto());toast("Texto copiado! No grupo: Escreva algo › Colar › Publicar");ABRIU=true;setTimeout(render,700);return} /* o link abre sozinho */
+ if(a==="salvar"){var u=linkGrupo($("lk").value);if(!u){toast("Esse não é o link de um grupo. Ele começa com facebook.com/groups/");return}salvar(u,"");return}
+ if(a==="feito"){localStorage.setItem(KF,JSON.stringify(V.post));toast("✅ Anotado!");render();return}
+ if(a==="trocar"){TROCAR=true;render();return}
+ if(a==="cancelar"){TROCAR=false;render();return}
+ if(a==="denovo"){PRONTO=false;render();buscar(0)}});
+render();buscar(0);
+})();
+</script>
+</body>
+</html>

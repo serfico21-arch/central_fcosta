@@ -72,3 +72,12 @@ jobs:
           git config user.email "robo-fcosta@users.noreply.github.com"
           git add divulgar/robo-ultimo-dia.txt 2>/dev/null || true
           git diff --cached --quiet || (git commit -m "Robô: postou o imóvel do dia" && git push)
+      # Separado do passo de cima: guarda o link mesmo se uma das Páginas falhou. A Central usa em grupo-facebook.html.
+      - name: Guardar o link do vídeo do dia (para o grupo do Facebook)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: |
+          git config user.name "robo-fcosta"
+          git config user.email "robo-fcosta@users.noreply.github.com"
+          git add divulgar/video-do-dia.json 2>/dev/null || true
+          git diff --cached --quiet -- divulgar/video-do-dia.json || (git commit -m "Robô: link do vídeo do dia" -- divulgar/video-do-dia.json && git pull --rebase --autostash origin main && git push)

@@ -154,6 +154,7 @@ var LUGARES=[
  {k:"igst",ic:"🌀",n:"Stories do Instagram",s:"Vai o vídeo tour. Escolha Instagram › Stories",dica:"Escolha Instagram › Stories. Toque em Seu story."},
  {k:"fbst",ic:"📘",n:"Stories do Facebook",s:"Vai o vídeo tour. Escolha Facebook › Story",dica:"Escolha Facebook › Story (ou Seu story). Toque em Compartilhar."},
  {k:"fbperfil",ic:"👤",n:"Seu perfil do Facebook (amigos)",s:"Escolha Facebook › Feed",dica:"Escolha Facebook › Feed. Na caixa de texto: segure o dedo › Colar. Toque em Publicar."},
+ {k:"grfb",ic:"👥",n:"Meu grupo do Facebook",s:"Copia o texto e abre o seu grupo",dica:"No grupo: toque em Escreva algo, segure o dedo, Colar e Publicar."},
  {k:"msgr",ic:"💬",n:"Messenger",s:"Escolha os contatos e envie",dica:"Escolha Messenger, marque os contatos e toque em Enviar."},
  {k:"mbs",ic:"♾️",n:"Meta Business Suite",s:"Facebook + Instagram juntos (feed e story)",dica:"No Meta: Criar publicação › Adicionar foto (as fotos estão baixando) › no texto: segure o dedo › Colar › marque Facebook e Instagram › Publicar."},
  {k:"mkt",ic:"🛒",n:"Marketplace",s:"Abre a página do Marketplace com este imóvel"},
@@ -187,6 +188,9 @@ function fazer(k){var i=cur,L=LUGARES.filter(function(x){return x.k===k})[0];
   fetch(DB+"/fcosta_publicacoes.json",{method:"POST",body:JSON.stringify({pedido:"tudo",imovelId:i.id,codigo:i.codigo,titulo:i.titulo,capa:i.fotos[0]||"",link:i.link,canal:"Facebook (robô)",ferramenta:"divulgar-tudo",criado:new Date().toISOString()})})
   .then(function(r){if(!r.ok)throw 0;FD[chave(k)]={d:hoje(),t:Date.now()};try{localStorage.setItem(KDT,JSON.stringify(FD))}catch(e){}toast("⏳ Pedido na fila! Quando o robô postar, aparece ✅ com o link.");render()})
   .catch(function(){toast("⚠️ Sem internet. Tente de novo.")});return}
+ if(k==="grfb"){var gr=null;try{gr=JSON.parse(localStorage.getItem("grupo_fb_fcosta")||"null")}catch(e){}
+  if(!gr||!/^https:\/\/www\.facebook\.com\//.test(gr.u||"")){location.href="grupo-facebook.html?volta="+encodeURIComponent(i.id);return}
+  copiar(txtLongo(i));window.open(gr.u,"_blank","noopener");toast(L.dica);abri(k);return}
  if(k==="mkt"){location.href="marketplace.html?id="+encodeURIComponent(i.id);marca(k);return}
  if(k==="gmn"){copiar(txtLongo(i).split("\n").filter(function(l){return!/WhatsApp|wa\.me/i.test(l)}).join("\n"));baixar(10);window.open("https://www.google.com/search?q=FCosta+-+Corretor+de+im%C3%B3veis&authuser=sergiofcostacorretor%40gmail.com","_blank","noopener");toast("Texto copiado e fotos do Painel ADM indo para Downloads. No Google: clique em Posts › Descrição › Ctrl+V › Selecionar imagens › Postagem.");abri(k);return}
  if(k==="mbs"){copiar(txtLongo(i));baixar();window.open("https://business.facebook.com/latest/composer","_blank","noopener");toast(L.dica);abri(k);return}

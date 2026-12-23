@@ -88,10 +88,19 @@ async function main() {
     return }
   let erros = 0, feitas = 0;
   for (const pg of PAGINAS) { if (!chaves[pg.id]) { console.log("::error::Nada postado na Página " + pg.nome + ": nenhuma chave válida para ela."); continue }
-    TOKEN = chaves[pg.id]; try { await postar(pg, fotos, fb, ig, video); feitas++ } catch (e) { erros++; console.error("❌ " + pg.nome + ": " + e.message); console.log("::error::" + pg.nome + ": " + String(e.message).replace(/EAA[A-Za-z0-9]+/g, "[chave]").slice(0, 900)) } }
+    TOKEN = chaves[pg.id]; try { const link = await postar(pg, fotos, fb, ig, video); feitas++; if (!process.env.PEDIDO) anotaVideo(fs, pg, i, link, hoje) } catch (e) { erros++; console.error("❌ " + pg.nome + ": " + e.message); console.log("::error::" + pg.nome + ": " + String(e.message).replace(/EAA[A-Za-z0-9]+/g, "[chave]").slice(0, 900)) } }
   if (feitas && !process.env.PEDIDO) { fs.mkdirSync("divulgar", { recursive: true }); fs.writeFileSync(ARQ, hoje + "\n") } /* pedido do botão "Divulgar em tudo" não conta como o imóvel do dia */
   if (erros || !feitas) process.exit(1);
 }
+// Guarda o link do post do dia para a página "Vídeo do dia no meu grupo" (grupo-facebook.html) da Central.
+// Vale o da Página FCosta corretor; o da outra Página só entra se o da FCosta não saiu hoje. Um erro aqui só avisa.
+const ARQ_VIDEO = "divulgar/video-do-dia.json";
+function anotaVideo(fs, pg, i, link, hoje) {
+  try { if (!link) return; let ja = {}; try { ja = JSON.parse(fs.readFileSync(ARQ_VIDEO, "utf8")) } catch (e) {}
+    if (pg.id !== "510205592173482" && ja.dia === hoje && ja.codigo === i.codigo) return;
+    fs.mkdirSync("divulgar", { recursive: true });
+    fs.writeFileSync(ARQ_VIDEO, JSON.stringify({ dia: hoje, tipo: link.includes("/reel/") ? "video" : "fotos", post: link, pagina: pg.nome, codigo: i.codigo, titulo: i.titulo, onde: onde(i), preco: preco(i), detalhes: feats(i), status: i.status, foto: cloud(i.fotos[0], 600), link: i.link }, null, 1) + "\n");
+  } catch (e) { console.log("::warning::Não guardei o link do vídeo do dia: " + e.message) } }
 async function fazVideo(i, fotos, estilo) { // o estilo muda a cada dia (lista ESTILOS em video-imovel.mjs)
   const { montar } = await import("./video-imovel.mjs"), fs = await import("node:fs"), dir = "/tmp/video-do-dia"; fs.mkdirSync(dir, { recursive: true });
   const arqs = [];
@@ -123,8 +132,8 @@ async function postarReel(pg, video, texto) {
     for (let n = 0; n < 30; n++) { await espera(10000); let s;
       try { s = (await api("/" + ini.video_id, { fields: "status" }, "GET")).status || {} } catch (e) { continue }
       if (s.video_status === "error" || (s.publishing_phase || {}).status === "error" || (s.processing_phase || {}).status === "error") throw new Error("Facebook recusou o vídeo: " + JSON.stringify(s).slice(0, 400));
-      if ((s.publishing_phase || {}).status === "complete") { console.log("✅ Vídeo (Reels) postado: https://www.facebook.com/reel/" + ini.video_id); return } }
-    console.log("::warning::Vídeo enviado, mas o Facebook ainda está processando: https://www.facebook.com/reel/" + ini.video_id);
+      if ((s.publishing_phase || {}).status === "complete") { console.log("✅ Vídeo (Reels) postado: https://www.facebook.com/reel/" + ini.video_id); return "https://www.facebook.com/reel/" + ini.video_id } }
+    console.log("::warning::Vídeo enviado, mas o Facebook ainda está processando: https://www.facebook.com/reel/" + ini.video_id); return "https://www.facebook.com/reel/" + ini.video_id;
   } catch (e) { e.jaEnviado = true; throw e } }
 // O mesmo vídeo no Instagram ligado à Página. Um erro aqui só avisa: o Facebook já saiu e não pode sair de novo.
 async function instaReel(pg, video, texto) {
@@ -146,16 +155,16 @@ async function instaVideo(igId, video, tipo, texto) {
   console.log("✅ Instagram " + tipo + " postado: " + pub.id + " " + link) }
 async function postar(pg, fotos, fb, ig, video) {
   console.log("Página: " + pg.nome);
-  if (video) { try { await postarReel(pg, video, fb); await storyFb(pg, video); if (pg.insta) await instaReel(pg, video, ig); return } catch (e) { if (e.jaEnviado) throw e; console.log("::warning::Vídeo não aceito em " + pg.nome + "; vai com fotos. Detalhe: " + String(e.message).replace(/EAA[A-Za-z0-9]+/g, "[chave]").slice(0, 400)) } }
+  if (video) { try { const link = await postarReel(pg, video, fb); await storyFb(pg, video); if (pg.insta) await instaReel(pg, video, ig); return link } catch (e) { if (e.jaEnviado) throw e; console.log("::warning::Vídeo não aceito em " + pg.nome + "; vai com fotos. Detalhe: " + String(e.message).replace(/EAA[A-Za-z0-9]+/g, "[chave]").slice(0, 400)) } }
   // Facebook: sobe as fotos sem publicar e depois faz um post único com todas
   const ids = []; for (const u of fotos) { try { ids.push((await api("/" + pg.id + "/photos", { url: u, published: "false" })).id) } catch (e) { console.log("foto pulada: " + e.message) } }
   const p = {}; ids.forEach((id, n) => p["attached_media[" + n + "]"] = JSON.stringify({ media_fbid: id }));
   const post = await api("/" + pg.id + "/feed", { message: fb, ...p });
-  console.log("✅ Facebook postado: " + post.id);
-  if (!pg.insta) return;
+  console.log("✅ Facebook postado: " + post.id); const link = "https://www.facebook.com/" + post.id;
+  if (!pg.insta) return link;
   const igId = ((await api("/" + pg.id, { fields: "instagram_business_account" }, "GET")).instagram_business_account || {}).id;
   // Instagram: carrossel (ou foto única)
-  if (!igId || IG_FEITO.has(igId)) { if (!igId) console.log("Esta Página não tem Instagram ligado: só o Facebook."); return }
+  if (!igId || IG_FEITO.has(igId)) { if (!igId) console.log("Esta Página não tem Instagram ligado: só o Facebook."); return link }
     IG_FEITO.add(igId);
   let cont;
   if (fotos.length > 1) { const filhos = []; for (const u of fotos) filhos.push((await api("/" + igId + "/media", { image_url: u, is_carousel_item: "true" })).id);
@@ -164,5 +173,6 @@ async function postar(pg, fotos, fb, ig, video) {
   for (let n = 0; n < 20; n++) { const s = await api("/" + cont, { fields: "status_code" }, "GET"); if (s.status_code === "FINISHED") break; if (s.status_code === "ERROR") throw new Error("Instagram recusou a mídia"); await espera(5000) }
   const pub = await api("/" + igId + "/media_publish", { creation_id: cont });
   console.log("✅ Instagram postado: " + pub.id);
+  return link;
 }
 main().catch(e => { console.error("❌ " + e.message); console.log("::error::" + String(e.message).replace(/EAA[A-Za-z0-9]+/g, "[chave]").slice(0, 900)); process.exit(1) });
