@@ -1,5 +1,7 @@
-# ROBÔ DO BOTÃO "DIVULGAR EM TUDO" (Facebook nas 2 Páginas)
-# A cada 5 minutos pega os pedidos novos no Firebase e posta (pedidos-tudo.mjs).
+# ROBÔ DO BOTÃO "DIVULGAR EM TUDO" (vídeo no Facebook, 2 Páginas, e no Instagram; Reels e Stories)
+# Pega os pedidos novos no Firebase e posta (pedidos-tudo.mjs).
+# O agendamento diz 5 minutos, mas o GitHub só roda a cada 5 a 7 horas. Para sair na hora, a página
+# divulgar-tudo.html chama este robô com a "chave do robô" (workflow_dispatch).
 # O robô antigo (META_CONFIG), que nunca foi ligado, saiu em 23/12/2026.
 name: Divulgar automático
 on:
@@ -14,26 +16,44 @@ concurrency:
 jobs:
   postar:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-      - name: Pedidos do botão "Divulgar em tudo" (Facebook nas 2 Páginas)
+          node-version: 22
+      - name: Ver se há pedido novo
+        id: ver
         if: ${{ hashFiles('divulgar/PAUSADO') == '' }}
+        continue-on-error: true
+        run: node .github/robo/pedidos-tudo.mjs --ver
+      - name: Instalar o que faz o vídeo (se falhar, posta com fotos)
+        if: ${{ steps.ver.outputs.novos == '1' }}
+        continue-on-error: true
+        timeout-minutes: 6
+        run: |
+          mkdir -p /tmp/ff && cd /tmp/ff && npm init -y >/dev/null
+          if timeout 120 npm install --no-audit --no-fund ffmpeg-static@5.2.0 && node_modules/ffmpeg-static/ffmpeg -version | head -1 && node_modules/ffmpeg-static/ffmpeg -hide_banner -filters 2>/dev/null | grep -w drawtext; then # a 5.3.0 veio sem o drawtext (as letras)
+            echo "FFMPEG=/tmp/ff/node_modules/ffmpeg-static/ffmpeg" >> "$GITHUB_ENV"
+          else
+            sudo timeout 200 apt-get install -y -qq ffmpeg || { sudo timeout 60 apt-get update -qq; sudo timeout 90 apt-get install -y -qq ffmpeg; }
+          fi
+      - name: Postar os pedidos
+        if: ${{ steps.ver.outputs.novos == '1' }}
+        timeout-minutes: 75
         continue-on-error: true
         env:
           META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
           META_PAGE_TOKEN_2: ${{ secrets.META_PAGE_TOKEN_2 }}
         run: node .github/robo/pedidos-tudo.mjs
       - name: Salvar resultado
+        if: ${{ always() }}
         run: |
           if [ -n "$(git status --porcelain divulgar/)" ]; then
             git config user.name "robo-divulgar"
             git config user.email "robo-divulgar@users.noreply.github.com"
             git add divulgar/pedidos-status.json
             git commit -m "Robô: resultado da divulgação"
-            git pull --rebase -q || true
+            git pull --rebase --autostash -q || true
             git push
           fi

@@ -16,7 +16,7 @@
     { n: 'Vistoria', p: [['vistoria_pro.html', '📸 Vistoria e Laudo'], ['checklist-vistoria.html', '✅ Checklist']] },
     { n: 'Documentos', p: [['documentacao-imoveis.html', '📂 Documentação Imobiliária'], ['documentos-compra-imovel.html', '📄 Para Comprar Imóvel']] },
     /* v146 (15/12/2026): mais grupos juntados a pedido do Sérgio */
-    { n: 'Divulgação', p: [['publicacao.html', '📣 Publicador'], ['divulgar-tudo.html', '🚀 Divulgar em Tudo'], ['grupo-facebook.html', '📣 Vídeo no Grupo'], ['roteiro-video.html', '🎬 Roteiro de Vídeo'], ['painel-divulgacao.html', '📅 Divulgar Hoje'], ['marketplace.html', '🛒 Marketplace'], ['conectar-meta.html', '📘 Meta (Face + Insta)'], ['divulgacao.html', '🔄 Sincronizar']] },
+    { n: 'Divulgação', p: [['divulgar-tudo.html', '🚀 Divulgar em Tudo'], ['grupo-facebook.html', '🎬 Vídeo do Dia no Grupo'], ['marketplace.html', '🛒 Marketplace']] }, /* v219: um lugar só para postar */
     { n: 'CDHU', p: [['cdhu-corretor.html', '🏘️ Painel CDHU'], ['guia-venda-imovel-cdhu.html', '🧭 Guia de Venda'], ['regras-cdhu-sp.html', '📘 Regras CDHU-SP']] },
     { n: 'Valor', p: [['opiniao-valor-ovm.html', '📊 Opinião de Valor'], ['precificacao-imovel.html', '🏷️ Precificação rápida']] },
     { n: 'Aéreo', p: [['tour-aereo.html', '🛰️ Tour Aéreo'], ['voo-globo.html', '🌍 Voo do Globo']] }

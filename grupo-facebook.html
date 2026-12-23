@@ -41,11 +41,11 @@ main a:not(.btn){color:var(--az)}
 :focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
 #cpy{position:fixed;left:-9999px;top:0;opacity:0}
 </style>
-<script src="juntar.js?v=146" defer></script>
-<script src="ajuda.js?v=146" defer></script>
+<script src="juntar.js?v=219" defer></script>
+<script src="ajuda.js?v=219" defer></script>
 </head>
 <body>
-<header><div class="in"><h1>📣 Vídeo do dia no meu grupo</h1><a href="index.html">← Central</a></div></header>
+<header><div class="in"><h1>📣 Vídeo do dia no meu grupo</h1><a href="divulgar-tudo.html">← Voltar</a></div></header>
 <main id="app"><p>🔄 Buscando o vídeo do dia…</p></main>
 <textarea id="cpy" aria-hidden="true" tabindex="-1"></textarea>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -57,7 +57,7 @@ main a:not(.btn){color:var(--az)}
    porque o Facebook não deixa robô postar em grupo.
    O link do grupo fica em "grupo_fb_fcosta" (vai para a nuvem: vale no PC e no celular). ═══ */
 var FONTES=["https://raw.githubusercontent.com/serfico21-arch/central_fcosta/main/divulgar/video-do-dia.json","divulgar/video-do-dia.json"];
-var KG="grupo_fb_fcosta",KF="grupo_fb_feito",V=null,PRONTO=false,TROCAR=false,ABRIU=false;
+var KG="grupo_fb_fcosta",KF="grupo_fb_feito",V=null,PRONTO=false,TROCAR=false,ABRIU=false,CEL=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 /* Grupo do Sérgio (link mandado por ele em 23/12/2026). Vale enquanto ele não escolher outro em "Trocar o grupo". */
 var PADRAO={u:"https://www.facebook.com/share/g/1FHYHNUeoC/",n:"Meu grupo"};
 function $(i){return document.getElementById(i)}
@@ -100,8 +100,9 @@ function render(){var g=grupo(),h="";
  if(feito)h+='<div class="dica">✅ <b>Este já foi para o grupo.</b></div>';
  h+='<div class="card"><div class="vd">'+(V.foto?'<img src="'+esc(V.foto)+'" alt="">':'')+'<div><b>'+esc(V.titulo)+'</b><span class="mut">'+esc(V.preco)+'</span></div></div>'
  +'<a class="btn fb" data-a="abrir" href="'+esc(g.u)+'" target="_blank" rel="noopener">👥 Copiar o texto e abrir o grupo</a>'
+ +'<a class="btn" data-a="outros" href="https://www.facebook.com/groups/joins/" target="_blank" rel="noopener">Copiar o texto e abrir a lista dos meus grupos</a>'
  +(ABRIU&&!feito?'<button class="btn ok" type="button" data-a="feito">✅ Já publiquei no grupo</button>':'')+'</div>'
- +'<div class="card"><h2>No grupo, faça assim:</h2><ol><li>Toque em <b>Escreva algo</b>.</li><li>Segure o dedo e toque em <b>Colar</b>.</li><li>Espere aparecer a imagem do '+oq+'.</li><li>Toque em <b>Publicar</b>.</li></ol></div>'
+ +'<div class="card"><h2>No grupo, faça assim:</h2><ol><li>Toque em <b>Escreva algo</b>.</li><li>'+(CEL?'Segure o dedo e toque em <b>Colar</b>.':'Aperte <b>Ctrl+V</b> para colar.')+'</li><li>Espere aparecer a imagem do '+oq+'.</li><li>Toque em <b>Publicar</b>.</li></ol></div>'
  +'<div class="card"><details><summary>Outro jeito: compartilhar o '+oq+'</summary><p class="mut">Abra o '+oq+', toque em <b>Compartilhar</b>, depois em <b>Grupo</b>, e escolha o seu grupo.</p><a class="btn" href="'+esc(V.post)+'" target="_blank" rel="noopener">▶️ Abrir o '+oq+'</a></details>'
  +'<details><summary>Ver o texto</summary><textarea rows="11" readonly aria-label="Texto que vai para o grupo">'+esc(texto())+'</textarea></details>'
  +'<details><summary>Trocar o grupo</summary><p class="mut">Grupo de agora: '+esc(g.n||g.u)+'</p><button class="btn" type="button" data-a="trocar">Escolher outro grupo</button></details></div>';
@@ -113,6 +114,7 @@ document.addEventListener("click",function(e){var t=e.target.closest("[data-a],[
  if(t.dataset.g){var x=salvos()[+t.dataset.g];if(x)salvar(x.u,x.n);return}
  var a=t.dataset.a;
  if(a==="abrir"){copiar(texto());toast("Texto copiado! No grupo: Escreva algo › Colar › Publicar");ABRIU=true;setTimeout(render,700);return} /* o link abre sozinho */
+ if(a==="outros"){copiar(texto());toast("Texto copiado! Escolha o grupo › Escreva algo › Colar › Publicar");return}
  if(a==="salvar"){var u=linkGrupo($("lk").value);if(!u){toast("Esse não é o link de um grupo. Ele começa com facebook.com/groups/");return}salvar(u,"");return}
  if(a==="feito"){localStorage.setItem(KF,JSON.stringify(V.post));toast("✅ Anotado!");render();return}
  if(a==="trocar"){TROCAR=true;render();return}
