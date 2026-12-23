@@ -91,4 +91,6 @@ Limite do KV grátis: ~1.000 gravações por dia (cada mensagem grava 2-3 vezes)
 - **Fora**: clientes, contratos, recibos, financeiro, senhas, membros da igreja, chave PIX e assunto geral. A Lara não tem acesso a esses dados.
 - Trava nova: horário de culto que não está na agenda não sai. No lugar vai a agenda como está no site.
 - Os nomes da escala só vão para o Google quando a conversa é sobre a igreja (v197).
+- Pergunta direta de culto ou escala é respondida pelo código com o texto da agenda, sem inteligência artificial (v200). Se a agenda não abrir, a Lara não deduz: manda o link e chama o Sérgio. A última leitura boa vale por 24 horas (chave `igreja` no D1).
+- Caixa › Robô mostra o que ela leu da agenda, com o erro de cada parte (`/api/agenda`).
 - **Foro íntimo** (saúde, família, dinheiro, vida particular de qualquer pessoa): a Lara não responde (v197).
