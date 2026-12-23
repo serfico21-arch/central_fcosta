@@ -66,6 +66,10 @@ async function main() {
   const hoje = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10), fs = await import("node:fs"), ARQ = "divulgar/robo-ultimo-dia.txt";
   if (!TESTE && !process.env.PEDIDO && process.env.GITHUB_EVENT_NAME === "schedule" && fs.existsSync(ARQ) && fs.readFileSync(ARQ, "utf8").trim() === hoje) { console.log("Hoje (" + hoje + ") já foi postado. Nada a fazer."); return }
   if (!TOKEN && process.env.SO_PREVIA !== "sim" && !process.env.PEDIDO) { console.log("::error::SECRET META_PAGE_TOKEN ausente ou vazio. Crie em Settings > Secrets and variables > Actions. Nada foi postado."); process.exit(1) }
+  // Vídeo do dia (Reels). Pedido do botão "Divulgar em tudo" continua com fotos. Se o vídeo não sair, posta as fotos como antes.
+  let video = "";
+  if (process.env.VIDEO === "sim" && !process.env.PEDIDO) { try { video = await fazVideo(i, fotos); console.log("🎬 Vídeo pronto: " + video + " (" + Math.round(fs.statSync(video).size / 1024) + " KB)") }
+    catch (e) { console.log("::warning::O vídeo não saiu; vai com fotos. Detalhe: " + String(e.message).slice(0, 400)) } }
   if (TESTE) { console.log(TOKEN ? "Só prévia: nada foi postado." : "Sem a chave da Meta ainda: só prévia."); return }
 
   // As chaves podem ser de USUÁRIO (vida longa) ou de PÁGINA: o robô descobre sozinho as chaves de cada Página
@@ -76,12 +80,37 @@ async function main() {
     catch (e) { try { const eu = await api("/me", { fields: "id,name" }, "GET"); if (!chaves[eu.id]) chaves[eu.id] = tk } catch (e2) { console.log("::error::SECRET " + (tk === process.env.META_PAGE_TOKEN ? "META_PAGE_TOKEN" : "META_PAGE_TOKEN_2") + " vencido ou cancelado pelo Facebook. Gere uma chave nova e troque o secret. Detalhe: " + String(e2.message).slice(0, 300)) } } }
   let erros = 0, feitas = 0;
   for (const pg of PAGINAS) { if (!chaves[pg.id]) { console.log("::error::Nada postado na Página " + pg.nome + ": nenhuma chave válida para ela."); continue }
-    TOKEN = chaves[pg.id]; try { await postar(pg, fotos, fb, ig); feitas++ } catch (e) { erros++; console.error("❌ " + pg.nome + ": " + e.message); console.log("::error::" + pg.nome + ": " + String(e.message).replace(/EAA[A-Za-z0-9]+/g, "[chave]").slice(0, 900)) } }
+    TOKEN = chaves[pg.id]; try { await postar(pg, fotos, fb, ig, video); feitas++ } catch (e) { erros++; console.error("❌ " + pg.nome + ": " + e.message); console.log("::error::" + pg.nome + ": " + String(e.message).replace(/EAA[A-Za-z0-9]+/g, "[chave]").slice(0, 900)) } }
   if (feitas && !process.env.PEDIDO) { fs.mkdirSync("divulgar", { recursive: true }); fs.writeFileSync(ARQ, hoje + "\n") } /* pedido do botão "Divulgar em tudo" não conta como o imóvel do dia */
   if (erros || !feitas) process.exit(1);
 }
-async function postar(pg, fotos, fb, ig) {
+async function fazVideo(i, fotos) {
+  const { montar } = await import("./video-imovel.mjs"), fs = await import("node:fs"), dir = "/tmp/video-do-dia"; fs.mkdirSync(dir, { recursive: true });
+  const arqs = [];
+  for (const u of fotos) { try { const r = await fetch(u); if (!r.ok) throw new Error("HTTP " + r.status); const a = dir + "/foto" + arqs.length + ".jpg"; fs.writeFileSync(a, Buffer.from(await r.arrayBuffer())); arqs.push(a) } catch (e) { console.log("foto fora do vídeo: " + e.message) } }
+  if (arqs.length < 2) throw new Error("menos de 2 fotos baixadas");
+  const w = CFG.whats, saida = dir + "/video.mp4";
+  const seg = montar({ etiqueta: i.status === "aluguel" ? "PARA ALUGAR" : i.status === "lancamento" ? "LANÇAMENTO" : "À VENDA", titulo: i.titulo, onde: onde(i), preco: preco(i), feats: feats(i).split(" · ").filter(Boolean),
+    codigo: i.codigo, creci: CFG.creci, nome: CFG.nome, whats: "(" + w.slice(0, 2) + ") " + w.slice(2, 7) + "-" + w.slice(7), logo: "sen_fundo_logo.png", fotos: arqs }, dir + "/partes", saida);
+  console.log("Duração: " + seg.toFixed(1) + " s"); return saida }
+// Reels da Página: abre o envio, manda o arquivo, publica e confere. Antes de "publicar", qualquer erro volta para as fotos;
+// depois não, para nunca sair duas vezes.
+async function postarReel(pg, video, texto) {
+  const fs = await import("node:fs"), dados = fs.readFileSync(video);
+  const ini = await api("/" + pg.id + "/video_reels", { upload_phase: "start" });
+  const r = await fetch(ini.upload_url, { method: "POST", headers: { Authorization: "OAuth " + TOKEN, offset: "0", file_size: String(dados.length), "Content-Type": "application/octet-stream" }, body: dados });
+  const j = await r.json().catch(() => ({})); if (!r.ok || !j.success) throw new Error("envio do vídeo: " + JSON.stringify(j).slice(0, 300));
+  try {
+    await api("/" + pg.id + "/video_reels", { upload_phase: "finish", video_id: ini.video_id, video_state: "PUBLISHED", description: texto });
+    for (let n = 0; n < 30; n++) { await espera(10000); let s;
+      try { s = (await api("/" + ini.video_id, { fields: "status" }, "GET")).status || {} } catch (e) { continue }
+      if (s.video_status === "error" || (s.publishing_phase || {}).status === "error" || (s.processing_phase || {}).status === "error") throw new Error("Facebook recusou o vídeo: " + JSON.stringify(s).slice(0, 400));
+      if ((s.publishing_phase || {}).status === "complete") { console.log("✅ Vídeo (Reels) postado: https://www.facebook.com/reel/" + ini.video_id); return } }
+    console.log("::warning::Vídeo enviado, mas o Facebook ainda está processando: https://www.facebook.com/reel/" + ini.video_id);
+  } catch (e) { e.jaEnviado = true; throw e } }
+async function postar(pg, fotos, fb, ig, video) {
   console.log("Página: " + pg.nome);
+  if (video) { try { await postarReel(pg, video, fb); return } catch (e) { if (e.jaEnviado) throw e; console.log("::warning::Vídeo não aceito em " + pg.nome + "; vai com fotos. Detalhe: " + String(e.message).replace(/EAA[A-Za-z0-9]+/g, "[chave]").slice(0, 400)) } }
   // Facebook: sobe as fotos sem publicar e depois faz um post único com todas
   const ids = []; for (const u of fotos) { try { ids.push((await api("/" + pg.id + "/photos", { url: u, published: "false" })).id) } catch (e) { console.log("foto pulada: " + e.message) } }
   const p = {}; ids.forEach((id, n) => p["attached_media[" + n + "]"] = JSON.stringify({ media_fbid: id }));

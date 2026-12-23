@@ -13,18 +13,25 @@ on:
       imovel:
         description: "Código de um imóvel específico (opcional, ex: FCV012)"
         default: ""
+      video:
+        description: "Postar em vídeo (Reels)? (sim/nao = fotos)"
+        default: "sim"
 concurrency: postar-redes
 permissions:
   contents: write
 jobs:
   postar:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Instalar o que faz o vídeo (se falhar, posta com fotos)
+        continue-on-error: true
+        timeout-minutes: 6
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-inter fontconfig
       - name: Postar
         if: ${{ hashFiles('divulgar/PAUSADO') == '' }}
         env:
@@ -32,7 +39,17 @@ jobs:
           META_PAGE_TOKEN_2: ${{ secrets.META_PAGE_TOKEN_2 }}
           SO_PREVIA: ${{ github.event.inputs.so_previa || 'nao' }}
           IMOVEL: ${{ github.event.inputs.imovel || '' }}
+          VIDEO: ${{ github.event.inputs.video || 'sim' }}
         run: node .github/robo/postar-redes.mjs
+      - name: Guardar o vídeo para ver (7 dias)
+        if: ${{ always() }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-do-dia
+          path: /tmp/video-do-dia/video.mp4
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Anotar o dia (para não repetir)
         if: ${{ hashFiles('divulgar/PAUSADO') == '' && (github.event_name == 'schedule' || github.event.inputs.so_previa == 'nao') }}
         run: |
