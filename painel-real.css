@@ -1,0 +1,218 @@
+/* ═══ PAINEL REALISTA (23/12/2026, v211) ═══
+   Só aparência: a Central inteira vira um painel de controle de metal, com um único modelo de tecla.
+   Não mexe em dados, links nem sons. Para voltar ao visual anterior: apague o <link> deste arquivo no index.html.
+   Tema claro = alumínio escovado · tema escuro = grafite. */
+:root{
+ --esc:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300'%3E%3Cfilter id='a' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.003 1.1' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0.42 0 0 0 -.1'/%3E%3C/filter%3E%3Crect width='600' height='300' filter='url(%23a)'/%3E%3C/svg%3E");
+ --paraf:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.35' cy='.28' r='.85'%3E%3Cstop offset='0' stop-color='%23f7f9fa'/%3E%3Cstop offset='.45' stop-color='%239aa2a9'/%3E%3Cstop offset='1' stop-color='%23434a51'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='15.5' fill='%23000' opacity='.6'/%3E%3Ccircle cx='16' cy='16' r='13' fill='url(%23g)'/%3E%3Cg transform='rotate(28 16 16)'%3E%3Cpath d='M14.2 7h3.6v7.2H25v3.6h-7.2V25h-3.6v-7.2H7v-3.6h7.2z' fill='%2314181c'/%3E%3Cpath d='M14.2 25h3.6M7 17.8h7.2M17.8 17.8H25' stroke='%23fff' stroke-opacity='.45' stroke-width='.8' fill='none'/%3E%3C/g%3E%3C/svg%3E");
+ --grafite:linear-gradient(165deg,#4b5259 0%,#33393f 38%,#23282d 100%);
+ --chapa:inset 0 1px 0 rgba(255,255,255,.28),inset 1px 0 0 rgba(255,255,255,.07),inset 0 -2px 3px rgba(0,0,0,.5),0 0 0 1px #0a0c0e,0 3px 5px rgba(0,0,0,.55);
+ --vao:inset 0 3px 9px rgba(0,0,0,.85),inset 0 0 0 1px #000,0 1px 0 rgba(255,255,255,.22);
+ --ftec:'Barlow Semi Condensed','Arial Narrow',sans-serif;
+ --lcd1:#cfe2b4;--lcd2:#a9c48d;--lcdt:#16240f;
+}
+
+/* ── fundo: alumínio escovado (claro) ou grafite (escuro) ── */
+html body{background:var(--esc),linear-gradient(180deg,#e3e6e9,#c3c8cd 55%,#aeb4ba)!important;background-attachment:scroll,fixed!important}
+html:not([data-theme=light]) body{background:var(--esc),linear-gradient(180deg,#2b3036,#1b1f24 55%,#121518)!important;background-attachment:scroll,fixed!important}
+.glow{display:none}
+[data-theme=light]{--texto-muted:#3c4453;--line:rgba(20,30,45,.2)}
+
+/* ── A TECLA (um modelo só para a Central inteira) ── */
+/* cor da tecla: vem do --c de cada botão (peso zero, para cada módulo poder trocar) */
+:where(.dock>button,.dock>a,#dock-extra>*,.acao.acao,.mundo.mundo,.pill.pill,.simples-btn,.desfazer-faixa,.wa-btn,.destaque,.ck .ck-wa,.ck .ck-nota-bt button,.ma-fix .ma-c,.top .icon-btn,#visor-bar button,#visor-bar a,.vg-mais,.mais-tudo>summary,.ver-todos,.dz-ver,.ck .ck-wfc-ins,.ck .ck-da button){
+ --c2:color-mix(in srgb,var(--c,var(--brand)) 72%,#fff);--c1:color-mix(in srgb,var(--c,var(--brand)) 30%,#fff);--ink:#0a101c;
+}
+html body :is(.dock>button,.dock>a,#dock-extra>*,.acao.acao,.mundo.mundo,.pill.pill,.simples-btn,.desfazer-faixa,.wa-btn,.destaque,.ck .ck-wa,.ck .ck-nota-bt button,.ma-fix .ma-c,.top .icon-btn,#visor-bar button,#visor-bar a,.vg-mais,.mais-tudo>summary,.ver-todos,.dz-ver,.ck .ck-wfc-ins,.ck .ck-da button){
+ position:relative;isolation:isolate;border:0!important;border-radius:11px!important;color:var(--ink)!important;text-shadow:0 1px 0 rgba(255,255,255,.4)!important;text-decoration:none!important;opacity:1;
+ background:radial-gradient(130% 120% at 30% 8%,var(--c1),var(--c2) 82%)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 1px rgba(255,255,255,.22),inset 0 -3px 4px rgba(0,0,0,.2),0 4px 0 color-mix(in srgb,var(--c2) 48%,#000),0 7px 7px rgba(0,0,0,.55),0 0 0 4px #0c0e11,0 1px 0 5px rgba(255,255,255,.16)!important;
+ transition:transform .08s ease,filter .2s ease,box-shadow .2s ease!important;filter:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+html body :is(.dock>button,.dock>a,#dock-extra>*,.acao.acao,.mundo.mundo,.pill.pill,.simples-btn,.desfazer-faixa,.wa-btn,.destaque,.ck .ck-wa,.ck .ck-nota-bt button,.ma-fix .ma-c,.top .icon-btn,#visor-bar button,#visor-bar a,.mais-tudo>summary,.ver-todos,.dz-ver,.ck .ck-wfc-ins)::before{
+ content:"";position:absolute;z-index:-1;left:3%;right:3%;top:3%;bottom:auto;width:auto;height:42%;margin:0;border:0;border-radius:9px 9px 50% 50%/9px 9px 16px 16px;background:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,.04));box-shadow:none;pointer-events:none}
+@media(hover:hover){html body :is(.dock>button,.dock>a,.acao.acao,.mundo.mundo,.pill.pill,.simples-btn,.desfazer-faixa,.wa-btn,.destaque,.ck .ck-wa,.ck .ck-nota-bt button,.ma-fix .ma-c,.top .icon-btn,#visor-bar button,#visor-bar a,.mais-tudo>summary,.ck .ck-wfc-ins):hover{filter:saturate(1.15) brightness(1.06);transform:none}}
+html body :is(.dock>button,.dock>a,.acao.acao,.mundo.mundo,.pill.pill,.simples-btn,.desfazer-faixa,.wa-btn,.destaque,.ck .ck-wa,.ck .ck-nota-bt button,.ma-fix .ma-c,.top .icon-btn,#visor-bar button,#visor-bar a,.mais-tudo>summary,.ver-todos,.dz-ver,.ck .ck-wfc-ins,.ck .ck-da button):active{
+ transform:translateY(3px)!important;box-shadow:inset 0 2px 5px rgba(0,0,0,.35),0 1px 0 color-mix(in srgb,var(--c2) 48%,#000),0 0 0 4px #0c0e11,0 1px 0 5px rgba(255,255,255,.16)!important}
+/* tecla ACESA (aba aberta ou recém-tocada) */
+html body :is(.dock>button.on,.dock>a.on,.pill.pill.on,.dock>.aceso,.acao.aceso,.mundo.aceso,.pill.aceso,.wa-btn.aceso,.destaque.aceso,#visor-bar #visor-chips .vchip.on,#visor-bar #visor-chips .vchip.aceso){
+ transform:translateY(3px)!important;outline:0!important;color:#0a101c!important;
+ background:radial-gradient(110% 95% at 50% 38%,#fff 0%,color-mix(in srgb,var(--c1) 55%,#fff) 26%,var(--c1) 55%,var(--c2) 100%)!important;
+ box-shadow:inset 0 0 12px 3px rgba(255,255,255,.75),0 1px 0 color-mix(in srgb,var(--c2) 60%,#000),0 0 0 4px color-mix(in srgb,var(--c2) 50%,#0c0e11),0 0 14px 6px color-mix(in srgb,var(--c2) 75%,transparent)!important}
+html body :is(.dock,#visor-bar,.top,.simples,.mundos,.acoes,.ma-fix,.wa-btn,.destaque) :is(i.ti){color:inherit!important}
+html body :focus-visible{outline:3px solid #ff9f1a!important;outline-offset:5px}
+
+/* ── trilho de teclas ao lado (no celular, embaixo) ── */
+html body .dock{background:var(--esc),var(--grafite)!important;border:0!important;box-shadow:var(--chapa),4px 0 14px rgba(0,0,0,.45)!important;backdrop-filter:none!important;gap:15px!important;justify-content:flex-start!important;padding:14px 0 90px!important}
+html body .dock :is(button,a){flex:none;width:76px!important;min-height:58px;padding:8px 2px 6px!important;gap:3px;font:600 13px/1.05 var(--ftec)!important;letter-spacing:0!important;text-align:center;justify-content:center;overflow-wrap:normal}
+html body .dock :is(button,a) i{font-size:21px!important}
+@media(max-width:899px){
+ html body .dock{border-radius:16px!important;padding:11px 10px 13px!important;gap:13px!important;overflow-x:auto;overflow-y:hidden}
+ html body .dock :is(button,a){width:80px!important;min-height:52px;flex:none!important}
+}
+
+/* ── régua de cima ── */
+html body .top{background:var(--esc),linear-gradient(180deg,#f2f4f5,#c9ced2 60%,#aab0b6)!important;backdrop-filter:none!important;border:0!important;box-shadow:inset 0 1px 0 #fff,inset 0 -2px 2px rgba(0,0,0,.18),0 1px 0 #6d747b,0 5px 10px rgba(0,0,0,.28)}
+html:not([data-theme=light]) body .top{background:var(--esc),var(--grafite)!important;box-shadow:var(--chapa)}
+.top-r{gap:14px!important}
+html body .relogio{padding:8px 13px;border-radius:7px;background:#0b0705;box-shadow:var(--vao);color:#ff9b2e!important;font:400 15px "Share Tech Mono",monospace!important;text-shadow:0 0 7px rgba(255,140,30,.75)}
+html body .relogio *{color:#ffb55c!important;font:400 19px "Share Tech Mono",monospace!important}
+html body #fc-sair{--c2:#e3b04b;border:0;border-radius:11px;color:#221500;background:radial-gradient(130% 120% at 30% 8%,#fff0c4,#e0a93c 82%);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -3px 4px rgba(0,0,0,.2),0 4px 0 #6f4e0f,0 7px 7px rgba(0,0,0,.55),0 0 0 4px #0c0e11,0 1px 0 5px rgba(255,255,255,.16);font:700 17px/1 var(--ftec)}
+html body #fc-sair:active{transform:translateY(3px);box-shadow:inset 0 2px 5px rgba(0,0,0,.35),0 1px 0 #6f4e0f,0 0 0 4px #0c0e11}
+
+/* ── botões redondos (ligações e avisos): botoeira de painel com aro cromado ── */
+html body :is(#fc-lig,#fc-sino){border:0;background:radial-gradient(circle at 34% 24%,rgba(255,255,255,.85),rgba(255,255,255,0) 34%),radial-gradient(circle at 50% 40%,var(--b1),var(--b2) 72%);box-shadow:inset 0 -5px 9px rgba(0,0,0,.4),inset 0 2px 3px rgba(255,255,255,.5),0 0 0 3px #0c0e11,0 0 0 8px #aeb5bb,0 0 0 9px #596067,0 7px 13px 7px rgba(0,0,0,.4);width:50px;height:50px;right:18px;font-size:23px}
+html body #fc-lig{--b1:#5d92ff;--b2:#153fb0;bottom:calc(152px + env(safe-area-inset-bottom,0px))}html body #fc-sino{--b1:#ffb340;--b2:#b45309;bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+html body #fc-sino.off{--b1:#a5b0be;--b2:#526073}
+html body :is(#fc-lig,#fc-sino):active{transform:scale(.94)}
+@media(max-width:899px){html body #fc-sino{bottom:calc(112px + env(safe-area-inset-bottom,0px))}}
+
+/* ── busca geral: visor de cristal líquido ── */
+html body #ma{max-width:1800px;margin:16px auto 6px;padding:0 28px}
+html body #ma>input,html body :is(.busca-pill,#vg-busca){border:0!important;border-radius:9px!important;min-height:54px;background:linear-gradient(180deg,rgba(255,255,255,.28),transparent 30%),linear-gradient(180deg,var(--lcd2),var(--lcd1) 40%)!important;color:var(--lcdt)!important;box-shadow:inset 0 3px 9px rgba(20,40,5,.55),inset 0 0 0 2px #1a2214,0 0 0 7px #191c20,0 0 0 8px #555c63,0 2px 0 9px rgba(255,255,255,.35)!important;font:600 19px var(--ftec)!important}
+html body #ma>input::placeholder,html body #vg-busca::placeholder{color:#3c5230;opacity:1}
+html body .busca-pill *{color:var(--lcdt)!important}
+html body #ma .ma-vazio{color:var(--tx);font-weight:600;margin:8px 0 0}
+html body #ma>.ma-g{margin-top:18px;gap:18px}
+html body .ma-g:not(.ma-fix) .ma-c{border:0;border-radius:10px;background:linear-gradient(#fdfdfd,#d5dadf);color:#0a101c;box-shadow:inset 0 1px 0 #fff,0 3px 0 #59616a,0 5px 6px rgba(0,0,0,.4),0 0 0 3px #0c0e11}
+html body .ma-fix .ma-link :is(b,small,i){color:#0a101c!important}
+@media(max-width:899px){html body #ma{padding:0 18px}}
+
+/* ═══ INÍCIO: o painel ═══ */
+html body .ck{padding:26px 24px 22px;gap:20px;border-radius:18px;background:var(--paraf) 9px 9px/15px 15px no-repeat,var(--paraf) calc(100% - 9px) 9px/15px 15px no-repeat,var(--paraf) 9px calc(100% - 9px)/15px 15px no-repeat,var(--paraf) calc(100% - 9px) calc(100% - 9px)/15px 15px no-repeat,var(--esc),linear-gradient(170deg,#30353b,#1c2024 55%,#14171a);box-shadow:inset 0 2px 1px rgba(255,255,255,.35),inset 0 0 0 3px rgba(0,0,0,.35),inset 0 -3px 5px rgba(0,0,0,.6),0 0 0 2px #0a0c0e,0 0 0 9px #9ea5ab,0 0 0 10px #50575d,0 16px 26px 6px rgba(0,0,0,.45);margin:20px 10px 24px}
+/* chapas dos módulos */
+html body .ck :is(.ck-pn.ck-hd,.ck-pn.ck-sw,.ck-nota,.ck-wamod,.ck-main .ck-p){position:relative;border:0;border-radius:12px;background:var(--paraf) 7px 7px/12px 12px no-repeat,var(--paraf) calc(100% - 7px) 7px/12px 12px no-repeat,var(--paraf) 7px calc(100% - 7px)/12px 12px no-repeat,var(--paraf) calc(100% - 7px) calc(100% - 7px)/12px 12px no-repeat,var(--esc),var(--grafite);box-shadow:var(--chapa)}
+html body .ck :is(.ck-hd,.ck-sw,.ck-nota)::before,html body .ck :is(.ck-hd,.ck-sw,.ck-nota)::after{display:none}
+/* plaquinha gravada com luz */
+html body .ck :is(.ck-main .ck-p>h2,.ck-nota-hd h2,.ck-wamod>h2){flex:none;display:flex;align-items:center;gap:9px;margin:0 14px 16px;padding:7px 12px;border-radius:5px;background:linear-gradient(180deg,#0b0d0f,#171b1f);box-shadow:inset 0 2px 4px #000,0 1px 0 rgba(255,255,255,.2);color:#f1f4f7;font:700 15.5px/1.2 var(--ftec);letter-spacing:.07em;text-transform:uppercase;text-shadow:0 -1px 0 #000}
+html body .ck :is(.ck-nota-hd h2,.ck-wamod>h2) i{display:none}
+html body .ck :is(.ck-nota-hd h2,.ck-wamod>h2)::before,html body .ck .ck-main .ck-p>h2::before{content:"";flex:none;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff,var(--cap1) 30%,var(--cap2) 75%);box-shadow:0 0 0 2px #000,0 0 0 3px #6a7178,0 0 10px 3px color-mix(in srgb,var(--cap2) 70%,transparent)}
+html body .ck .ck-nota{--cap1:#ffe08a;--cap2:#ffab1f}html body .ck .ck-wamod{--cap1:#9dffc4;--cap2:#25d366}
+html body .ck .ck-main .ck-p>h2 .qt{color:#ffb55c;font:400 15px "Share Tech Mono",monospace;text-shadow:0 0 6px rgba(255,140,30,.7)}
+/* placa do nome + relógio de ponteiro */
+html body .ck .ck-pn.ck-hd{padding:16px 28px;gap:16px 20px}
+html body .ck .ck-clock{display:block;width:84px;height:84px;border-radius:50%;background:#0a0c0f;box-shadow:0 0 0 3px #15181b,0 0 0 8px #c9cfd4,0 0 0 9px #6a7177,0 5px 9px 7px rgba(0,0,0,.5);margin:6px 8px}
+html body .ck .ck-clock>circle:first-child{fill:#f4f1e6;stroke:#22282d}
+html body .ck .ck-clock g{stroke:#1b2026}html body .ck :is(#ck-h,#ck-m){stroke:#14181c}html body .ck #ck-s{stroke:#d3261b}
+html body .ck .ck-plac{padding:12px 20px 11px;border-radius:7px;background:var(--esc),linear-gradient(180deg,#f7f8f9,#c2c8cd 52%,#e3e7ea);color:#1b2025;text-shadow:0 1px 0 #fff,0 -1px 0 rgba(0,0,0,.25);box-shadow:inset 0 1px 0 #fff,inset 0 -1px 2px rgba(0,0,0,.3),0 0 0 1px #0a0c0e,0 3px 5px rgba(0,0,0,.6);letter-spacing:.07em}
+html body .ck #ck-st{display:block;margin-top:9px;padding:6px 10px;border-radius:5px;background:#041008;box-shadow:inset 0 2px 6px #000,0 1px 0 #fff;color:#6dffa0;font:400 15px "Share Tech Mono",monospace;text-shadow:0 0 6px rgba(70,255,140,.7);letter-spacing:0}
+html body .ck .selo-versao{min-height:56px;padding:8px 15px;border:0;border-radius:8px;background:#0b0705;box-shadow:var(--vao),0 0 0 4px #191c20;display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 9px}
+html body .ck .selo-versao{max-width:270px;text-align:left}
+html body .ck .selo-versao :is(small,span){color:#ffab4d;font:400 14px "Share Tech Mono",monospace;letter-spacing:0}
+html body .ck .selo-versao b{color:#ffb55c;font:400 32px/1 "Share Tech Mono",monospace;text-shadow:0 0 9px rgba(255,140,30,.9)}
+html body .ck .ck-lcd{min-height:56px;border:0;border-radius:8px;background:linear-gradient(180deg,rgba(255,255,255,.28),transparent 30%),linear-gradient(180deg,var(--lcd2),var(--lcd1) 40%);box-shadow:inset 0 3px 8px rgba(20,40,5,.6),inset 0 0 0 2px #1a2214,0 0 0 5px #15181b,0 1px 0 6px rgba(255,255,255,.15)}
+html body .ck .ck-lcd label{display:block;color:var(--lcdt);font:700 15px var(--ftec)}
+html body .ck .ck-lcd input{color:var(--lcdt);font:600 18px var(--ftec)}html body .ck .ck-lcd input::placeholder{color:#3c5230;opacity:1}
+/* chaves de seleção com luz */
+html body .ck .ck-pn.ck-sw{padding:20px 28px 23px;gap:15px 14px}
+html body .ck .ck-sw button{min-height:48px;padding:15px 15px 5px;border:0;border-radius:9px;color:#f3f6f8;font:600 16px/1.1 var(--ftec);background:linear-gradient(180deg,#5b636b,#363c43 45%,#262b30);text-shadow:0 -1px 0 #000;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -2px 3px rgba(0,0,0,.4),0 4px 0 #0d0f11,0 7px 7px rgba(0,0,0,.6),0 0 0 4px #0c0e11,0 1px 0 5px rgba(255,255,255,.14)}
+html body .ck .ck-sw button::before{display:block;content:"";left:50%;top:6px;width:26px;height:5px;margin:0 0 0 -13px;border-radius:3px;background:#14181b;box-shadow:inset 0 1px 2px #000,0 1px 0 rgba(255,255,255,.25)}
+html body .ck .ck-sw button[aria-pressed=true]{transform:translateY(3px);color:#241400;text-shadow:0 0 6px #fff;background:radial-gradient(110% 100% at 50% 40%,#fffbe8,#ffdf8e 50%,#f5ad2d);box-shadow:inset 0 0 10px 2px rgba(255,255,255,.7),0 1px 0 #6a4400,0 0 0 4px #4a3208,0 0 16px 6px rgba(255,176,46,.55)}
+html body .ck .ck-sw button[aria-pressed=true]::before{background:#ff5a1f;box-shadow:0 0 7px 2px #ff7b2e}
+html body .ck .ck-sw button:active{transform:translateY(3px)}
+/* WhatsApp: teclas grandes no mesmo modelo */
+html body .ck .ck-wamod{padding:16px 24px 24px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 22px}
+html body .ck .ck-wamod>h2{grid-column:1/-1;margin:0 -6px}
+html body .ck .ck-wa{--c1:#a9ffcb;--c2:#25cf66;margin:0;padding:14px 18px;font-family:var(--ftec)}
+html body .ck .ck-wa.ck-wfc{--c1:#fff;--c2:#c9d1d6}
+html body .ck .ck-wa b{font-size:21px;font-weight:700}html body .ck .ck-wa small{font-size:15.5px;font-weight:500}
+html body .ck .ck-wa em{border-radius:8px;color:#d9ffe7;background:linear-gradient(#143c26,#07190f);box-shadow:inset 0 2px 5px #000,0 1px 0 rgba(255,255,255,.5);text-shadow:0 0 6px #37ff8b}
+html body .ck .ck-wa span.ck-wfc-logo{border-radius:10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -3px 4px rgba(0,0,0,.25),0 1px 2px rgba(0,0,0,.5);text-shadow:none}
+html body .ck .ck-wfc-ins{--c1:#dfe4e8;--c2:#9aa4ad;grid-column:1/-1;justify-self:start;margin:0;padding:12px 18px;font:600 16px/1.2 var(--ftec)}
+/* bloco de anotações: mesmo módulo, visor aceso e teclas iguais às outras */
+html body .ck .ck-nota{padding:16px 24px 26px}
+html body .ck .ck-nota-hd{margin-bottom:16px}html body .ck .ck-nota-hd h2{margin:0 0 0 -6px}
+html body .ck .ck-nota-st{color:#6dffa0;font-size:16px;padding:7px 11px;border-radius:5px;background:#041008;box-shadow:inset 0 2px 6px #000,0 1px 0 rgba(255,255,255,.2);text-shadow:0 0 6px rgba(70,255,140,.6)}
+html body .ck .ck-nota-tx{min-height:170px;border:0;border-radius:7px;padding:16px 18px;color:var(--lcdt);font-size:20px;font-weight:500;background:linear-gradient(180deg,rgba(255,255,255,.3),transparent 26%),linear-gradient(180deg,var(--lcd2),var(--lcd1) 34%);box-shadow:inset 0 4px 12px rgba(20,40,5,.6),inset 0 0 0 2px #1a2214,0 0 0 9px #14171a,0 0 0 10px #000,0 1px 0 11px rgba(255,255,255,.2)}
+html body .ck .ck-nota-tx::placeholder{color:#3c5230;opacity:1}
+html body .ck .ck-nota-tx:focus{box-shadow:inset 0 4px 12px rgba(20,40,5,.45),inset 0 0 0 2px #1a2214,0 0 0 9px #14171a,0 0 0 11px #ffb32e}
+html body .ck .ck-nota-bt{gap:18px;margin-top:28px;padding:0 4px}
+html body .ck .ck-nota-bt button{--c1:#ffe7a8;--c2:#eeb32a;min-height:54px;padding:8px 18px;justify-content:center;font:600 17px/1.15 var(--ftec);letter-spacing:.01em}
+html body .ck .ck-nota-bt button .ti{color:inherit!important}
+html body .ck .ck-nota-bt [data-nota=copiar]{--c1:#a6d0ff;--c2:#4f92f2}html body .ck .ck-nota-bt [data-nota=zap]{--c1:#a9ffcb;--c2:#25cf66}html body .ck .ck-nota-bt [data-nota=voltar]{--c1:#cbb6ff;--c2:#9a77f0}html body .ck .ck-nota-bt [data-nota=limpar]{--c1:#ffb9c5;--c2:#f0647e}
+/* placas das ferramentas */
+html body .ck .ck-main{padding:0;background:none;box-shadow:none;border-radius:0;columns:320px;column-gap:18px}
+html body .ck .ck-main .ck-p{margin:0 0 18px;padding:14px 12px 22px}
+html body .ck .ck-main .ck-p[hidden]{display:none}
+html body .ck .ck-main .ck-p>h2{margin:0 14px 17px}
+html body .ck .ck-main .ck-bt{gap:20px 19px;padding:0 9px}
+html body .ck .ck-main .ck-p .ck-a{min-height:62px;font-size:15.5px;font-weight:700}
+html body .ck .ck-main .ck-p .ck-a .t{font-weight:700}
+html body .ck .ck-main .ck-p .ck-a:not(.led){filter:none}
+html body .ck .ck-main .ck-p .ck-a.hid:not(.led){filter:saturate(.45) brightness(.92)}
+html body .ck .ck-foot{display:none}
+html body .ck .ck-dlg{background:var(--esc),var(--grafite);border:0;border-radius:14px;box-shadow:var(--chapa),0 20px 50px #000}
+html body .ck .ck-dlg :is(p,label){font:500 16px/1.4 var(--ftec);color:#e3e8ec}
+html body .ck .ck-dlg input{font:600 17px var(--ftec);background:var(--lcd1);color:var(--lcdt);box-shadow:inset 0 2px 6px rgba(20,40,5,.6)}
+html body .ck .ck-da{gap:16px;padding:6px}html body .ck .ck-da button{--c:#8fa2b5;padding:12px 16px;font:600 16px var(--ftec)}
+@media(max-width:640px){
+ html body main{padding-left:12px!important;padding-right:12px!important}
+ html body .ck{padding:24px 9px 20px;gap:16px;margin:18px 4px 22px;box-shadow:inset 0 2px 1px rgba(255,255,255,.35),inset 0 -3px 5px rgba(0,0,0,.6),0 0 0 2px #0a0c0e,0 0 0 6px #9ea5ab,0 0 0 7px #50575d,0 12px 20px 4px rgba(0,0,0,.4)}
+ html body .ck .ck-pn.ck-hd{padding:20px 18px;gap:16px}
+ html body .ck .ck-clock{width:64px;height:64px;margin:4px 6px}
+ html body .ck .ck-plac{flex:1;min-width:0;font-size:23px;padding:11px 12px;letter-spacing:.03em}
+ html body .ck #ck-st{font-size:13px;padding:5px 7px}
+ html body .ck .ck-wamod{grid-template-columns:minmax(0,1fr)}
+ html body .ck .selo-versao{flex:1 1 100%;max-width:none}html body .ck .ck-lcd{flex:1 1 100%;max-width:none}
+ html body .ck .ck-pn.ck-sw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:22px 17px 24px;gap:16px 14px}
+ html body .ck .ck-sw button{padding:15px 3px 5px;margin:0!important;font-size:15px}
+ html body .ck .ck-nota,html body .ck .ck-wamod{padding:16px 18px 24px}
+ html body .ck .ck-nota-st{margin-left:0;font-size:15px}
+ html body .ck .ck-nota-bt button{padding:8px 6px;flex:1 1 calc(50% - 20px);font-size:16px}
+ html body .ck .ck-main .ck-p{padding:14px 10px 22px}html body .ck .ck-main .ck-p .ck-a{font-size:15px}
+ html body .ck .ck-wa{padding:14px 12px;gap:11px}html body .ck .ck-wa em{padding:9px 11px}
+}
+
+/* ═══ AS OUTRAS ABAS ═══ */
+/* tecla das ferramentas: cores mais claras para a letra escura aparecer bem */
+html body .item-link.item-link.item-link.item-link.item-link{--cap2:color-mix(in srgb,var(--c,#4f92f2) 66%,#fff);--cap1:color-mix(in srgb,var(--c,#4f92f2) 26%,#fff);border-radius:11px!important}
+html body .item-link.item-link.item-link.item-link.item-link:not(.led){filter:none}
+html body .item-link.item-link .tx b{font-weight:700}html body .item-link.item-link .tx small{font-weight:500}
+html body .lista{gap:17px 16px;padding:4px}
+html body .item :is(.fav,.aj,button):not(.item-link){color:#0a101c}
+html body .item-link.item-link .tag{position:absolute;top:-7px;left:14px;font:700 11.5px/1 var(--ftec);padding:4px 8px;border-radius:4px;letter-spacing:.06em;color:#ffb55c!important;background:#0b0705!important;box-shadow:0 0 0 1px #3a3f45,0 1px 3px #000}
+html body .item-link.item-link .tx :is(b,small){-webkit-line-clamp:3;overflow:hidden}
+html body .mhead>button{flex:none;width:auto!important;padding:0 16px!important;border:0;border-radius:11px;color:#0a101c;font:600 16px var(--ftec);background:radial-gradient(130% 120% at 30% 8%,#fff0c4,#f0b53a 82%);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -3px 4px rgba(0,0,0,.2),0 4px 0 #6f4e0f,0 7px 7px rgba(0,0,0,.5),0 0 0 4px #0c0e11}
+html body #visor-bar #visor-chips .vchip.raiz:not(.on):not(.aceso){box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -3px 4px rgba(0,0,0,.2),0 4px 0 color-mix(in srgb,var(--c2) 48%,#000),0 7px 7px rgba(0,0,0,.55),0 0 0 4px #0c0e11!important}
+/* placa de cada categoria */
+html body .gtit{border:0;border-radius:10px;padding:13px 30px;color:#f1f4f7;background:var(--paraf) 8px 50%/14px 14px no-repeat,var(--paraf) calc(100% - 8px) 50%/14px 14px no-repeat,var(--esc),var(--grafite);box-shadow:var(--chapa);text-shadow:0 -1px 0 #000;font:700 22px/1.2 var(--ftec);letter-spacing:.03em}
+html body .gtit>i{color:color-mix(in srgb,var(--c) 45%,#fff);filter:drop-shadow(0 0 6px var(--c))}
+html body .gtit .nivel{color:#cfd6df;opacity:1;font-size:12px}
+html body .gtit em{background:#0b0705;color:#ffb55c;box-shadow:var(--vao);border-radius:6px;font:400 16px "Share Tech Mono",monospace;padding:4px 10px}
+html body .gtit .pin,html body .gtit button{border:0;border-radius:8px;color:#10151b;background:linear-gradient(#fbfcfc,#bdc5cc);box-shadow:inset 0 1px 0 #fff,0 3px 0 #0d0f11,0 0 0 3px #0c0e11;text-shadow:none}
+html body .gtit .pin.on{background:linear-gradient(#ffe9ad,#f2ad2f)}
+@media(max-width:640px){
+ html body .gtit{flex-wrap:wrap;gap:10px;padding:14px 26px;font-size:20px}html body .gtit .gtxt{flex:1 1 70%}
+ html body #visor-bar{gap:12px 11px!important;padding-right:112px!important}
+ html body #visor-bar #visor-voltar{font-size:14.5px!important;padding:0 9px;line-height:1.05!important}html body #visor-bar #visor-ajuda{padding:0 9px}
+}
+/* chapas claras: cartões, números, avisos */
+html body :is(.hero,.kpi,.ct-card,.ct-row,.saude,.alerta,.meu-item,.lead-item,.gvazio,.cf-row,.mini-card){border-radius:12px;border:0;background:var(--esc),linear-gradient(170deg,#fbfcfc,#dfe3e6);box-shadow:inset 0 1px 0 #fff,inset 0 -2px 2px rgba(0,0,0,.12),0 0 0 1px rgba(0,0,0,.4),0 4px 7px rgba(0,0,0,.3)}
+html:not([data-theme=light]) body :is(.hero,.kpi,.ct-card,.ct-row,.saude,.alerta,.meu-item,.lead-item,.gvazio,.cf-row,.mini-card){background:var(--esc),var(--grafite);box-shadow:var(--chapa)}
+html body .kpi b,html body .kpi strong{text-shadow:0 1px 0 rgba(255,255,255,.35)}
+html body :is(.mundos,.acoes,.simples){gap:18px;padding:5px}
+html body .pills,html body .ctabs{gap:14px;padding:6px 6px 10px}
+html body .mundo :is(.mn,.md,.mq),html body .acao,html body .pill{color:#0a101c!important}
+html body .mundo .big{opacity:.16!important}
+html body .simples-btn :is(i,b,small),html body .mais-tudo>summary :is(i,b,small),html body .destaque :is(h2,p,.dz-tag),html body .desfazer-faixa :is(b,small,i),html body .wa-btn :is(h2,p){color:#0a101c!important}
+html body .mais-tudo>summary{--c:#8c9aab;margin:6px 4px}
+html body .desfazer-faixa{--c:#19b4d6}html body .destaque{--c:var(--gold)}html body .wa-btn{--c1:#a9ffcb;--c2:#25cf66}
+html body .destaque :is(.dz-ic,.dz-go),html body .wa-btn :is(.wa-ic,.wa-go){border-radius:9px;color:#fff!important;background:linear-gradient(#30363c,#14181c);box-shadow:inset 0 2px 5px #000,0 1px 0 rgba(255,255,255,.5);text-shadow:none}
+html body .destaque :is(.dz-ic,.dz-go) i,html body .wa-btn :is(.wa-ic,.wa-go) i{color:#fff!important}
+/* janelas */
+html body dialog.sheet{background:var(--esc),linear-gradient(170deg,#f3f5f6,#cdd2d7);border:0;border-radius:16px;box-shadow:inset 0 1px 0 #fff,0 0 0 2px #0a0c0e,0 0 0 8px #9ea5ab,0 0 0 9px #50575d,0 24px 50px rgba(0,0,0,.6)}
+html:not([data-theme=light]) body dialog.sheet{background:var(--esc),var(--grafite)}
+
+/* ── faixa de abas de cima (dentro das abas e das ferramentas) ── */
+html body #visor-bar{background:var(--esc),var(--grafite)!important;backdrop-filter:none!important;border:0!important;box-shadow:var(--chapa),0 6px 12px rgba(0,0,0,.4)!important;gap:13px 14px!important;padding:12px 14px 15px;padding-right:134px!important;padding-top:calc(12px + env(safe-area-inset-top,0px))}
+html body #visor-bar :is(button,a){--c:var(--b,var(--brand));font:600 15.5px/1.1 var(--ftec)!important}
+html body #visor-bar #visor-titulo{color:#ffb55c;font:400 17px "Share Tech Mono",monospace;padding:9px 12px;border-radius:6px;background:#0b0705;box-shadow:var(--vao);text-shadow:0 0 7px rgba(255,140,30,.75)}
+html body #visor-bar #visor-titulo:empty{display:none}
+html body #visor-bar #visor-chips{gap:15px 14px!important;padding:5px 5px 9px!important}
+html body #visor-bar #visor-chips .vchip{--c1:color-mix(in srgb,var(--c,#8ab4ff) 26%,#fff);--c2:color-mix(in srgb,var(--c,#8ab4ff) 62%,#fff);min-height:42px}
+html body #visor-bar #visor-chips .vchip.raiz{min-height:46px;font-weight:700!important;--c2:color-mix(in srgb,var(--c) 84%,#fff)}
+html body #visor-bar :is(#visor-voltar){--c:#ffb32e}
+html body #visor-bar .btn-wa{--c:#25cf66}
+
+@media(prefers-reduced-motion:reduce){html body *{transition:none!important}}
+@media print{html body{background:#fff!important}}
+html body .pills{background:none!important;backdrop-filter:none!important}
