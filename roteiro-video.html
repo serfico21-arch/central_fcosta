@@ -66,6 +66,7 @@ main a:not(.btn){color:var(--az);font-size:17px}
 <script src="juntar.js?v=198" defer></script>
 <script src="ajuda.js?v=198" defer></script>
 <script src="fcosta-google.js" defer></script>
+<script src="video-auto.js?v=207" defer></script>
 </head>
 <body>
 <header><div class="in"><h1>🎬 Roteiro de Vídeo</h1><a href="index.html">← Central</a></div></header>
@@ -212,6 +213,7 @@ function render(){var h="";
   $("app").innerHTML=h;$("bus").oninput=function(){busca=this.value;$("lis").innerHTML=lista()};return}
  var i=cur;
  h+='<div class="card esc">'+(i.foto?'<img src="'+esc(cloud(i.foto,300))+'" alt="">':'')+'<div><b>'+esc(i.titulo)+'</b><span class="mut">'+esc([i.codigo,onde(i),preco(i)].filter(Boolean).join(" · "))+'</span><br><a href="#" data-a="trocar">Trocar imóvel</a></div></div>';
+ h+='<button class="btn az" data-video-auto="'+esc(i.id)+'" style="margin-bottom:14px">⚡ Vídeo automático deste imóvel<small>Fotos, preço e música. Sai pronto, sem gravar nada</small></button>';
  if(ERRO)h+='<div class="aviso" role="alert">⚠️ '+esc(ERRO)+(/chave/i.test(ERRO)?' <a href="chaves-google.html">Abrir Chaves Google</a>':'')+'</div>';
  if(!R||FAZENDO){h+='<div class="card">'+(FAZENDO?'<p>⏳ <b>Escrevendo o roteiro…</b> Leva até 1 minuto.</p>':'<p>A I.A. escreve o que você vai falar e a legenda das 4 redes. Usa só os dados do imóvel.</p>')+'<button class="btn ok" data-a="escrever"'+(FAZENDO?' disabled':'')+'>'+(FAZENDO?"Aguarde…":"🎬 Escrever o roteiro")+'</button></div>';
   $("app").innerHTML=h;return}

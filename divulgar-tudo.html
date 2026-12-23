@@ -54,6 +54,7 @@ input{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid var(-
 </style>
 <script src="juntar.js?v=146" defer></script>
 <script src="ajuda.js?v=146" defer></script>
+<script src="video-auto.js?v=207" defer></script>
 </head>
 <body>
 <header><div class="in"><h1>📣 Divulgar em Tudo</h1><a href="index.html">← Central</a></div></header>
@@ -218,6 +219,7 @@ function render(){var h="";
   $("app").innerHTML=h;var b=$("bus");if(b)b.oninput=function(){busca=this.value;$("lis").innerHTML=lista()};return}
  var i=cur,f=i.fotos[0],LV=aqui(),n=LV.filter(function(L){return L.auto?feito(L.k)&&ROBOMSG.indexOf("CONFIRMADO")>-1:feito(L.k)}).length,tot=LV.length;
  h+='<div class="card esc">'+(f?'<img src="'+esc(cloud(f,300))+'" alt="">':'')+'<div><b>'+esc(i.titulo)+'</b><span class="mut">'+esc([i.codigo,onde(i),preco(i)].filter(Boolean).join(" · "))+'</span><br><a href="#" data-a="trocar">Trocar imóvel</a></div></div>';
+ h+='<button class="btn" type="button" data-video-auto="'+esc(i.id)+'" style="background:#1E3A5F;border-color:#1E3A5F;color:#fff;margin-bottom:14px">⚡ Fazer o vídeo deste imóvel</button>';
  h+='<div class="card"><h2>'+(n===tot?"🎉 Divulgado em tudo!":"Feito hoje: "+n+" de "+tot)+'</h2><div class="barra"><i style="width:'+Math.round(n/tot*100)+'%"></i></div><p class="mut" id="fst">'+(i.fotos.length?"⏳ preparando as fotos…":"📷 este imóvel não tem fotos")+'</p>'+(i.video?'<p class="mut" id="vst"></p>':'<p class="mut">🎬 Sem vídeo tour: nos Status e Stories vai a foto.</p>')
   +'<p class="mut">O site <b>fcostacorretor.com</b> já mostra este imóvel sozinho. Toque em cada lugar abaixo, <b>um de cada vez</b>. O texto já vai copiado.</p></div>';
  if(!CEL)h+='<div class="card" style="border:2px solid #f59e0b"><b>📱 Status, stories e Instagram: faça pelo CELULAR</b><p class="mut">Toque no botão verde. O imóvel vai sozinho para a Central do celular.</p><button class="btn" data-a="cel" style="background:#16a34a;color:#fff;font-size:18px;margin:6px 0">📲 Mandar este imóvel para o celular</button><p class="mut">No celular vai aparecer um aviso verde: <b>Imóvel pronto para postar</b>. É só tocar.</p><a href="#" data-a="qr">Ainda não tenho a Central no celular (código QR, só 1 vez)</a></div>';
