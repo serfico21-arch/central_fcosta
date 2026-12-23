@@ -108,9 +108,22 @@ async function postarReel(pg, video, texto) {
       if ((s.publishing_phase || {}).status === "complete") { console.log("✅ Vídeo (Reels) postado: https://www.facebook.com/reel/" + ini.video_id); return } }
     console.log("::warning::Vídeo enviado, mas o Facebook ainda está processando: https://www.facebook.com/reel/" + ini.video_id);
   } catch (e) { e.jaEnviado = true; throw e } }
+// O mesmo vídeo no Instagram ligado à Página. Um erro aqui só avisa: o Facebook já saiu e não pode sair de novo.
+async function instaReel(pg, video, texto) {
+  try {
+    const igId = ((await api("/" + pg.id, { fields: "instagram_business_account" }, "GET")).instagram_business_account || {}).id;
+    if (!igId) { console.log("::warning::Esta Página não tem Instagram ligado: só o Facebook."); return }
+    const dados = (await import("node:fs")).readFileSync(video);
+    const c = await api("/" + igId + "/media", { media_type: "REELS", upload_type: "resumable", caption: texto });
+    const r = await fetch(c.uri || "https://rupload.facebook.com/ig-api-upload/" + (process.env.META_VERSAO || "v27.0") + "/" + c.id, { method: "POST", headers: { Authorization: "OAuth " + TOKEN, offset: "0", file_size: String(dados.length) }, body: dados });
+    if (!r.ok) throw new Error("envio do vídeo: HTTP " + r.status + " " + (await r.text()).slice(0, 300));
+    let st = ""; for (let n = 0; n < 20 && st !== "FINISHED"; n++) { await espera(15000); st = (await api("/" + c.id, { fields: "status_code" }, "GET")).status_code; if (st === "ERROR" || st === "EXPIRED") throw new Error("Instagram recusou o vídeo (" + st + ")") }
+    if (st !== "FINISHED") throw new Error("Instagram demorou demais para preparar o vídeo");
+    console.log("✅ Vídeo no Instagram postado: " + (await api("/" + igId + "/media_publish", { creation_id: c.id })).id);
+  } catch (e) { console.log("::error::Instagram: " + String(e.message).replace(/EAA[A-Za-z0-9]+/g, "[chave]").slice(0, 600)) } }
 async function postar(pg, fotos, fb, ig, video) {
   console.log("Página: " + pg.nome);
-  if (video) { try { await postarReel(pg, video, fb); return } catch (e) { if (e.jaEnviado) throw e; console.log("::warning::Vídeo não aceito em " + pg.nome + "; vai com fotos. Detalhe: " + String(e.message).replace(/EAA[A-Za-z0-9]+/g, "[chave]").slice(0, 400)) } }
+  if (video) { try { await postarReel(pg, video, fb); if (pg.insta) await instaReel(pg, video, ig); return } catch (e) { if (e.jaEnviado) throw e; console.log("::warning::Vídeo não aceito em " + pg.nome + "; vai com fotos. Detalhe: " + String(e.message).replace(/EAA[A-Za-z0-9]+/g, "[chave]").slice(0, 400)) } }
   // Facebook: sobe as fotos sem publicar e depois faz um post único com todas
   const ids = []; for (const u of fotos) { try { ids.push((await api("/" + pg.id + "/photos", { url: u, published: "false" })).id) } catch (e) { console.log("foto pulada: " + e.message) } }
   const p = {}; ids.forEach((id, n) => p["attached_media[" + n + "]"] = JSON.stringify({ media_fbid: id }));
