@@ -58,7 +58,8 @@ main a:not(.btn){color:var(--az)}
    O link do grupo fica em "grupo_fb_fcosta" (vai para a nuvem: vale no PC e no celular). ═══ */
 var FONTES=["https://raw.githubusercontent.com/serfico21-arch/central_fcosta/main/divulgar/video-do-dia.json","divulgar/video-do-dia.json"];
 var KG="grupo_fb_fcosta",KF="grupo_fb_feito",V=null,PRONTO=false,TROCAR=false,ABRIU=false;
-var VOLTA=new URLSearchParams(location.search).get("volta");
+/* Grupo do Sérgio (link mandado por ele em 23/12/2026). Vale enquanto ele não escolher outro em "Trocar o grupo". */
+var PADRAO={u:"https://www.facebook.com/share/g/1FHYHNUeoC/",n:"Meu grupo"};
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function ler(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}}
@@ -71,14 +72,14 @@ function dataBr(d){return String(d||"").split("-").reverse().slice(0,2).join("/"
 /* Só aceita link de grupo do Facebook (ou o link curto que o botão Compartilhar do grupo copia). */
 function linkGrupo(t){var m=String(t||"").match(/(?:https?:\/\/)?(?:(?:www|m|web|mbasic|pt-br)\.)?facebook\.com\/(groups\/[^\s\/?#]+|share\/g\/[^\s\/?#]+)/i);
  return m&&!/^groups\/(joins|feed|discover|create)$/i.test(m[1])?"https://www.facebook.com/"+m[1]+"/":""}
-function grupo(){var g=ler(KG);return g&&linkGrupo(g.u)?g:null}
+function grupo(){var g=ler(KG);return g&&linkGrupo(g.u)?g:PADRAO}
 /* Grupos que ele já tinha cadastrado nos publicadores */
 function salvos(){var out=[];function add(n,u){u=linkGrupo(u);if(u&&!out.some(function(x){return x.u===u}))out.push({n:n||u.split("/").slice(-2)[0],u:u})}
  function lista(l,f){if(Array.isArray(l))l.forEach(function(g){if(g)f(g)})}
  lista(((ler("pub2_fcosta")||{}).listas||{}).fb,function(g){add(g.nome,g.url)});lista((ler("painel_corretor_v1")||{}).grupos,function(g){add(g.nome,g.url)});
  lista((ler("pubfc")||{}).g,function(g){add(g.n,g.l)});lista(ler("fcosta_grupos_idx"),function(g){add(g.n||g.nome,g.l||g.url)});return out}
 function salvar(u,n){localStorage.setItem(KG,JSON.stringify({u:u,n:n||""}));TROCAR=false;
- if(VOLTA){location.href="divulgar-tudo.html?id="+encodeURIComponent(VOLTA);return}toast("✅ Grupo salvo!");render()}
+ toast("✅ Grupo salvo!");render()}
 
 /* O link do vídeo vem primeiro: é dele que o Facebook faz a imagem do post. */
 function texto(){var t=String(V.titulo||"").replace(/\s*[–—-]\s*FC[A-Z]*\d+\s*$/i,"");
@@ -86,7 +87,7 @@ function texto(){var t=String(V.titulo||"").replace(/\s*[–—-]\s*FC[A-Z]*\d+\
   (V.tipo==="video"?"▶️ Veja o vídeo: ":"📷 Veja as fotos: ")+V.post,"👉 Detalhes: "+V.link,"💬 WhatsApp: (11) 99350-9109","","Sérgio Costa · CRECI-SP 294791-F"+(V.codigo?" · Cód. "+V.codigo:"")].filter(function(x,n,a){return x||a[n-1]}).join("\n")}
 
 function telaGrupo(){var l=salvos();
- return'<div class="card"><h2>Qual é o seu grupo?</h2><p>Só na primeira vez.</p>'
+ return'<div class="card"><h2>Qual é o seu grupo?</h2>'
  +(l.length?'<p>Toque no seu grupo:</p>'+l.slice(0,30).map(function(g,n){return'<button class="btn" type="button" data-g="'+n+'">👥 '+esc(g.n)+'</button>'}).join("")+'<p style="margin-top:16px">Ou cole outro link:</p>':'')
  +'<label for="lk">Link do grupo</label><input id="lk" type="url" inputmode="url" autocomplete="off" placeholder="facebook.com/groups/…"><button class="btn ok" type="button" data-a="salvar">Salvar o grupo</button>'
  +(TROCAR?'<button class="btn" type="button" data-a="cancelar">Cancelar</button>':'')

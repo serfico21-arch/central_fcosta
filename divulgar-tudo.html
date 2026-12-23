@@ -189,7 +189,7 @@ function fazer(k){var i=cur,L=LUGARES.filter(function(x){return x.k===k})[0];
   .then(function(r){if(!r.ok)throw 0;FD[chave(k)]={d:hoje(),t:Date.now()};try{localStorage.setItem(KDT,JSON.stringify(FD))}catch(e){}toast("⏳ Pedido na fila! Quando o robô postar, aparece ✅ com o link.");render()})
   .catch(function(){toast("⚠️ Sem internet. Tente de novo.")});return}
  if(k==="grfb"){var gr=null;try{gr=JSON.parse(localStorage.getItem("grupo_fb_fcosta")||"null")}catch(e){}
-  if(!gr||!/^https:\/\/www\.facebook\.com\//.test(gr.u||"")){location.href="grupo-facebook.html?volta="+encodeURIComponent(i.id);return}
+  if(!gr||!/^https:\/\/www\.facebook\.com\//.test(gr.u||""))gr={u:"https://www.facebook.com/share/g/1FHYHNUeoC/"}; /* o mesmo grupo padrão de grupo-facebook.html */
   copiar(txtLongo(i));window.open(gr.u,"_blank","noopener");toast(L.dica);abri(k);return}
  if(k==="mkt"){location.href="marketplace.html?id="+encodeURIComponent(i.id);marca(k);return}
  if(k==="gmn"){copiar(txtLongo(i).split("\n").filter(function(l){return!/WhatsApp|wa\.me/i.test(l)}).join("\n"));baixar(10);window.open("https://www.google.com/search?q=FCosta+-+Corretor+de+im%C3%B3veis&authuser=sergiofcostacorretor%40gmail.com","_blank","noopener");toast("Texto copiado e fotos do Painel ADM indo para Downloads. No Google: clique em Posts › Descrição › Ctrl+V › Selecionar imagens › Postagem.");abri(k);return}
