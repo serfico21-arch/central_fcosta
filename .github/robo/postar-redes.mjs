@@ -68,9 +68,9 @@ async function main() {
   const hoje = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10), fs = await import("node:fs"), ARQ = "divulgar/robo-ultimo-dia.txt";
   if (!TESTE && !process.env.PEDIDO && process.env.GITHUB_EVENT_NAME === "schedule" && fs.existsSync(ARQ) && fs.readFileSync(ARQ, "utf8").trim() === hoje) { console.log("Hoje (" + hoje + ") já foi postado. Nada a fazer."); return }
   if (!TOKEN && process.env.SO_PREVIA !== "sim" && !process.env.PEDIDO) { console.log("::error::SECRET META_PAGE_TOKEN ausente ou vazio. Crie em Settings > Secrets and variables > Actions. Nada foi postado."); process.exit(1) }
-  // Vídeo do dia (Reels). Pedido do botão "Divulgar em tudo" continua com fotos. Se o vídeo não sair, posta as fotos como antes.
+  // Vídeo (Reels e Stories), no imóvel do dia e no pedido do botão "Divulgar em tudo" (desde 23/12/2026). Se o vídeo não sair, posta as fotos.
   let video = "";
-  if (process.env.VIDEO === "sim" && !process.env.PEDIDO && process.env.SO_CONFERIR !== "sim") { try { video = await fazVideo(i, fotos, process.env.ESTILO ? +process.env.ESTILO : dia); console.log("🎬 Vídeo pronto: " + video + " (" + Math.round(fs.statSync(video).size / 1024) + " KB)") }
+  if (process.env.VIDEO === "sim" && process.env.SO_CONFERIR !== "sim") { try { video = await fazVideo(i, fotos, process.env.ESTILO ? +process.env.ESTILO : dia); console.log("🎬 Vídeo pronto: " + video + " (" + Math.round(fs.statSync(video).size / 1024) + " KB)") }
     catch (e) { console.log("::warning::O vídeo não saiu; vai com fotos. Detalhe: " + String(e.message).slice(0, 400)) } }
   if (TESTE) { console.log(TOKEN ? "Só prévia: nada foi postado." : "Sem a chave da Meta ainda: só prévia."); return }
 
