@@ -86,7 +86,7 @@ var STATUS="https://raw.githubusercontent.com/serfico21-arch/central_fcosta/main
 var CFG={nome:"Sérgio Costa",creci:"CRECI-SP 294791-F",whats:"11993509109",insta:"f.costa_corretor"};
 try{var o=JSON.parse(localStorage.getItem("pub2_fcosta")||"null");if(o&&o.cfg){["nome","creci","whats","insta"].forEach(function(k){if(o.cfg[k])CFG[k]=o.cfg[k]})}}catch(e){}
 var CEL=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-var IM=[],cur=null,busca="",CARREGOU=false,FOTOS=[],FD={},VID=null,VIDST="";
+var IM=[],cur=null,busca="",CARREGOU=false,FOTOS=[],FD={},VID=null,VIDST="",VIDP=[];
 try{FD=JSON.parse(localStorage.getItem(KDT)||"{}")||{}}catch(e){FD={}}
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -134,18 +134,45 @@ function prepFotos(i){FOTOS=[];if(!i.fotos.length)return;var alvo=i.id;
  .then(function(fs){if(!cur||cur.id!==alvo)return;FOTOS=fs.filter(Boolean);})}
 /* ===== Vídeo tour (09/12/2026): Status do WhatsApp e Stories levam o VÍDEO TOUR narrado do Painel ADM (tourMp4/videoMp4).
    O vídeo é baixado assim que o imóvel é escolhido, para o "Compartilhar" do celular abrir na hora. Sem vídeo: vai a foto. ===== */
-function prepVideo(i){VID=null;VIDST=i.video?"carregando":"";if(!i.video)return;var alvo=i.id;
+/* O Status do WhatsApp corta vídeo comprido. Passou de 60 segundos, vai em partes seguidas, sem perder nada. */
+var MAXST=60;
+function dividir(f,nome){return import("./libs/mediabunny-1.66.8.min.mjs").then(async function(M){
+ function abre(){return new M.Input({source:new M.BlobSource(f),formats:M.ALL_FORMATS})}
+ var inp=abre(),dur=await inp.computeDuration();if(dur<=MAXST)return[f];
+ var v=await inp.getPrimaryVideoTrack(),a=await inp.getPrimaryAudioTrack(),vs=new M.EncodedPacketSink(v),as=a&&new M.EncodedPacketSink(a),ks=[],k,n,c,q,x,partes=[];
+ if(await v.computeDuration()<dur-5)return[f]; /* arquivo com defeito (som maior que a imagem): vai como está */
+ for(k=await vs.getFirstPacket();k;k=await vs.getNextKeyPacket(k))ks.push(k);
+ function maior(l){return Math.max.apply(null,l.map(function(t,j){return(j+1<l.length?l[j+1]:dur)-t}))}
+ /* cortes em partes iguais; se der, em quadro-chave: só copia, é rápido e não perde qualidade */
+ for(n=Math.ceil(dur/(MAXST-3)),q=0;q<3;q++,n++){c=[];for(x=0;x<n;x++)c.push(ks.reduce(function(m,p){return Math.abs(p.timestamp-x*dur/n)<Math.abs(m.timestamp-x*dur/n)?p:m}));
+  if(new Set(c).size===n&&maior(c.map(function(p){return p.timestamp}))<=MAXST)break;c=null}
+ var ini=c?c.map(function(p){return p.timestamp}):[];if(!c){n=Math.ceil(dur/(MAXST-3));for(x=0;x<n;x++)ini.push(x*dur/n)}
+ for(x=0;x<ini.length;x++){var de=ini[x],ate=x+1<ini.length?ini[x+1]:Infinity,out=new M.Output({format:new M.Mp4OutputFormat({fastStart:"in-memory"}),target:new M.BufferTarget()});
+  if(c){var sv=new M.EncodedVideoPacketSource(v.codec),sa=a&&new M.EncodedAudioPacketSource(a.codec),p,meta={decoderConfig:await v.getDecoderConfig()};
+   out.addVideoTrack(sv,{rotation:v.rotation});if(sa)out.addAudioTrack(sa);await out.start();
+   for(p=c[x];p&&!(c[x+1]&&p.sequenceNumber>=c[x+1].sequenceNumber);p=await vs.getNextPacket(p))await sv.add(p.clone({timestamp:Math.max(0,p.timestamp-de)}),meta);
+   sv.close();
+   if(sa){meta={decoderConfig:await a.getDecoderConfig()};
+    for(p=(await as.getPacket(de))||(await as.getFirstPacket());p&&p.timestamp<ate;p=await as.getNextPacket(p))if(p.timestamp>=de)await sa.add(p.clone({timestamp:p.timestamp-de}),meta);
+    sa.close()}
+   await out.finalize()}
+  else{var conv=await M.Conversion.init({input:abre(),output:out,trim:{start:de,end:Math.min(ate,dur)}});if(!conv.isValid)throw 0;await conv.execute()}
+  partes.push(new File([out.target.buffer],nome+"-parte"+(x+1)+".mp4",{type:"video/mp4"}))}
+ return partes})}
+function prepVideo(i){VID=null;VIDP=[];VIDST=i.video?"carregando":"";if(!i.video)return;var alvo=i.id;
  /* Se o site não deixar baixar direto, tenta a cópia do mesmo vídeo no GitHub (raw), que sempre deixa. */
  var m=/^https?:\/\/(?:www\.)?fcostacorretor\.com\/(videos\/[^?#]+\.mp4)/i.exec(i.video),fontes=[i.video];
  if(m)fontes.push("https://raw.githubusercontent.com/sergiofcostacorretor-jpg/fcostacorrigido/main/"+m[1]);
  function pega(n){return fetch(fontes[n]).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){if(!b.size||b.size<1000)throw 0;return b}).catch(function(e){if(n+1<fontes.length)return pega(n+1);throw e})}
  pega(0).then(function(b){if(!cur||cur.id!==alvo)return;
-  VID=new File([b],(i.codigo||"imovel")+"-tour.mp4",{type:"video/mp4"});VIDST="pronto";mostraVid()})
+  VID=new File([b],(i.codigo||"imovel")+"-tour.mp4",{type:"video/mp4"});
+  if(!CEL){VIDST="pronto";return}
+  return dividir(VID,i.codigo||"imovel").catch(function(){return[VID]}).then(function(l){if(!cur||cur.id!==alvo)return;VIDP=l;VIDST="pronto";mostraVid()})})
  .catch(function(){if(!cur||cur.id!==alvo)return;VIDST="falhou";mostraVid()})}
-function mostraVid(){var s=$("vst");if(s&&CEL)s.textContent=VIDST==="pronto"?"🎬 Vídeo pronto para o Status":VIDST==="carregando"?"⏳ preparando o vídeo do Status…":VIDST==="falhou"?"🎬 Não consegui pegar o vídeo: vai a foto":""}
+function mostraVid(){var s=$("vst");if(s&&CEL)s.textContent=VIDST==="pronto"?(VIDP.length>1?"🎬 Vídeo pronto para o Status, em "+VIDP.length+" partes (assim não corta)":"🎬 Vídeo pronto para o Status"):VIDST==="carregando"?"⏳ preparando o vídeo do Status…":VIDST==="falhou"?"🎬 Não consegui pegar o vídeo: vai a foto":""}
 function podeVideo(){return VID&&navigator.canShare&&navigator.canShare({files:[VID]})}
 function baixarVideo(){var i=cur;if(VID){var a=document.createElement("a");a.href=URL.createObjectURL(VID);a.download="FCOSTA-"+(i.codigo||"imovel")+"-tour.mp4";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000)}else window.open(i.video,"_blank","noopener")}
-function compartilharVideo(txt,comTexto){copiar(txt);if(podeVideo()&&navigator.share){var d={files:[VID]};if(comTexto)d.text=txt;navigator.share(d).catch(function(){});return}
+function compartilharVideo(txt,comTexto){copiar(txt);if(podeVideo()&&navigator.share){var d={files:VIDP.length?VIDP:[VID]};if(comTexto)d.text=txt;navigator.share(d).catch(function(){});return}
  baixarVideo();toast("Texto copiado. O vídeo tour está baixando: depois escolha ele na galeria.")}
 function podeArquivo(){return FOTOS.length&&navigator.canShare&&navigator.canShare({files:FOTOS})}
 function compartilhar(txt,soFoto){copiar(txt);var d=soFoto?{}:{text:txt};if(podeArquivo())d.files=soFoto?FOTOS.slice(0,1):FOTOS;
@@ -239,7 +266,7 @@ function fazer(k){var i=cur,L=todos().filter(function(x){return x.k===k})[0]||{}
  if(k==="x"){window.open("https://x.com/intent/post?text="+encodeURIComponent((abre(i).slice(0,150)+"\n💰 "+preco(i)))+"&url="+encodeURIComponent(i.link),"_blank","noopener");abri(k);return}
  if(k==="olx"){copiar(txtLongo(i));baixar();window.open("https://www.olx.com.br/anuncio/novo","_blank","noopener");toast(L.dica);abri(k);return}
  if(k==="wast"){var tv=txtCurto(i);if(i.video&&VIDST==="carregando"){copiar(tv);toast("⏳ O vídeo ainda está carregando. Espere uns segundos e toque de novo.");return}
-  if(i.video&&VIDST==="pronto")compartilharVideo(tv,true);else compartilhar1(tv,true);toast(L.dica);abri(k);return}
+  if(i.video&&VIDST==="pronto")compartilharVideo(tv,true);else compartilhar1(tv,true);toast((VIDP.length>1?"O vídeo vai em "+VIDP.length+" partes seguidas, para não cortar. Mande todas. ":"")+L.dica);abri(k);return}
  var t=txtLongo(i);
  if(k==="msgr"&&!CEL){copiar(t);window.open("https://www.facebook.com/dialog/send?link="+encodeURIComponent(i.link)+"&app_id=966242223397117&redirect_uri="+encodeURIComponent(i.link),"_blank","noopener");abri(k);return}
  if(k==="wagr"&&(!CEL||!podeArquivo())){copiar(t);window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank","noopener");abri(k);return}
@@ -319,7 +346,7 @@ document.addEventListener("click",function(e){var t=e.target.closest("[data-im],
  if(t.dataset.a==="chave"){pedeChave();return}
  if(t.dataset.l){fazer(t.dataset.l);return}
  if(t.dataset.a==="qr"){noCelular();return}
-  if(t.dataset.a==="trocar"){cur=null;FOTOS=[];VID=null;VIDST="";try{history.replaceState(null,"",location.pathname)}catch(e){}render();window.scrollTo(0,0)}});
+  if(t.dataset.a==="trocar"){cur=null;FOTOS=[];VID=null;VIDP=[];VIDST="";try{history.replaceState(null,"",location.pathname)}catch(e){}render();window.scrollTo(0,0)}});
 render();carregar();
 })();
 </script>
