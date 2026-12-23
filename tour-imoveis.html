@@ -137,10 +137,13 @@ a.btn{display:block;text-align:center;text-decoration:none;background:#25D366;co
         <select id="ebMode"><option value="fotos">Separar as fotos do ebook (recomendado)</option><option value="pag">Usar as páginas inteiras</option></select>
         <div class="line" style="margin-top:8px"><input type="file" id="ebIn" accept="application/pdf,.pdf"></div>
         <p class="h" id="ebMsg"></p>
-        <div id="ebPick" style="display:none"><div class="line"><b id="ebCnt"></b><button id="ebAll">Marcar todas</button><button id="ebNone">Limpar</button></div><div id="ebGrid"></div><button class="big" id="ebAdd">Adicionar marcadas ao tour</button>
-          <label style="margin-top:10px">Baixar as marcadas para usar no seu site (a foto inteira, sem a logo e sem textos)</label>
-          <div class="line"><button id="ebJpg">Baixar em JPG</button><button id="ebPng">Baixar em PNG</button></div>
-          <button class="big siteBtn" style="margin-top:10px;background:#1b5e20;color:#fff">🏠 Enviar para o site (imóvel novo FCL)</button><p class="h siteMsg"></p></div></div>
+        <div id="ebPick" style="display:none"><div class="line"><b id="ebCnt"></b><button id="ebAll">Marcar todas</button><button id="ebNone">Limpar</button></div><div id="ebGrid"></div><button class="big" id="ebAdd">Adicionar marcadas ao tour</button></div>
+        <div id="ebSai" style="display:none">
+          <label style="margin-top:14px">Baixar as fotos no meu computador (a foto inteira, sem logo e sem textos)</label>
+          <button class="big" id="ebJpg">📥 Baixar fotos separadas</button>
+          <div class="line" style="margin-top:8px"><button id="ebPng">Separadas em PNG</button><button id="ebZip">Todas em um .zip</button></div>
+          <label style="margin-top:14px">Mandar as fotos e o vídeo direto para o Painel ADM (imóvel novo)</label>
+          <button class="big siteBtn" data-st="lancamento" style="margin-top:10px;background:#1b5e20;color:#fff">🏗 Enviar ao ADM como lançamento (FCL)</button><button class="big siteBtn" data-st="venda" style="margin-top:10px;background:#1b5e20;color:#fff">🏠 Enviar ao ADM como venda (FCV)</button><p class="h siteMsg"></p></div></div>
         </div>
         <div class="ck" id="incBox"><input type="checkbox" id="inc"><label for="inc" style="margin:0;color:var(--ink)">Mostrar também a minha logo junto com a da construtora</label></div>
         <div id="mineBox">
@@ -223,7 +226,7 @@ a.btn{display:block;text-align:center;text-decoration:none;background:#25D366;co
         <div class="bar"><i id="bar"></i></div>
         <p class="h" id="msg">Mantenha a aba aberta e na frente durante a gravação.</p>
         <div id="res" style="display:none"><video id="rv" controls playsinline></video><a class="btn" id="dl">Baixar vídeo</a>
-          <button class="big siteBtn" style="margin-top:10px;background:#1b5e20;color:#fff">🏠 Enviar fotos e vídeo para o site (imóvel novo FCL)</button><p class="h siteMsg">Vai para o Painel ADM › Incluir imóvel, já com as fotos, o vídeo e o próximo código FCL. Lá você confere e toca em Salvar.</p></div>
+          <button class="big siteBtn" data-st="lancamento" style="margin-top:10px;background:#1b5e20;color:#fff">🏗 Enviar fotos e vídeo ao ADM: lançamento (FCL)</button><button class="big siteBtn" data-st="venda" style="margin-top:10px;background:#1b5e20;color:#fff">🏠 Enviar fotos e vídeo ao ADM: venda (FCV)</button><button id="resJpg" style="width:100%;margin-top:10px">📥 Baixar fotos separadas</button><p class="h siteMsg">Vai para o Painel ADM › Incluir imóvel, já com as fotos, o vídeo e o próximo código FCL ou FCV. Lá você confere e toca em Salvar.</p></div>
       </div>
     </div>
   </div>
@@ -779,14 +782,14 @@ const EB=(function(){
   }
   return{analyze:analyze,extract:extract,extractPages:extractPages,detectProject:detectProject,loadPdfJs:loadPdfJs};
 })();
-let ebItems=[];
+let ebItems=[],EBSITE=[];
 const ebMsg=t=>{$('#ebMsg').textContent=t};
 function ebCount(){const n=ebItems.filter(i=>i.on).length;$('#ebCnt').textContent=n+' de '+ebItems.length+' marcadas';$('#ebAdd').disabled=!n}
 function ebRender(){const G=$('#ebGrid');G.innerHTML='';
   ebItems.forEach(it=>{const d=document.createElement('div');d.className='ei'+(it.on?' on':'');d.innerHTML='<img alt=""><span></span>';
     d.firstChild.src=it.url;d.lastChild.textContent='Pág. '+it.page+(it.room?' · '+it.room:'');
     d.onclick=()=>{it.on=!it.on;d.classList.toggle('on',it.on);ebCount()};G.appendChild(d)});
-  $('#ebPick').style.display=ebItems.length?'':'none';ebCount()}
+  $('#ebPick').style.display=ebItems.length?'':'none';$('#ebSai').style.display=ebItems.length||EBSITE.length?'':'none';ebCount()}
 function ebClear(){ebItems.forEach(i=>URL.revokeObjectURL(i.url));ebItems=[];ebRender()}
 const rng=(a,u)=>{a=[...new Set(a)].sort((x,y)=>x-y);return a.length?(a.length>1?a[0]+' a '+a[a.length-1]:a[0])+u:''};
 /* dados do ebook: metragem, dormitórios, vagas e ano de entrega, lidos do texto das primeiras páginas */
@@ -829,38 +832,48 @@ function zip(files){const E=new TextEncoder(),parts=[],cd=[];let off=0;
     cd.push(d,nm);off+=30+nm.length+f.data.length}
   let cs=0;cd.forEach(x=>cs+=x.byteLength||x.length);const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
   return new Blob([...parts,...cd,e],{type:'application/zip'})}
-function salvar(bl,nome){const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
-async function ebBaixar(ext){
-  const sel=ebItems.filter(i=>i.on);if(!sel.length)return ebMsg('Marque as imagens que quer baixar.');
-  ebMsg('Preparando '+sel.length+' imagem(ns)…');
-  const base=((S.T.title||'imovel').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''))||'imovel',files=[];
-  for(let n=0;n<sel.length;n++){const i=sel[n];let bl=i.blob;
-    if(ext==='png'){const im=await createImageBitmap(i.blob),c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);bl=await new Promise(r=>c.toBlob(r,'image/png'))}
-    const nome=base+'-'+String(n+1).padStart(2,'0')+'.'+ext;files.push({name:nome,data:new Uint8Array(await bl.arrayBuffer()),blob:bl})}
-  if(files.length===1)salvar(files[0].blob,files[0].name);else salvar(zip(files),base+'-imagens-'+ext+'.zip');
-  ebMsg(files.length+' imagem(ns) em '+ext.toUpperCase()+' baixada(s).')}
-/* ---------- enviar fotos + vídeo para o site como imóvel NOVO (FCL) no Painel ADM ---------- */
+function salvar(bl,nome){const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e5)/* 10 min: o Chrome pode ficar esperando o Permitir */}
+/* fotos separadas: um arquivo por foto, com uma pausa entre elas para o navegador não perder nenhuma; o .zip continua como opção */
+let baixando=false;
+async function ebBaixar(ext,emZip){
+  if(baixando)return;const fotos=ebItems.length&&!ebItems.some(i=>i.on)?[]:await siteFotos(999),msg=t=>{ebMsg(t);siteMsg(t)};if(!fotos.length)return msg('Marque as fotos que quer baixar.');
+  baixando=true;
+  try{
+    const base=((S.T.title||'imovel').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''))||'imovel',files=[],N=fotos.length;
+    for(let n=0;n<N;n++){let bl=fotos[n];
+      if(ext==='png'){const im=await createImageBitmap(bl),c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);bl=await new Promise(r=>c.toBlob(r,'image/png'))}
+      const nome=base+'-'+String(n+1).padStart(2,'0')+'.'+ext;
+      if(emZip){msg('Preparando a foto '+(n+1)+' de '+N+'…');files.push({name:nome,data:new Uint8Array(await bl.arrayBuffer())})}
+      else{msg('Baixando a foto '+(n+1)+' de '+N+'… Se o navegador perguntar, toque em Permitir.');salvar(bl,nome);if(n<N-1)await new Promise(r=>setTimeout(r,450))}}
+    if(emZip)salvar(zip(files),base+'-imagens-'+ext+'.zip');
+    msg('✅ '+N+' foto(s) '+(emZip?'em um arquivo .zip':'separada(s)')+' na pasta Downloads. Se faltar alguma, toque em Permitir no aviso do navegador e baixe de novo.');
+  }catch(e){msg('Não deu para baixar: '+(e&&e.message||e))}
+  baixando=false}
+/* ---------- enviar fotos + vídeo para o site como imóvel NOVO (FCL ou FCV) no Painel ADM ---------- */
 const CLD='dm0egn0ks',CLDP='fcosta_imoveis',PADM='https://fcostacorretor.com/painel_adm';
-let EBSITE=[],lastVid=null;
+let lastVid=null;
 function cldUp(bl,kind,nome,prog){return new Promise((ok,no)=>{const fd=new FormData();fd.append('file',bl,nome);fd.append('upload_preset',CLDP);
   const x=new XMLHttpRequest();x.open('POST','https://api.cloudinary.com/v1_1/'+CLD+'/'+kind+'/upload');
   x.upload.onprogress=e=>{if(prog&&e.lengthComputable)prog(e.loaded/e.total)};
   x.onload=()=>{try{const j=JSON.parse(x.responseText);j.secure_url?ok(j.secure_url):no(new Error(j.error&&j.error.message||'Cloudinary'))}catch(e){no(e)}};
   x.onerror=()=>no(new Error('sem internet'));x.send(fd)})}
-async function siteFotos(){let b=ebItems.filter(i=>i.on).map(i=>i.blob);if(!b.length)b=EBSITE.slice();
-  if(!b.length&&!vm())for(const p of S.photos)b.push(await new Promise(r=>p.c.toBlob(r,'image/jpeg',.9)));return b.filter(Boolean).slice(0,30)}
+async function siteFotos(max=30){let b=ebItems.filter(i=>i.on).map(i=>i.blob);if(!b.length)b=EBSITE.slice();
+  if(!b.length&&!vm())for(const p of S.photos)b.push(await new Promise(r=>p.c.toBlob(r,'image/jpeg',.9)));return b.filter(Boolean).slice(0,max)}
 function siteMsg(h){document.querySelectorAll('.siteMsg').forEach(e=>e.innerHTML=h)}
-async function enviarSite(){
+const cldJa=new WeakMap();/* foto ou vídeo já enviado não sobe de novo (poupa a cota do Cloudinary) */
+async function cldUma(bl,...a){if(!cldJa.has(bl))cldJa.set(bl,await cldUp(bl,...a));return cldJa.get(bl)}
+async function enviarSite(e){
+  const st=(e&&e.currentTarget&&e.currentTarget.dataset.st)||'lancamento',sg=st==='venda'?'FCV':'FCL';
   const fotos=await siteFotos();
   if(!fotos.length&&!lastVid)return alert('Primeiro separe as fotos do ebook (ou coloque as fotos) e grave o vídeo.');
   if(!lastVid&&!confirm('O vídeo ainda não foi gravado.\n\nOK = enviar só as fotos agora.\nCancelar = gravar o vídeo antes (aí vai tudo junto).'))return;
   document.querySelectorAll('.siteBtn').forEach(b=>b.disabled=true);
   try{
     const urls=[];
-    for(let n=0;n<fotos.length;n++){siteMsg('⏳ Não saia desta tela. Enviando foto '+(n+1)+' de '+fotos.length+'…');urls.push(await cldUp(fotos[n],'image','foto-'+(n+1)+'.jpg'))}
+    for(let n=0;n<fotos.length;n++){siteMsg('⏳ Não saia desta tela. Enviando foto '+(n+1)+' de '+fotos.length+'…');urls.push(await cldUma(fotos[n],'image','foto-'+(n+1)+'.jpg'))}
     let v='';
-    if(lastVid){const mp4=(lastVid.type||'').includes('mp4');v=await cldUp(lastVid,'video','tour.'+(mp4?'mp4':'webm'),p=>siteMsg('⏳ Não saia desta tela. Enviando o vídeo… '+Math.round(p*100)+'%'));if(!mp4)v=v.replace(/\.webm$/i,'.mp4')}
-    const T=S.T,fa=T.facts||'',c0=(($('#fcCod')||{}).value||'').trim(),q=new URLSearchParams(c0?{editar:c0}:{novo:'1',status:'lancamento'});
+    if(lastVid){const mp4=(lastVid.type||'').includes('mp4');v=await cldUma(lastVid,'video','tour.'+(mp4?'mp4':'webm'),p=>siteMsg('⏳ Não saia desta tela. Enviando o vídeo… '+Math.round(p*100)+'%'));if(!mp4)v=v.replace(/\.webm$/i,'.mp4')}
+    const T=S.T,fa=T.facts||'',c0=(($('#fcCod')||{}).value||'').trim(),q=new URLSearchParams(c0?{editar:c0}:{novo:'1',status:st});
     const num=re=>{const m=fa.match(re);return m?m[1]:''};
     if(T.title)q.set('titulo',T.title);
     if(T.price)q.set('preco',String(T.price).replace(/^\s*(a partir de\s*)?R\$\s*/i,'').trim());
@@ -869,13 +882,13 @@ async function enviarSite(){
     if(v)q.set('video',v);if(urls.length)q.set('fotos',urls.join('|'));
     siteMsg('⏳ Lendo os dados do ebook…');await fcDados(q);const url=PADM+'?'+q.toString();LS('tour_site_ultimo',url);
     /* no celular a aba aberta antes do envio ficava presa: agora envia aqui mesmo e mostra um botão grande para abrir o Painel */
-    siteMsg(fcResumo+'✅ Enviado: '+urls.length+' foto(s)'+(v?' e o vídeo':'')+'. Agora toque no botão abaixo:<br><a href="'+url.replace(/"/g,'&quot;')+'" target="_blank" rel="noopener" style="display:block;margin-top:8px;padding:16px;border-radius:12px;background:#1b5e20;color:#fff;text-align:center;font-size:20px;font-weight:700;text-decoration:none">➡️ Abrir o Incluir imóvel (FCL)</a><small>Lá confira os dados e toque em <b>Salvar</b>.</small>');
+    siteMsg(fcResumo+'✅ Enviado: '+urls.length+' foto(s)'+(v?' e o vídeo':'')+'. Agora toque no botão abaixo:<br><a href="'+url.replace(/"/g,'&quot;')+'" target="_blank" rel="noopener" style="display:block;margin-top:8px;padding:16px;border-radius:12px;background:#1b5e20;color:#fff;text-align:center;font-size:20px;font-weight:700;text-decoration:none">➡️ '+(c0?'Abrir o imóvel no Painel':'Abrir o Incluir imóvel ('+sg+')')+'</a><small>Lá confira os dados e toque em <b>Salvar</b>.</small>');
     try{const vis=[...document.querySelectorAll('.siteMsg a')].find(x=>x.offsetParent);if(vis)vis.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}
   }catch(err){siteMsg('❌ Não deu para enviar: '+(err&&err.message?err.message:err)+'. Confira a internet e toque de novo.')}
   document.querySelectorAll('.siteBtn').forEach(b=>b.disabled=false);
 }
 document.querySelectorAll('.siteBtn').forEach(b=>b.onclick=enviarSite);
-$('#ebJpg').onclick=()=>ebBaixar('jpg');$('#ebPng').onclick=()=>ebBaixar('png');
+$('#ebJpg').onclick=$('#resJpg').onclick=()=>ebBaixar('jpg');$('#ebPng').onclick=()=>ebBaixar('png');$('#ebZip').onclick=()=>ebBaixar('jpg',true);
 $('#ebAdd').onclick=async()=>{
   const sel=ebItems.filter(i=>i.on);$('#ebAdd').disabled=true;ebMsg('Adicionando ao tour…');
   for(const i of sel){EBSITE.push(i.blob);const n=S.photos.length;await addPhoto(i.blob);if(S.photos.length>n){S.photos[n].room=i.room||'';S.photos[n].whole=i.whole}}
