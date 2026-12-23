@@ -52,7 +52,7 @@
 <script src="aniversarios-igreja.js"></script>
 <script>try{document.documentElement.setAttribute('data-theme',JSON.parse(localStorage.getItem('painel_tema2'))||'light')}catch(e){}</script>
 <script>/* VERSÃO DA CENTRAL: a cada atualização do arquivo, aumente SÓ este número (ex.: 10 → 11). Ele aparece grande na tela inicial e também dispara a limpeza de cache nos aparelhos. */
-window.VERSAO_CENTRAL={n:210,d:'23/12/2026'};</script>
+window.VERSAO_CENTRAL={n:211,d:'23/12/2026'};</script>
 <style>
 :root{--bg:#1f2a3d;--card:#283550;--card2:#2e3c5b;--line:rgba(255,255,255,.13);--tx:#eef2fa;--texto-muted:#b3bfd6;--tx2:#d3dcef;--in:#1d283b;--inb:rgba(255,255,255,.2);--okbg:rgba(111,216,174,.12);--brand:#8ab4ff;--onbrand:#10203f;--cy:#6fd6e8;--em:#6fd8ae;--am:#f4cd7a;--vi:#bba8f5;--ro:#f5949f;--sk:#86b8f7;--or:#f6aa6c;--ac:var(--brand);--dock:92px;--hh:64px}
 [data-theme=light]{--bg:#f2f5fa;--card:#fff;--card2:#fff;--line:rgba(30,41,59,.1);--tx:#1e293b;--texto-muted:#64748b;--tx2:#334155;--in:#f3f6fb;--inb:rgba(30,41,59,.16);--okbg:#ecf8f2;--brand:#4c7ef3;--onbrand:#fff;--cy:#2aa6bd;--em:#2fa37a;--am:#d99a1c;--vi:#8b6fe0;--ro:#e0607a;--sk:#4c8df0;--or:#e8863a}
@@ -4376,7 +4376,8 @@ body .destaque.aceso{box-shadow:0 0 0 2px var(--gold),0 0 30px 6px color-mix(in 
 <button type="button" id="fc-sair" data-sair="1" aria-label="Sair do painel" title="Sair do painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9"/><path d="M6.6 6.6a8 8 0 1 0 10.8 0"/></svg><span>Sair</span></button>
 <script src="busca-indice.js?v=74"></script>
 <script src="meus-atalhos.js?v=74"></script>
-<script src="avisos-som.js?v=89"></script>
+<script src="avisos-som.js?v=211"></script>
+<script src="chamada-virtual.js?v=1" defer></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
 <style id="teclas-central-css">
 /* ═══ BOTÕES IGUAIS AOS DA CENTRAL FCOSTA ═══
@@ -4509,7 +4510,7 @@ html body .item-link.item-link.item-link.item-link.item-link.led{transform:trans
     if (!t || !t.closest) return;
     if (t.closest("#tc-apagar")) { acesos = {}; gravar(LUZ, "{}"); pintar(); return; }
     var s = t.closest("#tc-som");
-    if (s) { som = !som; gravar(SOM, som ? "1" : "0"); s.textContent = som ? "Som ligado" : "Som desligado"; return; }
+    if (s) { som = !som; gravar(SOM, som ? "1" : "0"); s.textContent = som ? "Som ligado" : "Som desligado"; if (som && window.fcSomForte) window.fcSomForte.tocar("som"); return; }
     var b = t.closest(".ck-a,.item-link");
     if (!b || document.querySelector(".ck-editando")) return;
     acesos[chave(b)] = 1; gravar(LUZ, JSON.stringify(acesos)); b.classList.add("led"); clique(b);
@@ -4521,7 +4522,7 @@ html body .item-link.item-link.item-link.item-link.item-link.led{transform:trans
 })();
 </script>
 <!-- FIM TECLAS CENTRAL -->
-<script src="painel-som.js?v=1"></script>
+<script src="painel-som.js?v=2"></script>
 <style id="painel-aceso-css">
 /* ═══ PAINEL DE CONTROLE (15/12/2026, v145): tecla apagada mais escura e tecla ACESA com luz forte.
    Para voltar: apague este <style> e o <script src="painel-som.js"> acima. ═══ */
