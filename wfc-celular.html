@@ -318,6 +318,7 @@ function telaRespostas(){
  var pf=perfil||perfilAgora();
  d.respostas.filter(function(r){return(!q||(r.atalho+' '+r.texto+' '+(r.cat||'')).toLowerCase().indexOf(q)>=0)&&(q||pf==='Todas'||r.cat===pf)}).forEach(function(r){var c=r.cat||'Outras';(cats[c]=cats[c]||[]).push(r)});
  var h='<div class="card destaque"><h3><span class="num">1</span> O que o cliente disse?</h3><textarea class="campo" id="disse" rows="2" placeholder="Cole ou escreva aqui a mensagem dele">'+esc(disse)+'</textarea><div id="sugh"></div></div>'+
+  '<div class="linha"><button type="button" class="b grande" data-r="ocupado" style="background:#fff6d6;color:#7a5a00">😊 Estou ocupado: mandar recado simpático</button></div>'+
   '<div class="linha"><button type="button" class="b ve grande" data-r="imoveis">'+ico('casa')+' Mandar imóvel do site</button></div>'+
   '<div class="linha"><button type="button" class="b l grande" data-r="testar">🧪 Treino FCosta Virtual</button></div>'+
   '<h2 class="tit"><span class="num">2</span> Respostas prontas</h2>'+
@@ -346,6 +347,7 @@ function telaRespostas(){
  $('tela').onclick=function(ev){var pp=ev.target.closest('[data-perfil]');if(pp){perfil=pp.dataset.perfil;telaRespostas();return}var b=ev.target.closest('[data-r]');if(!b)return;var r=d.respostas[+b.dataset.i];
   if(b.dataset.r==='imoveis'){janelaImoveis();return}
   if(b.dataset.r==='testar'){janelaTeste();return}
+  if(b.dataset.r==='ocupado'){var ro=d.respostas.filter(function(x){return x.atalho==='ocupado'})[0];zap(ro?montar(ro.texto,alvo()):"Olá! 😊 Que bom receber sua mensagem! Estou em um atendimento agora e já falo com você.\nSe quiser adiantar, converse com o FCosta Virtual: https://wa.me/5511927614331?text=Oi\nDeus abençoe!",alvo());return}
   if(b.dataset.r==='nova')editarResposta(-1);
   else if(b.dataset.r==='editar')editarResposta(+b.dataset.i);
   else if(b.dataset.r==='copiar')copiar(montar(r.texto,alvo()));
