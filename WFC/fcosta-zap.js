@@ -12,7 +12,7 @@
   if (window.__fcZap) return;
   window.__fcZap = true;
 
-  var VERSAO = '2.12.9';
+  var VERSAO = '2.13.0';
   var ROBO = 'https://ephemeral-kitten-41b175.netlify.app/.netlify/functions/whatsapp-robo';
   var MEU_NUMERO = '5511993509109';
   /* Mensagens rápidas e fluxos que o Claude mantém no repositório (sem chave, só texto público) */
@@ -92,16 +92,16 @@
 
   var ROBO_TEXTO_ANTIGO = 'Olá! Para ver os imóveis disponíveis e ser atendido na hora, toque neste link e fale com meu atendimento automático: https://wa.me/5511927614331?text=Ol%C3%A1%2C%20quero%20ver%20os%20im%C3%B3veis';
   var LARA = 'https://wa.me/5511927614331';
-  var ROBO_TEXTO = 'Olá! Para ver os imóveis disponíveis e ser atendido na hora, fale com a Lara, nossa assistente virtual: ' + LARA + '?text=Ol%C3%A1%2C%20quero%20ver%20os%20im%C3%B3veis . Se preferir, é só continuar por aqui que eu respondo assim que puder.';
-  /* 2.12.7: respostas rápidas que levam o cliente para a Lara (assistente virtual) */
+  var ROBO_TEXTO = 'Olá! Para ver os imóveis disponíveis e ser atendido na hora, fale com o FCosta Virtual: ' + LARA + '?text=Ol%C3%A1%2C%20quero%20ver%20os%20im%C3%B3veis . Se preferir, é só continuar por aqui que eu respondo assim que puder.';
+  /* 2.12.7: respostas rápidas que levam o cliente para o FCosta Virtual (assistente virtual) */
   var LARA_RESPOSTAS = [
-    { atalho: 'lara', cat: 'Atendimento', texto: 'Oi {nome}! Para ver os imóveis agora, fale com a Lara, nossa assistente virtual: ' + LARA + ' . Ela responde na hora e, se precisar, me chama.' },
-    { atalho: 'ligou', cat: 'Atendimento', texto: 'Oi {nome}! Vi que você me ligou e não consegui atender. Fale agora com a Lara, assistente virtual: ' + LARA + ' . Se preferir, me diga o melhor horário que eu retorno.' },
-    { atalho: 'comprar', cat: 'Atendimento', texto: 'Para comprar, a Lara filtra por região, quartos e valor e já me deixa o recado com o que você procura: ' + LARA },
-    { atalho: 'alugar', cat: 'Atendimento', texto: 'Para alugar, a Lara anota o tipo de imóvel, o bairro e o valor que você quer pagar e me passa tudo: ' + LARA },
-    { atalho: 'avaliar', cat: 'Proprietário', texto: 'Para anunciar o seu imóvel, a Lara anota os dados e o endereço e eu entro em contato para combinar a avaliação: ' + LARA },
-    { atalho: 'financiar', cat: 'Atendimento', texto: 'Para simular financiamento ou usar o FGTS, a Lara anota o que você precisa e eu te oriento em seguida: ' + LARA },
-    { atalho: 'agendar', cat: 'Visitas', texto: 'Para agendar uma visita, fale com a Lara: ela anota o imóvel e o melhor horário e eu confirmo com você: ' + LARA }
+    { atalho: 'virtual', cat: 'Atendimento', texto: 'Oi {nome}! Para ver os imóveis agora, fale com o FCosta Virtual: ' + LARA + ' . Ele responde na hora e, se precisar, me chama.' },
+    { atalho: 'ligou', cat: 'Atendimento', texto: 'Oi {nome}! Vi que você me ligou e não consegui atender. Fale agora com o FCosta Virtual: ' + LARA + ' . Se preferir, me diga o melhor horário que eu retorno.' },
+    { atalho: 'comprar', cat: 'Atendimento', texto: 'Para comprar, o FCosta Virtual filtra por região, quartos e valor e já me deixa o recado com o que você procura: ' + LARA },
+    { atalho: 'alugar', cat: 'Atendimento', texto: 'Para alugar, o FCosta Virtual anota o tipo de imóvel, o bairro e o valor que você quer pagar e me passa tudo: ' + LARA },
+    { atalho: 'avaliar', cat: 'Proprietário', texto: 'Para anunciar o seu imóvel, o FCosta Virtual anota os dados e o endereço e eu entro em contato para combinar a avaliação: ' + LARA },
+    { atalho: 'financiar', cat: 'Atendimento', texto: 'Para simular financiamento ou usar o FGTS, o FCosta Virtual anota o que você precisa e eu te oriento em seguida: ' + LARA },
+    { atalho: 'agendar', cat: 'Visitas', texto: 'Para agendar uma visita, fale com o FCosta Virtual: ele anota o imóvel e o melhor horário e eu confirmo com você: ' + LARA }
   ];
   var PADRAO = {
     respostas: [
@@ -200,13 +200,22 @@
       if (!dados.respostas.some(function (x) { return x.atalho === 'robo'; })) dados.respostas.push({ atalho: 'robo', cat: 'Atendimento', texto: ROBO_TEXTO });
       dados.config.migRobo = true; salvar();
     }
-    /* 2.12.7: respostas da Lara (entram uma vez só; se você apagar ou editar, não mexe mais) */
+    /* 2.12.7: respostas do FCosta Virtual (entram uma vez só; se você apagar ou editar, não mexe mais) */
     if (!dados.config.migLara) {
       LARA_RESPOSTAS.forEach(function (p) {
         if (!dados.respostas.some(function (x) { return x.atalho === p.atalho; })) dados.respostas.push(JSON.parse(JSON.stringify(p)));
       });
       dados.respostas.forEach(function (x) { if (x.atalho === 'robo' && x.texto === ROBO_TEXTO_ANTIGO) x.texto = ROBO_TEXTO; });
       dados.config.migLara = true; salvar();
+    }
+    /* 2.13.0: a assistente virtual passou a se chamar FCosta Virtual (troca só os textos de fábrica que você não mudou) */
+    if (!dados.config.migFV) {
+      [{ atalho: 'robo', texto: ROBO_TEXTO }].concat(LARA_RESPOSTAS).forEach(function (p) {
+        var VELHOS = {'robo':'Olá! Para ver os imóveis disponíveis e ser atendido na hora, fale com a Lara, nossa assistente virtual: ' + LARA + '?text=Ol%C3%A1%2C%20quero%20ver%20os%20im%C3%B3veis . Se preferir, é só continuar por aqui que eu respondo assim que puder.','virtual':'Oi {nome}! Para ver os imóveis agora, fale com a Lara, nossa assistente virtual: ' + LARA + ' . Ela responde na hora e, se precisar, me chama.','ligou':'Oi {nome}! Vi que você me ligou e não consegui atender. Fale agora com a Lara, assistente virtual: ' + LARA + ' . Se preferir, me diga o melhor horário que eu retorno.','comprar':'Para comprar, a Lara filtra por região, quartos e valor e já me deixa o recado com o que você procura: ' + LARA + '','alugar':'Para alugar, a Lara anota o tipo de imóvel, o bairro e o valor que você quer pagar e me passa tudo: ' + LARA + '','avaliar':'Para anunciar o seu imóvel, a Lara anota os dados e o endereço e eu entro em contato para combinar a avaliação: ' + LARA + '','financiar':'Para simular financiamento ou usar o FGTS, a Lara anota o que você precisa e eu te oriento em seguida: ' + LARA + '','agendar':'Para agendar uma visita, fale com a Lara: ela anota o imóvel e o melhor horário e eu confirmo com você: ' + LARA + ''}, velho = VELHOS[p.atalho];
+        var antigo = p.atalho === 'virtual' ? 'lara' : p.atalho; /* o atalho /lara vira /virtual */
+        dados.respostas.forEach(function (x) { if (x.atalho === antigo && x.texto === velho && !dados.respostas.some(function (y) { return y !== x && y.atalho === p.atalho; })) { x.atalho = p.atalho; x.texto = p.texto; } });
+      });
+      dados.config.migFV = true; salvar();
     }
     var v = dados.versao || 1;
     if (v < 3) {
