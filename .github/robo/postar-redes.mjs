@@ -90,7 +90,7 @@ async function fazVideo(i, fotos) {
   for (const u of fotos) { try { const r = await fetch(u); if (!r.ok) throw new Error("HTTP " + r.status); const a = dir + "/foto" + arqs.length + ".jpg"; fs.writeFileSync(a, Buffer.from(await r.arrayBuffer())); arqs.push(a) } catch (e) { console.log("foto fora do vídeo: " + e.message) } }
   if (arqs.length < 2) throw new Error("menos de 2 fotos baixadas");
   const w = CFG.whats, saida = dir + "/video.mp4";
-  const seg = montar({ etiqueta: i.status === "aluguel" ? "PARA ALUGAR" : i.status === "lancamento" ? "LANÇAMENTO" : "À VENDA", titulo: i.titulo.replace(/\s*[–—-]\s*FC[A-Z]*\d+\s*$/i, ""), onde: onde(i).replace(/(^|\s)(?!(?:d[aeo]s?|e)\s)\p{Ll}/gu, m => m.toUpperCase()), preco: preco(i).replace(/,00(?=$|\/)/, ""), feats: feats(i).split(" · ").filter(Boolean),
+  const seg = montar({ etiqueta: i.status === "aluguel" ? "PARA ALUGAR" : i.status === "lancamento" ? "LANÇAMENTO" : "À VENDA", titulo: i.titulo.replace(/\s*[–—-]\s*FC[A-Z]*\d+\s*$/i, ""), onde: onde(i).replace(/(^|\s)(?!(?:d[aeo]s?|e)\s)\p{Ll}/gu, m => m.toUpperCase()).replace(/\s*[–—-]\s*SP$/i, "/SP"), preco: preco(i).replace(/,00(?=$|\/)/, ""), feats: feats(i).split(" · ").filter(Boolean).map(x => x[0].toUpperCase() + x.slice(1)),
     codigo: i.codigo, creci: CFG.creci, nome: CFG.nome, whats: "(" + w.slice(0, 2) + ") " + w.slice(2, 7) + "-" + w.slice(7), logo: "sen_fundo_logo.png", fotos: arqs }, dir + "/partes", saida);
   console.log("Duração: " + seg.toFixed(1) + " s"); return saida }
 // Reels da Página: abre o envio, manda o arquivo, publica e confere. Antes de "publicar", qualquer erro volta para as fotos;
