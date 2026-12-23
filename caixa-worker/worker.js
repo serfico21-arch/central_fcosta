@@ -430,19 +430,23 @@ function montarAgenda({ partes, h, p, e }) {
   fe.forEach(x => por(x.dt, [tx(x.clt, 100) || 'Culto'].concat([['Dirigente', x.dir], ['Ministrante (quem prega)', x.min], ['Oportunidade', x.opt], ['Ensaio', x.ensaio], ['Porta e recepção', x.p1]].map(c => [c[0], tx(c[1], 160)]).filter(c => c[1]).map(c => c[0] + ': ' + c[1])).join(' | ')));
   fp.forEach(x => por(x.dt, ['Programação: ' + (tx(x.titulo, 80) || 'Culto'), tx(x.hora, 20), tx(x.local, 80)].filter(Boolean).join(', ')));
   const semana = h.slice(0, 14).map(x => ({ d: DIAS_SEM.findIndex(y => norm(y).slice(0, 3) === norm(x.dia).slice(0, 3)), t: [limpo(x.dia, 20), limpo(x.h, 20), limpo(x.tipo, 60)].filter(Boolean).join(', ') })).filter(x => x.t);
+  /* A agenda do mês manda. O horário fixo da semana só completa a hora de um culto que já está nela; nunca cria culto num dia. */
+  const costume = iso => { const w = new Date(iso + 'T12:00:00Z').getUTCDay(); return semana.filter(x => x.d === w).map(x => x.t); };
+  const temHora = l => l.some(x => horasPainel(x.replace(/\| Ensaio: [^|]*/, '')).length);
   /* itens de um dia. Dia vazio diz por que está vazio: sem culto, mês não publicado ou leitura que falhou */
-  const doDia = iso => { const w = new Date(iso + 'T12:00:00Z').getUTCDay(); return (porDia[iso] || []).concat(semana.filter(x => x.d === w).map(x => 'Horário da semana: ' + x.t)); };
+  const doDia = iso => { const l = porDia[iso] || []; return !l.length || temHora(l) ? l : l.concat(costume(iso).map(x => 'Horário de costume: ' + x)); };
   const vazio = iso => falhou ? NAO_VI : meses.has(iso.slice(0, 7)) ? VAZIO : NAO_PUB;
   const dias = [], vistos = {}, isos = [];
   for (let k = 0; k < 14; k++) {
     const iso = somarDias(hoje, k); vistos[iso] = 1; isos.push(iso);
-    dias.push((k === 0 ? 'HOJE, ' : k === 1 ? 'AMANHÃ, ' : '') + diaTexto(iso) + ': ' + (doDia(iso).join(' // ') || vazio(iso)));
+    dias.push((k === 0 ? 'HOJE, ' : k === 1 ? 'AMANHÃ, ' : '') + diaTexto(iso) + ': ' + (doDia(iso).join(' // ') || vazio(iso) + (vazio(iso) === NAO_PUB && costume(iso).length ? ' (de costume há: ' + costume(iso).join(' e ') + '; precisa confirmar)' : '')));
   }
   const soltos = Object.keys(porDia).filter(d => !vistos[d]).sort();
   const depois = soltos.slice(0, 8).map(d => diaTexto(d) + ': ' + porDia[d].join(' // '));
   /* sem a escala não há agenda: horário da semana sozinho não diz quem está em cada culto */
-  return { ok: !partes.escala.erro && !!(semana.length || fe.length || fp.length), semana: semana.map(x => x.t), dias, depois, doDia, vazio, comCulto: isos.filter(d => doDia(d).length).concat(soltos), partes, futuros: fe.length, primeira: fe.length ? fe[0].dt.slice(0, 10) : '', ultima: fe.length ? fe[fe.length - 1].dt.slice(0, 10) : '' };
+  return { ok: !partes.escala.erro && !!(semana.length || fe.length || fp.length), semana: semana.map(x => x.t), dias, depois, doDia, vazio, costume, comCulto: isos.filter(d => doDia(d).length).concat(soltos), partes, futuros: fe.length, primeira: fe.length ? fe[0].dt.slice(0, 10) : '', ultima: fe.length ? fe[fe.length - 1].dt.slice(0, 10) : '' };
 }
+function diaVazio(linha) { return [VAZIO, NAO_PUB, NAO_VI].some(v => linha.includes(': ' + v)); }
 function somarDias(iso, k) { return new Date(Date.parse(iso + 'T12:00:00Z') + k * 864e5).toISOString().slice(0, 10); }
 function diaTexto(iso) { return DIAS_SEM[new Date(iso + 'T12:00:00Z').getUTCDay()] + ', ' + dataBR(iso); }
 async function cultosIgreja(env, deNovo) {
@@ -484,7 +488,12 @@ function perguntaAgenda(conversa) {
   if (!forte && !segue) return null;
   if (!dia) return null;
   if (!dia.iso && !/\?|que dia|quando|quais?\b|proxim|\btem\b|hora|quem|agenda|escala|programacao/.test(t)) return null;
-  return { iso: dia.iso || '', hora: /\bhoras?\b|horario/.test(t) };
+  /* "mas na agenda não tem culto": está falando do dia da conversa */
+  const contesta = /\bmas\b|\bnao (?:tem|ha|vi|achei|esta|consta|aparece)\b|certeza/.test(t); let iso = dia.iso || '';
+  if (!iso && contesta) for (let k = i - 1; k >= 0 && k >= i - 4 && !iso; k--) {
+    const x = String(conversa[k].texto || ''), m = x.match(/\b(\d\d)\/(\d\d)\/(\d{4})\b/), d = m ? null : diaPedido(norm(x)); iso = m ? m[3] + '-' + m[2] + '-' + m[1] : (d && d.iso) || '';
+  }
+  return { iso, hora: /\bhoras?\b|horario/.test(t), geral: !iso && /\bdias\b|que dia (?:da semana )?(?:tem|sao|e) (?:os )?cultos|horarios?/.test(t), razao: contesta && !/\?/.test(conversa[conversa.length - 1].texto) };
 }
 function blocoDia(ag, iso) {
   const hoje = datasSP().dia, nome = diaTexto(iso), itens = ag.doDia(iso);
@@ -495,23 +504,32 @@ function respostaAgenda(ag, p, conversa) {
   const oi = conversa.some(m => m.de !== 'cliente') ? '' : 'Aqui é a Lara, assistente virtual do Pastor Sérgio. ', fim = '\n\nAgenda completa: ' + SITE_IGREJA + '#agenda';
   if (!ag.ok) return { texto: oi + AG_FALHA, passar: true, citados: [], motivo: 'Perguntaram da agenda da igreja e o banco dela não abriu.' };
   const hoje = datasSP().dia, prox = ag.comCulto.filter(d => d >= hoje);
+  const proximos = n => prox.slice(0, n).map(d => blocoDia(ag, d)).join('\n\n');
   if (p.iso && !ag.doDia(p.iso).length) {
-    const v = ag.vazio(p.iso), seg = prox.find(d => d > p.iso) || prox[0];
+    const v = ag.vazio(p.iso), seg = prox.find(d => d > p.iso) || prox[0], c = ag.costume(p.iso);
     if (v === NAO_VI) return { texto: oi + AG_FALHA, passar: true, citados: [], motivo: 'Perguntaram da agenda da igreja e o banco dela não abriu inteiro.' };
-    return { texto: oi + (v === VAZIO ? 'Para ' + diaTexto(p.iso) + ', não há culto na agenda da igreja.' : 'A agenda de ' + diaTexto(p.iso) + ' ainda não foi publicada no site.') + (seg ? ' O que está marcado é:\n\n' + blocoDia(ag, seg) : '') + fim, passar: v !== VAZIO, citados: [] };
+    const texto = v === VAZIO ? (p.razao ? 'Você tem razão. ' : '') + 'Para ' + diaTexto(p.iso) + ', não há culto marcado na agenda da igreja.'
+      : 'A agenda de ' + diaTexto(p.iso) + ' ainda não foi publicada no site.' + (c.length ? ' O horário de costume é: ' + c.join(' e ') + '. Mas precisa confirmar.' : '') + ' Vou pedir para o Pastor Sérgio confirmar com você.';
+    return { texto: oi + texto + (seg ? '\n\nO próximo culto marcado é:\n\n' + blocoDia(ag, seg) : '') + fim + (v === VAZIO ? '\n\nSe quiser, eu peço para o Pastor Sérgio confirmar.' : ''), passar: v !== VAZIO, citados: [] };
   }
-  const dias = p.iso ? [p.iso] : prox.slice(0, 3);
-  if (!dias.length) return { texto: oi + 'A agenda da igreja ainda não foi publicada no site. Vou pedir para o Pastor Sérgio confirmar com você.' + fim, passar: true, citados: [] };
-  /* só o horário fixo da semana, sem a escala do dia: diz isso em vez de deixar parecer que está confirmado */
-  const soSemana = p.iso && ag.doDia(p.iso).every(x => /^Horário da semana: /.test(x)), semHora = p.hora && p.iso && !ag.doDia(p.iso).some(x => horasPainel(x.replace(/\| Ensaio: [^|]*/, '')).length);
-  return { texto: oi + AG_TOPO + '\n\n' + dias.map(d => blocoDia(ag, d)).join('\n\n') + (soSemana ? '\n\nEste é o horário fixo da semana. A escala com os nomes deste dia não está na agenda.' : '') + (semHora ? '\n\nA hora do culto não está escrita na agenda. Vou pedir para o Pastor Sérgio confirmar.' : '') + fim, passar: !!semHora, citados: [] };
+  /* pergunta geral, ou nada marcado: conta o costume, dizendo que é costume */
+  const fixo = ag.semana.length ? 'Os dias e horários de costume são:\n' + ag.semana.map(x => '• ' + x).join('\n') + '\n\nMas o que vale é a agenda do mês.' : '';
+  if (!p.iso && !prox.length) return { texto: oi + (fixo ? fixo + ' ' : '') + 'A agenda dos próximos dias ainda não foi publicada no site. Vou pedir para o Pastor Sérgio confirmar com você.' + fim, passar: true, citados: [] };
+  if (p.geral && fixo) return { texto: oi + fixo + ' Os próximos cultos marcados:\n\n' + proximos(3) + fim, passar: false, citados: [] };
+  const semHora = p.hora && p.iso && !ag.doDia(p.iso).some(x => horasPainel(x.replace(/\| Ensaio: [^|]*/, '')).length);
+  return { texto: oi + AG_TOPO + '\n\n' + (p.iso ? blocoDia(ag, p.iso) : proximos(3)) + (semHora ? '\n\nA hora do culto não está escrita na agenda. Vou pedir para o Pastor Sérgio confirmar.' : '') + fim, passar: !!semHora, citados: [] };
 }
 /* Conversa da igreja que foi para a inteligência artificial: data e nome de pessoa precisam estar no que ela recebeu */
 function conferirIgreja(resposta, ig, instrucoes, dito) {
-  const sem = resposta.replace(/https?:\/\/\S+/g, ' '), erros = [], negou = /\bn[ãa]o\b|\bainda\b/i.test(sem), datas = !ig.ok ? '' : [...ig.dias, ...ig.depois].filter(x => negou || ![VAZIO, NAO_PUB, NAO_VI].some(v => x.endsWith(v))).join(' ');
+  const sem = resposta.replace(/https?:\/\/\S+/g, ' '), erros = [], negou = /\bn[ãa]o\b|\bainda\b/i.test(sem), datas = !ig.ok ? '' : [...ig.dias, ...ig.depois].filter(x => negou || !diaVazio(x)).join(' ');
   (sem.match(/\b\d{1,2}\/\d{1,2}(?:\/\d{4})?\b/g) || []).forEach(d => { const [a, b, c] = d.split('/'), x = a.padStart(2, '0') + '/' + b.padStart(2, '0') + (c ? '/' + c : ''); if (!datas.includes(x)) erros.push('data ' + d); });
   const tudo = ' ' + norm(instrucoes + ' ' + dito).replace(/[^a-z0-9]+/g, ' ') + ' ';
   [...sem.matchAll(/(?<=[a-zà-ú,;:)] |\*|\b(?:Diac|Diaca|Pra?|Pb|Presb|Ev|Miss|Ir)\. )[A-ZÀ-Ú][a-zà-ú]{2,}|[A-ZÀ-Ú][a-zà-ú]{2,}(?= (?:vai )?(?:prega|dirige|ministra|canta))/g)].forEach(m => { const n = norm(m[0]); if (!tudo.includes(' ' + n + ' ') && !/^(deus|jesus|cristo|senhor|senhora|biblia|espirito|santo|natal|irmao|irma|igreja|culto|que|ola|gloria|amem|janeiro|dezembro|whatsapp|estou|fico|sera|seja|aguardo|obrigada)$/.test(n)) erros.push('nome ' + m[0]); });
+  /* disse que há culto num dia em que a agenda não tem: o horário fixo da semana não vale como culto do dia */
+  if (ig.ok) sem.split(/[.!?](?:\s|$)|\n/).map(norm).filter(f => /culto|horario/.test(f) && !/\bnao\b|\bnem\b|\bsem\b/.test(f)).forEach(f => {
+    if (/costum|normalmente|\btod[ao]s?\b|fixo/.test(f) && !/\d\/\d|\bhoje\b|\bamanha\b/.test(f)) return;
+    const d = diaPedido(f), l = d && d.iso && ig.dias.find(x => x.includes(dataBR(d.iso))); if (l && diaVazio(l)) erros.push('data ' + dataBR(d.iso) + ' sem culto na agenda');
+  });
   if (!ig.ok && horasDe(sem).length && !/atend/.test(norm(sem))) erros.push('hora sem a agenda');
   if (!ig.ok && /\b(?:tem|havera|teremos|sera|vai ter|acontece)\b[^.!?]{0,40}\bcultos?\b|\bcultos?\b[^.!?]{0,40}\b(?:e|sera|sao|acontece|domingo|segunda|terca|quarta|quinta|sexta|sabado|hoje|amanha)\b/.test(norm(sem))) erros.push('falou de culto sem a agenda');
   return erros;
@@ -527,7 +545,7 @@ IGREJA (só fale dela se a pessoa puxar o assunto; nunca ofereça a igreja a que
 ${ig.dias.concat(ig.depois).map(x => '  * ' + x).join('\n')}
 - Para "hoje", "amanhã", "domingo" ou "quarta", use a linha do dia mais próximo e diga a data. Dia "sem culto na agenda": diga isso e conte qual é o próximo culto.
 - Escreva nomes e títulos exatamente como estão. Função sem nome na linha: diga que ainda não está na agenda. Se a linha não tem a hora do culto, diga que a hora não está na agenda; a hora do ensaio não é a hora do culto.
-- Nunca deduza dia, hora ou nome pelo costume ou pelo que já foi dito na conversa: vale só o que está escrito acima, mesmo que você tenha respondido diferente antes. "Horário da semana" é o horário fixo, não a escala do dia.
+- Nunca deduza dia, hora ou nome pelo costume ou pelo que já foi dito na conversa: vale só o que está escrito acima, mesmo que você tenha respondido diferente antes. A agenda do mês manda: em dia "sem culto na agenda" NÃO há culto marcado, mesmo que seja dia de costume. Se a pessoa disser que não tem culto na agenda, confira a linha do dia e dê razão a ela.${ig.semana.length ? '\n- Horário fixo da semana, só para pergunta geral sobre os dias de culto; diga que é o costume e que vale a agenda do mês: ' + ig.semana.join(' | ') : ''}
 - Dia que passou, que não está nesta lista ou que ainda não foi publicado: você não sabe; mande o link da agenda.`}
 - Links: site ${SITE_IGREJA} | agenda ${SITE_IGREJA}#agenda | rádio ${SITE_IGREJA}#radio | TV ${SITE_IGREJA}#tv | dízimos e ofertas ${SITE_IGREJA}#contribua (a chave PIX está nessa página; mande só o link, nunca escreva chave nem conta).
 - Se você já respondeu com o que está aqui (culto, agenda, endereço, dízimo, links), não chame ninguém nem diga que vai avisar o pastor: passar=false.
@@ -688,7 +706,7 @@ async function perguntarIA(env, R, conversa, nome) {
   if (barrada.length && ig && !ig.ok) return { texto: AG_FALHA, passar: true, barrada, citados: [] };
   /* só horário, data ou nome não bateu: em vez de fugir da pergunta, manda a agenda como está no site */
   if (barrada.length && barrada.every(x => /^(horário|data|nome) /.test(x)) && ig && ig.dias.length) {
-    const l = ig.dias.filter(x => ![VAZIO, NAO_PUB, NAO_VI].some(v => x.endsWith(v))).slice(0, 3).map(x => '• ' + x.replace(/^(HOJE|AMANHÃ), /, (m, p) => p === 'HOJE' ? 'Hoje, ' : 'Amanhã, ').replace(/ \| [\s\S]*?(?= \/\/ |$)/g, '').replace(/ \/\/ /g, '\n  ').replace(/Horário da semana: /g, ''));
+    const l = ig.dias.filter(x => !diaVazio(x)).slice(0, 3).map(x => '• ' + x.replace(/^(HOJE|AMANHÃ), /, (m, p) => p === 'HOJE' ? 'Hoje, ' : 'Amanhã, ').replace(/ \| [\s\S]*?(?= \/\/ |$)/g, '').replace(/ \/\/ /g, '\n  ').replace(/Horário da semana: /g, ''));
     if (l.length) return { texto: 'Na agenda da igreja está assim:\n\n' + l.join('\n') + '\n\nAgenda completa: ' + SITE_IGREJA + '#agenda', passar: false, barrada, citados: [] };
   }
   if (barrada.length) return { texto: IA_FUGA, passar: true, barrada, citados: [] };
