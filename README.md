@@ -95,19 +95,13 @@ Por isso os arquivos continuam na raiz, e a organização é feita por este guia
 | [`agenda-visitas.html`](https://serfico21-arch.github.io/central_fcosta/agenda-visitas.html) | Agenda de visitas a imóveis. |
 | [`analise-cadastro.html`](https://serfico21-arch.github.io/central_fcosta/analise-cadastro.html) | Análise de cadastro de cliente (renda, documentos). |
 | [`consulta_locatario.html`](https://serfico21-arch.github.io/central_fcosta/consulta_locatario.html) | Consulta de locatário (inquilino). |
-| [`consulta-imovel.html`](https://serfico21-arch.github.io/central_fcosta/consulta-imovel.html) | Atalhos para consultar dados de um imóvel (não está no painel). |
 | [`captacao-imoveis.html`](https://serfico21-arch.github.io/central_fcosta/captacao-imoveis.html) | Registro de captação de imóveis. |
 | [`academy-corretor.html`](https://serfico21-arch.github.io/central_fcosta/academy-corretor.html) | Academy: estudos e treinamentos do corretor. |
-| [`kit-corretor.html`](https://serfico21-arch.github.io/central_fcosta/kit-corretor.html) | Kit do Corretor: financiamento e custas de compra (resumo). |
 
 ### Redirecionamento
 
 | Arquivo | O que faz |
 |---|---|
-| [`ferramentas.html`](https://serfico21-arch.github.io/central_fcosta/ferramentas.html) | Painel antigo. Agora leva para o Painel principal (index.html). |
-| [`FCosta_Corretor.html`](https://serfico21-arch.github.io/central_fcosta/FCosta_Corretor.html) | Versão antiga do Atendimento (16 agentes). Agora leva para atendimento-fcosta.html. |
-| [`fcosta-corretor.html`](https://serfico21-arch.github.io/central_fcosta/fcosta-corretor.html) | Versão antiga do Atendimento (13 agentes). Agora leva para atendimento-fcosta.html. |
-| [`contratos-creci.html`](https://serfico21-arch.github.io/central_fcosta/contratos-creci.html) | Editor antigo. Agora leva para contratos-editor.html. |
 
 ### Cálculos e finanças
 
@@ -141,9 +135,7 @@ Por isso os arquivos continuam na raiz, e a organização é feita por este guia
 | [`contrato-locacao-temporada.html`](https://serfico21-arch.github.io/central_fcosta/contrato-locacao-temporada.html) | Contrato de locação por temporada. |
 | [`contrato-locacao-garagem.html`](https://serfico21-arch.github.io/central_fcosta/contrato-locacao-garagem.html) | Contrato de locação de vaga de garagem. |
 | [`modelo-cessao-direitos-editavel.html`](https://serfico21-arch.github.io/central_fcosta/modelo-cessao-direitos-editavel.html) | Modelo editável de cessão de direitos CDHU. |
-| [`contrato-francisco-veloso-19-editavel.html`](https://serfico21-arch.github.io/central_fcosta/contrato-francisco-veloso-19-editavel.html) | Contrato do imóvel Francisco Veloso, 19 (editável). |
-| [`contrato-cessao-preenchido.html`](https://serfico21-arch.github.io/central_fcosta/contrato-cessao-preenchido.html) | Outra versão, já preenchida, do contrato Francisco Veloso, 19 (não está no painel). |
-| [`recibos-cessao-francisco-veloso-19.html`](https://serfico21-arch.github.io/central_fcosta/recibos-cessao-francisco-veloso-19.html) | Recibos e termos da cessão Francisco Veloso, 19. |
+| [`recibos-cessao-francisco-veloso-19.html`](https://serfico21-arch.github.io/central_fcosta/recibos-cessao-francisco-veloso-19.html) | Recibos e termos de cessão (em branco). |
 | [`recibos.html`](https://serfico21-arch.github.io/central_fcosta/recibos.html) | Recibos e cadastro de inquilinos. |
 | [`alugueis.html`](https://serfico21-arch.github.io/central_fcosta/alugueis.html) | Meus Aluguéis: controle de aluguéis e cobrança. |
 | [`documentacao-imoveis.html`](https://serfico21-arch.github.io/central_fcosta/documentacao-imoveis.html) | Guia de documentação imobiliária. |
@@ -168,7 +160,6 @@ Por isso os arquivos continuam na raiz, e a organização é feita por este guia
 | [`divulgacao.html`](https://serfico21-arch.github.io/central_fcosta/divulgacao.html) | Central de publicação (controle geral). |
 | [`painel-divulgacao.html`](https://serfico21-arch.github.io/central_fcosta/painel-divulgacao.html) | Painel de divulgação: o que divulgar hoje. |
 | [`publicacao.html`](https://serfico21-arch.github.io/central_fcosta/publicacao.html) | Painel de publicação: escolhe os imóveis do dia. |
-| [`publicador-fcosta.html`](https://serfico21-arch.github.io/central_fcosta/publicador-fcosta.html) | Publicador FCosta. |
 | [`trafego.html`](https://serfico21-arch.github.io/central_fcosta/trafego.html) | Central de tráfego pago (anúncios pagos). |
 | [`descricao-imovel.html`](https://serfico21-arch.github.io/central_fcosta/descricao-imovel.html) | Cria descrições de imóveis para anúncios. |
 | [`banner-imovel.html`](https://serfico21-arch.github.io/central_fcosta/banner-imovel.html) | Cria banner (arte) de imóvel. |
@@ -177,10 +168,8 @@ Por isso os arquivos continuam na raiz, e a organização é feita por este guia
 | [`gravador-teleprompter.html`](https://serfico21-arch.github.io/central_fcosta/gravador-teleprompter.html) | Estúdio: grava vídeo com teleprompter. |
 | [`modelo-i-a.html`](https://serfico21-arch.github.io/central_fcosta/modelo-i-a.html) | Modelo IA: cria imagem e voz de apresentadora virtual. |
 | [`tv-fcosta.html`](https://serfico21-arch.github.io/central_fcosta/tv-fcosta.html) | TV FCosta: lista de vídeos de imóveis (cada vídeo tem sua página v-XXXX.html). |
-| [`portfolio.html`](https://serfico21-arch.github.io/central_fcosta/portfolio.html) | Portfólio de imóveis (modo público, para o cliente). |
 | [`portfolio-admin.html`](https://serfico21-arch.github.io/central_fcosta/portfolio-admin.html) | Portfólio de imóveis (modo editor, para cadastrar). |
 | [`portfolio-fcosta.html`](https://serfico21-arch.github.io/central_fcosta/portfolio-fcosta.html) | Página pública 'Imóveis à venda'. |
-| [`selecao-fcosta.html`](https://serfico21-arch.github.io/central_fcosta/selecao-fcosta.html) | Seleção de imóveis para enviar ao cliente. |
 
 ### Igreja
 

@@ -23,7 +23,7 @@
   var NAO_MEXER = ['alugueis_v1', 'fcosta_recibos_v1', REG, ADIAR];
   var PREFIXOS_NAO_MEXER = ['pc_', 'cc-', 'adm-', 'ped-', 'sb-', 'painel_', 'tvfc_', 'lgpd_', 'firebase', 'pub2_'];
   // CPF do próprio corretor e números de exemplo não contam
-  var CPFS_LIVRES = ['022.478.348-33', '02247834833', '000.000.000-00', '111.111.111-11',
+  var CPFS_LIVRES = ['000.000.000-00', '111.111.111-11',
     '222.222.222-22', '333.333.333-33', '444.444.444-44', '999.999.999-99'];
 
   var RX_CPF = /\b\d{3}\.\d{3}\.\d{3}-\d{2}\b/g;
@@ -39,7 +39,9 @@
     for (var i = 0; i < PREFIXOS_NAO_MEXER.length; i++) if (k.indexOf(PREFIXOS_NAO_MEXER[i]) === 0) return false;
     return true;
   }
-  function valorLivre(v) { return !v || CPFS_LIVRES.indexOf(String(v).trim()) >= 0; }
+  // O CPF do corretor não fica escrito aqui (página pública): só uma conta que o reconhece
+  function cpfCorretor(v) { var n = String(v).replace(/\D/g, ''), h = 2166136261; for (var i = 0; i < n.length; i++) h = Math.imul(h ^ n.charCodeAt(i), 16777619) >>> 0; return n.length === 11 && h === 641199641; }
+  function valorLivre(v) { return !v || CPFS_LIVRES.indexOf(String(v).trim()) >= 0 || cpfCorretor(v); }
 
   // ---- procura CPF/RG num texto ou objeto ----
   function textoTem(s) {
