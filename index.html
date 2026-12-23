@@ -52,7 +52,7 @@
 <script src="aniversarios-igreja.js"></script>
 <script>try{document.documentElement.setAttribute('data-theme',JSON.parse(localStorage.getItem('painel_tema2'))||'light')}catch(e){}</script>
 <script>/* VERSÃO DA CENTRAL: a cada atualização do arquivo, aumente SÓ este número (ex.: 10 → 11). Ele aparece grande na tela inicial e também dispara a limpeza de cache nos aparelhos. */
-window.VERSAO_CENTRAL={n:214,d:'23/12/2026'};</script>
+window.VERSAO_CENTRAL={n:215,d:'23/12/2026'};</script>
 <style>
 :root{--bg:#1f2a3d;--card:#283550;--card2:#2e3c5b;--line:rgba(255,255,255,.13);--tx:#eef2fa;--texto-muted:#b3bfd6;--tx2:#d3dcef;--in:#1d283b;--inb:rgba(255,255,255,.2);--okbg:rgba(111,216,174,.12);--brand:#8ab4ff;--onbrand:#10203f;--cy:#6fd6e8;--em:#6fd8ae;--am:#f4cd7a;--vi:#bba8f5;--ro:#f5949f;--sk:#86b8f7;--or:#f6aa6c;--ac:var(--brand);--dock:92px;--hh:64px}
 [data-theme=light]{--bg:#f2f5fa;--card:#fff;--card2:#fff;--line:rgba(30,41,59,.1);--tx:#1e293b;--texto-muted:#64748b;--tx2:#334155;--in:#f3f6fb;--inb:rgba(30,41,59,.16);--okbg:#ecf8f2;--brand:#4c7ef3;--onbrand:#fff;--cy:#2aa6bd;--em:#2fa37a;--am:#d99a1c;--vi:#8b6fe0;--ro:#e0607a;--sk:#4c8df0;--or:#e8863a}
@@ -1984,9 +1984,10 @@ var FERRAMENTAS = [
       return '<button type="button" class="simples-btn"' + st + (b[4] === 'go' ? ' data-go="' : ' data-open="') + b[5] + '"' + (b[5] === 'compartilhar' ? ' data-sh-pg="0"' : '') + '>' + miolo + '</button>';
     }).join('') + '</div>' + ctAlertasHtml();
     html = '';
-    /* (23/12/2026, v214) Pedido do Sérgio: o botão "WhatsApp Business" saiu daqui e entrou o Instagram. O WhatsApp continua na faixa do alto e em "O que você quer fazer?" */
-    var redeIg = redeAcha('instagram');
-    html += '<a class="wa-btn" style="--c1:#ffd0e2;--c2:#ec5f94" href="' + esc(redeUrl(redeIg, redesDados()) || redeIg.u) + '" target="_blank" rel="noopener"><span class="wa-ic"><i class="ti ti-brand-instagram"></i></span><span class="wa-tx"><h2>Instagram</h2><p>Abrir o Instagram da FCosta</p></span><span class="wa-go"><span>Abrir</span><i class="ti ti-arrow-right"></i></span></a>';
+    /* (23/12/2026, v215) Pedido do Sérgio: no lugar do antigo "WhatsApp Business" fica o Telegram, na conversa Avisos FCosta (recados do robô).
+       No computador abre o Telegram Web, onde ele está logado; no celular o t.me abre o aplicativo. */
+    var mobTg = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    html += '<a class="wa-btn" style="--c1:#c9ecff;--c2:#35a9e0" href="' + (mobTg ? 'https://t.me/avisos_fcosta_bot' : 'https://web.telegram.org/k/#@avisos_fcosta_bot') + '" target="_blank" rel="noopener"><span class="wa-ic"><i class="ti ti-brand-telegram"></i></span><span class="wa-tx"><h2>Telegram</h2><p>Avisos FCosta: recados do robô</p></span><span class="wa-go"><span>Abrir</span><i class="ti ti-arrow-right"></i></span></a>';
     html += '<a class="wa-btn" href="whatsapp-respostas.html" style="margin-top:10px"><span class="wa-ic"><i class="ti ti-message-bolt"></i></span><span class="wa-tx"><h2>Respostas prontas</h2><p>Toque e o WhatsApp abre com o texto já escrito</p></span><span class="wa-go"><span>Abrir</span><i class="ti ti-arrow-right"></i></span></a>';
     html += '<button type="button" class="destaque" data-go="paineis" style="width:100%;text-align:left;font:inherit;cursor:pointer"><span class="dz-ic"><i class="ti ti-world"></i></span><span class="dz-tx"><span class="dz-tag">Meus sites</span><h2>Painéis ADM</h2>' +
       '<p>Igreja, imóveis do site (preço, descrição, vídeo) e Palavra do Pastor</p></span><span class="dz-go"><span>Abrir</span><i class="ti ti-arrow-right"></i></span></button>';
