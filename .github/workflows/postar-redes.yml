@@ -16,6 +16,9 @@ on:
       video:
         description: "Postar em vídeo (Reels)? (sim/nao = fotos)"
         default: "sim"
+      so_conferir:
+        description: "Só conferir a chave e o Instagram, sem postar? (sim/nao)"
+        default: "nao"
 concurrency: postar-redes
 permissions:
   contents: write
@@ -29,6 +32,7 @@ jobs:
         with:
           node-version: 22
       - name: Instalar o que faz o vídeo (se falhar, posta com fotos)
+        if: ${{ github.event.inputs.so_conferir != 'sim' }}
         continue-on-error: true
         timeout-minutes: 6
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-inter fontconfig
@@ -37,7 +41,8 @@ jobs:
         env:
           META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
           META_PAGE_TOKEN_2: ${{ secrets.META_PAGE_TOKEN_2 }}
-          SO_PREVIA: ${{ github.event.inputs.so_previa || 'nao' }}
+          SO_PREVIA: ${{ github.event.inputs.so_conferir == 'sim' && 'nao' || github.event.inputs.so_previa || 'nao' }}
+          SO_CONFERIR: ${{ github.event.inputs.so_conferir || 'nao' }}
           IMOVEL: ${{ github.event.inputs.imovel || '' }}
           VIDEO: ${{ github.event.inputs.video || 'sim' }}
         run: node .github/robo/postar-redes.mjs
@@ -51,7 +56,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
       - name: Anotar o dia (para não repetir)
-        if: ${{ hashFiles('divulgar/PAUSADO') == '' && (github.event_name == 'schedule' || github.event.inputs.so_previa == 'nao') }}
+        if: ${{ hashFiles('divulgar/PAUSADO') == '' && (github.event_name == 'schedule' || (github.event.inputs.so_previa == 'nao' && github.event.inputs.so_conferir != 'sim')) }}
         run: |
           git config user.name "robo-fcosta"
           git config user.email "robo-fcosta@users.noreply.github.com"

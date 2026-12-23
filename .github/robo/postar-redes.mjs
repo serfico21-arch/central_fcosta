@@ -49,6 +49,7 @@ async function api(caminho, params = {}, metodo = "POST") {
   const u = new URL(G + caminho); const body = new URLSearchParams({ ...params, access_token: TOKEN });
   const r = metodo === "GET" ? await fetch(u + "?" + body) : await fetch(u, { method: "POST", body });
   const j = await r.json(); if (!r.ok || j.error) throw new Error(caminho + ": " + JSON.stringify(j.error || j)); return j }
+const IG_FEITO = new Set(); // cada Instagram recebe o imóvel uma vez só
 const espera = ms => new Promise(r => setTimeout(r, ms));
 
 async function main() {
@@ -68,16 +69,23 @@ async function main() {
   if (!TOKEN && process.env.SO_PREVIA !== "sim" && !process.env.PEDIDO) { console.log("::error::SECRET META_PAGE_TOKEN ausente ou vazio. Crie em Settings > Secrets and variables > Actions. Nada foi postado."); process.exit(1) }
   // Vídeo do dia (Reels). Pedido do botão "Divulgar em tudo" continua com fotos. Se o vídeo não sair, posta as fotos como antes.
   let video = "";
-  if (process.env.VIDEO === "sim" && !process.env.PEDIDO) { try { video = await fazVideo(i, fotos); console.log("🎬 Vídeo pronto: " + video + " (" + Math.round(fs.statSync(video).size / 1024) + " KB)") }
+  if (process.env.VIDEO === "sim" && !process.env.PEDIDO && process.env.SO_CONFERIR !== "sim") { try { video = await fazVideo(i, fotos); console.log("🎬 Vídeo pronto: " + video + " (" + Math.round(fs.statSync(video).size / 1024) + " KB)") }
     catch (e) { console.log("::warning::O vídeo não saiu; vai com fotos. Detalhe: " + String(e.message).slice(0, 400)) } }
   if (TESTE) { console.log(TOKEN ? "Só prévia: nada foi postado." : "Sem a chave da Meta ainda: só prévia."); return }
 
   // As chaves podem ser de USUÁRIO (vida longa) ou de PÁGINA: o robô descobre sozinho as chaves de cada Página
-  const PAGINAS = [{ id: "510205592173482", nome: "FCosta corretor", insta: true }, { id: "104288041290126", nome: "Canal de Missões em Ação", insta: false }];
+  const PAGINAS = [{ id: "510205592173482", nome: "FCosta corretor", insta: true }, { id: "104288041290126", nome: "Canal de Missões em Ação", insta: true }];
   const chaves = {};
   for (const tk of TOKENS) { TOKEN = tk;
     try { const c = await api("/me/accounts", { fields: "id,name,access_token", limit: "100" }, "GET"); (c.data || []).forEach(p => { if (!chaves[p.id]) chaves[p.id] = p.access_token }) }
     catch (e) { try { const eu = await api("/me", { fields: "id,name" }, "GET"); if (!chaves[eu.id]) chaves[eu.id] = tk } catch (e2) { console.log("::error::SECRET " + (tk === process.env.META_PAGE_TOKEN ? "META_PAGE_TOKEN" : "META_PAGE_TOKEN_2") + " vencido ou cancelado pelo Facebook. Gere uma chave nova e troque o secret. Detalhe: " + String(e2.message).slice(0, 300)) } } }
+  if (process.env.SO_CONFERIR === "sim") { // só olha a chave e as ligações; não posta nada
+    for (const tk of TOKENS) { TOKEN = tk; const nome = tk === process.env.META_PAGE_TOKEN ? "META_PAGE_TOKEN" : "META_PAGE_TOKEN_2";
+      try { console.log("🔑 " + nome + " permissões: " + ((await api("/me/permissions", {}, "GET")).data || []).filter(x => x.status === "granted").map(x => x.permission).join(", ")) } catch (e) { console.log("🔑 " + nome + ": não deu para ler as permissões") } }
+    for (const pg of PAGINAS) { if (!chaves[pg.id]) { console.log("🔎 " + pg.nome + ": sem chave"); continue } TOKEN = chaves[pg.id];
+      try { const x = await api("/" + pg.id, { fields: "instagram_business_account{id,username},connected_instagram_account{id,username}" }, "GET"); console.log("🔎 " + pg.nome + ": " + JSON.stringify({ profissional: x.instagram_business_account || null, ligado: x.connected_instagram_account || null })) }
+      catch (e) { console.log("🔎 " + pg.nome + ": " + String(e.message).replace(/EAA[A-Za-z0-9]+/g, "[chave]").slice(0, 300)) } }
+    return }
   let erros = 0, feitas = 0;
   for (const pg of PAGINAS) { if (!chaves[pg.id]) { console.log("::error::Nada postado na Página " + pg.nome + ": nenhuma chave válida para ela."); continue }
     TOKEN = chaves[pg.id]; try { await postar(pg, fotos, fb, ig, video); feitas++ } catch (e) { erros++; console.error("❌ " + pg.nome + ": " + e.message); console.log("::error::" + pg.nome + ": " + String(e.message).replace(/EAA[A-Za-z0-9]+/g, "[chave]").slice(0, 900)) } }
@@ -112,7 +120,8 @@ async function postarReel(pg, video, texto) {
 async function instaReel(pg, video, texto) {
   try {
     const igId = ((await api("/" + pg.id, { fields: "instagram_business_account" }, "GET")).instagram_business_account || {}).id;
-    if (!igId) { console.log("::warning::Esta Página não tem Instagram ligado: só o Facebook."); return }
+    if (!igId || IG_FEITO.has(igId)) { if (!igId) console.log("Esta Página não tem Instagram ligado: só o Facebook."); return }
+    IG_FEITO.add(igId);
     const dados = (await import("node:fs")).readFileSync(video);
     const c = await api("/" + igId + "/media", { media_type: "REELS", upload_type: "resumable", caption: texto });
     const r = await fetch(c.uri || "https://rupload.facebook.com/ig-api-upload/" + (process.env.META_VERSAO || "v27.0") + "/" + c.id, { method: "POST", headers: { Authorization: "OAuth " + TOKEN, offset: "0", file_size: String(dados.length) }, body: dados });
@@ -132,7 +141,8 @@ async function postar(pg, fotos, fb, ig, video) {
   if (!pg.insta) return;
   const igId = ((await api("/" + pg.id, { fields: "instagram_business_account" }, "GET")).instagram_business_account || {}).id;
   // Instagram: carrossel (ou foto única)
-  if (!igId) { console.log("::warning::Esta Página não tem Instagram ligado: só o Facebook."); return }
+  if (!igId || IG_FEITO.has(igId)) { if (!igId) console.log("Esta Página não tem Instagram ligado: só o Facebook."); return }
+    IG_FEITO.add(igId);
   let cont;
   if (fotos.length > 1) { const filhos = []; for (const u of fotos) filhos.push((await api("/" + igId + "/media", { image_url: u, is_carousel_item: "true" })).id);
     cont = (await api("/" + igId + "/media", { media_type: "CAROUSEL", children: filhos.join(","), caption: ig })).id }
