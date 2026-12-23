@@ -56,16 +56,16 @@ Limite do KV grátis: ~1.000 gravações por dia (cada mensagem grava 2-3 vezes)
 - Para achar o `TG_CHAT`: grave só o `TG_TOKEN`, mande "oi" ao robô no Telegram e toque em Caixa › Robô › **Testar o Telegram**. Depois de gravar o `TG_CHAT`, o mesmo botão manda um aviso de teste.
 - Se o Telegram falhar, o cliente é atendido normalmente, o erro aparece em "Último erro do robô" e o aviso é tentado de novo na próxima mensagem dele. Controle no banco: `tg:<numero>`.
 
-## Lara com inteligência artificial (22/12/2026, Central v193)
-- Começa **desligada**. Liga em Caixa › Robô › **Lara com inteligência artificial**. No mesmo lugar dá para conversar com ela em teste, sem mandar nada no WhatsApp.
+## FCosta Virtual com inteligência artificial (22/12/2026, Central v193)
+- Começa **desligada**. Liga em Caixa › Robô › **FCosta Virtual com inteligência artificial**. No mesmo lugar dá para conversar com ele em teste, sem mandar nada no WhatsApp.
 - Precisa: `worker.js` novo no Cloudflare, banco D1 (`DB`) e o segredo `GEMINI_KEY`.
-- ⚠️ `GEMINI_KEY` = chave de um projeto do Google **só da Lara**, com pagamento ligado. **Não ligar o pagamento no projeto da chave que a Central já usa**: todas as ferramentas grátis passariam a cobrar. Deixar a recarga automática desligada: sem crédito, a Lara para e os botões respondem.
+- ⚠️ `GEMINI_KEY` = chave de um projeto do Google **só do FCosta Virtual**, com pagamento ligado. **Não ligar o pagamento no projeto da chave que a Central já usa**: todas as ferramentas grátis passariam a cobrar. Deixar a recarga automática desligada: sem crédito, o FCosta Virtual para e os botões respondem.
 - Não usar o plano grátis com clientes: nele o Google usa as conversas.
 - Modelo `gemini-3.1-flash-lite`. Mil respostas custam cerca de R$ 8,50 (dólar a 5,68). A Caixa conta com dólar a 6,30, para sobrar folga.
-- Quem responde: "oi" e botões = textos prontos de sempre. Texto livre = Lara. Áudio, foto e documento = ela avisa e chama o Sérgio, sem gastar.
+- Quem responde: "oi" e botões = textos prontos de sempre. Texto livre = FCosta Virtual. Áudio, foto e documento = ele avisa e chama o Sérgio, sem gastar.
 - Travas: preço, código ou link que não está no site barra a resposta e chama o Sérgio; teto por mês e por dia (reservado no banco antes de cada pergunta); 30 respostas por pessoa por dia; endereço do imóvel, telefone do cliente no WhatsApp e CPF não vão para o Google.
 - Sem chave, sem crédito, no teto ou com o Google fora do ar: ficam os botões e o Sérgio é chamado.
-- "🙋 A Lara está chamando você" aparece na conversa (e no Telegram, se ligado). Some quando o Sérgio responde.
+- "🙋 O FCosta Virtual está chamando você" aparece na conversa (e no Telegram, se ligado). Some quando o Sérgio responde.
 - Gasto no banco: `ia$:AAAA-MM`, `ia$:AAAA-MM-DD`, `ian:AAAA-MM`.
 - Teste: `node caixa-worker/testar-lara.mjs`.
 
@@ -82,15 +82,16 @@ Limite do KV grátis: ~1.000 gravações por dia (cada mensagem grava 2-3 vezes)
 ## Vídeo recusado: "No video stream found in given video file" (22/12/2026, Central v195)
 - A Meta aceita o envio e recusa depois (erro 131053) quando o som vem antes da imagem dentro do MP4, comum em vídeo de celular e de editor. `caixa-midia.js` agora arruma todo vídeo antes de mandar: imagem primeiro, índice no começo, sem perder qualidade. Só mudou a página: não precisa colar o `worker.js` de novo.
 
-## Assuntos da Lara (22/12/2026, Central v196)
+## Assuntos do FCosta Virtual (22/12/2026, Central v196)
 - **Imóveis e site**: imóveis do Firebase, serviços e páginas públicas do fcostacorretor.com.
-- **Igreja e pastor**: só se a pessoa puxar o assunto. Endereço, links e horários. Os horários vêm do site da igreja (`obpc/horarios`, `obpc/proximos_cultos/lista` e `obpc/escala_pro/rows`), só os campos que o site mostra a todos: culto, dirigente, ministrante, oportunidade, ensaio e porta. Mudou no painel da igreja, a Lara muda em até 10 minutos. Sem horário lá, ela não inventa e chama o Pastor Sérgio. Dá para desligar em Caixa › Robô.
+- **Igreja e pastor**: só se a pessoa puxar o assunto. Endereço, links e horários. Os horários vêm do site da igreja (`obpc/horarios`, `obpc/proximos_cultos/lista` e `obpc/escala_pro/rows`), só os campos que o site mostra a todos: culto, dirigente, ministrante, oportunidade, ensaio e porta. Mudou no painel da igreja, o FCosta Virtual muda em até 10 minutos. Sem horário lá, ele não inventa e chama o Pastor Sérgio. Dá para desligar em Caixa › Robô.
 - **Oração e desabafo**: texto pronto, sem Google. Chama o Sérgio, e esse aviso no Telegram não mostra o que a pessoa contou (o aviso de cliente novo ainda mostra a primeira mensagem).
 - **Pessoa em perigo** (fala de suicídio): manda o CVV 188 e o SAMU 192 e avisa URGENTE no Telegram. O reconhecimento é por palavras e pode falhar.
 - **Recado pessoal**: anota e chama.
-- **Fora**: clientes, contratos, recibos, financeiro, senhas, membros da igreja, chave PIX e assunto geral. A Lara não tem acesso a esses dados.
+- **Fora**: clientes, contratos, recibos, financeiro, senhas, membros da igreja, chave PIX e assunto geral. O FCosta Virtual não tem acesso a esses dados.
 - Trava nova: horário de culto que não está na agenda não sai. No lugar vai a agenda como está no site.
 - Os nomes da escala só vão para o Google quando a conversa é sobre a igreja (v197).
-- Pergunta direta de culto ou escala é respondida pelo código com o texto da agenda, sem inteligência artificial (v200). Se a agenda não abrir, a Lara não deduz: manda o link e chama o Sérgio. A última leitura boa vale por 24 horas (chave `igreja` no D1).
-- Caixa › Robô mostra o que ela leu da agenda, com o erro de cada parte (`/api/agenda`).
-- **Foro íntimo** (saúde, família, dinheiro, vida particular de qualquer pessoa): a Lara não responde (v197).
+- Pergunta direta de culto ou escala é respondida pelo código com o texto da agenda, sem inteligência artificial (v200). Se a agenda não abrir, o FCosta Virtual não deduz: manda o link e chama o Sérgio. A última leitura boa vale por 24 horas (chave `igreja` no D1).
+- A agenda do mês (escala e próximos cultos) manda. O horário fixo da semana não cria culto num dia: só completa a hora de um culto marcado, ou responde pergunta geral, dizendo que é o costume (v205).
+- Caixa › Robô mostra o que ele leu da agenda, com o erro de cada parte (`/api/agenda`).
+- **Foro íntimo** (saúde, família, dinheiro, vida particular de qualquer pessoa): o FCosta Virtual não responde (v197).

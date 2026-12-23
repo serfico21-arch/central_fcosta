@@ -154,7 +154,7 @@ function carregarLista(){
   document.title=(nl?'('+nl+') ':'')+'Caixa FCosta';
   var e=$('estado');if(e)e.textContent=l.length?(nl?nl+' mensagem(ns) nova(s).':'Tudo lido.'):'Nenhuma conversa ainda. Quando um cliente escrever, aparece aqui.';
   var d=$('lista');if(!d)return;
-  d.innerHTML=l.map(function(c){var n=nomeDe(c);return'<button type="button" class="conv" data-wa="'+esc(c.wa)+'"><span class="av">'+esc((n.replace('+55 ','')[0]||'?').toUpperCase())+'</span><div><b>'+esc(n)+'</b>'+(c.chamar?'<small style="color:#ffd279;font-weight:600">🙋 A Lara está chamando você</small>':'')+'<small>'+(c.de==='eu'?'Você: ':'')+esc(c.ultima||'')+'</small></div><span class="q">'+(c.quando?hora(c.quando):'')+(c.naoLidas?'<br><span class="nl">'+c.naoLidas+'</span>':'')+'</span></button>'}).join('');
+  d.innerHTML=l.map(function(c){var n=nomeDe(c);return'<button type="button" class="conv" data-wa="'+esc(c.wa)+'"><span class="av">'+esc((n.replace('+55 ','')[0]||'?').toUpperCase())+'</span><div><b>'+esc(n)+'</b>'+(c.chamar?'<small style="color:#ffd279;font-weight:600">🙋 O FCosta Virtual está chamando você</small>':'')+'<small>'+(c.de==='eu'?'Você: ':'')+esc(c.ultima||'')+'</small></div><span class="q">'+(c.quando?hora(c.quando):'')+(c.naoLidas?'<br><span class="nl">'+c.naoLidas+'</span>':'')+'</span></button>'}).join('');
  }).catch(function(er){var e=$('estado');if(er.message==='senha'){aviso('Senha da Caixa errada.');telaAjustes();return}if(e)e.textContent='Sem conexão com o recebedor: '+er.message})}
 function abrir(wa){
  aberta=wa;var c=lista.filter(function(x){return x.wa===wa})[0]||{wa:wa},n=nomeDe(c);
@@ -206,7 +206,7 @@ function desenharMsgs(box,ms){
    var t=document.createElement('span');t.textContent=m.midia?(m.midia.legenda||''):(m.texto||'');n.appendChild(t);
    n._p=document.createElement('span');n.appendChild(n._p)}
   var st=m.de!=='eu'?'':m.status==='failed'?' ✗':m.status==='read'?' ✓✓ lida':m.status==='delivered'?' ✓✓':' ✓';
-  var p=(m.status==='failed'?'<span class="falha">Não chegou ao cliente. '+esc(m.erro||'')+'</span>':'')+'<span class="h">'+(m.ia?'Lara · ':m.robo?'Robô · ':'')+hora(m.quando)+st+'</span>';
+  var p=(m.status==='failed'?'<span class="falha">Não chegou ao cliente. '+esc(m.erro||'')+'</span>':'')+'<span class="h">'+(m.ia?'FCosta Virtual · ':m.robo?'Robô · ':'')+hora(m.quando)+st+'</span>';
   if(n._h!==p){n._p.innerHTML=p;n._h=p}
   if(box.children[i]!==n)box.insertBefore(n,box.children[i]||null)});
 }
@@ -323,8 +323,8 @@ function desenharRobo(){
   '<div class="linha"><button type="button" class="b" id="r-padrao">Usar os textos recomendados (mais informação por mensagem)</button></div>'+
   '<div class="linha"><button type="button" class="b ve" id="r-assinar">Ligar este número ao robô (webhook)</button></div>'+
   (R.ultimoErro?'<p class="dica" style="color:#ffb4a8">Último erro do robô: '+esc(R.ultimoErro)+'</p>':'')+'</div>';
- h+='<div class="card"><h3>Lara com inteligência artificial</h3><p class="dica">Conversa como gente sobre imóveis, o site, a igreja e recados para você. Usa só o que é público. Quando não sabe, chama você. Pedido de oração vai direto para você. Os botões continuam, e respondem no lugar dela se o teto acabar.</p>'+
-  '<div class="linha"><button type="button" class="b '+(R.ia.ligada?'v':'')+' liga" id="r-ia">'+(R.ia.ligada?'LARA INTELIGENTE LIGADA (toque para desligar)':'LARA INTELIGENTE DESLIGADA (toque para ligar)')+'</button></div><p class="dica" id="r-iast">Vendo o gasto...</p>'+
+ h+='<div class="card"><h3>FCosta Virtual com inteligência artificial</h3><p class="dica">Conversa como gente sobre imóveis, o site, a igreja e recados para você. Usa só o que é público. Quando não sabe, chama você. Pedido de oração vai direto para você. Os botões continuam, e respondem no lugar dele se o teto acabar.</p>'+
+  '<div class="linha"><button type="button" class="b '+(R.ia.ligada?'v':'')+' liga" id="r-ia">'+(R.ia.ligada?'FCOSTA VIRTUAL LIGADO (toque para desligar)':'FCOSTA VIRTUAL DESLIGADO (toque para ligar)')+'</button></div><p class="dica" id="r-iast">Vendo o gasto...</p>'+
   '<div class="lin2"><div style="flex:1"><label class="dica">Teto por mês (R$)</label>'+campo('ia',0,'tetoMes',R.ia.tetoMes,'15','number')+'</div><div style="flex:1"><label class="dica">Teto por dia (R$)</label>'+campo('ia',0,'tetoDia',R.ia.tetoDia,'2','number')+'</div></div>'+
   '<label class="chk"><input type="checkbox" id="r-igr"'+(R.ia.igreja!==false?' checked':'')+'> Falar também da igreja (toque em Salvar o robô)</label><div id="r-ag" class="dica" style="padding:10px 12px;border-radius:10px;background:#1f2c33;overflow-wrap:anywhere">Lendo a agenda da igreja...</div>'+
   '<label class="dica" for="r-iatx">Testar aqui (nada vai para o WhatsApp)</label><div id="r-iacv"></div><div class="lin2"><input class="campo" id="r-iatx" placeholder="Escreva como se fosse um cliente" style="flex:1 1 100%"><button type="button" class="b ve" id="r-iaok">Perguntar</button></div></div>';
@@ -348,7 +348,7 @@ function desenharRobo(){
  h+='<div class="linha"><button type="button" class="b v" id="r-salvar">Salvar o robô</button></div>';
  $('tela').innerHTML=h;verIA();verAgenda();desenharTeste();
 }
-/* ---------- Lara com inteligência artificial ---------- */
+/* ---------- FCosta Virtual com inteligência artificial ---------- */
 var iaInfo=null,teste=[];
 function reais(v){return'R$ '+(+v||0).toFixed(2).replace('.',',')}
 function diaBR(x){return String(x||'').split('-').reverse().join('/')}
@@ -357,17 +357,17 @@ function textoZap(z){if(!z)return'Falta colar o worker.js novo no Cloudflare.';i
  if(!z.ativo)return t+'Proteção desligada: a Meta pode cobrar depois de 1.000.';
  if(!z.robo)return t+'O robô pode ficar ligado.';
  return t+(z.robo==='cobrou'?'A Meta avisou que cobrou uma mensagem. ':'')+'O robô parou. Pode voltar em '+diaBR(z.volta)+', e volta sozinho.'+(z.voce?' Até lá, você também não consegue mandar por aqui.':' Você ainda pode responder.')}
-function verIA(){return api('/api/ia').then(function(d){iaInfo=d;if($('r-zapst'))$('r-zapst').textContent=textoZap(d.zap);return !d.chave?'Falta a chave do Google (GEMINI_KEY) no Cloudflare. O Claude explica.':!d.banco?'Falta o banco D1 no Cloudflare.':'Este mês: '+d.n+' resposta(s), cerca de '+reais(d.mes)+'. Hoje: '+reais(d.dia)+'.'+(d.volta?' Teto atingido: os botões estão respondendo. Ela pode voltar em '+diaBR(d.volta)+(R.ia.ligada?', e volta sozinha.':'.'):'')+(R.ia.ligada||d.volta?'':' Pode ligar quando quiser.')+(R.ia.ligada&&!R.ligado?' O robô geral está desligado, então ela não responde.':'')})
+function verIA(){return api('/api/ia').then(function(d){iaInfo=d;if($('r-zapst'))$('r-zapst').textContent=textoZap(d.zap);return !d.chave?'Falta a chave do Google (GEMINI_KEY) no Cloudflare. O Claude explica.':!d.banco?'Falta o banco D1 no Cloudflare.':'Este mês: '+d.n+' resposta(s), cerca de '+reais(d.mes)+'. Hoje: '+reais(d.dia)+'.'+(d.volta?' Teto atingido: os botões estão respondendo. Ele pode voltar em '+diaBR(d.volta)+(R.ia.ligada?', e volta sozinho.':'.'):'')+(R.ia.ligada||d.volta?'':' Pode ligar quando quiser.')+(R.ia.ligada&&!R.ligado?' O robô geral está desligado, então ele não responde.':'')})
  .catch(function(er){iaInfo=null;if($('r-zapst'))$('r-zapst').textContent=er.message==='caminho'?textoZap():'Não consegui ver: '+er.message;return er.message==='caminho'?'Falta colar o worker.js novo no Cloudflare.':'Não consegui ver: '+er.message}).then(function(t){if($('r-iast'))$('r-iast').textContent=t})}
-/* mostra o que a Lara leu da agenda da igreja: uma foto deste quadro basta para saber se ela enxerga */
+/* mostra o que o FCosta Virtual leu da agenda da igreja: uma foto deste quadro basta para saber se ele enxerga */
 function verAgenda(){if(!$('r-ag'))return;return api('/api/agenda').then(function(d){var P=d.partes||{},N={escala:'Escala dos cultos',horarios:'Horários da semana',proximos:'Próximos cultos'};
-  return'<b>'+(d.copia?'⚠️ O banco da igreja falhou. A Lara está usando a leitura de '+new Date(d.copia).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'.':d.ok?'✅ A Lara está lendo a agenda da igreja.':'❌ A Lara NÃO está lendo a agenda da igreja. Ela não vai deduzir: manda o link e chama você.')+'</b><br>'+
+  return'<b>'+(d.copia?'⚠️ O banco da igreja falhou. O FCosta Virtual está usando a leitura de '+new Date(d.copia).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'.':d.ok?'✅ O FCosta Virtual está lendo a agenda da igreja.':'❌ O FCosta Virtual NÃO está lendo a agenda da igreja. Ele não vai deduzir: manda o link e chama você.')+'</b><br>'+
    Object.keys(N).map(function(k){var x=P[k]||{};return esc(N[k])+': '+(x.erro?'erro, '+esc(x.erro):(+x.n||0)+' linha(s)')}).join('<br>')+'<br>Cultos daqui para a frente na escala: '+(+d.futuros||0)+(d.primeira?' (de '+diaBR(d.primeira)+' a '+diaBR(d.ultima)+')':'')+
    '<details style="margin-top:8px"><summary>Ver dia por dia</summary>'+(d.linhas||[]).map(function(l){return'<p style="margin:6px 0">'+esc(l)+'</p>'}).join('')+'</details>'})
  .catch(function(er){return er.message==='caminho'?'Falta colar o worker.js novo no Cloudflare para ver a agenda.':'Não consegui ver a agenda: '+esc(er.message)}).then(function(t){if($('r-ag'))$('r-ag').innerHTML=t})}
-function desenharTeste(){var d=$('r-iacv');if(!d)return;d.innerHTML=teste.map(function(m){return'<p class="dica" style="margin:6px 0;padding:8px 11px;border-radius:10px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere;color:#e9edef;background:'+(m.de==='cliente'?'#2a3942':'#144d37')+'">'+esc(m.texto)+(m.passar?'<br><small>Aqui ela chama você</small>':'')+'</p>'}).join('')}
+function desenharTeste(){var d=$('r-iacv');if(!d)return;d.innerHTML=teste.map(function(m){return'<p class="dica" style="margin:6px 0;padding:8px 11px;border-radius:10px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere;color:#e9edef;background:'+(m.de==='cliente'?'#2a3942':'#144d37')+'">'+esc(m.texto)+(m.passar?'<br><small>Aqui ele chama você</small>':'')+'</p>'}).join('')}
 function perguntarTeste(){var i=$('r-iatx'),t=i.value.trim(),b=$('r-iaok');if(!t||b.disabled)return;teste.push({de:'cliente',texto:t});i.value='';b.disabled=true;b.textContent='Pensando';desenharTeste();
- api('/api/ia',{conversa:teste.filter(function(m){return!m.aviso})}).then(function(r){teste.push({de:'eu',texto:r.texto||'(Ela fica quieta e deixa com você.)',aviso:!r.texto,passar:r.passar})}).catch(function(er){teste.push({de:'eu',aviso:true,texto:'Não respondeu: '+(er.message==='caminho'?'falta colar o worker.js novo no Cloudflare':er.message)})})
+ api('/api/ia',{conversa:teste.filter(function(m){return!m.aviso})}).then(function(r){teste.push({de:'eu',texto:r.texto||'(Ele fica quieto e deixa com você.)',aviso:!r.texto,passar:r.passar})}).catch(function(er){teste.push({de:'eu',aviso:true,texto:'Não respondeu: '+(er.message==='caminho'?'falta colar o worker.js novo no Cloudflare':er.message)})})
  .then(function(){var c=$('r-iaok');if(c){c.disabled=false;c.textContent='Perguntar'}desenharTeste();verIA()})}
 function lerRobo(){
  document.querySelectorAll('#tela [data-k]').forEach(function(e){var k=e.dataset.k,i=+e.dataset.i,c=e.dataset.c;
@@ -423,8 +423,8 @@ $('tela').addEventListener('click',function(e){var t=e.target.closest('button');
  if(t.dataset.aba){irAba(t.dataset.aba);return}
  if(t.id==='r-liga'){lerRobo();var antes=R.ligado;R.ligado=!R.ligado;salvarRobo(R.ligado?'Robô LIGADO. Ele responde sozinho pela API oficial.':'Robô desligado.',t,function(){R.ligado=antes});return}
  if(t.id==='r-ia'){if(!R.ia.ligada&&!(iaInfo&&iaInfo.chave&&iaInfo.banco)){aviso('Ainda não dá para ligar: '+$('r-iast').textContent,9000);return}
-  if(!R.ia.ligada&&!confirm('Ligar a Lara inteligente para os clientes? Teto: R$ '+$('tela').querySelector('[data-c="tetoMes"]').value+' por mês.'))return;
-  lerRobo();var ia0=R.ia.ligada;R.ia.ligada=!ia0;salvarRobo(R.ia.ligada?'Lara inteligente LIGADA.':'Lara inteligente desligada. Os botões continuam.',t,function(){R.ia.ligada=ia0});return}
+  if(!R.ia.ligada&&!confirm('Ligar o FCosta Virtual para os clientes? Teto: R$ '+$('tela').querySelector('[data-c="tetoMes"]').value+' por mês.'))return;
+  lerRobo();var ia0=R.ia.ligada;R.ia.ligada=!ia0;salvarRobo(R.ia.ligada?'FCosta Virtual LIGADO.':'FCosta Virtual desligado. Os botões continuam.',t,function(){R.ia.ligada=ia0});return}
  if(t.id==='r-zap'){if(R.semZap){aviso('Falta colar o worker.js novo no Cloudflare.',9000);return}
   if(R.zap.ativo&&!confirm('Desligar a proteção? Depois de 1.000 mensagens no mês, a Meta pode cobrar cada uma.'))return;
   lerRobo();var z0=R.zap.ativo;R.zap.ativo=!z0;salvarRobo(R.zap.ativo?'Proteção LIGADA.':'Proteção desligada.',t,function(){R.zap.ativo=z0});return}
