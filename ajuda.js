@@ -219,4 +219,10 @@
     document.body.appendChild(b);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', botao); else botao();
+
+  /* (v212) visual de painel realista nas ferramentas: ver painel-real.js */
+  (function () {
+    var eu = document.querySelector('script[src*="ajuda.js"]'), p = document.createElement('script');
+    p.src = (eu ? eu.getAttribute('src').replace(/ajuda\.js.*$/, '') : '') + 'painel-real.js?v=212'; document.head.appendChild(p);
+  })();
 })();
