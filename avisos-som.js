@@ -71,7 +71,7 @@
     notas.forEach(function (hz) {
       if (hz) {
         var o = c.createOscillator(), g = c.createGain();
-        o.type = 'triangle'; o.frequency.value = hz; /* (v210) mais cheio e bem mais alto */
+        o.type = 'triangle'; o.frequency.value = hz; /* (v211) mais cheio e bem mais alto */
         g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(window.fcSomForte ? 0.9 : 1, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
         o.connect(g); g.connect(window.fcSomForte ? window.fcSomForte.saida(c) : c.destination); o.start(t); o.stop(t + 0.35);
       }

@@ -1,5 +1,5 @@
 /* PAINEL DE CONTROLE — CLIQUE DE TECLA DE VERDADE (15/12/2026)
-   Som de interruptor mecânico (aperta + solta), gravação real e volume no máximo (v210),
+   Som de interruptor mecânico (aperta + solta), gravação real e volume no máximo (v211),
    e diferente em cada botão: o nome do botão escolhe o tom e o "corpo" do clique.
    Desliga com o mesmo "Som ligado / desligado" da Central (localStorage central_som = "0").
    Uso: window.fcClique(botao). Nas páginas dos Serviços também acende a tecla tocada. */
@@ -36,7 +36,7 @@
   }
   function somLigado() { try { return localStorage.getItem('central_som') !== '0'; } catch (e) { return true; } }
 
-  /* (v210) SOM FORTE: tudo passa por aqui. Sobe o volume e segura o pico, para ficar bem mais alto sem estourar. */
+  /* (v211) SOM FORTE: tudo passa por aqui. Sobe o volume e segura o pico, para ficar bem mais alto sem estourar. */
   function saida(c) {
     if (c.fcSaida) return c.fcSaida;
     var w = c.createWaveShaper(), n = 2049, curva = new Float32Array(n);
@@ -46,7 +46,7 @@
   }
   var FORCA = 5; /* mais = mais alto */
 
-  /* (v210) CLIQUE REAL: gravação de um interruptor de verdade (Wikimedia Commons, domínio público),
+  /* (v211) CLIQUE REAL: gravação de um interruptor de verdade (Wikimedia Commons, domínio público),
      a mesma do Painel de Botões. Fica guardada no aparelho. Enquanto não chega, toca o clique feito aqui. */
   var URL_REAL = 'https://upload.wikimedia.org/wikipedia/commons/8/8e/Clickick_switch.ogg', K_REAL = 'painel_botoes_som_b64';
   var real = null, pedindo = false;
@@ -126,7 +126,7 @@
       b._ledT = setTimeout(function () { b.classList.remove('led'); }, 2600);
     }, { capture: true, passive: true });
   } else if (!document.documentElement.hasAttribute('data-som-proprio')) {
-    /* (v210) Central e Caixa: TODO botão faz clique (antes só as teclas das ferramentas faziam) */
+    /* (v211) Central e Caixa: TODO botão faz clique (antes só as teclas das ferramentas faziam) */
     document.addEventListener('click', function (e) {
       var b = e.target && e.target.closest && e.target.closest('button,a[href],summary,[role="button"]');
       if (b && !b.disabled) window.fcClique(b);

@@ -1,4 +1,4 @@
-/* ═══ O FCOSTA VIRTUAL ESTÁ CHAMANDO (23/12/2026, v210) ═══
+/* ═══ O FCOSTA VIRTUAL ESTÁ CHAMANDO (23/12/2026, v211) ═══
    Quando o robô do WhatsApp pede ajuda (a marca "chamar" na Caixa), a Central e a Caixa
    TOCAM ALTO, falam o nome do cliente e mostram uma faixa vermelha com "Abrir conversa" e "Parar o som".
    Toca 3 vezes (na hora, depois de 20 s e de 40 s) e para sozinho. Funciona com a página aberta, mesmo minimizada.
