@@ -73,7 +73,7 @@ var K='fc_'+CFG.id,D=[],ed=null;
 try{D=JSON.parse(localStorage.getItem(K)||'[]');if(!Array.isArray(D))D=[]}catch(e){D=[]}
 function gr(){try{localStorage.setItem(K,JSON.stringify(D))}catch(e){alert('Não foi possível salvar neste navegador.')}}
 function E(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function N(v){v=parseFloat(String(v).replace(/\./g,'').replace(',','.'));return isNaN(v)?0:v}
+function N(v){v=String(v==null?'':v).replace(/[^\d.,-]/g,'');if(v.indexOf(',')>-1)v=v.replace(/\./g,'').replace(',','.');else if(/^-?\d{1,3}(\.\d{3})+$/.test(v))v=v.replace(/\./g,'');v=parseFloat(v);return isNaN(v)?0:v}
 function M(n){return n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
 function hoje(){var d=new Date();d.setHours(0,0,0,0);return d}
 function dd(s){if(!s)return null;var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2])}

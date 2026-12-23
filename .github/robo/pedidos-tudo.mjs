@@ -13,7 +13,17 @@ const novos = Object.entries(d || {}).filter(([k, p]) => p && p.pedido === "tudo
   .sort((a, b) => String(a[1].criado).localeCompare(String(b[1].criado))).slice(0, 3); // no máximo 3 por vez
 if (!novos.length) { console.log("Nenhum pedido novo."); process.exit(0) }
 const temChave = !!(process.env.META_PAGE_TOKEN || process.env.META_PAGE_TOKEN_2);
+// Proteção (23/12/2026): o pedido chega sem senha, então há limite: o mesmo imóvel 1 vez por dia e 6 posts por dia no total.
+const LIMITE_DIA = 6, dia = q => new Date(Date.parse(q || 0) - 3 * 3600e3).toISOString().slice(0, 10), hoje = dia(new Date().toISOString());
 for (const [k, p] of novos) {
+  const feitosHoje = Object.values(st).filter(x => x.paginas > 0 && dia(x.quando) === hoje);
+  const repetido = feitosHoje.find(x => (p.imovelId && x.imovelId === p.imovelId) || (p.codigo && x.codigo === p.codigo));
+  if (repetido || feitosHoje.length >= LIMITE_DIA) {
+    const motivo = repetido ? "Este imóvel já foi postado hoje." : "Limite de " + LIMITE_DIA + " posts por dia.";
+    console.log("Pedido " + k + " não postado: " + motivo);
+    st[k] = { codigo: p.codigo || "", imovelId: p.imovelId || "", quando: new Date().toISOString(), ok: false, paginas: 0, posts: [], motivo };
+    continue;
+  }
   console.log("Pedido " + k + ": " + (p.codigo || p.imovelId));
   const r = spawnSync("node", [".github/robo/postar-redes.mjs"], { stdio: "pipe", encoding: "utf8",
     env: { ...process.env, IMOVEL: p.codigo || p.imovelId, PEDIDO: "1", SO_PREVIA: temChave ? "nao" : "sim" } });

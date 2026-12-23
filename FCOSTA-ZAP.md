@@ -7,11 +7,11 @@ Substitui o WaSeller (pago). Grátis: roda só no Chrome do Sérgio, sem servido
 
 | Arquivo | Para que serve |
 |---|---|
-| `extensao-whatsapp/manifest.json` | Dados da extensão (nome, versão, permissões) |
-| `extensao-whatsapp/fcosta-zap.js` | Toda a lógica (respostas, etiquetas, funil, imóvel, cópia) |
-| `extensao-whatsapp/fcosta-zap.css` | Visual claro e verde (desde 1.2.0), layout igual ao WaSeller desde 2.0.0: fundo branco, verde `#25D366`, verde escuro `#128C4C` |
-| `extensao-whatsapp/icone-16.png`, `icone-48.png`, `icone-128.png` | Logo verde "WFC" (quadrado verde com letras brancas, desenho próprio) |
-| `extensao-whatsapp/LEIA-ME.txt` | Passo a passo de instalação para o Sérgio |
+| `WFC/manifest.json` | Dados da extensão (nome, versão, permissões) |
+| `WFC/fcosta-zap.js` | Toda a lógica (respostas, etiquetas, funil, imóvel, cópia) |
+| `WFC/fcosta-zap.css` | Visual claro e verde (desde 1.2.0), layout igual ao WaSeller desde 2.0.0: fundo branco, verde `#25D366`, verde escuro `#128C4C` |
+| `WFC/icone-16.png`, `icone-48.png`, `icone-128.png` | Logo verde "WFC" (quadrado verde com letras brancas, desenho próprio) |
+| `WFC/LEIA-ME.txt` | Passo a passo de instalação para o Sérgio |
 | `fcosta-zap.zip` | Extensão pronta para baixar (é a pasta acima compactada, dentro de uma pasta "FCosta Zap") |
 | `fcosta-zap.html` | Página de demonstração (imitação do WhatsApp com a extensão rodando) |
 | `index.html` | Botão "FCosta Zap (WhatsApp Web)" na lista de itens, categoria `clientes` |
@@ -78,9 +78,9 @@ Tela `telaStatus()` em `fcosta-zap.js` (menu da esquerda, botão Status). Antes 
 ## Depois de alterar
 
 1. Aumentar `version` no `manifest.json` (ex.: 1.0.0 → 1.0.1).
-2. Testar a sintaxe: `node --check extensao-whatsapp/fcosta-zap.js`.
+2. Testar a sintaxe: `node --check WFC/fcosta-zap.js`.
 3. Refazer a demonstração `fcosta-zap.html`: ela leva uma cópia do CSS (do comentário `/* FCosta Zap — visual claro e verde (marca WFC) */` (começa com "WFC —") até `</style>`) e do JS (último `<script>`). Na demo, o envio ao robô é simulado e não manda nada.
-4. Refazer o `fcosta-zap.zip` (pasta "FCosta Zap" com o conteúdo de `extensao-whatsapp/`).
+4. Refazer o `fcosta-zap.zip` (pasta "FCosta Zap" com o conteúdo de `WFC/`).
 5. O Sérgio atualiza no Chrome: `chrome://extensions` → botão de recarregar (seta circular) na FCosta Zap. Se baixou o zip novo, trocar os arquivos da pasta antes.
 
 ## Regras do Sérgio
@@ -195,3 +195,9 @@ Tela `telaStatus()` em `fcosta-zap.js` (menu da esquerda, botão Status). Antes 
 - **Corrigido:** no Perfil, a mudança de etiqueta nunca era percebida (`antes` era lido depois da troca), então o WebHook de etiqueta não disparava ao salvar.
 - Barra da esquerda: sino, robô e engrenagem ficam fixos embaixo (`.fcz-esqfim`).
 - Demonstração: "Testar tudo" tem 21 testes.
+
+## ATENÇÃO (22/12/2026): o código que o Sérgio usa está na pasta `WFC/` (raiz do repo, 2.12.x)
+- Em 23/12/2026 a cópia velha (2.9.1) saiu da pasta `extensao-whatsapp/`. Lá fica só o `zap-conteudo.json`, que a extensão instalada lê: não apagar nem mudar de lugar. As versões 2.10 a 2.12.7 foram enviadas para `WFC/` (upload). Mexer em `WFC/` e refazer o `fcosta-zap.zip` a partir dela.
+- 2.12.8 (Central v188): cores diferentes por categoria nas respostas rápidas (`corCat`: Pastor roxo, Corretor azul, Pessoal laranja, Imóveis verde, Locação azul-esverdeado, Proprietário rosa; outras por sorteio fixo) e botões da conversa numa faixa própria `#fcz-faixa` entre as mensagens e a caixa de texto (não tapam mais as últimas mensagens).
+- 2.12.9 (v189): conserto. Havia DUAS `var TIPOS` no fcosta-zap.js (tipos de imóvel e tipos de resposta); a segunda apagava a primeira e o "entender pedido" (sugestão de imóveis) quebrava. A de respostas virou `TIPOS_RESP`. Era o que deixava o teste automático (testar) vermelho desde o upload de 21/12.
+- 2.13.0 (v202): a assistente virtual "Lara" passou a se chamar **FCosta Virtual** (masculino, sem "assistente virtual" no texto: "converse com o FCosta Virtual. Ele te atende"). Migração `migFV` troca só os textos de fábrica (/robo, /lara que vira /virtual, /ligou, /comprar, /alugar, /avaliar, /financiar, /agendar) que ainda estão iguais ao original (lista VELHOS). zap-conteudo.json versão 5. As variáveis no código continuam com o nome LARA.

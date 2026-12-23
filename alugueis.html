@@ -173,22 +173,7 @@ var K="alugueis_v1",DOCS=["Contrato assinado","RG","CPF","Comprovante de renda",
 MES=["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"],
 MESL=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"],
 db=load(),view="list",cur=null,year=new Date().getFullYear(),pay=null,dlg=document.getElementById("dlg");
-function semear(d){d.cfg=d.cfg||{};var s=d.cfg.seeds=d.cfg.seeds||[],
- pg=function(dt,n,v,en,ed){return{data:dt,valor:v,forma:"PIX",obs:"",enc:en||0,encd:ed||"",mj:0,ds:0,atr:null,num:n}},
- tem=function(cpf){return d.t.some(function(t){return t.cpf===cpf})},
- base=function(o){o.tel=o.tel||"";o.ini="";o.fim="";o.link="";o.lnome="";o.ltel="";o.lcpf="";o.docs={};return o};
- if(s.indexOf("jailda")<0){s.push("jailda");
-  if(!tem("067.654.624-22"))d.t.push(base({id:"t_jailda",nome:"Jailda Barbosa dos Santos",end:"R. Heitor Villa Lobos, 215",valor:800,venc:"5",obs:"",cpf:"067.654.624-22",
-   pag:{"2026-05":pg("2026-06-06",null,800),"2026-06":pg("2026-07-06",4,800),"2026-07":pg("2026-08-05",null,800),"2026-09":pg("2026-10-05",7,800)}}))}
- if(s.indexOf("wilder2")<0){s.push("wilder2");
-  var np={"2026-06":pg("2026-07-06",2,870,120,"Água / Gás"),"2026-07":pg("2026-07-14",3,870,120,"Água / Gás"),"2026-08":pg("2026-08-14",5,870,120,"Água / Gás"),"2026-09":pg("2026-09-14",6,870,120,"Água / Gás")},
-   old={"2026-06":"2026-07-06","2026-07":"2026-08-14","2026-08":"2026-09-14"},
-   w=d.t.find(function(t){return t.cpf==="901.732.148-27"});
-  if(!w)d.t.push(base({id:"t_wilder",nome:"Wilder Flores Fernandes",end:"Rua Des. Flávio Torres, 245",valor:750,venc:"14",obs:"Contrato FCA001. Aluguel R$ 750,00 + água/gás R$ 120,00",cpf:"901.732.148-27",pag:np}));
-  else{w.pag=w.pag||{};Object.keys(np).forEach(function(k){if(!w.pag[k]||w.pag[k].data===old[k])w.pag[k]=np[k]})}
-  var jt=d.t.find(function(t){return t.cpf==="067.654.624-22"}),jg=jt&&jt.pag;
-  if(jg){if(jg["2026-07"]&&jg["2026-07"].num===5)jg["2026-07"].num=null;if(jg["2026-05"]&&jg["2026-05"].num===3)jg["2026-05"].num=null}}
- d.cfg.seq=Math.max(d.cfg.seq||1,8);return d}
+function semear(d){d.cfg=d.cfg||{};d.cfg.seq=Math.max(d.cfg.seq||1,1);return d}
 function load(){try{var d=JSON.parse(localStorage.getItem(K));if(d&&d.t){d.cfg=d.cfg||{};return semear(d)}}catch(e){}return semear({cfg:{},t:[]})}
 function save(){try{localStorage.setItem(K,JSON.stringify(db))}catch(e){alert("Não foi possível salvar neste navegador.")}}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}

@@ -450,7 +450,7 @@ function assinaturas(p1,p2,p3,conj1,conj2){
   let h='<div class="bloco-assinaturas"><div class="local-data">S&atilde;o Paulo, '+hoje()+'</div>';
   h+='<div class="assinaturas" style="margin-top:36px;">';
   h+=box(p1,'Nome completo');
-  h+=box(p2,'Nome completo');
+  if(p2)h+=box(p2,'Nome completo');
   if(p3)h+=box(p3,'Nome completo');
   h+='</div>';
   if(conj1){h+='<div class="assinaturas" style="margin-top:10px;">';h+='<div class="assinatura-box"><div class="linha-ass"></div><div class="ass-nome"><span class="campo-edit" contenteditable="true" data-placeholder="NOME DO C&Ocirc;NJUGE"></span></div><div class="ass-qualif">C&ocirc;njuge &mdash; '+p1+'<br>CPF: <span class="campo-edit" contenteditable="true" data-placeholder="000.000.000-00"></span></div></div></div>';}

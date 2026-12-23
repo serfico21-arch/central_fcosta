@@ -1,8 +1,6 @@
-# ROBÔ DE DIVULGAÇÃO AUTOMÁTICA (Facebook + Instagram)
-# Quando o Sérgio toca em "DIVULGAR" no publicacao.html, o pedido vai para o
-# Firebase (fcosta_publicacoes, com auto:true). Este robô roda a cada 5 minutos,
-# pega os pedidos novos e posta na Página do Facebook e no Instagram.
-# A senha da Meta fica no segredo META_CONFIG (Settings > Secrets > Actions).
+# ROBÔ DO BOTÃO "DIVULGAR EM TUDO" (Facebook nas 2 Páginas)
+# A cada 5 minutos pega os pedidos novos no Firebase e posta (pedidos-tudo.mjs).
+# O robô antigo (META_CONFIG), que nunca foi ligado, saiu em 23/12/2026.
 name: Divulgar automático
 on:
   schedule:
@@ -22,10 +20,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Postar pedidos novos
-        env:
-          META_CONFIG: ${{ secrets.META_CONFIG }}
-        run: node .github/scripts/divulgar.mjs
       - name: Pedidos do botão "Divulgar em tudo" (Facebook nas 2 Páginas)
         if: ${{ hashFiles('divulgar/PAUSADO') == '' }}
         continue-on-error: true
@@ -38,7 +32,7 @@ jobs:
           if [ -n "$(git status --porcelain divulgar/)" ]; then
             git config user.name "robo-divulgar"
             git config user.email "robo-divulgar@users.noreply.github.com"
-            git add divulgar/status.json divulgar/pedidos-status.json 2>/dev/null || git add divulgar/status.json
+            git add divulgar/pedidos-status.json
             git commit -m "Robô: resultado da divulgação"
             git pull --rebase -q || true
             git push
