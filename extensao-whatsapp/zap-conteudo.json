@@ -5,12 +5,12 @@
     {
       "atalho": "bomdia",
       "cat": "Atendimento",
-      "texto": "Bom dia, {nome}! Que alegria falar com você! 😊 Aqui é o Sérgio Costa.\n\n🏠 *É sobre imóvel?* O FCosta Virtual, meu assistente virtual, já te mostra as opções agora: https://wa.me/5511927614331\n\n💬 *É outro assunto?* Só um minutinho, que eu já te atendo!"
+      "texto": "Bom dia, {nome}! Que alegria falar com você! 😊 Aqui é o Sérgio Costa.\n\n🏠 *É sobre imóvel?* O FCosta Virtual, já te mostra as opções agora: https://wa.me/5511927614331\n\n💬 *É outro assunto?* Só um minutinho, que eu já te atendo!"
     },
     {
       "atalho": "boatarde",
       "cat": "Atendimento",
-      "texto": "Boa tarde, {nome}! Que alegria falar com você! 😊 Aqui é o Sérgio Costa.\n\n🏠 *É sobre imóvel?* O FCosta Virtual, meu assistente virtual, já te mostra as opções agora: https://wa.me/5511927614331\n\n💬 *É outro assunto?* Só um minutinho, que eu já te atendo!"
+      "texto": "Boa tarde, {nome}! Que alegria falar com você! 😊 Aqui é o Sérgio Costa.\n\n🏠 *É sobre imóvel?* O FCosta Virtual, já te mostra as opções agora: https://wa.me/5511927614331\n\n💬 *É outro assunto?* Só um minutinho, que eu já te atendo!"
     },
     {
       "atalho": "aluguel",
@@ -60,12 +60,12 @@
     {
       "atalho": "ausencia",
       "cat": "Do WeSeller",
-      "texto": "Olá! Sua mensagem chegou direitinho! 😊\nAqui é o Sérgio Costa. Agora estou fora do horário de atendimento.\n\n🏠 *É sobre imóvel?* Não precisa esperar! O FCosta Virtual, meu assistente virtual, te atende agora: https://wa.me/5511927614331\n\n💬 *É outro assunto?* Deixe seu recado aqui, que eu te respondo assim que voltar.\n\n🕘 Atendo de segunda a sábado, das 9h às 18h. Até já!"
+      "texto": "Olá! Sua mensagem chegou direitinho! 😊\nAqui é o Sérgio Costa. Agora estou fora do horário de atendimento.\n\n🏠 *É sobre imóvel?* Não precisa esperar! O FCosta Virtual, te atende agora: https://wa.me/5511927614331\n\n💬 *É outro assunto?* Deixe seu recado aqui, que eu te respondo assim que voltar.\n\n🕘 Atendo de segunda a sábado, das 9h às 18h. Até já!"
     },
     {
       "atalho": "saudacao",
       "cat": "Do WeSeller",
-      "texto": "Olá! Que alegria receber sua mensagem! 😊\nAqui é o Sérgio Costa.\n\n🏠 *É sobre imóvel?* Fale agora com o FCosta Virtual, meu assistente virtual. Ele já te mostra as opções: https://wa.me/5511927614331\n\n💬 *É outro assunto?* Aguarde só um minutinho, que eu já te atendo!"
+      "texto": "Olá! Que alegria receber sua mensagem! 😊\nAqui é o Sérgio Costa.\n\n🏠 *É sobre imóvel?* Fale agora com o FCosta Virtual. Ele já te mostra as opções: https://wa.me/5511927614331\n\n💬 *É outro assunto?* Aguarde só um minutinho, que eu já te atendo!"
     },
     {
       "atalho": "corretor",

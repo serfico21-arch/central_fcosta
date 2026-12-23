@@ -92,11 +92,11 @@
 
   var ROBO_TEXTO_ANTIGO = 'Olá! Para ver os imóveis disponíveis e ser atendido na hora, toque neste link e fale com meu atendimento automático: https://wa.me/5511927614331?text=Ol%C3%A1%2C%20quero%20ver%20os%20im%C3%B3veis';
   var LARA = 'https://wa.me/5511927614331';
-  var ROBO_TEXTO = 'Olá! Para ver os imóveis disponíveis e ser atendido na hora, fale com o FCosta Virtual, nosso assistente virtual: ' + LARA + '?text=Ol%C3%A1%2C%20quero%20ver%20os%20im%C3%B3veis . Se preferir, é só continuar por aqui que eu respondo assim que puder.';
+  var ROBO_TEXTO = 'Olá! Para ver os imóveis disponíveis e ser atendido na hora, fale com o FCosta Virtual: ' + LARA + '?text=Ol%C3%A1%2C%20quero%20ver%20os%20im%C3%B3veis . Se preferir, é só continuar por aqui que eu respondo assim que puder.';
   /* 2.12.7: respostas rápidas que levam o cliente para o FCosta Virtual (assistente virtual) */
   var LARA_RESPOSTAS = [
-    { atalho: 'lara', cat: 'Atendimento', texto: 'Oi {nome}! Para ver os imóveis agora, fale com o FCosta Virtual, nosso assistente virtual: ' + LARA + ' . Ele responde na hora e, se precisar, me chama.' },
-    { atalho: 'ligou', cat: 'Atendimento', texto: 'Oi {nome}! Vi que você me ligou e não consegui atender. Fale agora com o FCosta Virtual, assistente virtual: ' + LARA + ' . Se preferir, me diga o melhor horário que eu retorno.' },
+    { atalho: 'lara', cat: 'Atendimento', texto: 'Oi {nome}! Para ver os imóveis agora, fale com o FCosta Virtual: ' + LARA + ' . Ele responde na hora e, se precisar, me chama.' },
+    { atalho: 'ligou', cat: 'Atendimento', texto: 'Oi {nome}! Vi que você me ligou e não consegui atender. Fale agora com o FCosta Virtual: ' + LARA + ' . Se preferir, me diga o melhor horário que eu retorno.' },
     { atalho: 'comprar', cat: 'Atendimento', texto: 'Para comprar, o FCosta Virtual filtra por região, quartos e valor e já me deixa o recado com o que você procura: ' + LARA },
     { atalho: 'alugar', cat: 'Atendimento', texto: 'Para alugar, o FCosta Virtual anota o tipo de imóvel, o bairro e o valor que você quer pagar e me passa tudo: ' + LARA },
     { atalho: 'avaliar', cat: 'Proprietário', texto: 'Para anunciar o seu imóvel, o FCosta Virtual anota os dados e o endereço e eu entro em contato para combinar a avaliação: ' + LARA },
@@ -211,7 +211,7 @@
     /* 2.13.0: a assistente virtual passou a se chamar FCosta Virtual (troca só os textos de fábrica que você não mudou) */
     if (!dados.config.migFV) {
       [{ atalho: 'robo', texto: ROBO_TEXTO }].concat(LARA_RESPOSTAS).forEach(function (p) {
-        var velho = p.texto.replace(/nosso assistente/g, 'nossa assistente').replace(/Ele responde/g, 'Ela responde').replace(/ele anota/g, 'ela anota').replace(/O FCosta Virtual/g, 'A Lara').replace(/o FCosta Virtual/g, 'a Lara');
+        var VELHOS = {'robo':'Olá! Para ver os imóveis disponíveis e ser atendido na hora, fale com a Lara, nossa assistente virtual: ' + LARA + '?text=Ol%C3%A1%2C%20quero%20ver%20os%20im%C3%B3veis . Se preferir, é só continuar por aqui que eu respondo assim que puder.','lara':'Oi {nome}! Para ver os imóveis agora, fale com a Lara, nossa assistente virtual: ' + LARA + ' . Ela responde na hora e, se precisar, me chama.','ligou':'Oi {nome}! Vi que você me ligou e não consegui atender. Fale agora com a Lara, assistente virtual: ' + LARA + ' . Se preferir, me diga o melhor horário que eu retorno.','comprar':'Para comprar, a Lara filtra por região, quartos e valor e já me deixa o recado com o que você procura: ' + LARA + '','alugar':'Para alugar, a Lara anota o tipo de imóvel, o bairro e o valor que você quer pagar e me passa tudo: ' + LARA + '','avaliar':'Para anunciar o seu imóvel, a Lara anota os dados e o endereço e eu entro em contato para combinar a avaliação: ' + LARA + '','financiar':'Para simular financiamento ou usar o FGTS, a Lara anota o que você precisa e eu te oriento em seguida: ' + LARA + '','agendar':'Para agendar uma visita, fale com a Lara: ela anota o imóvel e o melhor horário e eu confirmo com você: ' + LARA + ''}, velho = VELHOS[p.atalho];
         dados.respostas.forEach(function (x) { if (x.atalho === p.atalho && x.texto === velho) x.texto = p.texto; });
       });
       dados.config.migFV = true; salvar();
