@@ -52,7 +52,7 @@
 <script src="aniversarios-igreja.js"></script>
 <script>try{document.documentElement.setAttribute('data-theme',JSON.parse(localStorage.getItem('painel_tema2'))||'light')}catch(e){}</script>
 <script>/* VERSÃO DA CENTRAL: a cada atualização do arquivo, aumente SÓ este número (ex.: 10 → 11). Ele aparece grande na tela inicial e também dispara a limpeza de cache nos aparelhos. */
-window.VERSAO_CENTRAL={n:215,d:'23/12/2026'};</script>
+window.VERSAO_CENTRAL={n:216,d:'23/12/2026'};</script>
 <style>
 :root{--bg:#1f2a3d;--card:#283550;--card2:#2e3c5b;--line:rgba(255,255,255,.13);--tx:#eef2fa;--texto-muted:#b3bfd6;--tx2:#d3dcef;--in:#1d283b;--inb:rgba(255,255,255,.2);--okbg:rgba(111,216,174,.12);--brand:#8ab4ff;--onbrand:#10203f;--cy:#6fd6e8;--em:#6fd8ae;--am:#f4cd7a;--vi:#bba8f5;--ro:#f5949f;--sk:#86b8f7;--or:#f6aa6c;--ac:var(--brand);--dock:92px;--hh:64px}
 [data-theme=light]{--bg:#f2f5fa;--card:#fff;--card2:#fff;--line:rgba(30,41,59,.1);--tx:#1e293b;--texto-muted:#64748b;--tx2:#334155;--in:#f3f6fb;--inb:rgba(30,41,59,.16);--okbg:#ecf8f2;--brand:#4c7ef3;--onbrand:#fff;--cy:#2aa6bd;--em:#2fa37a;--am:#d99a1c;--vi:#8b6fe0;--ro:#e0607a;--sk:#4c8df0;--or:#e8863a}
@@ -1780,15 +1780,19 @@ var FERRAMENTAS = [
   function notaHora(t) { var d = t ? new Date(+t) : new Date(); return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(',', ' às'); }
   /* (15/12/2026, v154) Faixa grande WhatsApp + WeSeller no alto da Início.
      O WeSeller é extensão do Chrome: ele aparece sozinho dentro do WhatsApp Web. target fixo = reaproveita a mesma aba. */
+  /* (23/12/2026, v216) Telegram do Sérgio, conversa Avisos FCosta (recados do robô).
+     No computador abre o Telegram Web, onde ele está logado; no celular o t.me abre o aplicativo. */
+  function tgLink() { return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ? 'https://t.me/avisos_fcosta_bot' : 'https://web.telegram.org/k/#@avisos_fcosta_bot'; }
   function ckWaHtml() {
     var cel = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-    return '<section class="ck-wamod" aria-label="WhatsApp"><h2>WhatsApp</h2><a class="ck-wa" href="' + (cel ? 'whatsapp://send' : 'https://web.whatsapp.com') + '" target="fc_whatsapp" rel="noopener"><i class="ti ti-brand-whatsapp"></i>' +
+    var tg = '<a class="ck-wa ck-tg" href="' + tgLink() + '" target="_blank" rel="noopener"><i class="ti ti-brand-telegram"></i><span><b>Telegram</b><small>Avisos FCosta: os recados do robô</small></span><em>Abrir</em></a>';
+    return '<section class="ck-wamod" aria-label="WhatsApp e Telegram"><h2>WhatsApp e Telegram</h2><a class="ck-wa" href="' + (cel ? 'whatsapp://send' : 'https://web.whatsapp.com') + '" target="fc_whatsapp" rel="noopener"><i class="ti ti-brand-whatsapp"></i>' +
       '<span><b>WhatsApp' + (cel ? '' : ' com WeSeller') + '</b><small>' + (cel ? 'Abre o WhatsApp do celular' : 'Abre o WhatsApp Web. O WeSeller aparece sozinho, no Chrome onde ele está instalado') + '</small></span><em>Abrir</em></a>' +
       /* (17/12/2026, v160) segundo botão: WFC, a extensão própria (antigo FCosta Zap) */
       (cel ? '' : '<a class="ck-wa ck-wfc" href="https://web.whatsapp.com" target="fc_whatsapp" rel="noopener"><span class="ck-wfc-logo">WFC</span>' +
-      '<span><b>WhatsApp com WFC</b><small>Abre o WhatsApp Web com a WFC. Ligue só uma extensão por vez no Chrome</small></span><em>Abrir</em></a>' +
+      '<span><b>WhatsApp com WFC</b><small>Abre o WhatsApp Web com a WFC. Ligue só uma extensão por vez no Chrome</small></span><em>Abrir</em></a>' + tg +
       '<a class="ck-wfc-ins" href="fcosta-zap.html">Instalar, atualizar ou testar a WFC (versão 2.13.0)</a>') +
-      (cel ? '<a class="ck-wa ck-wfc" href="wfc-celular.html"><span class="ck-wfc-logo">WFC</span><span><b>WFC no celular</b><small>Respostas, contatos, funil e fluxos. Abre o WhatsApp com o texto pronto</small></span><em>Abrir</em></a>' +
+      (cel ? '<a class="ck-wa ck-wfc" href="wfc-celular.html"><span class="ck-wfc-logo">WFC</span><span><b>WFC no celular</b><small>Respostas, contatos, funil e fluxos. Abre o WhatsApp com o texto pronto</small></span><em>Abrir</em></a>' + tg +
       '<a class="ck-wfc-ins" href="fcosta-zap.html">Testar a extensão WFC</a>' : '') + '</section>';
   }
   function ckNotaHtml() {
@@ -1984,10 +1988,8 @@ var FERRAMENTAS = [
       return '<button type="button" class="simples-btn"' + st + (b[4] === 'go' ? ' data-go="' : ' data-open="') + b[5] + '"' + (b[5] === 'compartilhar' ? ' data-sh-pg="0"' : '') + '>' + miolo + '</button>';
     }).join('') + '</div>' + ctAlertasHtml();
     html = '';
-    /* (23/12/2026, v215) Pedido do Sérgio: no lugar do antigo "WhatsApp Business" fica o Telegram, na conversa Avisos FCosta (recados do robô).
-       No computador abre o Telegram Web, onde ele está logado; no celular o t.me abre o aplicativo. */
-    var mobTg = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-    html += '<a class="wa-btn" style="--c1:#c9ecff;--c2:#35a9e0" href="' + (mobTg ? 'https://t.me/avisos_fcosta_bot' : 'https://web.telegram.org/k/#@avisos_fcosta_bot') + '" target="_blank" rel="noopener"><span class="wa-ic"><i class="ti ti-brand-telegram"></i></span><span class="wa-tx"><h2>Telegram</h2><p>Avisos FCosta: recados do robô</p></span><span class="wa-go"><span>Abrir</span><i class="ti ti-arrow-right"></i></span></a>';
+    /* (23/12/2026, v215) Pedido do Sérgio: no lugar do antigo "WhatsApp Business" fica o Telegram (o mesmo da faixa do alto) */
+    html += '<a class="wa-btn" style="--c1:#c9ecff;--c2:#35a9e0" href="' + tgLink() + '" target="_blank" rel="noopener"><span class="wa-ic"><i class="ti ti-brand-telegram"></i></span><span class="wa-tx"><h2>Telegram</h2><p>Avisos FCosta: recados do robô</p></span><span class="wa-go"><span>Abrir</span><i class="ti ti-arrow-right"></i></span></a>';
     html += '<a class="wa-btn" href="whatsapp-respostas.html" style="margin-top:10px"><span class="wa-ic"><i class="ti ti-message-bolt"></i></span><span class="wa-tx"><h2>Respostas prontas</h2><p>Toque e o WhatsApp abre com o texto já escrito</p></span><span class="wa-go"><span>Abrir</span><i class="ti ti-arrow-right"></i></span></a>';
     html += '<button type="button" class="destaque" data-go="paineis" style="width:100%;text-align:left;font:inherit;cursor:pointer"><span class="dz-ic"><i class="ti ti-world"></i></span><span class="dz-tx"><span class="dz-tag">Meus sites</span><h2>Painéis ADM</h2>' +
       '<p>Igreja, imóveis do site (preço, descrição, vídeo) e Palavra do Pastor</p></span><span class="dz-go"><span>Abrir</span><i class="ti ti-arrow-right"></i></span></button>';
@@ -4539,6 +4541,6 @@ html body .item-link.item-link.item-link.item-link.item-link.led{transform:trans
 @media(prefers-reduced-motion:reduce){.ck .ck-main .ck-p .ck-a.led,html body .item-link.led{animation:none!important}}
 </style>
 <!-- PAINEL REALISTA (v212): fica por último de propósito -->
-<link rel="stylesheet" href="painel-real.css?v=212">
+<link rel="stylesheet" href="painel-real.css?v=216">
 </body>
 </html>
