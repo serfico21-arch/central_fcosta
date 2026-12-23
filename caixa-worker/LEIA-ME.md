@@ -67,6 +67,7 @@ Limite do KV grátis: ~1.000 gravações por dia (cada mensagem grava 2-3 vezes)
 - Sem chave, sem crédito, no teto ou com o Google fora do ar: ficam os botões e o Sérgio é chamado.
 - "🙋 O FCosta Virtual está chamando você" aparece na conversa (e no Telegram, se ligado). Some quando o Sérgio responde.
 - Gasto no banco: `ia$:AAAA-MM`, `ia$:AAAA-MM-DD`, `ian:AAAA-MM`.
+- **Copiar o código:** Caixa › Robô › "Copiar código do robô" copia este worker.js inteiro com um toque (v206). Ao mudar o worker.js, troque a versão na primeira linha dele.
 - Teste: `node caixa-worker/testar-lara.mjs`.
 
 ## Limite do WhatsApp (22/12/2026, Central v194)
