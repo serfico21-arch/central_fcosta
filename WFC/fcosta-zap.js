@@ -12,7 +12,7 @@
   if (window.__fcZap) return;
   window.__fcZap = true;
 
-  var VERSAO = '2.13.0';
+  var VERSAO = '2.13.1';
   var ROBO = 'https://ephemeral-kitten-41b175.netlify.app/.netlify/functions/whatsapp-robo';
   var MEU_NUMERO = '5511993509109';
   /* Mensagens rápidas e fluxos que o Claude mantém no repositório (sem chave, só texto público) */
@@ -726,11 +726,13 @@
 
   /* ---------- painel direito: Respostas rápidas ---------- */
   /* /atalho + Tab */
+  /* 2.13.1: Enter também troca o /atalho pelo texto (e não manda "/atalho" cru ao cliente) */
   document.addEventListener('keydown', function (e) {
-    if (e.key !== 'Tab') return;
+    if (e.key !== 'Tab' && !(e.key === 'Enter' && !e.shiftKey)) return;
     var cx = caixaMensagem(); if (!cx || !cx.contains(e.target)) return;
     var m = (cx.innerText || '').trim().match(/^\/(\S+)$/); if (!m) return;
-    var r = dados.respostas.filter(function (x) { return x.atalho.toLowerCase() === m[1].toLowerCase(); })[0]; if (!r) return;
+    var r = dados.respostas.filter(function (x) { return x.atalho.toLowerCase() === m[1].toLowerCase(); })[0];
+    if (!r) { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); aviso('Não achei a resposta /' + m[1] + '. Nada foi enviado. Veja a lista de respostas à direita.'); } return; }
     e.preventDefault(); e.stopPropagation();
     if (r.midia || r.tipo === 'agenda') { document.execCommand('selectAll', false, null); document.execCommand('delete', false, null); usarResposta(r); return; }
     if (escreverNaCaixa(montarTexto(r.texto), true)) { dados.usos[r.atalho] = (dados.usos[r.atalho] || 0) + 1; salvar(); }
