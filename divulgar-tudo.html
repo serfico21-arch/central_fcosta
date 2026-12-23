@@ -210,7 +210,7 @@ function lerRobo(){fetch(STATUS+"?t="+Date.now()).then(function(r){return r.ok?r
  var meus=Object.keys(s||{}).map(function(k){return s[k]}).filter(function(x){return x&&(x.imovelId===cur.id||(cur.codigo&&x.codigo===cur.codigo))}).sort(function(a,b){return String(b.quando).localeCompare(String(a.quando))});
  var ped=feito("fbauto"),u=meus[0];ROBOMSG="";
  if(u&&(!ped||new Date(u.quando).getTime()>=ped.t-6e4)){var h=new Date(u.quando),qd=h.toLocaleDateString("pt-BR")+" às "+h.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
-  ROBOMSG=u.ok?'<b style="color:#15803d">✅ CONFIRMADO: postado no Facebook em '+qd+'</b>'+(u.posts||[]).map(function(id){return'<br><a href="https://www.facebook.com/'+encodeURIComponent(id)+'" target="_blank" rel="noopener">👉 Ver o post no '+(PAG[id.split("_")[0]]||"Facebook")+'</a>'}).join(""):'<b style="color:#b91c1c">⚠️ O robô NÃO conseguiu postar ('+qd+'). Use o Meta Business Suite e avise o Claude.</b>'}
+  ROBOMSG=u.ok?'<b style="color:#15803d">✅ CONFIRMADO: postado no Facebook em '+qd+'</b>'+(u.posts||[]).map(function(id){return'<br><a href="https://www.facebook.com/'+encodeURIComponent(id)+'" target="_blank" rel="noopener">👉 Ver o post no '+(PAG[id.split("_")[0]]||"Facebook")+'</a>'}).join(""):'<b style="color:#b91c1c">⚠️ O robô NÃO conseguiu postar ('+qd+'). '+(u.motivo?esc(u.motivo):'Use o Meta Business Suite e avise o Claude.')+'</b>'}
  if(ROBOMSG)render()}).catch(function(){})}
 setInterval(function(){if(cur&&document.visibilityState==="visible")lerRobo()},60000);
 

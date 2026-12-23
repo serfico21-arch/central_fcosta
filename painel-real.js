@@ -1,4 +1,4 @@
-/* ═══ PAINEL REALISTA NAS FERRAMENTAS (23/12/2026, v211) ═══
+/* ═══ PAINEL REALISTA NAS FERRAMENTAS (23/12/2026, v212) ═══
    Só aparência. O ajuda.js carrega este arquivo nas ferramentas da Central.
    - Cada botão vira uma tecla em relevo, com a MESMA cor que a página já dava a ele.
    - O topo da página, os cartões e os campos ganham cara de metal e de visor.

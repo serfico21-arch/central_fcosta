@@ -101,8 +101,7 @@
     'guia-venda-imovel-cdhu.html': { o: 'Passo a passo da venda de imóvel CDHU.', p: ['Escolha: Quitado, Financiado ou Documentos.', 'Toque em "Imprimir" se quiser.'] },
     'regras-cdhu-sp.html': { o: 'Regras da CDHU-SP: venda, gaveta, quitação e contatos.', p: ['Leia o assunto que precisa.'] },
     'modelo-cessao-direitos-editavel.html': { o: 'Contrato de cessão de direitos CDHU em branco.', p: ['Toque em "Carregar exemplo" ou preencha.', 'Toque em "Conferir pendências".', 'Toque em "Imprimir / Salvar em PDF".'], d: 'Peça para um advogado conferir.' },
-    'contrato-francisco-veloso-19-editavel.html': { o: 'Contrato de cessão do imóvel da Francisco Veloso, 19.', p: ['Confira os dados.', 'Toque em "Conferir pendências".', 'Toque em "Imprimir / Salvar em PDF".'] },
-    'recibos-cessao-francisco-veloso-19.html': { o: 'Recibos e termos do imóvel da Francisco Veloso, 19.', p: ['Escolha o recibo.', 'Toque em "Imprimir / PDF".'] },
+    'recibos-cessao-francisco-veloso-19.html': { o: 'Recibos e termos de cessão de direitos.', p: ['Escolha o recibo.', 'Toque em "Imprimir / PDF".'] },
     'carne-parcelamento.html': { o: 'Termo de parcelamento e carnê com recibo.', p: ['Preencha os dados.', 'Escolha "Termo" ou "Carnê".', 'Toque em "Imprimir / PDF".'] },
 
     /* ---------- Finanças e metas ---------- */
@@ -221,9 +220,9 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', botao); else botao();
 
-  /* (v211) visual de painel realista nas ferramentas: ver painel-real.js */
+  /* (v212) visual de painel realista nas ferramentas: ver painel-real.js */
   (function () {
     var eu = document.querySelector('script[src*="ajuda.js"]'), p = document.createElement('script');
-    p.src = (eu ? eu.getAttribute('src').replace(/ajuda\.js.*$/, '') : '') + 'painel-real.js?v=211'; document.head.appendChild(p);
+    p.src = (eu ? eu.getAttribute('src').replace(/ajuda\.js.*$/, '') : '') + 'painel-real.js?v=212'; document.head.appendChild(p);
   })();
 })();

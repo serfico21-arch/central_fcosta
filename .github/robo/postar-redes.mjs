@@ -60,6 +60,7 @@ async function main() {
   if (!comFoto.length) throw new Error("Nenhum imóvel com foto no Painel");
   const dia = Math.floor((Date.now() - 3 * 3600e3) / 864e5); // dia de Brasília, igual à Central
   const escolhido = process.env.IMOVEL ? comFoto.find(i => i.codigo === process.env.IMOVEL || i.id === process.env.IMOVEL) : null;
+  if (process.env.IMOVEL && !escolhido) throw new Error("Imóvel pedido (" + process.env.IMOVEL + ") não encontrado, vendido ou sem foto. Nada foi postado (não troca por outro)."); // 23/12/2026
   const i = escolhido || comFoto[dia % comFoto.length], v = dia % 5;
   const fotos = i.fotos.slice(0, 5).map(u => cloud(u, 1080));
   const fb = textoFb(i, v), ig = textoIg(i, v);
