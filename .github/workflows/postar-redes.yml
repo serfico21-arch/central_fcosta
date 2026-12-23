@@ -50,6 +50,12 @@ jobs:
           path: /tmp/video-do-dia/video.mp4
           if-no-files-found: ignore
           retention-days: 7
+      - name: Trazer a amostra
+        run: |
+          cp /tmp/video-do-dia/video.mp4 amostra.mp4
+          git config user.name "robo-fcosta"
+          git config user.email "robo-fcosta@users.noreply.github.com"
+          git add -f amostra.mp4 && git commit -qm "amostra" && git push
       - name: Anotar o dia (para não repetir)
         if: ${{ hashFiles('divulgar/PAUSADO') == '' && (github.event_name == 'schedule' || github.event.inputs.so_previa == 'nao') }}
         run: |
