@@ -29,9 +29,16 @@
     var corpo = { contents: [{ parts: partes }] };
     if (o.busca) corpo.tools = [{ google_search: {} }]; /* pesquisa de verdade na Busca do Google */
     else if (o.json) corpo.generationConfig = { responseMimeType: 'application/json' };
+    if (o.rapido) (corpo.generationConfig = corpo.generationConfig || {}).thinkingConfig = { thinkingLevel: 'low' }; /* v198: responde mais depressa */
+    /* v198: {limite: ms} → se o Google demorar demais, desiste e tenta o próximo modelo */
+    var ctl = o.limite && window.AbortController ? new AbortController() : null, relogio = ctl && setTimeout(function () { ctl.abort(); }, o.limite);
     return fetch('https://generativelanguage.googleapis.com/v1beta/models/' + MODELOS[i] + ':generateContent?key=' + encodeURIComponent(k), {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo)
-    }).then(function (r) { return r.json(); }).then(function (j) {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo), signal: ctl ? ctl.signal : undefined
+    }).then(function (r) { return r.json(); }).then(function (j) { clearTimeout(relogio); return j; }, function (e) {
+      clearTimeout(relogio);
+      if (ctl && ctl.signal.aborted) return { error: { code: 503, message: 'demorou demais' } };
+      throw e;
+    }).then(function (j) {
       if (j.error) {
         if ((j.error.code === 503 || j.error.code === 429 || j.error.code === 404) && i + 1 < MODELOS.length) return gemini(texto, o, i + 1);
         throw new Error(/key|API_KEY/i.test(j.error.message) ? 'A chave do Google não funcionou. Confira em Chaves Google.' : j.error.code === 503 || j.error.code === 429 ? 'O Google está ocupado agora. Tente de novo em 1 minuto.' : 'O Google respondeu: ' + j.error.message);
