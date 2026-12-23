@@ -86,10 +86,10 @@ async function main() {
       try { const x = await api("/" + pg.id, { fields: "instagram_business_account{id,username},connected_instagram_account{id,username}" }, "GET"); console.log("🔎 " + pg.nome + ": " + JSON.stringify({ profissional: x.instagram_business_account || null, ligado: x.connected_instagram_account || null })) }
       catch (e) { console.log("🔎 " + pg.nome + ": " + String(e.message).replace(/EAA[A-Za-z0-9]+/g, "[chave]").slice(0, 300)) } }
     return }
-  let erros = 0, feitas = 0;
+  let erros = 0, feitas = 0, enviadas = 0; // enviadas: o vídeo foi, mas a confirmação falhou
   for (const pg of PAGINAS) { if (!chaves[pg.id]) { console.log("::error::Nada postado na Página " + pg.nome + ": nenhuma chave válida para ela."); continue }
-    TOKEN = chaves[pg.id]; try { const link = await postar(pg, fotos, fb, ig, video); feitas++; if (!process.env.PEDIDO) anotaVideo(fs, pg, i, link, hoje) } catch (e) { erros++; console.error("❌ " + pg.nome + ": " + e.message); console.log("::error::" + pg.nome + ": " + String(e.message).replace(/EAA[A-Za-z0-9]+/g, "[chave]").slice(0, 900)) } }
-  if (feitas && !process.env.PEDIDO) { fs.mkdirSync("divulgar", { recursive: true }); fs.writeFileSync(ARQ, hoje + "\n") } /* pedido do botão "Divulgar em tudo" não conta como o imóvel do dia */
+    TOKEN = chaves[pg.id]; try { const link = await postar(pg, fotos, fb, ig, video); feitas++; if (!process.env.PEDIDO) anotaVideo(fs, pg, i, link, hoje) } catch (e) { erros++; if (e.jaEnviado) enviadas++; console.error("❌ " + pg.nome + ": " + e.message); console.log("::error::" + pg.nome + ": " + String(e.message).replace(/EAA[A-Za-z0-9]+/g, "[chave]").slice(0, 900)) } }
+  if ((feitas || enviadas) && !process.env.PEDIDO) { fs.mkdirSync("divulgar", { recursive: true }); fs.writeFileSync(ARQ, hoje + "\n") } /* pedido do botão "Divulgar em tudo" não conta como o imóvel do dia */
   if (erros || !feitas) process.exit(1);
 }
 // Guarda o link do post do dia para a página "Vídeo do dia no meu grupo" (grupo-facebook.html) da Central.
