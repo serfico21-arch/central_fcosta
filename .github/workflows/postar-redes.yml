@@ -13,28 +13,60 @@ on:
       imovel:
         description: "Código de um imóvel específico (opcional, ex: FCV012)"
         default: ""
+      video:
+        description: "Postar em vídeo (Reels)? (sim/nao = fotos)"
+        default: "sim"
+      so_conferir:
+        description: "Só conferir a chave e o Instagram, sem postar? (sim/nao)"
+        default: "nao"
+      estilo:
+        description: "Número do estilo do vídeo, 0 a 6 (vazio = o do dia)"
+        default: ""
 concurrency: postar-redes
 permissions:
   contents: write
 jobs:
   postar:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Instalar o que faz o vídeo (se falhar, posta com fotos)
+        if: ${{ github.event.inputs.so_conferir != 'sim' }}
+        continue-on-error: true
+        timeout-minutes: 6
+        run: |
+          mkdir -p /tmp/ff && cd /tmp/ff && npm init -y >/dev/null
+          if timeout 120 npm install --no-audit --no-fund ffmpeg-static@5.2.0 && node_modules/ffmpeg-static/ffmpeg -version | head -1 && node_modules/ffmpeg-static/ffmpeg -hide_banner -filters 2>/dev/null | grep -w drawtext; then # a 5.3.0 veio sem o drawtext (as letras)
+            echo "FFMPEG=/tmp/ff/node_modules/ffmpeg-static/ffmpeg" >> "$GITHUB_ENV"
+          else
+            sudo timeout 200 apt-get install -y -qq ffmpeg || { sudo timeout 60 apt-get update -qq; sudo timeout 90 apt-get install -y -qq ffmpeg; }
+          fi
       - name: Postar
         if: ${{ hashFiles('divulgar/PAUSADO') == '' }}
         env:
           META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
           META_PAGE_TOKEN_2: ${{ secrets.META_PAGE_TOKEN_2 }}
-          SO_PREVIA: ${{ github.event.inputs.so_previa || 'nao' }}
+          SO_PREVIA: ${{ github.event.inputs.so_conferir == 'sim' && 'nao' || github.event.inputs.so_previa || 'nao' }}
+          SO_CONFERIR: ${{ github.event.inputs.so_conferir || 'nao' }}
           IMOVEL: ${{ github.event.inputs.imovel || '' }}
+          ESTILO: ${{ github.event.inputs.estilo || '' }}
+          VIDEO: ${{ github.event.inputs.video || 'sim' }}
         run: node .github/robo/postar-redes.mjs
+      - name: Guardar o vídeo para ver (7 dias)
+        if: ${{ always() }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-do-dia
+          path: /tmp/video-do-dia/video.mp4
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Anotar o dia (para não repetir)
-        if: ${{ hashFiles('divulgar/PAUSADO') == '' && (github.event_name == 'schedule' || github.event.inputs.so_previa == 'nao') }}
+        if: ${{ hashFiles('divulgar/PAUSADO') == '' && (github.event_name == 'schedule' || (github.event.inputs.so_previa == 'nao' && github.event.inputs.so_conferir != 'sim')) }}
         run: |
           git config user.name "robo-fcosta"
           git config user.email "robo-fcosta@users.noreply.github.com"

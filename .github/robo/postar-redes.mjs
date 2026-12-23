@@ -49,6 +49,7 @@ async function api(caminho, params = {}, metodo = "POST") {
   const u = new URL(G + caminho); const body = new URLSearchParams({ ...params, access_token: TOKEN });
   const r = metodo === "GET" ? await fetch(u + "?" + body) : await fetch(u, { method: "POST", body });
   const j = await r.json(); if (!r.ok || j.error) throw new Error(caminho + ": " + JSON.stringify(j.error || j)); return j }
+const IG_FEITO = new Set(); // cada Instagram recebe o imóvel uma vez só
 const espera = ms => new Promise(r => setTimeout(r, ms));
 
 async function main() {
@@ -66,22 +67,86 @@ async function main() {
   const hoje = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10), fs = await import("node:fs"), ARQ = "divulgar/robo-ultimo-dia.txt";
   if (!TESTE && !process.env.PEDIDO && process.env.GITHUB_EVENT_NAME === "schedule" && fs.existsSync(ARQ) && fs.readFileSync(ARQ, "utf8").trim() === hoje) { console.log("Hoje (" + hoje + ") já foi postado. Nada a fazer."); return }
   if (!TOKEN && process.env.SO_PREVIA !== "sim" && !process.env.PEDIDO) { console.log("::error::SECRET META_PAGE_TOKEN ausente ou vazio. Crie em Settings > Secrets and variables > Actions. Nada foi postado."); process.exit(1) }
+  // Vídeo do dia (Reels). Pedido do botão "Divulgar em tudo" continua com fotos. Se o vídeo não sair, posta as fotos como antes.
+  let video = "";
+  if (process.env.VIDEO === "sim" && !process.env.PEDIDO && process.env.SO_CONFERIR !== "sim") { try { video = await fazVideo(i, fotos, process.env.ESTILO ? +process.env.ESTILO : dia); console.log("🎬 Vídeo pronto: " + video + " (" + Math.round(fs.statSync(video).size / 1024) + " KB)") }
+    catch (e) { console.log("::warning::O vídeo não saiu; vai com fotos. Detalhe: " + String(e.message).slice(0, 400)) } }
   if (TESTE) { console.log(TOKEN ? "Só prévia: nada foi postado." : "Sem a chave da Meta ainda: só prévia."); return }
 
   // As chaves podem ser de USUÁRIO (vida longa) ou de PÁGINA: o robô descobre sozinho as chaves de cada Página
-  const PAGINAS = [{ id: "510205592173482", nome: "FCosta corretor", insta: true }, { id: "104288041290126", nome: "Canal de Missões em Ação", insta: false }];
+  const PAGINAS = [{ id: "510205592173482", nome: "FCosta corretor", insta: true }, { id: "104288041290126", nome: "Canal de Missões em Ação", insta: true }];
   const chaves = {};
   for (const tk of TOKENS) { TOKEN = tk;
     try { const c = await api("/me/accounts", { fields: "id,name,access_token", limit: "100" }, "GET"); (c.data || []).forEach(p => { if (!chaves[p.id]) chaves[p.id] = p.access_token }) }
     catch (e) { try { const eu = await api("/me", { fields: "id,name" }, "GET"); if (!chaves[eu.id]) chaves[eu.id] = tk } catch (e2) { console.log("::error::SECRET " + (tk === process.env.META_PAGE_TOKEN ? "META_PAGE_TOKEN" : "META_PAGE_TOKEN_2") + " vencido ou cancelado pelo Facebook. Gere uma chave nova e troque o secret. Detalhe: " + String(e2.message).slice(0, 300)) } } }
+  if (process.env.SO_CONFERIR === "sim") { // só olha a chave e as ligações; não posta nada
+    for (const tk of TOKENS) { TOKEN = tk; const nome = tk === process.env.META_PAGE_TOKEN ? "META_PAGE_TOKEN" : "META_PAGE_TOKEN_2";
+      try { console.log("🔑 " + nome + " permissões: " + ((await api("/me/permissions", {}, "GET")).data || []).filter(x => x.status === "granted").map(x => x.permission).join(", ")) } catch (e) { console.log("🔑 " + nome + ": não deu para ler as permissões") } }
+    for (const pg of PAGINAS) { if (!chaves[pg.id]) { console.log("🔎 " + pg.nome + ": sem chave"); continue } TOKEN = chaves[pg.id];
+      try { const x = await api("/" + pg.id, { fields: "instagram_business_account{id,username},connected_instagram_account{id,username}" }, "GET"); console.log("🔎 " + pg.nome + ": " + JSON.stringify({ profissional: x.instagram_business_account || null, ligado: x.connected_instagram_account || null })) }
+      catch (e) { console.log("🔎 " + pg.nome + ": " + String(e.message).replace(/EAA[A-Za-z0-9]+/g, "[chave]").slice(0, 300)) } }
+    return }
   let erros = 0, feitas = 0;
   for (const pg of PAGINAS) { if (!chaves[pg.id]) { console.log("::error::Nada postado na Página " + pg.nome + ": nenhuma chave válida para ela."); continue }
-    TOKEN = chaves[pg.id]; try { await postar(pg, fotos, fb, ig); feitas++ } catch (e) { erros++; console.error("❌ " + pg.nome + ": " + e.message); console.log("::error::" + pg.nome + ": " + String(e.message).replace(/EAA[A-Za-z0-9]+/g, "[chave]").slice(0, 900)) } }
+    TOKEN = chaves[pg.id]; try { await postar(pg, fotos, fb, ig, video); feitas++ } catch (e) { erros++; console.error("❌ " + pg.nome + ": " + e.message); console.log("::error::" + pg.nome + ": " + String(e.message).replace(/EAA[A-Za-z0-9]+/g, "[chave]").slice(0, 900)) } }
   if (feitas && !process.env.PEDIDO) { fs.mkdirSync("divulgar", { recursive: true }); fs.writeFileSync(ARQ, hoje + "\n") } /* pedido do botão "Divulgar em tudo" não conta como o imóvel do dia */
   if (erros || !feitas) process.exit(1);
 }
-async function postar(pg, fotos, fb, ig) {
+async function fazVideo(i, fotos, estilo) { // o estilo muda a cada dia (lista ESTILOS em video-imovel.mjs)
+  const { montar } = await import("./video-imovel.mjs"), fs = await import("node:fs"), dir = "/tmp/video-do-dia"; fs.mkdirSync(dir, { recursive: true });
+  const arqs = [];
+  for (const u of fotos) { try { const r = await fetch(u); if (!r.ok) throw new Error("HTTP " + r.status); const a = dir + "/foto" + arqs.length + ".jpg"; fs.writeFileSync(a, Buffer.from(await r.arrayBuffer())); arqs.push(a) } catch (e) { console.log("foto fora do vídeo: " + e.message) } }
+  if (arqs.length < 2) throw new Error("menos de 2 fotos baixadas");
+  const w = CFG.whats, saida = dir + "/video.mp4";
+  const seg = montar({ etiqueta: i.status === "aluguel" ? "PARA ALUGAR" : i.status === "lancamento" ? "LANÇAMENTO" : "À VENDA", titulo: i.titulo.replace(/\s*[–—-]\s*FC[A-Z]*\d+\s*$/i, ""), onde: onde(i).replace(/(^|\s)(?!(?:d[aeo]s?|e)\s)\p{Ll}/gu, m => m.toUpperCase()).replace(/\s*[–—-]\s*SP$/i, "/SP"), preco: preco(i).replace(/,00(?=$|\/)/, ""), feats: feats(i).split(" · ").filter(Boolean).map(x => x[0].toUpperCase() + x.slice(1)),
+    codigo: i.codigo, creci: CFG.creci, nome: CFG.nome, whats: "(" + w.slice(0, 2) + ") " + w.slice(2, 7) + "-" + w.slice(7), logo: "sen_fundo_logo.png", fotos: arqs, estilo }, dir + "/partes", saida);
+  console.log("Duração: " + seg.toFixed(1) + " s"); return saida }
+// Reels da Página: abre o envio, manda o arquivo, publica e confere. Antes de "publicar", qualquer erro volta para as fotos;
+// depois não, para nunca sair duas vezes.
+async function mandaVideo(pg, dados, onde) {
+  const ini = await api("/" + pg.id + "/" + onde, { upload_phase: "start" });
+  const r = await fetch(ini.upload_url, { method: "POST", headers: { Authorization: "OAuth " + TOKEN, offset: "0", file_size: String(dados.length), "Content-Type": "application/octet-stream" }, body: dados });
+  const j = await r.json().catch(() => ({})); if (!r.ok || !j.success) throw new Error("envio do vídeo: " + JSON.stringify(j).slice(0, 300));
+  return ini }
+// Stories do Facebook (some em 24 h). Se falhar, só avisa: o Reels já saiu.
+async function storyFb(pg, video) {
+  try { const ini = await mandaVideo(pg, (await import("node:fs")).readFileSync(video), "video_stories");
+    const f = await api("/" + pg.id + "/video_stories", { upload_phase: "finish", video_id: ini.video_id });
+    console.log("✅ Stories do Facebook postado: " + (f.post_id || ini.video_id));
+  } catch (e) { console.log("::error::Stories de " + pg.nome + ": " + semChave(e).slice(0, 600)) } }
+const semChave = e => String(e.message).replace(/EAA[A-Za-z0-9]+/g, "[chave]");
+async function postarReel(pg, video, texto) {
+  const fs = await import("node:fs"), dados = fs.readFileSync(video);
+  const ini = await mandaVideo(pg, dados, "video_reels");
+  try {
+    await api("/" + pg.id + "/video_reels", { upload_phase: "finish", video_id: ini.video_id, video_state: "PUBLISHED", description: texto });
+    for (let n = 0; n < 30; n++) { await espera(10000); let s;
+      try { s = (await api("/" + ini.video_id, { fields: "status" }, "GET")).status || {} } catch (e) { continue }
+      if (s.video_status === "error" || (s.publishing_phase || {}).status === "error" || (s.processing_phase || {}).status === "error") throw new Error("Facebook recusou o vídeo: " + JSON.stringify(s).slice(0, 400));
+      if ((s.publishing_phase || {}).status === "complete") { console.log("✅ Vídeo (Reels) postado: https://www.facebook.com/reel/" + ini.video_id); return } }
+    console.log("::warning::Vídeo enviado, mas o Facebook ainda está processando: https://www.facebook.com/reel/" + ini.video_id);
+  } catch (e) { e.jaEnviado = true; throw e } }
+// O mesmo vídeo no Instagram ligado à Página. Um erro aqui só avisa: o Facebook já saiu e não pode sair de novo.
+async function instaReel(pg, video, texto) {
+  try {
+    const igId = ((await api("/" + pg.id, { fields: "instagram_business_account" }, "GET")).instagram_business_account || {}).id;
+    if (!igId || IG_FEITO.has(igId)) { if (!igId) console.log("Esta Página não tem Instagram ligado: só o Facebook."); return }
+    IG_FEITO.add(igId);
+    for (const tipo of ["REELS", "STORIES"]) { try { await instaVideo(igId, video, tipo, texto) } catch (e) { console.log("::error::Instagram " + tipo + ": " + semChave(e).slice(0, 600)) } }
+  } catch (e) { console.log("::error::Instagram: " + semChave(e).slice(0, 600)) } }
+async function instaVideo(igId, video, tipo, texto) {
+  const dados = (await import("node:fs")).readFileSync(video);
+  const c = await api("/" + igId + "/media", { media_type: tipo, upload_type: "resumable", ...(tipo === "REELS" ? { caption: texto } : {}) });
+  const r = await fetch(c.uri || "https://rupload.facebook.com/ig-api-upload/" + (process.env.META_VERSAO || "v27.0") + "/" + c.id, { method: "POST", headers: { Authorization: "OAuth " + TOKEN, offset: "0", file_size: String(dados.length) }, body: dados });
+  if (!r.ok) throw new Error("envio do vídeo: HTTP " + r.status + " " + (await r.text()).slice(0, 300));
+  let st = ""; for (let n = 0; n < 20 && st !== "FINISHED"; n++) { await espera(15000); st = (await api("/" + c.id, { fields: "status_code" }, "GET")).status_code; if (st === "ERROR" || st === "EXPIRED") throw new Error("recusou o vídeo (" + st + ")") }
+  if (st !== "FINISHED") throw new Error("demorou demais para preparar o vídeo");
+  const pub = await api("/" + igId + "/media_publish", { creation_id: c.id }); let link = "";
+  try { link = (await api("/" + pub.id, { fields: "permalink" }, "GET")).permalink || "" } catch (e) {}
+  console.log("✅ Instagram " + tipo + " postado: " + pub.id + " " + link) }
+async function postar(pg, fotos, fb, ig, video) {
   console.log("Página: " + pg.nome);
+  if (video) { try { await postarReel(pg, video, fb); await storyFb(pg, video); if (pg.insta) await instaReel(pg, video, ig); return } catch (e) { if (e.jaEnviado) throw e; console.log("::warning::Vídeo não aceito em " + pg.nome + "; vai com fotos. Detalhe: " + String(e.message).replace(/EAA[A-Za-z0-9]+/g, "[chave]").slice(0, 400)) } }
   // Facebook: sobe as fotos sem publicar e depois faz um post único com todas
   const ids = []; for (const u of fotos) { try { ids.push((await api("/" + pg.id + "/photos", { url: u, published: "false" })).id) } catch (e) { console.log("foto pulada: " + e.message) } }
   const p = {}; ids.forEach((id, n) => p["attached_media[" + n + "]"] = JSON.stringify({ media_fbid: id }));
@@ -90,7 +155,8 @@ async function postar(pg, fotos, fb, ig) {
   if (!pg.insta) return;
   const igId = ((await api("/" + pg.id, { fields: "instagram_business_account" }, "GET")).instagram_business_account || {}).id;
   // Instagram: carrossel (ou foto única)
-  if (!igId) { console.log("::warning::Esta Página não tem Instagram ligado: só o Facebook."); return }
+  if (!igId || IG_FEITO.has(igId)) { if (!igId) console.log("Esta Página não tem Instagram ligado: só o Facebook."); return }
+    IG_FEITO.add(igId);
   let cont;
   if (fotos.length > 1) { const filhos = []; for (const u of fotos) filhos.push((await api("/" + igId + "/media", { image_url: u, is_carousel_item: "true" })).id);
     cont = (await api("/" + igId + "/media", { media_type: "CAROUSEL", children: filhos.join(","), caption: ig })).id }
