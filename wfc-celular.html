@@ -311,7 +311,7 @@ function telaRespostas(){
  d.respostas.filter(function(r){return(!q||(r.atalho+' '+r.texto+' '+(r.cat||'')).toLowerCase().indexOf(q)>=0)&&(q||pf==='Todas'||r.cat===pf)}).forEach(function(r){var c=r.cat||'Outras';(cats[c]=cats[c]||[]).push(r)});
  var h='<div class="card destaque"><h3><span class="num">1</span> O que o cliente disse?</h3><textarea class="campo" id="disse" rows="2" placeholder="Cole ou escreva aqui a mensagem dele">'+esc(disse)+'</textarea><div id="sugh"></div></div>'+
   '<div class="linha"><button type="button" class="b ve grande" data-r="imoveis">'+ico('casa')+' Mandar imóvel do site</button></div>'+
-  '<div class="linha"><button type="button" class="b l grande" data-r="testar">🧪 Conversar com o robô (teste)</button></div>'+
+  '<div class="linha"><button type="button" class="b l grande" data-r="testar">🧪 Treino Lara</button></div>'+
   '<h2 class="tit"><span class="num">2</span> Respostas prontas</h2>'+
   '<div class="seg">'+['Corretor','Pastor','Pessoal','Todas'].map(function(x){var on=(perfil||perfilAgora())===x;return'<button type="button" class="'+(on?'on':'')+'" data-perfil="'+x+'">'+x+'</button>'}).join('')+'</div>'+
   '<input class="campo" id="busca" type="search" placeholder="Procurar resposta" value="'+esc(busca)+'" style="margin-top:10px">'+
@@ -585,10 +585,22 @@ function telaFluxos(){
 var TS={h:'agora',msgs:[]};
 function tsData(){var x=new Date();if(TS.h==='dia'){x.setHours(10,0,0,0);while(x.getDay()<1||x.getDay()>5)x.setDate(x.getDate()+1)}else if(TS.h==='noite'){x.setHours(21,0,0,0)}return x}
 function tsPerfil(texto,dt){var t=' '+semAc(texto)+' ';if(/ paz | pastor /.test(t))return'Pastor';var dia=dt.getDay(),m=dt.getHours()*60+dt.getMinutes();return(dia>=1&&dia<=6&&m>=540&&m<1080)?'Corretor':'Pessoal'}
-function tsSaud(){return'Olá! 👋 Aqui é o Sérgio Costa, corretor de imóveis (FCosta — CRECI-SP 294791-F).\nObrigado pelo contato!\nMe diga: quer comprar, alugar ou vender? Em qual bairro?\n\nVeja os imóveis com fotos e vídeo: https://fcostacorretor.com/'}
-function tsAus(){return'Olá! Agora não consigo atender. 🙏\nDeixe seu nome e o que procura, que eu respondo assim que puder.\n\nEnquanto isso, veja os imóveis: https://fcostacorretor.com/\n\nSérgio Costa — CRECI-SP 294791-F'}
+function tsSaud(){return 'Olá! Que alegria receber sua mensagem! 😊\nAqui é o Sérgio Costa.\n\nPara você não ficar esperando, converse naturalmente com a *Lara*, minha assistente virtual. Ela te atende agora mesmo:\n\n👇 Toque no link e depois em *Enviar*\nhttps://wa.me/5511927614331?text=Oi\n\nPode falar com ela sobre imóveis 🏠, a igreja 🙏 ou deixar um recado para mim. O que ela não souber, ela me chama.\n\nDeus abençoe você!'}
+function tsAus(){return tsSaud()}
+/* Treino Lara: conversa com a Lara de verdade pelo recebedor da Caixa (POST /api/ia, não manda nada no WhatsApp).
+   Usa o endereço e a senha que a Caixa já guardou neste aparelho (localStorage caixa_cfg). Sem isso, usa as respostas prontas. */
+function tsCfg(){try{var c=JSON.parse(localStorage.getItem('caixa_cfg')||'{}');return c&&c.url&&c.senha?c:null}catch(e){return null}}
+function tsLara(texto){
+ var c=tsCfg();TS.msgs.push({q:'c',t:texto});TS.ocupado=true;tsDesenhar(true);
+ var conv=TS.msgs.filter(function(m){return m.q==='c'||m.q==='w'}).map(function(m){return{de:m.q==='c'?'cliente':'eu',texto:m.t}});
+ fetch(c.url.replace(/\/+$/,'')+'/api/ia',{method:'POST',headers:{'X-Senha':c.senha,'Content-Type':'application/json'},body:JSON.stringify({conversa:conv})})
+  .then(function(r){return r.json().then(function(d){if(r.status===401)throw new Error('senha');if(!r.ok)throw new Error(d.erro||('Erro '+r.status));return d})})
+  .then(function(d){if(d.texto)TS.msgs.push({q:'w',t:d.texto});if(d.passar)TS.msgs.push({q:'n',t:'A Lara passaria esta conversa para você (Sérgio).'});if(!d.texto&&!d.passar)TS.msgs.push({q:'n',t:'A Lara ficou quieta (pode ter chegado no limite do dia).'})})
+  .catch(function(e){TS.msgs.push({q:'n',t:e.message==='senha'?'A senha da Caixa guardada neste celular está errada. Abra a Caixa › Ajustes.':/limite|teto/i.test(e.message)?'A Lara chegou no limite de gasto. Veja na Caixa › Robô.':'A Lara não respondeu agora: '+e.message}) })
+  .then(function(){TS.ocupado=false;tsDesenhar(false)});
+}
 function tsCliente(texto){
- texto=String(texto||'').trim();if(!texto||TS.ocupado)return;var dt=tsData(),pf=tsPerfil(texto,dt),primeira=!TS.msgs.some(function(m){return m.q==='c'});
+ texto=String(texto||'').trim();if(!texto||TS.ocupado)return;if(tsCfg()){tsLara(texto);return}var dt=tsData(),pf=tsPerfil(texto,dt),primeira=!TS.msgs.some(function(m){return m.q==='c'});
  TS.msgs.push({q:'c',t:texto});
  var m=dt.getHours()*60+dt.getMinutes(),dentro=dt.getDay()>=1&&dt.getDay()<=6&&m>=540&&m<1080,resp=[];
  /* o robô responde como numa conversa de verdade: uma resposta, sem mensagens prontas à mostra */
@@ -604,7 +616,7 @@ function tsCliente(texto){
 }
 function tsDesenhar(digitando){var c=$('ts-chat');if(!c)return;
  var hh=new Date(),hr=(TS.h==='dia'?'10':TS.h==='noite'?'21':String(hh.getHours()).padStart(2,'0'))+':'+String(hh.getMinutes()).padStart(2,'0');
- c.innerHTML=(TS.msgs.length?TS.msgs.map(function(m){return'<div class="ts-m ts-'+m.q+'">'+esc(m.t)+'<span class="ts-h">'+hr+(m.q==='c'?' ✓✓':'')+'</span></div>'}).join(''):'<p class="dica" style="text-align:center">Escreva como se fosse o cliente. O robô responde sozinho.</p>')+
+ c.innerHTML=(TS.msgs.length?TS.msgs.map(function(m){return m.q==='n'?'<p class="dica" style="text-align:center;margin:6px 0">'+esc(m.t)+'</p>':'<div class="ts-m ts-'+m.q+'">'+esc(m.t)+'<span class="ts-h">'+hr+(m.q==='c'?' ✓✓':'')+'</span></div>'}).join(''):'<p class="dica" style="text-align:center">Escreva como se fosse o cliente. '+(tsCfg()?'A Lara responde de verdade.':'Respostas prontas (a Lara de verdade precisa da Caixa aberta uma vez neste celular).')+'</p>')+
   (digitando?'<div class="ts-m ts-w ts-dig">digitando<span>.</span><span>.</span><span>.</span></div>':'');
  c.scrollTop=c.scrollHeight}
 function tsChecagem(){
@@ -622,14 +634,15 @@ function tsChecagem(){
 function janelaTeste(){
  TS.msgs=[];TS.ocupado=false;
  var ex=['Olá','A paz do Senhor, pastor','Quero alugar uma casa no Itaim Paulista','Tem o FCV003?','Bom dia, quero comprar apartamento','Obrigado!'];
- abrirJanela('<h2>Conversar com o robô</h2><p class="dica" style="margin-top:0">Você é o <b>cliente</b>. Escreva e o robô responde sozinho, como no WhatsApp. Nada vai para ninguém.</p>'+
-  '<div class="seg" id="ts-h">'+[['agora','Agora'],['dia','Dia útil 10h'],['noite','Noite 21h']].map(function(x){return'<button type="button" class="'+(TS.h===x[0]?'on':'')+'" data-tsh="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>'+
-  '<div class="ts-top"><span class="av">S</span><div><b>Sérgio Costa</b><small>'+(TS.h==='noite'?'fora do horário':'online')+' · robô de teste</small></div></div><div id="ts-chat" class="ts-chat"></div>'+
+ var lara=tsCfg();
+ abrirJanela('<h2>Treino Lara</h2><p class="dica" style="margin-top:0">Você é o <b>cliente</b>. Escreva e '+(lara?'a <b>Lara</b> responde de verdade, como no WhatsApp. Nada vai para ninguém; gasta do mesmo limite da Lara.':'aparecem as <b>respostas prontas</b>. Para treinar com a Lara de verdade, abra a <a href="caixa-fcosta.html">Caixa</a> uma vez neste celular e coloque a senha.')+'</p>'+
+  (lara?'':'<div class="seg" id="ts-h">'+[['agora','Agora'],['dia','Dia útil 10h'],['noite','Noite 21h']].map(function(x){return'<button type="button" class="'+(TS.h===x[0]?'on':'')+'" data-tsh="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>')+
+  '<div class="ts-top"><span class="av">'+(lara?'L':'S')+'</span><div><b>'+(lara?'Lara':'Sérgio Costa')+'</b><small>'+(lara?'assistente virtual · treino':(TS.h==='noite'?'fora do horário':'online')+' · respostas prontas')+'</small></div></div><div id="ts-chat" class="ts-chat"></div>'+
   '<div class="linha" style="flex-wrap:nowrap"><input class="campo" id="ts-txt" placeholder="Escreva como o cliente"><button type="button" class="b v" id="ts-env" style="flex:none">Enviar</button></div>'+
   '<details class="ts-exd"><summary>Sem ideia do que escrever? Exemplos</summary><div class="ts-ex">'+ex.map(function(x){return'<button type="button" class="chip" data-tsex="'+esc(x)+'">'+esc(x)+'</button>'}).join('')+'</div></details>'+
   '<div class="linha"><button type="button" class="b ve" id="ts-tudo">Testar tudo</button><button type="button" class="b" id="ts-limpar">Limpar</button><button type="button" class="b" data-fechar>Fechar</button></div><div id="ts-res"></div>');
  tsDesenhar();
- $('ts-h').onclick=function(ev){var b=ev.target.closest('[data-tsh]');if(!b)return;TS.h=b.dataset.tsh;[].forEach.call($('ts-h').children,function(x){x.classList.toggle('on',x===b)});var tp=document.querySelector('.ts-top small');if(tp)tp.textContent=(TS.h==='noite'?'fora do horário':'online')+' · robô de teste';aviso(b.textContent+': agora o teste finge esse horário.')};
+ if($('ts-h'))$('ts-h').onclick=function(ev){var b=ev.target.closest('[data-tsh]');if(!b)return;TS.h=b.dataset.tsh;[].forEach.call($('ts-h').children,function(x){x.classList.toggle('on',x===b)});var tp=document.querySelector('.ts-top small');if(tp)tp.textContent=(TS.h==='noite'?'fora do horário':'online')+' · respostas prontas';aviso(b.textContent+': agora o teste finge esse horário.')};
  document.querySelector('.ts-ex').onclick=function(ev){var b=ev.target.closest('[data-tsex]');if(b)tsCliente(b.dataset.tsex)};
  $('ts-env').onclick=function(){tsCliente($('ts-txt').value);$('ts-txt').value=''};
  $('ts-txt').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();$('ts-env').click()}};
@@ -642,7 +655,7 @@ function janelaTeste(){
 function telaMais(){
  var ap=appZap();
  $('tela').innerHTML='<div class="card"><h3>Caixa de conversas (WhatsApp oficial)</h3><p>Ver e responder clientes sem abrir o WhatsApp. Funciona quando o número oficial estiver ligado.</p><div class="linha"><a class="b v" href="caixa-fcosta.html" style="text-align:center;text-decoration:none">Abrir a Caixa</a></div></div>'+
- '<div class="card"><h3>Testar tudo no meu celular</h3><p>Faça de conta que é o cliente e veja as respostas. Nada vai para ninguém.</p><div class="linha"><button type="button" class="b l" id="mais-teste">🧪 Abrir o teste</button></div></div>'+
+ '<div class="card"><h3>Treino Lara</h3><p>Faça de conta que é o cliente e converse com a Lara. Nada vai para ninguém.</p><div class="linha"><button type="button" class="b l" id="mais-teste">🧪 Treino Lara</button></div></div>'+
  '<div class="card"><h3>Qual WhatsApp abrir?</h3><p>Se você tem o WhatsApp normal e o Business no celular, escolha qual a WFC abre. Assim ele não pergunta toda vez.</p><div class="seg" id="app-zap" style="margin-top:12px">'+[['','Perguntar'],['normal','WhatsApp'],['business','Business']].map(function(x){return'<button type="button" class="'+(ap===x[0]?'on':'')+'" data-app="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div></div>'+
  '<div class="card"><h3>Igual no celular e no PC</h3><p>Esta página guarda tudo na nuvem da Central. Abra a WFC Celular no PC ou no celular e os dados são os mesmos (precisa ter entrado na nuvem da Central uma vez em cada aparelho).</p></div>'+
  '<div class="card"><h3>Trazer meus contatos</h3><p>Da agenda do celular ou de um arquivo (.vcf ou .csv do Google).</p><div class="linha"><button type="button" class="b v" id="tz">Trazer contatos</button></div></div>'+
