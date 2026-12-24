@@ -228,7 +228,13 @@
     '.imv img,.ph{width:84px;height:64px;object-fit:cover;border-radius:10px;flex:none;background:#d3dce8}.imv b{display:block;font-size:17px}.imv span{font-size:15px;color:#4f5d75}' +
     '.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:60px;padding:10px 16px;margin-top:10px;border-radius:14px;border:1px solid #94a3b8;background:#fff;color:#0d1b2e;font:700 18px system-ui,sans-serif;text-decoration:none;cursor:pointer;text-align:center}' +
     '.ok{background:#0a7d3b;border-color:#0a7d3b;color:#fff}.az{background:#1E3A5F;border-color:#1E3A5F;color:#fff}video{display:block;width:auto;max-width:100%;max-height:62vh;margin:0 auto;border-radius:12px;background:#000}' +
-    '.barra{height:16px;border-radius:8px;background:#d3dce8;overflow:hidden;margin:12px 0}.barra i{display:block;height:100%;width:0;background:#0a7d3b}.av{background:#fff4dd;border:1px solid #f59e0b;color:#5c3600;border-radius:12px;padding:12px;margin:0 0 12px}:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}';
+    '.barra{height:16px;border-radius:8px;background:#d3dce8;overflow:hidden;margin:12px 0}.barra i{display:block;height:100%;width:0;background:#0a7d3b}.av{background:#fff4dd;border:1px solid #f59e0b;color:#5c3600;border-radius:12px;padding:12px;margin:0 0 12px}:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}' +
+    /* (v227) mesmo desenho da Início: parede de metal, chapas e teclas */
+    '.pg{background:#b4b9be url(fundo-metal-claro.webp) 50% 0/720px 480px}.pg:not(.sobre){background:none}.topo{background:linear-gradient(165deg,#4b5259,#33393f 38%,#23282d);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 3px 6px rgba(0,0,0,.5)}' +
+    '.card{border:0;border-radius:12px;background:linear-gradient(170deg,#fbfcfc,#dfe3e6);box-shadow:inset 0 1px 0 #fff,inset 0 -2px 2px rgba(0,0,0,.12),0 0 0 1px rgba(0,0,0,.4),0 4px 7px rgba(0,0,0,.3)}' +
+    'input{border:0;background:linear-gradient(180deg,#a9c48d,#cfe2b4 40%);color:#16240f;box-shadow:inset 0 2px 7px rgba(20,40,5,.5),0 0 0 3px #191c20}input::placeholder{color:#3c5230;opacity:1}' +
+    '.btn,.imv,.x{border:0;color:#0a101c;background:radial-gradient(130% 120% at 30% 8%,#fff,#c3cbd1 82%);box-shadow:inset 0 1px 0 #fff,inset 0 -3px 4px rgba(0,0,0,.2),0 3px 0 #59616a,0 5px 6px rgba(0,0,0,.45),0 0 0 2px #0c0e11}.btn,.imv{margin-bottom:14px}.imv span{color:#333c4a}' +
+    '.ok{background:radial-gradient(130% 120% at 30% 8%,#c4f9d8,#4fdc8b 82%)}.az{background:radial-gradient(130% 120% at 30% 8%,#c8deff,#5c9bf0 82%)}.btn:active,.imv:active,.x:active{transform:translateY(2px)}.mut{color:#3c4453}';
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
   /* host: onde a tela é montada; fechar: função, ou nada quando é a página própria */

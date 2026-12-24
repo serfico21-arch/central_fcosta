@@ -363,6 +363,8 @@ function exportarHTML(){
   const c=document.documentElement.cloneNode(true);
   c.querySelector('#dados').textContent=JSON.stringify(D).replace(/</g,'\\u003c');c.querySelector('#seed').textContent='';
   c.classList.add('pub');
+  /* o visual de metal é só da Central: não vai no arquivo do cliente */
+  c.classList.remove('pk-w','pk-e');c.querySelectorAll('#painel-real-paginas,script[src*="painel-real"]').forEach(x=>x.remove());
   c.querySelector('#grid').innerHTML='';c.querySelector('#lista').innerHTML='';
   const m=c.querySelector('#modal');m.innerHTML='';m.className='';
   baixar('portfolio.html','<!DOCTYPE html>\n'+c.outerHTML,'text/html');
