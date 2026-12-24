@@ -1380,6 +1380,8 @@ var FERRAMENTAS = [
     });
     function bate(t) { return testes.every(function (f) { return f(t); }); }
     var onde = {}; try { onde = JSON.parse(localStorage.getItem('_fc_onde') || '{}') || {}; } catch (e) { }
+    /* dados das ferramentas que foram para o Manual do Ministro (mesmos dados, usados lá): não aparecem aqui nem devem ser apagados */
+    var DADO_MANUAL = /^(fc_oracao|fc_visitas|esboco_|bib_v)/;
     var CH = window.BUSCA_CHAVES || {}, PR = window.BUSCA_PREFIXOS || {};
     function paginaDe(k) {
       if (onde[k]) return onde[k];
@@ -1417,7 +1419,7 @@ var FERRAMENTAS = [
     if (!extras) for (var j = 0; j < localStorage.length; j++) { var kj = localStorage.key(j); if (kj) fontes.push({ k: kj }); }
     for (var i = 0; i < fontes.length && res.length < LIM; i++) {
       try { (function (fo) {
-      var k = fo.k; if (!k || (!extras && DADO_FORA.test(k))) return;
+      var k = fo.k; if (!k || (!extras && (DADO_FORA.test(k) || DADO_MANUAL.test(k)))) return;
       var v = extras ? fo.v : localStorage.getItem(k); if (!v) return;
       var vl = v.length > 20000 ? v.replace(/data:[a-z]+\/[a-z0-9.+-]+;base64,[A-Za-z0-9+\/=]{50,}/g, '') : v; /* fotos e PDFs guardados não entram */
       if (!bate(norm(vl))) return;
