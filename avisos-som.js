@@ -40,9 +40,16 @@
     Object.keys(v).forEach(function (k) { if (v[k] < h) delete v[k]; });
     itens.forEach(function (x) { v[x.id] = x.t === 'mkt' ? sem : h; });
     gravar(VIS_K, v);
-    /* feito: sai também da lista do que já passou */
+    /* feito: sai também das faixas grandes da Início... */
+    [].forEach.call(document.querySelectorAll('.av-feito'), function (f) { try { if (JSON.parse(f.getAttribute('data-ids')).every(function (k) { return v[k] >= h; })) f.remove(); } catch (e) { } });
+    /* ...e da lista do que já passou */
     gravar(HIS_K, lista(HIS_K).filter(function (o) { return !itens.some(function (x) { return x.t === o.t && (x.t === 'mkt' || x.txt === o.txt); }); }));
   }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-av-feito]'); if (!b) return;
+    var ids = JSON.parse(b.parentNode.getAttribute('data-ids'));
+    jaVi(coletarTudo().filter(function (x) { return ids.indexOf(x.id) >= 0; })); atualizarSino();
+  });
   function coletarTudo() {
     var a = [], h = hoje(), md = h.slice(5);
     lista('fc_aniv').forEach(function (o) {

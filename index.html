@@ -1668,12 +1668,18 @@ var FERRAMENTAS = [
 
   /* ═══ AVISO VERMELHO DE ANIVERSÁRIO (dez/2026): lê a lista da página aniversarios.html (fc_aniv, mesmo navegador)
      e mostra uma faixa vermelha no Início e na aba Pastor no dia do aniversário. ═══ */
+  /* (v228) botão "✓ Feito" ao lado da faixa: some a faixa e o aviso do sino (avisos-som.js guarda em fc_avisos_vistos) */
+  function avisoFeito(id) { try { return (JSON.parse(localStorage.getItem('fc_avisos_vistos') || '{}') || {})[id] >= new Date().toLocaleDateString('sv'); } catch (e) { return false; } }
+  function comFeito(ids, html) {
+    return '<div class="av-feito" data-ids="' + esc(JSON.stringify(ids)) + '" style="display:flex;gap:10px;align-items:center">' + html.replace('<a ', '<a style="flex:1;min-width:0" ') +
+      '<button type="button" data-av-feito style="flex:none;min-height:56px;padding:10px 16px;border-radius:14px;border:2px solid #047857;background:#fff;color:#065f46;font:800 17px system-ui,sans-serif;cursor:pointer">✓ Feito</button></div>';
+  }
   function anivHojeHtml() {
     var l = lerLista('fc_aniv'), d = new Date(), md = ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
-    var hj = l.filter(function (o) { return o && o.nasc && String(o.nasc).slice(5) === md; });
+    var hj = l.filter(function (o) { return o && o.nasc && String(o.nasc).slice(5) === md && !avisoFeito('aniv|' + o.nome); });
     if (!hj.length) return '';
-    return '<a class="aniv-hoje" href="aniversarios.html"><span>🎂</span><span><b>HOJE É ANIVERSÁRIO!</b><small>' +
-      esc(hj.map(function (o) { return o.nome; }).join(', ')) + '</small><em>Toque para dar os parabéns</em></span></a>';
+    return comFeito(hj.map(function (o) { return 'aniv|' + o.nome; }), '<a class="aniv-hoje" href="aniversarios.html"><span>🎂</span><span><b>HOJE É ANIVERSÁRIO!</b><small>' +
+      esc(hj.map(function (o) { return o.nome; }).join(', ')) + '</small><em>Toque para dar os parabéns</em></span></a>');
   }
   /* ═══ AVISO DE RENOVAR NO MARKETPLACE (dez/2026): lê o que a página marketplace.html guardou (mkt_fcosta = data da última
      postagem/renovação de cada imóvel; mkt_nomes = nome). Com 7 dias ou mais, mostra uma faixa laranja no Início e nas abas. ═══ */
@@ -1681,11 +1687,12 @@ var FERRAMENTAS = [
     var f = {}, n = {};
     try { f = JSON.parse(localStorage.getItem('mkt_fcosta') || '{}') || {}; n = JSON.parse(localStorage.getItem('mkt_nomes') || '{}') || {}; } catch (e) { return ''; }
     var ids = Object.keys(f).filter(function (k) { return typeof f[k] === 'number' && Date.now() - f[k] >= 7 * 864e5; });
-    if (!ids.length) return '';
+    var idAv = 'mkt|' + ids.slice().sort().join();
+    if (!ids.length || avisoFeito(idAv)) return '';
     var nomes = ids.map(function (k) { return n[k]; }).filter(Boolean);
-    return '<a class="mkt-renovar" href="marketplace.html"><span>🔁</span><span><b>HORA DE RENOVAR NO MARKETPLACE</b><small>' +
+    return comFeito([idAv], '<a class="mkt-renovar" href="marketplace.html"><span>🔁</span><span><b>HORA DE RENOVAR NO MARKETPLACE</b><small>' +
       (nomes.length ? esc(nomes.slice(0, 3).join(', ')) + (ids.length > 3 ? ' e mais ' + (ids.length - 3) : '') : ids.length + (ids.length === 1 ? ' imóvel' : ' imóveis')) +
-      '</small><em>Toque para renovar</em></span></a>';
+      '</small><em>Toque para renovar</em></span></a>');
   }
   /* Botão "Mensagens do Marketplace" (dez/2026): o Facebook não deixa site ler as mensagens do perfil, então abrimos a caixa
      do Marketplace e ensinamos a ligar as notificações para não perder nenhuma. */
