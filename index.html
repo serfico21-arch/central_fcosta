@@ -3646,6 +3646,23 @@ var FERRAMENTAS = [
     <h4>Adicionar um atalho novo</h4><div id="vm-lista"></div>
     <p style="font-size:12px;color:var(--texto-muted);margin:10px 0 0">Áreas novas criadas em Edição aparecem sozinhas na faixa.</p>
   </div></div>
+<script>
+/* (v228) CANTO LIVRE: telefone 📞, sino 🔔 e nuvem ☁️ moram na barra de cima, não mais por cima do conteúdo.
+   No Início ficam ao lado do relógio; nas abas e ferramentas, na faixa do alto. */
+(function () {
+  var c = document.createElement('span'), vb = document.getElementById('visor-bar'); c.id = 'fc-cantos';
+  function lugar() {
+    if (document.body.classList.contains('com-faixa')) { if (c.parentNode !== vb) vb.insertBefore(c, document.getElementById('visor-externo')); }
+    else { var t = document.querySelector('.top-r'); if (t && c.parentNode !== t) t.insertBefore(c, document.getElementById('relogio')); }
+  }
+  var largo = window.matchMedia('(min-width:900px)');
+  /* no celular não cabe o recado da nuvem na barra: fica pequeno embaixo e some sozinho */
+  window.fcCantos = function (el) { (el.id === 'fc-nuvem' && !largo.matches ? document.body : c).appendChild(el); };
+  function guardar() { ['fc-nuvem', 'fc-lig', 'fc-sino'].forEach(function (i) { var e = document.getElementById(i); if (e) window.fcCantos(e); }); }
+  guardar(); if (largo.addEventListener) largo.addEventListener('change', guardar);
+  lugar(); new MutationObserver(lugar).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+})();
+</script>
 <div id="visor" role="dialog" aria-label="Ferramenta aberta">
   <iframe id="visor-frame" title="Ferramenta" allow="camera; microphone; clipboard-read; clipboard-write; fullscreen; geolocation; autoplay"></iframe>
 </div>
@@ -4551,6 +4568,6 @@ html body .item-link.item-link.item-link.item-link.item-link.led{transform:trans
 @media(prefers-reduced-motion:reduce){.ck .ck-main .ck-p .ck-a.led,html body .item-link.led{animation:none!important}}
 </style>
 <!-- PAINEL REALISTA (v212): fica por último de propósito -->
-<link rel="stylesheet" href="painel-real.css?v=226">
+<link rel="stylesheet" href="painel-real.css?v=228">
 </body>
 </html>

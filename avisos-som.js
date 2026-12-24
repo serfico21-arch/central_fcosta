@@ -161,7 +161,7 @@
     if (document.getElementById('fc-sino')) return;
     var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     var b = document.createElement('button'); b.type = 'button'; b.id = 'fc-sino'; b.title = 'Avisos com som'; b.setAttribute('aria-label', 'Avisos com som');
-    b.innerHTML = '🔔<b hidden></b>'; b.onclick = abrir; document.body.appendChild(b);
+    b.innerHTML = '🔔<b hidden></b>'; b.onclick = abrir; (window.fcCantos || function (x) { document.body.appendChild(x); })(b); /* (v228) na Central fica na barra de cima */
     atualizarSino();
   }
   function atualizarSino() {
@@ -224,7 +224,7 @@
     if (!ehPC || document.getElementById('fc-lig')) return;
     var st = document.createElement('style'); st.textContent = cssLig; document.head.appendChild(st);
     var b = document.createElement('button'); b.type = 'button'; b.id = 'fc-lig'; b.title = 'Ligações do celular'; b.setAttribute('aria-label', 'Ligações do celular');
-    b.textContent = '📞'; b.onclick = janelaLig; document.body.appendChild(b);
+    b.textContent = '📞'; b.onclick = janelaLig; (window.fcCantos || function (x) { document.body.appendChild(x); })(b);
     if (ler(LIG_K, false)) document.addEventListener('pointerdown', function um() { document.removeEventListener('pointerdown', um, true); abrirPhoneLink(); }, true);
   }
   function janelaLig() {
