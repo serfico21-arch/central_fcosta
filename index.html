@@ -52,7 +52,7 @@
 <script src="aniversarios-igreja.js"></script>
 <script>try{document.documentElement.setAttribute('data-theme',JSON.parse(localStorage.getItem('painel_tema2'))||'light')}catch(e){}</script>
 <script>/* VERSÃO DA CENTRAL: a cada atualização do arquivo, aumente SÓ este número (ex.: 10 → 11). Ele aparece grande na tela inicial e também dispara a limpeza de cache nos aparelhos. */
-window.VERSAO_CENTRAL={n:232,d:'24/12/2026'};</script>
+window.VERSAO_CENTRAL={n:233,d:'24/12/2026'};</script>
 <style>
 :root{--bg:#1f2a3d;--card:#283550;--card2:#2e3c5b;--line:rgba(255,255,255,.13);--tx:#eef2fa;--texto-muted:#b3bfd6;--tx2:#d3dcef;--in:#1d283b;--inb:rgba(255,255,255,.2);--okbg:rgba(111,216,174,.12);--brand:#8ab4ff;--onbrand:#10203f;--cy:#6fd6e8;--em:#6fd8ae;--am:#f4cd7a;--vi:#bba8f5;--ro:#f5949f;--sk:#86b8f7;--or:#f6aa6c;--ac:var(--brand);--dock:92px;--hh:64px}
 [data-theme=light]{--bg:#f2f5fa;--card:#fff;--card2:#fff;--line:rgba(30,41,59,.1);--tx:#1e293b;--texto-muted:#64748b;--tx2:#334155;--in:#f3f6fb;--inb:rgba(30,41,59,.16);--okbg:#ecf8f2;--brand:#4c7ef3;--onbrand:#fff;--cy:#2aa6bd;--em:#2fa37a;--am:#d99a1c;--vi:#8b6fe0;--ro:#e0607a;--sk:#4c8df0;--or:#e8863a}
@@ -938,6 +938,7 @@ var t0=Date.now(),fim=function(){setTimeout(function(){a.style.opacity="0";setTi
 var GRUPOS = {
   /* d = aba principal onde a categoria aparece (divulgacao, midia, contratos, documentos, ia). Sem d = aba Corretor. */
   corretor: [
+    { id: "links-fcosta", n: "Links FCosta",                  i: "ti-link",             c: "--sk", s: "Google, Gmail, Facebook, Meta Business, Claude e todas as redes" },
     { id: "clientes",   n: "Clientes e Visitas",               i: "ti-users",            c: "--sk", s: "Leads, visitas, captação e contato com o cliente" },
     { id: "consulta",   n: "Consultas: Imóvel e Locatário",    i: "ti-file-search",      c: "--or", s: "Matrícula, mapa, IPTU, cartórios e análise do locatário" },
     { id: "avaliacao",  n: "Avaliação e Vistoria",             i: "ti-home-search",      c: "--cy", s: "Preço, áreas e vistoria do imóvel" },
@@ -980,6 +981,30 @@ var GRUPOS = {
 };
 
 var FERRAMENTAS = [
+  /* (24/12/2026, v233) LINKS FCOSTA, pedido do Sérgio: tudo dele num lugar só, nesta ordem (campo o).
+     img = logo de verdade (pasta icones-links) · sel = selinho no canto da logo · hc = endereço no celular
+     rede = se ele mudar o endereço em "Redes Sociais", este botão acompanha */
+  {m:"corretor", g:"links-fcosta", o:1, t:"Claude — Projeto da Central", s:"Conversar com o Claude sobre a Central", i:"ti-message-chatbot", img:"icones-links/claude.svg", h:"https://claude.ai/code/project/chan_01W6e3Xc3t1hp73LVXgLvuKz", k:"links fcosta claude ia inteligencia artificial conversar"},
+  {m:"corretor", g:"links-fcosta", o:2, t:"Google", s:"Pesquisar no Google", i:"ti-brand-google", img:"icones-links/google.svg", h:"https://www.google.com/", k:"links fcosta google pesquisa busca"},
+  {m:"corretor", g:"links-fcosta", o:3, t:"Gmail (e-mail do Google)", s:"Abrir a caixa de e-mails", i:"ti-brand-gmail", img:"icones-links/gmail.svg", h:"https://mail.google.com/mail/", k:"links fcosta gmail email e-mail google correio caixa de entrada"},
+  {m:"corretor", g:"links-fcosta", o:4, t:"Google Meu Negócio", s:"Perfil da empresa FCosta no Google", i:"ti-building-store", img:"icones-links/google-maps.svg", h:"https://www.google.com/search?q=FCosta+-+Corretor+de+im%C3%B3veis", k:"links fcosta google meu negocio perfil da empresa maps avaliacoes", rede:"google"},
+  {m:"corretor", g:"links-fcosta", o:5, t:"Facebook — Meu perfil", s:"F Costa Corretor", i:"ti-brand-facebook", img:"icones-links/facebook.svg", h:"https://www.facebook.com/SergioCostaRCM", k:"links fcosta facebook perfil", rede:"facebook", sel:"ti-user"},
+  {m:"corretor", g:"links-fcosta", o:6, t:"Facebook — Página FCosta corretor", s:"Página dos imóveis", i:"ti-brand-facebook", img:"icones-links/facebook.svg", h:"https://www.facebook.com/510205592173482", k:"links fcosta facebook pagina fcosta corretor", sel:"ti-flag"},
+  {m:"corretor", g:"links-fcosta", o:7, t:"Facebook — Página Canal de Missões", s:"Canal de Missões em Ação", i:"ti-brand-facebook", img:"icones-links/facebook.svg", h:"https://www.facebook.com/104288041290126", k:"links fcosta facebook pagina canal de missoes em acao", sel:"ti-flag"},
+  {m:"corretor", g:"links-fcosta", o:8, t:"Facebook — Todas as minhas páginas", s:"Lista das páginas que você administra", i:"ti-brand-facebook", img:"icones-links/facebook.svg", h:"https://www.facebook.com/pages/?category=your_pages", k:"links fcosta facebook paginas lista administrar", sel:"ti-flag"},
+  {m:"corretor", g:"links-fcosta", o:9, t:"Facebook — Meu grupo de imóveis", s:"Feirão de Imóveis Zona Leste e Alto Tietê", i:"ti-brand-facebook", img:"icones-links/facebook.svg", h:"https://www.facebook.com/groups/1630461899124443/", k:"links fcosta facebook grupo feirao de imoveis zona leste alto tiete", sel:"ti-users"},
+  {m:"corretor", g:"links-fcosta", o:10, t:"Facebook — Todos os meus grupos", s:"Lista dos grupos em que você está", i:"ti-brand-facebook", img:"icones-links/facebook.svg", h:"https://www.facebook.com/groups/joins/", k:"links fcosta facebook grupos lista", sel:"ti-users"},
+  {m:"corretor", g:"links-fcosta", o:11, t:"Meta Business Suite", s:"Postar e responder no Facebook e Instagram", i:"ti-brand-meta", img:"icones-links/meta.svg", h:"https://business.facebook.com/", k:"links fcosta meta business suite facebook instagram postar"},
+  {m:"corretor", g:"links-fcosta", o:12, t:"Instagram", s:"@f.costa_corretor", i:"ti-brand-instagram", img:"icones-links/instagram.svg", h:"https://www.instagram.com/f.costa_corretor/", k:"links fcosta instagram insta", rede:"instagram"},
+  {m:"corretor", g:"links-fcosta", o:13, t:"YouTube", s:"@fcostacorretor", i:"ti-brand-youtube", img:"icones-links/youtube.svg", h:"https://www.youtube.com/@fcostacorretor", k:"links fcosta youtube canal videos", rede:"youtube"},
+  {m:"corretor", g:"links-fcosta", o:14, t:"TikTok", s:"@fcosta.corretor", i:"ti-brand-tiktok", img:"icones-links/tiktok.svg", h:"https://www.tiktok.com/@fcosta.corretor", k:"links fcosta tiktok tik tok", rede:"tiktok"},
+  {m:"corretor", g:"links-fcosta", o:15, t:"LinkedIn", s:"Sergio Costa Corretor", i:"ti-brand-linkedin", img:"icones-links/linkedin.svg", h:"https://www.linkedin.com/in/sergio-costa-corretor-b6a984371/", k:"links fcosta linkedin", rede:"linkedin"},
+  {m:"corretor", g:"links-fcosta", o:16, t:"Threads", s:"@f.costa_corretor", i:"ti-brand-threads", img:"icones-links/threads.svg", h:"https://www.threads.com/@f.costa_corretor", k:"links fcosta threads", rede:"threads"},
+  {m:"corretor", g:"links-fcosta", o:17, t:"X (Twitter)", s:"@fcosta_s87688", i:"ti-brand-x", img:"icones-links/x.svg", h:"https://x.com/fcosta_s87688", k:"links fcosta x twitter", rede:"x"},
+  {m:"corretor", g:"links-fcosta", o:18, t:"Pinterest", s:"Abrir o Pinterest", i:"ti-brand-pinterest", img:"icones-links/pinterest.svg", h:"https://br.pinterest.com/", k:"links fcosta pinterest", rede:"pinterest"},
+  {m:"corretor", g:"links-fcosta", o:19, t:"WhatsApp", s:"Abrir as conversas", i:"ti-brand-whatsapp", img:"icones-links/whatsapp.svg", h:"https://web.whatsapp.com", k:"links fcosta whatsapp zap conversas", hc:"whatsapp://send"},
+  {m:"corretor", g:"links-fcosta", o:20, t:"Telegram", s:"Avisos FCosta: recados do robô", i:"ti-brand-telegram", img:"icones-links/telegram.svg", h:"https://web.telegram.org/k/#@avisos_fcosta_bot", k:"links fcosta telegram avisos robo", hc:"https://t.me/avisos_fcosta_bot"},
+  {m:"corretor", g:"links-fcosta", o:21, t:"Site FCosta", s:"fcostacorretor.com", i:"ti-world", img:"icon-192.png", h:"https://fcostacorretor.com", k:"links fcosta site fcosta corretor"},
   {oculto:1 /* repetido na Divulgação (dez/2026): volta pelo olho na Central de Controle */, m:"corretor", g:"anuncios", t:"Painel de Divulgação", s:"O que divulgar hoje", i:"ti-speakerphone", h:"painel-divulgacao.html", k:"divulgar hoje plano posts", b:"Novo"},
   {oculto:1 /* repetido na Divulgação (dez/2026): volta pelo olho na Central de Controle */, m:"corretor", g:"anuncios", t:"Onde Anunciar", s:"Atalhos para portais, sites e redes onde anunciar", i:"ti-world-share", h:"publicacao.html#anunciar", k:"portais zap olx viva real anunciar sites", b:"Novo"},
   {m:"corretor", g:"anuncios", t:"Tráfego Pago", s:"Agente I.A. monta a campanha, escreve os anúncios e lê os números", i:"ti-chart-arrows-vertical", h:"trafego.html", k:"trafego pago anuncio patrocinado meta ads google ads agente gestor de trafego ia", b:"Novo"},
@@ -1198,6 +1223,7 @@ var FERRAMENTAS = [
   function norm(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
   function slug(t) { return norm(t).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'grupo'; }
   function porNome(a, b) {
+    if (a.o && b.o) return a.o - b.o;
     return (b.d ? 1 : 0) - (a.d ? 1 : 0) || a.t.localeCompare(b.t, 'pt-BR', { sensitivity: 'base' });
   }
   function lerExtras() { var l = lerStorage('painel_extras', []); return Array.isArray(l) ? l : []; }
@@ -1205,10 +1231,12 @@ var FERRAMENTAS = [
   function lerAjustes() { var o = lerStorage('painel_ajustes', {}); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; }
   // devolve todos os botões (originais + seus), já com as edições aplicadas; os ocultos só aparecem se pedir (Central de Controle)
   function todosItens(comOcultos) {
-    var aj = lerAjustes();
+    var aj = lerAjustes(), rd = redesDados();
     var lista = FERRAMENTAS.map(function (x) {
       var c = {}; for (var k in x) c[k] = x[k];
       c._orig = x.m + '|' + x.t;
+      if (c.hc && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) c.h = c.hc;
+      if (c.rede && rd[c.rede]) c.h = rd[c.rede];
       var a = aj[c._orig];
       if (a) { for (var k2 in a) c[k2] = a[k2]; c._edit = 1; }
       return c;
@@ -1530,7 +1558,7 @@ var FERRAMENTAS = [
   function item(it) {
     var ext = /^https?:\/\//i.test(it.h), on = favs.indexOf(chave(it)) > -1;
     return '<div class="item" style="--c:var(' + it._g.c + ')"><a class="item-link" href="' + esc(it.h) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>' +
-      '<span class="ic"><i class="ti ' + esc(it.i || 'ti-link') + '"></i></span>' +
+      (it.img ? '<span class="ic ic-real"><img src="' + esc(it.img) + '" alt="" />' + (it.sel ? '<b class="ic-sel"><i class="ti ' + esc(it.sel) + '"></i></b>' : '') + '</span>' : '<span class="ic"><i class="ti ' + esc(it.i || 'ti-link') + '"></i></span>') +
       '<span class="tx"><b class="t">' + esc(it.t) + '</b><small>' + esc(it.s || '') + '</small></span>' +
       (it.b ? '<em class="tag">' + esc(it.b) + '</em>' : '') + '</a>' +
       '<button type="button" class="como" data-como="' + esc(it.t) + '" data-ch="' + esc(it.h) + '" data-cs="' + esc(it.s || '') + '" aria-label="Como funciona: ' + esc(it.t) + '" title="Como funciona"><i class="ti ti-help-circle"></i></button>' +
@@ -1718,10 +1746,10 @@ var FERRAMENTAS = [
     if (ov) { x = {}; for (var q in b) x[q] = b[q]; x.t = ov.t; x.h = ov.h; x.i = ov.i; }
     if (b.key) CK_IDX[b.key] = b;
     var tok = norm((x.t || '') + ' ' + (x.s || '') + ' ' + (x.k || '') + ' ' + (b.gn || ''));
-    var cls = 'ck-a' + (b.oculto ? ' hid' : '') + (ov ? ' alt' : '');
+    var cls = 'ck-a' + (!ov && b.img ? ' com-logo' : '') + (b.oculto ? ' hid' : '') + (ov ? ' alt' : '');
     var st = (b.c ? '--c:' + b.c + ';' : '') + '--d:' + Math.min(ckN++ * 18, 1400) + 'ms';
     var tag = ov ? '<em class="al">Alterado</em>' : (b.b ? '<em>' + esc(b.b) + '</em>' : '');
-    var inner = '<i class="ti ' + esc(x.i || 'ti-link') + '"></i><span class="t">' + esc(x.t) + '</span>' + tag;
+    var inner = (!ov && b.img ? '<span class="ic-real ck-logo"><img src="' + esc(b.img) + '" alt="" />' + (b.sel ? '<b class="ic-sel"><i class="ti ' + esc(b.sel) + '"></i></b>' : '') + '</span>' : '') + '<i class="ti ' + esc(x.i || 'ti-link') + '"></i><span class="t">' + esc(x.t) + '</span>' + tag;
     var com = ' class="' + cls + '"' + (b.key ? ' data-ck="' + esc(b.key) + '"' : '') + ' data-t="' + esc(tok) + '" title="' + esc((b.cat ? b.cat + ' · ' : '') + (x.s || '') + (b.oculto ? ' (oculto na Central)' : '')) + '" style="' + st + '"';
     if (b.act) return '<button type="button"' + com + ' ' + b.act + '>' + inner + '</button>';
     if (!ov && b.rede && !x.h) return '<button type="button"' + com + ' data-rede="editar:' + esc(b.rede) + '">' + inner + '</button>';
@@ -1737,7 +1765,7 @@ var FERRAMENTAS = [
         if (!l.length) return;
         l.sort(porNome);
         out.push({ a: m, n: g.n, i: g.i, c: ckCor(g.c), s: g.s, items: l.map(function (it) {
-          return { key: it._orig, t: it.t, s: it.s, i: it.i, h: it.h, k: it.k, b: it.b, oculto: !!(it.oculto || g.oculta), gn: g.n + ' ' + (MUNDOS[m] ? MUNDOS[m].n : '') };
+          return { key: it._orig, t: it.t, s: it.s, i: it.i, h: it.h, k: it.k, b: it.b, img: it.img, sel: it.sel, oculto: !!(it.oculto || g.oculta), gn: g.n + ' ' + (MUNDOS[m] ? MUNDOS[m].n : '') };
         }) });
       });
     });
@@ -1979,11 +2007,12 @@ var FERRAMENTAS = [
       ['ti-brand-whatsapp', 'WhatsApp', 'Falar com os clientes', '--em', 'link', mobWa0 ? 'whatsapp://send' : 'https://web.whatsapp.com'],
       ['ti-message-bolt', 'Respostas prontas', 'WhatsApp com o texto já escrito', '--em', 'link', 'whatsapp-respostas.html'],
       ['ti-book-2', 'Pastor', 'Sermões, Bíblia e igreja', '--pk', 'go', 'pastor'],
+      ['ti-link', 'Links FCosta', 'Google, Facebook, Claude e redes', '--sk', 'cat', 'corretor|links-fcosta'],
       ['ti-search', 'Procurar', 'Achar qualquer ferramenta', '--sl', 'open', 'busca']
     ];
     /* (08/12/2026) Categorias que o Sérgio marcou com "Pôr na Início" viram botão grande aqui */
     resolverGrupos(itens);
-    homeCats().forEach(function (k) { var g = GRP.filter(function (x) { return x.mo + '|' + x.id === k; })[0]; if (g) PRINCIPAIS.push([g.i, g.n, g.s ? (g.s.length > 44 ? g.s.slice(0, 44).replace(/[\s,(]+\S*$/, '') + '…' : g.s) : 'Abrir a categoria', g.c, 'cat', k]); });
+    homeCats().filter(function (k) { return k !== 'corretor|links-fcosta'; }).forEach(function (k) { var g = GRP.filter(function (x) { return x.mo + '|' + x.id === k; })[0]; if (g) PRINCIPAIS.push([g.i, g.n, g.s ? (g.s.length > 44 ? g.s.slice(0, 44).replace(/[\s,(]+\S*$/, '') + '…' : g.s) : 'Abrir a categoria', g.c, 'cat', k]); });
     /* (10/12/2026, v86) AGENDA FCOSTA em destaque no alto da Início: mostra o que tem hoje */
     function agendaDestaqueHtml() {
       return '<a class="destaque" href="agenda-fcosta.html" style="margin-top:10px"><span class="dz-ic"><i class="ti ti-calendar-event"></i></span><span class="dz-tx"><span class="dz-tag">Compromissos e lembretes</span><h2>Agenda FCosta</h2>' +
@@ -2372,6 +2401,7 @@ var FERRAMENTAS = [
         var lx = itens.filter(function (i) { return i._g === gx; }).sort(porNome);
         return '<button type="button" class="btn-sec" data-go="inicio" style="margin:4px 0 6px"><i class="ti ti-arrow-left"></i>Voltar para a Início</button>' +
           gtitHtml(gx, lx.length) + (gx.id === 'hospedagem' ? cofreHtml() : '') + '<div class="lista">' + lx.map(item).join('') + '</div>' +
+          (gx.id === 'links-fcosta' ? '<button type="button" class="btn-mini" data-go="redes" style="margin-top:14px"><i class="ti ti-pencil"></i>Mudar o endereço de uma rede</button>' : '') +
           '<button type="button" class="btn-sec" data-go="' + esc(m) + '" style="margin-top:14px"><i class="ti ti-layout-grid"></i>Ver a aba ' + esc(M.n) + ' inteira</button>';
       }
     }
@@ -4496,7 +4526,7 @@ html body .item-link.item-link.item-link.item-link.item-link.led{transform:trans
 <script id="teclas-central-js">
 /* cor por categoria, contagem, luz que fica acesa, clique sonoro e "Apagar luzes" */
 (function () {
-  var COR = {"Clientes e Visitas":0,"Consultas: Imóvel e Locatário":1,"Avaliação e Vistoria":2,"Cálculos e Simulações":3,"Correspondente Bancário":4,"CDHU: Cessão e Venda de Imóvel":5,"Locação: Recibos e Aluguéis":6,"Finanças e Metas":7,"Serviços FCosta":8,"Utilidades e Sites":9,"Hospedagem e Bancos de Dados":0,"Endereços do Site FCosta":1,"Publicar e Anunciar":2,"Redes Sociais":3,"Textos, QR Code e Assinatura":4,"Fotos e Imagens":5,"Vídeos e Voz":6,"Venda e Autorizações":7,"Documentação e Arquivos":8,"Agentes de Atendimento":9,"Ferramentas de I.A.":0,"Cursos e Apostilas de I.A.":1,"Locação Residencial":2,"Locação Comercial":3,"Locação por Temporada":4,"Vaga de Garagem":5,"Apoio à Locação":6,"Agenda & Notas":2,"Casa e Contas":3,"Carro — Fiat Idea":1,"Cursos e Renda Extra":4,"Cuidado Pastoral":5,"Igreja":6,"Pregação & Vídeo":8,"Bíblia":4};
+  var COR = {"Links FCosta":3,"Clientes e Visitas":0,"Consultas: Imóvel e Locatário":1,"Avaliação e Vistoria":2,"Cálculos e Simulações":3,"Correspondente Bancário":4,"CDHU: Cessão e Venda de Imóvel":5,"Locação: Recibos e Aluguéis":6,"Finanças e Metas":7,"Serviços FCosta":8,"Utilidades e Sites":9,"Hospedagem e Bancos de Dados":0,"Endereços do Site FCosta":1,"Publicar e Anunciar":2,"Redes Sociais":3,"Textos, QR Code e Assinatura":4,"Fotos e Imagens":5,"Vídeos e Voz":6,"Venda e Autorizações":7,"Documentação e Arquivos":8,"Agentes de Atendimento":9,"Ferramentas de I.A.":0,"Cursos e Apostilas de I.A.":1,"Locação Residencial":2,"Locação Comercial":3,"Locação por Temporada":4,"Vaga de Garagem":5,"Apoio à Locação":6,"Agenda & Notas":2,"Casa e Contas":3,"Carro — Fiat Idea":1,"Cursos e Renda Extra":4,"Cuidado Pastoral":5,"Igreja":6,"Pregação & Vídeo":8,"Bíblia":4};
   var LUZ = "central_luzes", SOM = "central_som", ac = null;
   function ler(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function gravar(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -4567,6 +4597,6 @@ html body .item-link.item-link.item-link.item-link.item-link.led{transform:trans
 @media(prefers-reduced-motion:reduce){.ck .ck-main .ck-p .ck-a.led,html body .item-link.led{animation:none!important}}
 </style>
 <!-- PAINEL REALISTA (v212): fica por último de propósito -->
-<link rel="stylesheet" href="painel-real.css?v=232">
+<link rel="stylesheet" href="painel-real.css?v=233">
 </body>
 </html>
