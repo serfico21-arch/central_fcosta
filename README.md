@@ -175,10 +175,6 @@ Por isso os arquivos continuam na raiz, e a organização é feita por este guia
 
 | Arquivo | O que faz |
 |---|---|
-| [`gerador-esboco.html`](https://serfico21-arch.github.io/central_fcosta/gerador-esboco.html) | Gerador de esboço de sermão. |
-| [`biblia-explicada.html`](https://serfico21-arch.github.io/central_fcosta/biblia-explicada.html) | Bíblia explicada. |
-| [`pedidos-oracao.html`](https://serfico21-arch.github.io/central_fcosta/pedidos-oracao.html) | Pedidos de oração. |
-| [`visitas-pastorais.html`](https://serfico21-arch.github.io/central_fcosta/visitas-pastorais.html) | Visitas pastorais e aconselhamento. |
 | [`pix.html`](https://serfico21-arch.github.io/central_fcosta/pix.html) | Controle financeiro da OBPC São Fernando (entradas, saídas, Pix). |
 
 ---
