@@ -40,7 +40,7 @@
     } catch (e) {}
   }
   /* chaves que cada ferramenta guardava sozinha → recebem a do Cofre */
-  ['ak', 'esb_chave', 'esboco_api_key', 'fc-gemini-key', 'vistoria-app-apikey', 'tv2ai_key', 'rv_key'].forEach(function (n) { por(n, g); });
+  ['ak', 'esb_chave', 'fc-gemini-key', 'vistoria-app-apikey', 'tv2ai_key', 'rv_key'].forEach(function (n) { por(n, g); });
   ['ta1_gkey', 'vg1_gkey'].forEach(function (n) { por(n, m); });
   /* campos de chave na tela */
   function pr(id, v, troca) {

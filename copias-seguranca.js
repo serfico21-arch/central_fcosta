@@ -22,7 +22,8 @@
   var DB = 'fc_copias', MAX_FOTOS = 40, MAX_LIX = 200, HORAS = 3;
   var MIN_TAM = 120;            // dados menores que isso não vão para a lixeira (são só ajustes pequenos)
   // não guarda: senha/chave da nuvem, controles internos e o que muda sozinho a toda hora
-  var IGNORAR = /^(_fc_nuvem_chave|_fc_nuvem_t|_fc_onde|_fc_copia|firebase:|painel_versao_arquivo|painel_faixa_init|painel_vista|painel_recentes|controle-v|lgpd_)/;
+  // nem os dados de outro site no mesmo navegador (fc_oracao, fc_visitas, esboco_, bib_v, mm), que tem cópia própria
+  var IGNORAR = /^(fc_oracao|fc_visitas|esboco_|bib_v|_?mm[-_]|_fc_nuvem_chave|_fc_nuvem_t|_fc_onde|_fc_copia|firebase:|painel_versao_arquivo|painel_faixa_init|painel_vista|painel_recentes|controle-v|lgpd_)/;
 
   var getO = Storage.prototype.getItem, setO = Storage.prototype.setItem,
       remO = Storage.prototype.removeItem, clrO = Storage.prototype.clear, keyO = Storage.prototype.key;
