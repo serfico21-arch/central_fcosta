@@ -52,7 +52,7 @@
 <script src="aniversarios-igreja.js"></script>
 <script>try{document.documentElement.setAttribute('data-theme',JSON.parse(localStorage.getItem('painel_tema2'))||'light')}catch(e){}</script>
 <script>/* VERSÃO DA CENTRAL: a cada atualização do arquivo, aumente SÓ este número (ex.: 10 → 11). Ele aparece grande na tela inicial e também dispara a limpeza de cache nos aparelhos. */
-window.VERSAO_CENTRAL={n:223,d:'23/12/2026'};</script>
+window.VERSAO_CENTRAL={n:224,d:'24/12/2026'};</script>
 <style>
 :root{--bg:#1f2a3d;--card:#283550;--card2:#2e3c5b;--line:rgba(255,255,255,.13);--tx:#eef2fa;--texto-muted:#b3bfd6;--tx2:#d3dcef;--in:#1d283b;--inb:rgba(255,255,255,.2);--okbg:rgba(111,216,174,.12);--brand:#8ab4ff;--onbrand:#10203f;--cy:#6fd6e8;--em:#6fd8ae;--am:#f4cd7a;--vi:#bba8f5;--ro:#f5949f;--sk:#86b8f7;--or:#f6aa6c;--ac:var(--brand);--dock:92px;--hh:64px}
 [data-theme=light]{--bg:#f2f5fa;--card:#fff;--card2:#fff;--line:rgba(30,41,59,.1);--tx:#1e293b;--texto-muted:#64748b;--tx2:#334155;--in:#f3f6fb;--inb:rgba(30,41,59,.16);--okbg:#ecf8f2;--brand:#4c7ef3;--onbrand:#fff;--cy:#2aa6bd;--em:#2fa37a;--am:#d99a1c;--vi:#8b6fe0;--ro:#e0607a;--sk:#4c8df0;--or:#e8863a}
@@ -1144,8 +1144,6 @@ var FERRAMENTAS = [
   {m:"pastor", g:"igreja", t:"Financeiro OBPC (Pix)", s:"Controle financeiro da igreja", i:"ti-cash", h:"pix.html", k:"pix financeiro controle financeiro obpc igreja entradas saídas dízimos ofertas recibo relatório"},
   {m:"pastor", g:"igreja", t:"Church Rápido", s:"Anotar entradas e saídas e preencher o Church", i:"ti-building-church", h:"church-rapido.html", k:"church software lançar entradas saídas dízimos ofertas contas fixas preencher igreja", d:1},
   {m:"pastor", g:"igreja", t:"ChurchSoftware", s:"Login do sistema da igreja (church15)", i:"ti-login", h:"https://church15.churchsoftware.com.br/frmlogin/", k:"churchsoftware church15 login sistema igreja membros"},
-  {m:"pastor", g:"pregacao", t:"Gerador de Esboços", s:"Esboço por palavra-chave", i:"ti-notebook", h:"gerador-esboco.html", k:"gerador de esboços palavra-chave pregação sermão tema texto"},
-  {m:"pastor", g:"biblia", t:"Bíblia Explicada FCosta", s:"Livros, capítulos e versículos explicados para o sermão", i:"ti-book", h:"biblia-explicada.html", k:"bíblia explicada fcosta livros capítulos versículos resumo sermão estudo", d:1, b:"Novo"},
 
   /* ── Novas ferramentas ── */
   {m:"corretor", g:"clientes", t:"Captação de Imóveis", s:"Proprietários, imóveis captados, comissão potencial e situação", i:"ti-home-plus", h:"captacao-imoveis.html", k:"captação captar imóveis proprietário carteira exclusividade angariação"},
@@ -1153,8 +1151,6 @@ var FERRAMENTAS = [
   {m:"corretor", g:"ia-ferramentas", t:"Opinião de Valor (m²)", s:"Valor do m² com IA e a Precificação por comparáveis (tudo junto)", i:"ti-map-search", h:"opiniao-valor-ovm.html", k:"opinião de valor ovm preço metro quadrado cep pesquisa ia i.a inteligência artificial avaliação"},
   {m:"pessoal", g:"agenda", t:"Aniversariantes", s:"Família, membros, amigos e clientes, com mensagem pronta", i:"ti-cake", h:"aniversarios.html", k:"aniversariantes aniversário datas parabéns família amigos clientes"},
   {m:"pessoal", g:"casa", t:"Contas a Pagar", s:"Vencimentos, valores e o que já foi pago", i:"ti-wallet", h:"contas-a-pagar.html", k:"contas a pagar vencimento boleto casa despesas"},
-  {m:"pastor", g:"cuidado", t:"Visitas e Aconselhamento", s:"Quem visitar, quando e o que foi combinado", i:"ti-heart-handshake", h:"visitas-pastorais.html", k:"visitas pastorais aconselhamento hospital luto cuidado ovelhas"},
-  {m:"pastor", g:"cuidado", t:"Pedidos de Oração", s:"Anote, ore e registre as respostas", i:"ti-candle", h:"pedidos-oracao.html", k:"pedidos de oração orar respondido intercessão"},
   {m:"pastor", g:"igreja", t:"Estúdio de Mídia OBPC", s:"Cartões de podcast e entrevistas e compartilhamento", i:"ti-broadcast", h:"https://obpcsaofernando199-sudo.github.io/Obpc/midia-estudio.html", k:"estúdio de mídia obpc podcast entrevistas cartão compartilhar"},
   {m:"corretor", g:"servicos-fcosta", t:"Contas de Consumo", s:"Enel, EDP e Sabesp: 2ª via, consultas, ligações e serviços", i:"ti-bolt", h:"contas-de-consumo.html", k:"contas de consumo enel edp sabesp luz água energia 2 via segunda via religação ligação nova titularidade", b:"Novo"},
   {m:"corretor", g:"servicos-fcosta", t:"Receita Federal", s:"Central FCosta - Receita", i:"ti-receipt-tax", h:"Receita.html", k:"receita federal imposto de renda cpf cnpj irpf declaração"},
@@ -1227,7 +1223,7 @@ var FERRAMENTAS = [
   }
 
   /* Páginas que saíram do site: botões salvos no navegador que apontam para elas não aparecem */
-  var REMOVIDAS = ['simulado_aconselhamento_pastoral.html', 'gabarito_aconselhamento_pastoral.html', 'simulado_teologia_pastoral.html', 'gabarito_teologia_pastoral.html', 'simulado_adm_eclesiastica.html', 'simulado-adm-eclesiastica.html', 'simulado_eclesiologia.html', 'simulado_escatologia.html', 'simulado_historia_igreja3.html', 'simulado_instituicao_familia.html', 'ensaio_tcc.html', 'anunciar.html', 'divulgacao.html', 'consulta-imovel.html', 'contratos-creci.html', 'fcosta_corretor.html', 'fcosta-corretor.html', 'ferramentas.html', 'kit-corretor.html', 'logo-nas-fotos.html', 'publicacao-antigo.html', 'publicador-antigo.html', 'publicador-fcosta.html', 'selecao-fcosta.html', 'idades-da-vida.html', 'apostila-teologia-filosofia.html', 'geografia-historica-e-biblica-apostila-simulado.html'];
+  var REMOVIDAS = ['simulado_aconselhamento_pastoral.html', 'gabarito_aconselhamento_pastoral.html', 'simulado_teologia_pastoral.html', 'gabarito_teologia_pastoral.html', 'simulado_adm_eclesiastica.html', 'simulado-adm-eclesiastica.html', 'simulado_eclesiologia.html', 'simulado_escatologia.html', 'simulado_historia_igreja3.html', 'simulado_instituicao_familia.html', 'ensaio_tcc.html', 'anunciar.html', 'divulgacao.html', 'consulta-imovel.html', 'contratos-creci.html', 'fcosta_corretor.html', 'fcosta-corretor.html', 'ferramentas.html', 'kit-corretor.html', 'logo-nas-fotos.html', 'publicacao-antigo.html', 'publicador-antigo.html', 'publicador-fcosta.html', 'selecao-fcosta.html', 'idades-da-vida.html', 'apostila-teologia-filosofia.html', 'geografia-historica-e-biblica-apostila-simulado.html', 'gerador-esboco.html', 'biblia-explicada.html', 'visitas-pastorais.html', 'pedidos-oracao.html'];
   function paginaRemovida(h) {
     var p = String(h || '').split(/[?#]/)[0].replace(/^(https?:\/\/serfico21-arch\.github\.io\/pessoal\/|\.\/|\/pessoal\/)/i, '');
     return REMOVIDAS.indexOf(p.toLowerCase()) !== -1;
