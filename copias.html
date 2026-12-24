@@ -108,7 +108,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:#f1f5f9;border-radius:
     [/followup/, '📞 Follow-up'], [/contratos/, '📄 Contratos'], [/^fcosta_notas/, '📝 Notas pessoais'],
     [/^fcosta_metas/, '🎯 Metas do mês'], [/^painel_meus_atalhos|^painel_faixa/, '⭐ Botões da Início'],
     [/^tvfc_/, '📺 TV FCosta'], [/^pub2_|^pubfc|^mkt_/, '📣 Divulgação'], [/^fc_wa_/, '💬 Respostas do WhatsApp'],
-    [/^fc_avisos/, '🔔 Avisos'], [/^esbo/, '📖 Esboços de sermão'], [/tour/, '🎥 Tour'],
+    [/^fc_avisos/, '🔔 Avisos'], [/tour/, '🎥 Tour'],
     [/^fcosta_chaves_google|^fc-gemini-key/, '🔑 Chaves'], [/^tabelao/, '📊 Tabelão'], [/^fcosta_portfolio/, '🖼 Portfólio'],
     [/^vistoria/, '🔍 Vistoria'], [/^consulta_/, '⚖ Consultas'], [/^fcosta_rota_dolar/, '🧭 Rota do Dólar'], [/^agfc|agenda/, '📅 Agenda']
   ];
@@ -243,7 +243,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:#f1f5f9;border-radius:
       if (!confirm('Voltar TODOS os dados como estavam em ' + quando(x.t) + '?\n\nAntes, eu tiro uma foto de como está agora (se precisar, dá para desfazer).')) return;
       C.foto('antes de voltar a foto de ' + quando(x.t)).then(function () {
         var n = 0;
-        Object.keys(x.dados).forEach(function (k) { if (localStorage.getItem(k) !== x.dados[k]) { try { localStorage.setItem(k, x.dados[k]); n++; } catch (err) {} } });
+        Object.keys(x.dados).forEach(function (k) { if (/^(fc_oracao|fc_visitas|esboco_|bib_v|_?mm[-_])/.test(k)) return; /* dados de outro site: não mexe */ if (localStorage.getItem(k) !== x.dados[k]) { try { localStorage.setItem(k, x.dados[k]); n++; } catch (err) {} } });
         aviso('✅ Pronto! ' + n + ' dados voltaram como estavam em ' + quando(x.t) + '.');
         mostrarFotos(); mostrarLixeira();
       });

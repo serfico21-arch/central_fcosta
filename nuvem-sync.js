@@ -22,7 +22,8 @@
   var SDK = 'https://www.gstatic.com/firebasejs/9.23.0/';
   var META = '_fc_nuvem_t';            // horários de cada chave neste aparelho
   // chaves que são só deste aparelho (não sobem)
-  var SO_AQUI = /^(_fc_nuvem|_fc_onde|_fc_nuvem_chave|firebase:|painel_versao_arquivo|painel_faixa_init|controle-v)/;
+  // e dados de outro site no mesmo navegador (fc_oracao, fc_visitas, esboco_, bib_v, mm): têm nuvem própria
+  var SO_AQUI = /^(fc_oracao|fc_visitas|esboco_|bib_v|_?mm[-_]|_fc_nuvem|_fc_onde|_fc_nuvem_chave|firebase:|painel_versao_arquivo|painel_faixa_init|controle-v)/;
 
   var LS = window.localStorage;
   if (!LS) return;
