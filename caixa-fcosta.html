@@ -164,7 +164,7 @@ function abrir(wa){
  aberta=wa;var c=lista.filter(function(x){return x.wa===wa})[0]||{wa:wa},n=nomeDe(c);
  $('c-nome').textContent=n;var rb=$('c-robo');rb.classList.toggle('on',!c.semRobo);rb.textContent=c.semRobo?'Robô: não':'Robô: sim';$('c-num').textContent=fone(wa);$('c-av').textContent=(n.replace('+55 ','')[0]||'?').toUpperCase();
  $('msgs').innerHTML='<p class="dica">Carregando...</p>';$('conversa').classList.add('on');
- history.pushState({c:1},'');carregarMsgs(false);api('/api/lida',{wa:wa}).catch(function(){});
+ history.pushState({c:1},'');carregarMsgs(false);api('/api/lida',{wa:wa}).catch(function(){});if(window.fcChamada&&window.fcChamada.atendida)window.fcChamada.atendida(wa);
 }
 /* ---------- fotos, áudios, vídeos e documentos da conversa ---------- */
 var passou24=false,arquivos={};/* id da Meta -> {url,blob}: fica na memória enquanto a página está aberta */
@@ -472,5 +472,5 @@ window.fcAbrirConversa=function(wa){api('/api/conversas').then(function(l){lista
 var ir=/^#wa=(\d+)$/.exec(location.hash);if(ir&&cfg.url){history.replaceState(null,'',location.pathname);window.fcAbrirConversa(ir[1])}
 })();
 </script>
-<script src="chamada-virtual.js?v=1"></script>
+<script src="chamada-virtual.js?v=2"></script>
 </body></html>

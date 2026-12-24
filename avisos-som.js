@@ -6,7 +6,7 @@
    e o passo a passo para ligar o som do WhatsApp, Messenger e Facebook (a Central não lê esses apps). */
 (function () {
   if (window.__fcAvisos) return; window.__fcAvisos = 1;
-  var CFG_K = 'fc_avisos_cfg', TOC_K = 'fc_avisos_tocados', HIS_K = 'fc_avisos_hist';
+  var CFG_K = 'fc_avisos_cfg', TOC_K = 'fc_avisos_tocados', HIS_K = 'fc_avisos_hist', VIS_K = 'fc_avisos_vistos';
   function ler(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
   function gravar(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
   function lista(k) { var l = ler(k, []); return Array.isArray(l) ? l : []; }
@@ -33,7 +33,24 @@
   };
 
   /* Junta tudo o que merece aviso hoje. id = chave única (toca uma vez por dia). */
-  function coletar() {
+  /* (v228) "Feito": o aviso sai do sino. Volta amanhã se ainda valer; o do Marketplace só volta em 7 dias. */
+  function coletar() { var v = ler(VIS_K, {}), h = hoje(); return coletarTudo().filter(function (x) { return !(v[x.id] >= h); }); }
+  function jaVi(itens) {
+    var v = ler(VIS_K, {}), h = hoje(), d = new Date(); d.setDate(d.getDate() + 6); var sem = d.toLocaleDateString('sv');
+    Object.keys(v).forEach(function (k) { if (v[k] < h) delete v[k]; });
+    itens.forEach(function (x) { v[x.id] = x.t === 'mkt' ? sem : h; });
+    gravar(VIS_K, v);
+    /* feito: sai também das faixas grandes da Início... */
+    [].forEach.call(document.querySelectorAll('.av-feito'), function (f) { try { if (JSON.parse(f.getAttribute('data-ids')).every(function (k) { return v[k] >= h; })) f.remove(); } catch (e) { } });
+    /* ...e da lista do que já passou */
+    gravar(HIS_K, lista(HIS_K).filter(function (o) { return !itens.some(function (x) { return x.t === o.t && (x.t === 'mkt' || x.txt === o.txt); }); }));
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-av-feito]'); if (!b) return;
+    var ids = JSON.parse(b.parentNode.getAttribute('data-ids'));
+    jaVi(coletarTudo().filter(function (x) { return ids.indexOf(x.id) >= 0; })); atualizarSino();
+  });
+  function coletarTudo() {
     var a = [], h = hoje(), md = h.slice(5);
     lista('fc_aniv').forEach(function (o) {
       if (o && o.nasc && String(o.nasc).slice(5, 10) === md) {
@@ -52,7 +69,7 @@
     });
     var f = ler('mkt_fcosta', {}), nm = ler('mkt_nomes', {});
     var vel = Object.keys(f || {}).filter(function (k) { return typeof f[k] === 'number' && Date.now() - f[k] >= 7 * 864e5; });
-    if (vel.length) a.push({ t: 'mkt', id: 'mkt|' + vel.length, txt: vel.map(function (k) { return nm[k]; }).filter(Boolean).slice(0, 3).join(', ') || (vel.length + ' imóve' + (vel.length === 1 ? 'l' : 'is')) });
+    if (vel.length) a.push({ t: 'mkt', id: 'mkt|' + vel.slice().sort().join(), txt: vel.length + (vel.length === 1 ? ' imóvel' : ' imóveis') + (vel.map(function (k) { return nm[k]; }).filter(Boolean).slice(0, 3).map(function (n) { n = String(n); return n.length > 32 ? n.slice(0, 30).trim() + '…' : n; }).join(' · ').replace(/^(?=.)/, ': ')) });
     var tp = lista('painel_tarefas').filter(function (x) { return x && !x.ok; }).length;
     if (tp) a.push({ t: 'tarefa', id: 'tar|' + tp, txt: tp + (tp === 1 ? ' coisa para fazer' : ' coisas para fazer') });
     return a;
@@ -131,6 +148,8 @@
     '#fc-sino.off{background:#64748b}' +
     '#fc-av{position:fixed;inset:0;z-index:2147483002;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:12px}' +
     '#fc-av .cx{background:#fff;color:#111;max-width:560px;width:100%;max-height:92vh;overflow:auto;border-radius:20px;padding:20px;font:17px/1.45 system-ui,sans-serif}' +
+    '#fc-av .cx{padding-top:0}#fc-av .alto{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 -20px 10px;padding:12px 20px;background:#fff;border-bottom:1px solid #e2e8f0}#fc-av .alto h2{margin:0}#fc-av .alto button.bt.x{background:#b91c1c;color:#fff;border-color:#b91c1c;margin:0;flex:none}' +
+    '#fc-av .lin{display:flex;gap:8px;align-items:stretch;margin:8px 0}#fc-av .lin .it{flex:1;margin:0;min-width:0}#fc-av .lin button.bt{margin:0;flex:none}' +
     '#fc-av h2{margin:0 0 10px;font-size:23px}#fc-av h3{margin:18px 0 8px;font-size:19px}' +
     '#fc-av .it{display:flex;gap:12px;align-items:center;padding:12px;margin:8px 0;border-radius:14px;background:#fff7ed;border:1px solid #fed7aa;color:#111;text-decoration:none}' +
     '#fc-av .it span:first-child{font-size:30px}#fc-av .it b{display:block;font-size:17px}#fc-av .it small{display:block;font-size:16px;color:#444}' +
@@ -142,7 +161,7 @@
     if (document.getElementById('fc-sino')) return;
     var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     var b = document.createElement('button'); b.type = 'button'; b.id = 'fc-sino'; b.title = 'Avisos com som'; b.setAttribute('aria-label', 'Avisos com som');
-    b.innerHTML = '🔔<b hidden></b>'; b.onclick = abrir; document.body.appendChild(b);
+    b.innerHTML = '🔔<b hidden></b>'; b.onclick = abrir; (window.fcCantos || function (x) { document.body.appendChild(x); })(b); /* (v228) na Central fica na barra de cima */
     atualizarSino();
   }
   function atualizarSino() {
@@ -150,20 +169,22 @@
     var n = coletar().length, e = b.querySelector('b');
     e.hidden = !n; e.textContent = n; b.classList.toggle('off', !cfg().som);
   }
+  /* na lista do que já passou, o mesmo aviso aparece uma vez só (o Marketplace, só o mais novo) */
+  function semRepetir(l) { var ja = {}; return l.filter(function (x) { var k = x.t === 'mkt' ? 'mkt' : x.t + '|' + x.txt; if (ja[k]) return false; ja[k] = 1; return true; }); }
   function abrir() {
     audio();
-    var c = cfg(), ag = coletar(), his = lista(HIS_K).slice(0, 15), perm = 'Notification' in window ? Notification.permission : 'x';
+    var c = cfg(), ag = coletar(), his = semRepetir(lista(HIS_K)).filter(function (o) { return !ag.some(function (x) { return x.t === o.t && (x.t === 'mkt' || x.txt === o.txt); }); }).slice(0, 5), perm = 'Notification' in window ? Notification.permission : 'x';
     var w = document.createElement('div'); w.id = 'fc-av';
-    w.innerHTML = '<div class="cx"><h2>🔔 Avisos com som</h2>' +
+    w.innerHTML = '<div class="cx"><div class="alto"><h2>🔔 Avisos</h2><button type="button" class="bt x" data-a="fechar">✕ Fechar</button></div>' +
       '<p class="mu">A Central toca um som e fala de onde veio o aviso. Funciona com a Central aberta (pode ficar minimizada).</p>' +
-      '<h3>Agora</h3>' + (ag.length ? ag.map(function (x) { var T = TIPOS[x.t], P = x.p || T.p; return '<a class="it" href="' + (P || '#') + '"' + (P ? '' : ' data-fechar="1"') + '><span>' + T.i + '</span><span><b>' + esc(T.n) + '</b><small>' + esc(x.txt) + '</small></span></a>'; }).join('') : '<p>Tudo em dia. 🙌</p>') +
+      '<h3>Agora</h3>' + (ag.length ? '<p class="mu">Toque no aviso para abrir. Depois de fazer, toque em <b>Feito</b> e ele sai daqui.</p>' + ag.map(function (x, i) { var T = TIPOS[x.t], P = x.p || T.p; return '<div class="lin"><a class="it" href="' + (P || '#') + '"' + (P ? '' : ' data-fechar="1"') + '><span>' + T.i + '</span><span><b>' + esc(T.n) + '</b><small>' + esc(x.txt) + '</small></span></a><button type="button" class="bt" data-a="vi" data-i="' + i + '">✓ Feito</button></div>'; }).join('') + '<button type="button" class="bt ok" data-a="vitudo">✓ Tudo feito, limpar</button>' : '<p>Tudo em dia. 🙌</p>') +
       '<h3>Ligar e desligar</h3>' +
       '<button type="button" class="bt' + (c.som ? ' ok' : '') + '" data-a="som">' + (c.som ? '🔊 Som LIGADO' : '🔇 Som DESLIGADO') + '</button>' +
       '<button type="button" class="bt' + (c.voz ? ' ok' : '') + '" data-a="voz">' + (c.voz ? '🗣️ Voz LIGADA' : '🤐 Voz DESLIGADA') + '</button>' +
       '<button type="button" class="bt" data-a="teste">▶️ Testar o som</button>' +
       (perm === 'granted' ? '<p>✅ Avisos na tela do aparelho: <b>ligados</b>.</p>' : perm === 'x' ? '' :
         '<button type="button" class="bt ok" data-a="perm">🖥️ Ligar avisos na tela do aparelho</button><p class="mu">' + (perm === 'denied' ? 'Está bloqueado. Toque no cadeado ao lado do endereço do site › Notificações › Permitir.' : 'Depois toque em <b>Permitir</b>.') + '</p>') +
-      '<h3>Últimos avisos</h3>' + (his.length ? '<ol>' + his.map(function (x) { var T = TIPOS[x.t] || { i: '•', n: '' }; return '<li>' + T.i + ' <b>' + esc(T.n) + '</b>: ' + esc(x.txt) + ' <span class="mu">(' + dm(x.d) + ' ' + esc(x.h) + ')</span></li>'; }).join('') + '</ol>' : '<p class="mu">Nenhum ainda.</p>') +
+      '<h3>Avisos que já passaram</h3>' + (his.length ? '<p class="mu">É só para lembrar. Não precisa fazer nada aqui.</p><button type="button" class="bt" data-a="limpar">🧹 Limpar esta lista</button><ol>' + his.map(function (x) { var T = TIPOS[x.t] || { i: '•', n: '' }; return '<li>' + T.i + ' <b>' + esc(T.n) + '</b>: ' + esc(x.txt) + ' <span class="mu">(' + dm(x.d) + ' ' + esc(x.h) + ')</span></li>'; }).join('') + '</ol>' : '<p class="mu">Nenhum ainda.</p>') +
       '<h3>WhatsApp, Messenger e Facebook</h3>' +
       '<p class="mu">A Central não consegue ler esses apps (a Meta não deixa). O aviso com som vem do próprio app, e ele já mostra o nome (WhatsApp, Messenger ou Facebook). Ligue assim:</p>' +
       '<details><summary>📱 No celular</summary><ol>' +
@@ -184,6 +205,8 @@
       var a = t.getAttribute('data-a'), k = ler(CFG_K, {});
       if (t.hasAttribute('data-fechar')) { e.preventDefault(); w.remove(); return; }
       if (a === 'fechar') { w.remove(); return; }
+      if (a === 'vi' || a === 'vitudo') { jaVi(a === 'vi' ? [ag[+t.getAttribute('data-i')]] : ag); w.remove(); atualizarSino(); abrir(); return; }
+      if (a === 'limpar') { gravar(HIS_K, []); w.remove(); abrir(); return; }
       if (a === 'teste') { var s = cfg().som; if (!s) { k.som = true; gravar(CFG_K, k); } tocarNotas(TIPOS.visita.s); if (cfg().voz) setTimeout(function () { falar('Teste. Os avisos da Central estão funcionando.'); }, 900); if (!s) { k.som = false; gravar(CFG_K, k); } return; }
       if (a === 'som' || a === 'voz') { k[a] = !cfg()[a]; gravar(CFG_K, k); w.remove(); atualizarSino(); abrir(); return; }
       if (a === 'perm') { Notification.requestPermission().then(function () { w.remove(); abrir(); }); }
@@ -201,12 +224,12 @@
     if (!ehPC || document.getElementById('fc-lig')) return;
     var st = document.createElement('style'); st.textContent = cssLig; document.head.appendChild(st);
     var b = document.createElement('button'); b.type = 'button'; b.id = 'fc-lig'; b.title = 'Ligações do celular'; b.setAttribute('aria-label', 'Ligações do celular');
-    b.textContent = '📞'; b.onclick = janelaLig; document.body.appendChild(b);
+    b.textContent = '📞'; b.onclick = janelaLig; (window.fcCantos || function (x) { document.body.appendChild(x); })(b);
     if (ler(LIG_K, false)) document.addEventListener('pointerdown', function um() { document.removeEventListener('pointerdown', um, true); abrirPhoneLink(); }, true);
   }
   function janelaLig() {
     var auto = ler(LIG_K, false), w = document.createElement('div'); w.id = 'fc-av';
-    w.innerHTML = '<div class="cx"><h2>📞 Ligações do celular</h2>' +
+    w.innerHTML = '<div class="cx"><div class="alto"><h2>📞 Ligações do celular</h2><button type="button" class="bt x" data-l="fechar">✕ Fechar</button></div>' +
       '<p>Com o app <b>Vincular ao Celular</b> do Windows, quando o celular tocar, <b>o computador toca junto</b> e aparece um aviso por cima da Central com o nome de quem liga. É só clicar em <b>Atender</b> (fale pelo fone ou pelo microfone do computador).</p>' +
       '<button type="button" class="bt ok" data-l="abrir">📞 Abrir o Vincular ao Celular</button>' +
       '<button type="button" class="bt' + (auto ? ' ok' : '') + '" data-l="auto">' + (auto ? '✅ Abre junto com a Central' : '⬜ Abrir junto com a Central') + '</button>' +
@@ -239,31 +262,35 @@
     document.body.appendChild(w);
   }
 
+  document.addEventListener('keydown', function (e) { var w = e.key === 'Escape' && document.getElementById('fc-av'); if (w) w.remove(); });
+
   /* ═══ FAIXA FIXA NA TELA (10/12/2026): visita de hoje fica no alto da Central
-     desde 1 hora antes até 30 min depois do horário. Não tem X: some sozinha depois. ═══ */
+     desde 1 hora antes até 30 min depois do horário. Some sozinha depois, ou no botão ✕ Já vi (v228). ═══ */
   function visitasDaFaixa() {
     var h = hoje(), n = agoraMin(), r = [];
     function ok(hm) { var m = mins(hm); return m != null && n >= m - 60 && n <= m + 30; }
     var fu = ler('fcosta_followup_v1', null), cs = fu && Array.isArray(fu.c) ? fu.c : [];
     cs.forEach(function (c) {
       if (!c || c.del || !c.visita) return; var vs = String(c.visita);
-      if (vs.slice(0, 10) === h && ok(vs.slice(11, 16))) r.push({ h: vs.slice(11, 16), txt: c.nome, obs: '' });
+      if (vs.slice(0, 10) === h && ok(vs.slice(11, 16))) r.push({ k: 'faixa|' + c.id + '|' + vs, h: vs.slice(11, 16), txt: c.nome, obs: '' });
     });
-    return r.sort(function (a, b) { return a.h.localeCompare(b.h); });
+    var v = ler(VIS_K, {});
+    return r.filter(function (x) { return !(v[x.k] >= h); }).sort(function (a, b) { return a.h.localeCompare(b.h); });
   }
   function faixa() {
     var r = visitasDaFaixa(), f = document.getElementById('fc-faixa-vis');
     if (!r.length) { if (f) f.remove(); return; }
     if (!f) {
-      f = document.createElement('a'); f.id = 'fc-faixa-vis'; f.href = 'agenda-fcosta.html';
+      f = document.createElement('div'); f.id = 'fc-faixa-vis';
       f.style.cssText = 'position:sticky;top:0;z-index:2147482998;display:block;padding:14px 16px;background:#dc2626;color:#fff;text-decoration:none;font:800 20px/1.35 system-ui,sans-serif;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.35)';
+      f.addEventListener('click', function (e) { if (e.target.closest('button')) { jaVi(visitasDaFaixa().map(function (x) { return { id: x.k, t: 'visita' }; })); faixa(); } });
       document.body.insertBefore(f, document.body.firstChild);
     }
     var n = agoraMin();
-    f.innerHTML = r.map(function (x) {
+    f.innerHTML = '<a href="agenda-fcosta.html" style="color:inherit;text-decoration:none">' + r.map(function (x) {
       var falta = mins(x.h) - n;
       return '📅 HOJE às ' + esc(x.h) + ' — ' + esc(x.txt) + ' <span style="font-weight:600;font-size:17px">(' + (falta > 0 ? 'faltam ' + falta + ' min' : falta === 0 ? 'é agora' : 'começou') + ')</span>' + (x.obs ? '<br><span style="font-weight:500;font-size:16px">' + esc(x.obs) + '</span>' : '');
-    }).join('<hr style="border:0;border-top:1px solid rgba(255,255,255,.4);margin:8px 0">');
+    }).join('<hr style="border:0;border-top:1px solid rgba(255,255,255,.4);margin:8px 0">') + '</a><br><button type="button" style="font:800 17px system-ui,sans-serif;min-height:46px;margin-top:8px;padding:8px 18px;border-radius:12px;border:2px solid #fff;background:transparent;color:#fff;cursor:pointer">✕ Já vi, fechar</button>';
   }
 
   function iniciar() { montar(); montarLig(); checar(); faixa(); setInterval(function () { checar(); faixa(); }, 60 * 1000); }
