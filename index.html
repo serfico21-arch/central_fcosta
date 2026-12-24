@@ -52,7 +52,7 @@
 <script src="aniversarios-igreja.js"></script>
 <script>try{document.documentElement.setAttribute('data-theme',JSON.parse(localStorage.getItem('painel_tema2'))||'light')}catch(e){}</script>
 <script>/* VERSÃO DA CENTRAL: a cada atualização do arquivo, aumente SÓ este número (ex.: 10 → 11). Ele aparece grande na tela inicial e também dispara a limpeza de cache nos aparelhos. */
-window.VERSAO_CENTRAL={n:225,d:'24/12/2026'};</script>
+window.VERSAO_CENTRAL={n:226,d:'24/12/2026'};</script>
 <style>
 :root{--bg:#1f2a3d;--card:#283550;--card2:#2e3c5b;--line:rgba(255,255,255,.13);--tx:#eef2fa;--texto-muted:#b3bfd6;--tx2:#d3dcef;--in:#1d283b;--inb:rgba(255,255,255,.2);--okbg:rgba(111,216,174,.12);--brand:#8ab4ff;--onbrand:#10203f;--cy:#6fd6e8;--em:#6fd8ae;--am:#f4cd7a;--vi:#bba8f5;--ro:#f5949f;--sk:#86b8f7;--or:#f6aa6c;--ac:var(--brand);--dock:92px;--hh:64px}
 [data-theme=light]{--bg:#f2f5fa;--card:#fff;--card2:#fff;--line:rgba(30,41,59,.1);--tx:#1e293b;--texto-muted:#64748b;--tx2:#334155;--in:#f3f6fb;--inb:rgba(30,41,59,.16);--okbg:#ecf8f2;--brand:#4c7ef3;--onbrand:#fff;--cy:#2aa6bd;--em:#2fa37a;--am:#d99a1c;--vi:#8b6fe0;--ro:#e0607a;--sk:#4c8df0;--or:#e8863a}
@@ -283,7 +283,7 @@ body[data-view=controle]{--ac:var(--cy)}
 .mkt-renovar{display:flex;align-items:center;gap:14px;margin:12px 0;padding:14px 18px;border-radius:16px;background:#e65100;color:#fff!important;text-decoration:none;box-shadow:0 4px 14px rgba(230,81,0,.3)}
 .mkt-renovar>span:first-child{font-size:30px}.mkt-renovar b{display:block;font:800 18px 'Sora',sans-serif;color:#fff}.mkt-renovar small{display:block;font-size:16px;color:#fff;font-weight:600}.mkt-renovar em{font-size:13px;color:#ffe9d6}
 .aniv-hoje>span:first-child{font-size:34px}.aniv-hoje b{display:block;font:800 20px 'Sora',sans-serif;color:#fff}.aniv-hoje small{display:block;font-size:17px;color:#fff;font-weight:600}.aniv-hoje em{font-size:13px;color:#ffe0e0}
-@keyframes aniv-pisca{50%{opacity:.65}}
+@keyframes aniv-pisca{50%{filter:brightness(1.3)}}
 .alerta{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;border-radius:14px;text-align:left;border:1px solid color-mix(in srgb,var(--c) 40%,var(--line));background:color-mix(in srgb,var(--c) 9%,var(--card));cursor:pointer}
 .alerta>i:first-child{font-size:22px;color:var(--c)}
 .alerta>span{flex:1;min-width:0}.alerta b{display:block;font:600 14px 'Sora',sans-serif}.alerta small{font-size:12px;color:var(--texto-muted)}
@@ -633,7 +633,7 @@ button.destaque{width:100%;font:inherit;text-align:left;cursor:pointer}
 .sh-status i{font-size:28px;color:#25D366}.sh-status b{display:block;font-size:17px}.sh-status small{display:block;font-weight:600;font-size:14px;color:var(--texto-muted)}
 .sh-ou{margin:12px 0 6px;font-size:14px;color:var(--texto-muted)}
 .sh-aviso{min-height:22px;margin-top:10px;font-weight:700;font-size:15px;color:var(--em)}
-FIM DAS MELHORIAS DE LEITURA
+/* FIM DAS MELHORIAS DE LEITURA */
 
 /* ── PAINÉIS DOS MEUS SITES (aba "Meus Sites") ── */
 .pn-card{display:flex;flex-direction:column;gap:12px;padding:20px;border-radius:24px;margin:0 0 14px;border:1px solid color-mix(in srgb,var(--c) 45%,var(--line));background:linear-gradient(150deg,color-mix(in srgb,var(--c) 16%,var(--card)),var(--card))}
@@ -4544,6 +4544,6 @@ html body .item-link.item-link.item-link.item-link.item-link.led{transform:trans
 @media(prefers-reduced-motion:reduce){.ck .ck-main .ck-p .ck-a.led,html body .item-link.led{animation:none!important}}
 </style>
 <!-- PAINEL REALISTA (v212): fica por último de propósito -->
-<link rel="stylesheet" href="painel-real.css?v=216">
+<link rel="stylesheet" href="painel-real.css?v=226">
 </body>
 </html>
