@@ -244,3 +244,87 @@ html body .sum-L{width:max-content;min-width:52px;text-align:center;padding:6px 
 html body .sum-letras{padding:14px 16px;gap:12px;border-radius:12px;background:var(--esc),var(--grafite)!important;box-shadow:var(--chapa);backdrop-filter:none}
 html body .sum-letras button{border:0;color:#0a101c;font:700 17px var(--ftec);background:radial-gradient(130% 120% at 30% 8%,#ffe3c4,#f39a4c 82%);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -2px 3px rgba(0,0,0,.2),0 3px 0 #7a430f,0 0 0 3px #0c0e11}
 html body .sum-letras button[disabled]{opacity:.4;filter:grayscale(1)}
+
+/* ═══ TECLAS MENORES (24/12/2026, v229) ═══
+   Pedido do Sérgio: diminuir todos os botões, em todas as abas. A letra não desce de 14px (13px só no trilho).
+   Para voltar ao tamanho grande: apague deste título até o fim do arquivo. */
+/* trilho */
+:root{--dock:84px}
+html body .dock{gap:11px!important;padding:10px 0 80px!important}
+html body .dock :is(button,a){width:71px!important;min-height:44px;padding:5px 1px 4px!important;gap:1px;border-radius:9px!important}
+html body .dock :is(button,a) i{font-size:17px!important}
+/* régua de cima e faixa de abas */
+html body .top .icon-btn{width:34px;height:34px;min-width:0;min-height:0}
+html body .top #btn-ajuda{font-size:18px}
+html body #fc-sair{padding:7px 11px;font-size:15px;min-height:0}
+html body #visor-bar{gap:10px 11px!important;padding-top:calc(9px + env(safe-area-inset-top,0px));padding-bottom:11px}
+html body #visor-bar :is(button,a){font-size:14.5px!important;min-height:32px!important;height:auto;padding-top:5px!important;padding-bottom:5px!important}
+html body #visor-bar :is(button,a) i{font-size:16px!important}
+html body #visor-bar :is(#visor-menu,#visor-cheia){width:34px!important;height:32px}
+html body #visor-bar #visor-chips{gap:11px!important;padding:4px 4px 6px!important}
+html body #visor-bar #visor-chips .vchip,html body #visor-bar #visor-chips .vchip.raiz{min-height:32px!important;padding:4px 10px!important}
+html body #visor-bar #visor-titulo{font-size:15px;padding:6px 11px}
+/* visores de busca */
+html body #ma>input,html body :is(.busca-pill,#vg-busca){min-height:42px;padding-top:6px!important;padding-bottom:6px!important;font-size:17px!important}
+/* Início */
+html body .ck .ck-pn.ck-sw{padding:15px 22px 18px;gap:12px}
+html body .ck .ck-sw button{min-height:36px;padding:11px 12px 3px;font-size:14.5px}
+html body .ck .ck-sw button::before{top:4px;height:4px;width:22px;margin-left:-11px}
+html body .ck .ck-wamod{gap:14px 18px;padding:14px 22px 20px}
+html body .ck .ck-wa{padding:7px 13px;min-height:0;gap:11px}
+html body .ck .ck-wa :is(.ti,svg):not(em *){font-size:24px}
+html body .ck .ck-wa b{font-size:17px}html body .ck .ck-wa small{font-size:14px;line-height:1.2}
+html body .ck .ck-wa em{padding:6px 10px;font-size:14px;min-height:0}
+html body .ck .ck-wa span.ck-wfc-logo{width:36px;height:36px;font-size:13px;line-height:36px;padding:0;display:grid;place-items:center}
+html body .ck .ck-wfc-ins{padding:7px 13px;font-size:14.5px;min-height:0}
+html body .ck .ck-nota-bt{gap:14px;margin-top:24px}
+html body .ck .ck-nota-bt button{min-height:38px;padding:5px 13px;font-size:15px}
+html body .ck .ck-main{columns:264px;column-gap:16px}
+html body .ck .ck-main .ck-p{padding:12px 9px 18px;margin-bottom:16px}
+html body .ck .ck-main .ck-p>h2{margin:0 8px 14px;padding:6px 10px;font-size:14.5px}
+html body .ck .ck-main .ck-bt{gap:14px 13px;padding:0 6px}
+html body .ck .ck-main .ck-p .ck-a{min-height:42px;padding:4px 7px;font-size:14px;line-height:1.1}
+html body .ck .ck-da button{padding:8px 13px;font-size:15px}
+/* faixas largas */
+html body .aniv-hoje{padding:8px 14px;gap:12px;margin:10px 0}
+html body .aniv-hoje>span:first-child{font-size:26px}html body .aniv-hoje b{font-size:16px}html body .aniv-hoje small{font-size:15px}
+html body :is(.destaque,.wa-btn,.desfazer-faixa,.mkt-msg-bt){padding:8px 14px!important;gap:12px;min-height:0}
+html body :is(.destaque .dz-ic,.wa-btn .wa-ic){width:38px;height:38px;font-size:22px}
+html body .destaque h2,html body .wa-btn h2,html body .desfazer-faixa b,html body .mkt-msg-bt b{font-size:17px;margin:0}
+html body :is(.destaque p,.wa-btn p,.desfazer-faixa small,.mkt-msg-bt small){font-size:14px;line-height:1.25;margin:0}
+html body :is(.destaque .dz-go,.wa-btn .wa-go){padding:7px 11px;font-size:14px}
+html body .destaque .dz-tag{margin:0;line-height:1.2}
+html body .desfazer-faixa>i{font-size:28px}html body .desfazer-faixa span{gap:0}
+html body .mkt-msg-bt>span:first-child{font-size:22px}
+html body .mkt-msg summary{padding:8px 13px;margin-top:11px}
+html body .mais-tudo>summary{padding-top:8px;padding-bottom:8px;min-height:0}
+html body :is(.dz-ver,.vg-mais,.ver-todos){min-height:34px;padding-top:5px;padding-bottom:5px}
+/* teclas grandes das abas */
+html body :is(.mundos,.acoes,.simples){gap:14px}
+html body .simples-btn{min-height:0;padding:9px 12px;gap:2px}
+html body .simples-btn i{font-size:22px}html body .simples-btn b{font-size:16px}html body .simples-btn small{font-size:14px;line-height:1.2}
+html body .mundos .mundo.mundo{min-height:0;padding:10px 14px;gap:2px}
+html body .mundo .big{font-size:64px}
+html body .mundos .mundo .mi{width:34px;height:34px;font-size:19px}
+html body .acao{min-height:38px;padding:4px 12px;gap:8px;font-size:15px}html body .acao i{font-size:18px}
+html body .item-link.item-link.item-link{min-height:46px;padding-top:6px;padding-bottom:6px;gap:9px}
+html body .item-link.item-link .tx b{font-size:14.5px;line-height:1.15}html body .item-link.item-link .tx small{font-size:13px;line-height:1.2;-webkit-line-clamp:2}
+html body .lista{gap:15px 14px}
+html body .gtit{padding-top:7px;padding-bottom:7px;font-size:18px}
+html body .gtit .pin,html body .gtit button{min-height:28px;padding-top:3px;padding-bottom:3px}
+html body :is(.pill,.btn-mini,.btn-sec){min-height:34px;padding-top:4px;padding-bottom:4px}
+html body .mhead{padding:10px 16px}html body .mhead>button{min-height:36px!important;height:36px!important;padding:0 13px!important;font-size:15px}
+html body .sum-letras{padding:10px 13px;gap:10px}html body .sum-letras button{width:32px;height:32px;font-size:15px}
+@media(max-width:899px){
+ html body .dock{padding:8px 9px 10px!important;gap:11px!important}
+ html body .dock :is(button,a){width:68px!important;min-width:0;min-height:44px}
+}
+@media(max-width:640px){
+ html body .ck .ck-pn.ck-sw{padding:16px 13px 18px;gap:13px 11px}
+ html body .ck .ck-sw button{padding:12px 3px 4px;font-size:14px}
+ html body .ck .ck-wa{padding:8px 11px}
+ html body .ck .ck-nota-bt button{padding:5px 6px;font-size:14.5px}
+ html body .ck .ck-main .ck-p .ck-a{font-size:14px}
+}
+html body .ck .ck-main .ck-bt{grid-template-columns:repeat(2,minmax(0,1fr))}
+html body .item-link.item-link.item-link:has(.tag){padding-top:13px}
