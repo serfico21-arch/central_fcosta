@@ -35,6 +35,9 @@
     'html:not(#z) .pk-t.pk-t.pk-t:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 2px 5px rgba(0,0,0,.4),0 1px 0 color-mix(in srgb,var(--k2) 48%,#000),0 0 0 2px #0c0e11!important}' +
     'html:not(#z) .pk-t.pk-t.pk-t:is(.on,.ativo,.ativa,.active,.sel,[aria-pressed=true],[aria-selected=true]){background:radial-gradient(110% 95% at 50% 38%,#fff,color-mix(in srgb,var(--l1) 55%,#fff) 26%,var(--l1) 55%,var(--l2))!important;color:#0a101c!important;text-shadow:none!important;box-shadow:inset 0 0 10px 2px rgba(255,255,255,.7),0 1px 0 color-mix(in srgb,var(--l2) 60%,#000),0 0 0 3px color-mix(in srgb,var(--l2) 50%,#0c0e11),0 0 13px 5px color-mix(in srgb,var(--l2) 70%,transparent)!important}' +
     'html:not(#z) .pk-t.pk-t.pk-t:focus-visible{outline:3px solid #ff9f1a!important;outline-offset:4px}' +
+    /* tamanho menor */
+    'html:not(#z) .pk-m.pk-m{height:auto!important;min-height:min(var(--mh),44px)!important;font-size:var(--mf)!important;padding:var(--mt) var(--md) var(--mb) var(--ml)!important;line-height:1.2!important}' +
+    'html:not(#z) .pk-j.pk-j{width:var(--mh)!important;height:var(--mh)!important;min-width:0!important;min-height:0!important;padding:0!important}' +
     /* topo */
     'html:not(#z) .pk-r.pk-r.pk-r{background:' + PAR + ' 5px 5px/11px 11px no-repeat,' + PAR + ' calc(100% - 5px) 5px/11px 11px no-repeat,' + ESC + ',linear-gradient(180deg,#f2f4f5,#c9ced2 60%,#aab0b6)!important;box-shadow:inset 0 1px 0 #fff,inset 0 -2px 2px rgba(0,0,0,.18),0 1px 0 #6d747b,0 5px 10px rgba(0,0,0,.28)!important}' +
     'html:not(#z) .pk-r.pk-r.pk-r.pk-g{background:' + PAR + ' 5px 5px/11px 11px no-repeat,' + PAR + ' calc(100% - 5px) 5px/11px 11px no-repeat,' + ESC + ',' + GRAFITE + '!important;box-shadow:' + CHAPA + '!important}' +
@@ -63,7 +66,7 @@
   var CAM = 'input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not([type=button]):not([type=submit]):not([type=reset]):not([type=hidden]),select,textarea';
   /* papel e arte que vira imagem ou PDF: não tocar */
   var PAPEL = '.folha,.page,.pagina,.a4,.sheet,.paper,.papel,.doc,.documento,.contrato,.recibo,.preview,.previa,.arte,.slide,[id*=folha],[id*=preview],[id*=previa],[id*=documento],#banner-thumbs,[contenteditable=true],canvas,svg,#rb,#paper,#doc,[style*="-9999px"],[style*="-10000px"],#fc-sino,#fca-fundo,.leaflet-container,.maplibregl-map,.mapboxgl-map';
-  var NOSSAS = ['pk-t', 'pk-c', 'pk-g', 'pk-p', 'pk-s', 'pk-l', 'pk-q', 'pk-v', 'pk-i', 'pk-u', 'pk-x', 'pk-o', 'pk-n', 'pk-h', 'pk-y', 'pk-r'];
+  var NOSSAS = ['pk-t', 'pk-c', 'pk-g', 'pk-p', 'pk-s', 'pk-l', 'pk-q', 'pk-v', 'pk-i', 'pk-u', 'pk-x', 'pk-o', 'pk-n', 'pk-h', 'pk-y', 'pk-m', 'pk-j', 'pk-r'];
 
   function cor(s) { var m = (s || '').match(/rgba?\(([^)]+)\)/); if (!m) return null; var v = m[1].split(/[\s,\/]+/).map(parseFloat); return [v[0], v[1], v[2], v.length > 3 ? v[3] : 1]; }
   function luz(c) { return (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255; }
@@ -86,6 +89,14 @@
   function pintar(plano) { plano.forEach(function (p) { for (var k in p[2]) p[0].style.setProperty(k, p[2][k]); p[1].split(' ').forEach(function (c) { p[0].classList.add(c); }); }); }
 
   var escura = false;
+  /* (v229) teclas menores: pedido do Sérgio. Só encolhe o que passa de 36px de altura; a letra não desce de 14px.
+     Tecla quadrada só com ícone encolhe nos dois lados. Para voltar ao tamanho grande: tire a chamada de menor(). */
+  function menor(e, cs, plano) {
+    var h = e.offsetHeight, w = e.offsetWidth, f = parseFloat(cs.fontSize), t = parseFloat(cs.paddingTop), b = parseFloat(cs.paddingBottom), l = parseFloat(cs.paddingLeft), d = parseFloat(cs.paddingRight);
+    if (!h || h <= 36) return;
+    var so = Math.abs(w - h) < 8 && h < 70, n = Math.max(34, Math.round(h * 0.72));
+    plano.push([e, so ? 'pk-m pk-j' : 'pk-m', { '--mh': n + 'px', '--mf': (f > 15 ? Math.max(14.5, f * 0.86) : f).toFixed(1) + 'px', '--mt': Math.min(t, Math.max(4, t * 0.5)) + 'px', '--mb': Math.min(b, Math.max(4, b * 0.5)) + 'px', '--ml': Math.min(l, Math.max(9, l * 0.75)) + 'px', '--md': Math.min(d, Math.max(9, d * 0.75)) + 'px' }]);
+  }
   function tecla(c, tx) {
     var q = forca(c), l = luz(c), k1, k2;
     if (q < 0.22 && l < 0.42 || l < 0.1 && q < 0.3) return { '--k1': '#5b636b', '--k2': '#282d32', '--ki': '#f3f6f8', '--ks': '0 -1px 0 #000', '--kb': '.45', '--l1': '#ffdf8e', '--l2': '#f5ad2d' };
@@ -127,7 +138,7 @@
       }
       if (!c) { if (parseFloat(cs.borderTopWidth) < 1 || cs.borderTopStyle === 'none') return; c = luz(tx) > 0.55 ? [52, 58, 65] : [232, 236, 239]; }
       if (e.offsetHeight > 190) return;
-      plano.push([e, 'pk-t', tecla(c, tx)]); teclas.push(e);
+      plano.push([e, 'pk-t', tecla(c, tx)]); teclas.push(e); menor(e, cs, plano);
       [].forEach.call(e.querySelectorAll('*'), function (f) { var s = getComputedStyle(f), b = corDoFundo(s); if (b || /url\(/.test(s.backgroundImage)) plano.push([f, 'pk-o pk-x', { '--px': s.color }]); });
     });
     todos(base, CAM).forEach(function (e) {
@@ -233,7 +244,11 @@
     });
     [].forEach.call(document.querySelectorAll('[style*=display]'), function (e) { vis.set(e, e.style.display); });
     fila = [document.body]; rodar();
-    window.addEventListener('load', function () { pedir(document.body); });
+    function pronto() { pedir(document.body); setTimeout(marca, 300); }
+    if (document.readyState === 'complete') setTimeout(pronto, 0); else window.addEventListener('load', pronto);
+    /* página aberta num ponto certo (#capitulo): o visual muda as alturas, então volta ao ponto, se a pessoa ainda não mexeu */
+    var mexeu = false; ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (n) { window.addEventListener(n, function () { mexeu = true; }, { passive: true, once: true }); });
+    function marca() { var e = null; try { e = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (er) { } if (e && !mexeu && e.offsetWidth) e.scrollIntoView({ behavior: 'instant', block: 'start' }); }
   }
   if (document.body) ligar(); else document.addEventListener('DOMContentLoaded', ligar);
 })();
