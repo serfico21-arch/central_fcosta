@@ -141,7 +141,7 @@
     '#fc-sino.off{background:#64748b}' +
     '#fc-av{position:fixed;inset:0;z-index:2147483002;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:12px}' +
     '#fc-av .cx{background:#fff;color:#111;max-width:560px;width:100%;max-height:92vh;overflow:auto;border-radius:20px;padding:20px;font:17px/1.45 system-ui,sans-serif}' +
-    '#fc-av .cx{padding-top:0}#fc-av .alto{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 -20px 10px;padding:12px 20px;background:#fff;border-bottom:1px solid #e2e8f0}#fc-av .alto h2{margin:0}#fc-av button.x{background:#b91c1c;color:#fff;border-color:#b91c1c;margin:0;flex:none}' +
+    '#fc-av .cx{padding-top:0}#fc-av .alto{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 -20px 10px;padding:12px 20px;background:#fff;border-bottom:1px solid #e2e8f0}#fc-av .alto h2{margin:0}#fc-av .alto button.bt.x{background:#b91c1c;color:#fff;border-color:#b91c1c;margin:0;flex:none}' +
     '#fc-av .lin{display:flex;gap:8px;align-items:stretch;margin:8px 0}#fc-av .lin .it{flex:1;margin:0;min-width:0}#fc-av .lin button.bt{margin:0;flex:none}' +
     '#fc-av h2{margin:0 0 10px;font-size:23px}#fc-av h3{margin:18px 0 8px;font-size:19px}' +
     '#fc-av .it{display:flex;gap:12px;align-items:center;padding:12px;margin:8px 0;border-radius:14px;background:#fff7ed;border:1px solid #fed7aa;color:#111;text-decoration:none}' +
@@ -274,16 +274,16 @@
     var r = visitasDaFaixa(), f = document.getElementById('fc-faixa-vis');
     if (!r.length) { if (f) f.remove(); return; }
     if (!f) {
-      f = document.createElement('a'); f.id = 'fc-faixa-vis'; f.href = 'agenda-fcosta.html';
+      f = document.createElement('div'); f.id = 'fc-faixa-vis';
       f.style.cssText = 'position:sticky;top:0;z-index:2147482998;display:block;padding:14px 16px;background:#dc2626;color:#fff;text-decoration:none;font:800 20px/1.35 system-ui,sans-serif;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.35)';
-      f.addEventListener('click', function (e) { if (e.target.closest('button')) { e.preventDefault(); jaVi(visitasDaFaixa().map(function (x) { return { id: x.k, t: 'visita' }; })); faixa(); } });
+      f.addEventListener('click', function (e) { if (e.target.closest('button')) { jaVi(visitasDaFaixa().map(function (x) { return { id: x.k, t: 'visita' }; })); faixa(); } });
       document.body.insertBefore(f, document.body.firstChild);
     }
     var n = agoraMin();
-    f.innerHTML = r.map(function (x) {
+    f.innerHTML = '<a href="agenda-fcosta.html" style="color:inherit;text-decoration:none">' + r.map(function (x) {
       var falta = mins(x.h) - n;
       return '📅 HOJE às ' + esc(x.h) + ' — ' + esc(x.txt) + ' <span style="font-weight:600;font-size:17px">(' + (falta > 0 ? 'faltam ' + falta + ' min' : falta === 0 ? 'é agora' : 'começou') + ')</span>' + (x.obs ? '<br><span style="font-weight:500;font-size:16px">' + esc(x.obs) + '</span>' : '');
-    }).join('<hr style="border:0;border-top:1px solid rgba(255,255,255,.4);margin:8px 0">') + '<br><button type="button" style="font:800 17px system-ui,sans-serif;min-height:46px;margin-top:8px;padding:8px 18px;border-radius:12px;border:2px solid #fff;background:transparent;color:#fff;cursor:pointer">✕ Já vi, fechar</button>';
+    }).join('<hr style="border:0;border-top:1px solid rgba(255,255,255,.4);margin:8px 0">') + '</a><br><button type="button" style="font:800 17px system-ui,sans-serif;min-height:46px;margin-top:8px;padding:8px 18px;border-radius:12px;border:2px solid #fff;background:transparent;color:#fff;cursor:pointer">✕ Já vi, fechar</button>';
   }
 
   function iniciar() { montar(); montarLig(); checar(); faixa(); setInterval(function () { checar(); faixa(); }, 60 * 1000); }
