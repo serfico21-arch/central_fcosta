@@ -1,6 +1,7 @@
 /* ═══ O FCOSTA VIRTUAL ESTÁ CHAMANDO (23/12/2026, v211) ═══
    Quando o robô do WhatsApp pede ajuda (a marca "chamar" na Caixa), a Central e a Caixa
-   TOCAM ALTO, falam o nome do cliente e mostram uma faixa vermelha com "Abrir conversa" e "Parar o som".
+   TOCAM ALTO, falam o nome do cliente e mostram uma faixa vermelha com "Abrir conversa" e "Já atendi, fechar".
+   (v228) A faixa sai sozinha quando a conversa é aberta em qualquer aparelho, ou no botão "Já atendi, fechar".
    Toca 3 vezes (na hora, depois de 20 s e de 40 s) e para sozinho. Funciona com a página aberta, mesmo minimizada.
    O navegador só deixa tocar depois do 1º toque na página: antes disso a faixa pede para tocar nela.
    Usa o endereço e a senha da Caixa já guardados neste aparelho (caixa_cfg). Só lê, não muda nada na Caixa.
@@ -81,12 +82,28 @@
   function avisoTela(l) {
     if (!('Notification' in window) || Notification.permission !== 'granted') return;
     l.forEach(function (c) {
-      var tit = '🙋 O FCosta Virtual está chamando você', op = { body: 'Cliente: ' + nome(c), tag: 'chamada|' + id(c), icon: 'icon-192.png', requireInteraction: true };
+      var tit = '🙋 O FCosta Virtual está chamando você', op = { body: 'Cliente: ' + nome(c), tag: 'chamada|' + id(c), icon: 'icon-192.png', data: { url: 'caixa-fcosta.html#wa=' + c.wa } };
       try {
         if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.ready.then(function (r) { r.showNotification(tit, op); });
-        else new Notification(tit, op);
+        else { var n = new Notification(tit, op); n.onclick = function () { window.focus(); n.close(); }; }
       } catch (e) { }
     });
+  }
+
+  /* tira da tela do computador os avisos de quem já foi atendido */
+  function limparTela() {
+    if (!navigator.serviceWorker || !navigator.serviceWorker.getRegistration) return;
+    navigator.serviceWorker.getRegistration().then(function (r) { return r && r.getNotifications ? r.getNotifications() : []; }).then(function (ns) {
+      var vivos = ativas.map(function (c) { return 'chamada|' + id(c); });
+      ns.forEach(function (n) { if (/^chamada\|/.test(n.tag) && vivos.indexOf(n.tag) < 0) n.close(); });
+    }).catch(function () { });
+  }
+  /* a conversa foi aberta: o chamado sai da tela */
+  function atendida(wa) {
+    var l = ultima.filter(function (c) { return c && c.chamar && c.wa === wa; }); if (!l.length) return;
+    marcar(K_TOCOU, l.map(id)); marcar(K_VISTA, l.map(id));
+    ativas = ativas.filter(function (c) { return c.wa !== wa; });
+    if (!ativas.length) calar(); faixa(); limparTela();
   }
 
   function faixa() {
@@ -97,14 +114,14 @@
       f.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:2147483001;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 14px;background:#c81e1e;color:#fff;font:800 20px/1.35 system-ui,sans-serif;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.45)';
       f.innerHTML = '<div></div><p style="margin:6px 0 0;font-size:17px;font-weight:600"></p><button type="button" data-c="abrir"></button><button type="button" data-c="parar"></button>';
       [].forEach.call(f.querySelectorAll('button'), function (b, i) {
-        b.textContent = i ? 'Parar o som' : 'Abrir conversa';
+        b.textContent = i ? '✕ Já atendi, fechar' : 'Abrir conversa';
         b.style.cssText = 'font:800 18px system-ui,sans-serif;min-height:48px;padding:10px 20px;margin:10px 6px 0;border-radius:12px;border:2px solid #fff;cursor:pointer;' + (i ? 'background:transparent;color:#fff' : 'background:#fff;color:#8f1010');
       });
       f.addEventListener('click', function (e) {
         var b = e.target.closest('[data-c]'); if (!b) return;
         var c = ativas[0], abrir = b.getAttribute('data-c') === 'abrir';
         marcar(K_TOCOU, ativas.map(id)); marcar(K_VISTA, (abrir ? [c] : ativas).map(id));
-        ativas = abrir ? ativas.slice(1) : []; calar(); faixa();
+        ativas = abrir ? ativas.slice(1) : []; calar(); faixa(); limparTela();
         if (abrir && c.wa) { if (window.fcAbrirConversa) window.fcAbrirConversa(c.wa); else location.href = 'caixa-fcosta.html#wa=' + c.wa; }
       });
       document.body.appendChild(f);
@@ -115,14 +132,17 @@
     p.hidden = !mudo && liberado();
   }
 
-  var avisadas = {};
+  var avisadas = {}, ultima = [];
   function receber(l) {
-    var v = ler(K_VISTA), agora = Date.now();
+    ultima = l;
+    /* sem mensagem por ler = a conversa já foi aberta (aqui ou em outro aparelho) */
+    var v = ler(K_VISTA), agora = Date.now(), lidas = l.filter(function (c) { return c && c.chamar && c.naoLidas === 0 && !v[id(c)]; }).map(id);
+    if (lidas.length) { marcar(K_VISTA, lidas); v = ler(K_VISTA); }
     ativas = l.filter(function (c) { return c && c.chamar && agora - c.chamar < VALE && !v[id(c)]; });
     if (tocando && !ativas.length) calar(); /* ele já respondeu ao cliente */
     var t = ler(K_TOCOU);
     avisoTela(ativas.filter(function (c) { var i = id(c), n = !avisadas[i] && !t[i]; avisadas[i] = 1; return n; }));
-    audio(); tentarTocar(); faixa();
+    audio(); tentarTocar(); faixa(); limparTela();
   }
   function checar() {
     var c = caixa(); if (!c || indo || errada === c.senha) return;
@@ -152,7 +172,7 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 
   window.fcChamada = {
-    checar: checar, receber: receber,
+    checar: checar, receber: receber, atendida: atendida,
     testar: function () {
       var c = audio(); if (!c) return;
       c.resume().then(function () { calar();
