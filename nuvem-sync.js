@@ -254,8 +254,11 @@
   function status(txt, recarregar) {
     recarregarAoTocar = !!recarregar;
     if (!bolha) return;
-    bolha.textContent = txt;
+    bolha.textContent = txt; bolha.title = txt;
     bolha.style.display = '';
+    /* no celular e nas páginas soltas: recado de "está tudo bem" some sozinho; aviso ⚠️ e o que pede toque ficam */
+    clearTimeout(status.t);
+    if (/^☁️ (Salvo|Tudo)/.test(txt) && getComputedStyle(bolha).position === 'fixed') status.t = setTimeout(function () { bolha.style.display = 'none'; }, 4000);
   }
   function criarBolha() {
     if (window.self !== window.top) return; // dentro de iframe não mostra
@@ -278,7 +281,7 @@
       if (recarregarAoTocar) { location.reload(); return; }
       if (!uid || !chave || precisaSenha) abrirLogin(); else menuSair();
     };
-    document.body.appendChild(bolha);
+    if (window.fcCantos) window.fcCantos(bolha); else document.body.appendChild(bolha); /* (v228) na Central fica na barra de cima */
   }
   function menuSair() {
     if (confirm('Seus dados estão salvos na nuvem e aparecem no PC e no celular.\n\nQuer SAIR da nuvem neste aparelho?\n(Os dados continuam aqui e na nuvem.)')) {

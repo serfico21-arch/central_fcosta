@@ -67,7 +67,14 @@ html body :is(#fc-lig,#fc-sino){border:0;background:radial-gradient(circle at 34
 html body #fc-lig{--b1:#5d92ff;--b2:#153fb0;bottom:calc(152px + env(safe-area-inset-bottom,0px))}html body #fc-sino{--b1:#ffb340;--b2:#b45309;bottom:calc(78px + env(safe-area-inset-bottom,0px))}
 html body #fc-sino.off{--b1:#a5b0be;--b2:#526073}
 html body :is(#fc-lig,#fc-sino):active{transform:scale(.94)}
-@media(max-width:899px){html body #fc-sino{bottom:calc(112px + env(safe-area-inset-bottom,0px))}}
+/* (v228) na barra de cima: nada mais por cima do conteúdo */
+html body #fc-cantos{display:inline-flex;align-items:center;gap:16px;flex:none;margin:0 6px}
+html body #fc-cantos#fc-cantos :is(#fc-lig,#fc-sino){position:relative!important;right:auto;bottom:auto;flex:none;width:36px!important;height:36px!important;min-width:0;min-height:0!important;padding:0!important;font-size:17px!important;border-radius:50%!important;background:radial-gradient(circle at 34% 24%,rgba(255,255,255,.85),rgba(255,255,255,0) 34%),radial-gradient(circle at 50% 40%,var(--b1),var(--b2) 72%)!important;box-shadow:inset 0 -4px 7px rgba(0,0,0,.4),inset 0 2px 3px rgba(255,255,255,.5),0 0 0 2px #0c0e11,0 0 0 5px #aeb5bb,0 0 0 6px #596067!important}
+html body #fc-cantos#fc-cantos #fc-sino b{top:-9px;right:-10px}
+html body #fc-cantos #fc-lig{order:2}html body #fc-cantos #fc-sino{order:3}
+html body #fc-cantos#fc-cantos #fc-nuvem{position:relative;right:auto;bottom:auto;display:block;order:1;flex:none;width:auto;max-width:150px;min-height:0!important;height:32px!important;padding:0 12px!important;border:0!important;border-radius:999px!important;background:#047857!important;color:#fff!important;text-shadow:none;font:600 13px/32px system-ui,sans-serif!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 0 2px #0c0e11!important;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;opacity:1}
+@media(max-width:899px){html body #fc-nuvem{padding:5px 10px;font-size:12px}html body #fc-cantos{margin:0 5px}html body #visor-ajuda span{display:none!important}}
+@media(max-width:480px){html body .top .brand>:not(.selo){display:none}.top-r{gap:9px!important}html body #visor-bar #visor-ajuda{flex:none;width:42px;padding:0!important;justify-content:center}html body #visor-bar #visor-externo{display:none}html body #visor-bar{gap:9px!important}}
 
 /* ── busca geral: visor de cristal líquido ── */
 html body #ma{max-width:1800px;margin:16px auto 6px;padding:0 28px}

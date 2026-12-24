@@ -20,6 +20,16 @@ self.addEventListener('activate', (e) => {
   );
 });
 
+// clicar no aviso da tela: fecha o aviso e abre a Central (ou a conversa)
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window' }).then((l) => {
+    const ja = l.find((c) => c.url === url);
+    return ja ? ja.focus() : self.clients.openWindow(url);
+  }));
+});
+
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
