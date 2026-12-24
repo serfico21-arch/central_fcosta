@@ -52,7 +52,7 @@
 <script src="aniversarios-igreja.js"></script>
 <script>try{document.documentElement.setAttribute('data-theme',JSON.parse(localStorage.getItem('painel_tema2'))||'light')}catch(e){}</script>
 <script>/* VERSÃO DA CENTRAL: a cada atualização do arquivo, aumente SÓ este número (ex.: 10 → 11). Ele aparece grande na tela inicial e também dispara a limpeza de cache nos aparelhos. */
-window.VERSAO_CENTRAL={n:234,d:'24/12/2026'};</script>
+window.VERSAO_CENTRAL={n:235,d:'24/12/2026'};</script>
 <style>
 :root{--bg:#1f2a3d;--card:#283550;--card2:#2e3c5b;--line:rgba(255,255,255,.13);--tx:#eef2fa;--texto-muted:#b3bfd6;--tx2:#d3dcef;--in:#1d283b;--inb:rgba(255,255,255,.2);--okbg:rgba(111,216,174,.12);--brand:#8ab4ff;--onbrand:#10203f;--cy:#6fd6e8;--em:#6fd8ae;--am:#f4cd7a;--vi:#bba8f5;--ro:#f5949f;--sk:#86b8f7;--or:#f6aa6c;--ac:var(--brand);--dock:92px;--hh:64px}
 [data-theme=light]{--bg:#f2f5fa;--card:#fff;--card2:#fff;--line:rgba(30,41,59,.1);--tx:#1e293b;--texto-muted:#64748b;--tx2:#334155;--in:#f3f6fb;--inb:rgba(30,41,59,.16);--okbg:#ecf8f2;--brand:#4c7ef3;--onbrand:#fff;--cy:#2aa6bd;--em:#2fa37a;--am:#d99a1c;--vi:#8b6fe0;--ro:#e0607a;--sk:#4c8df0;--or:#e8863a}
@@ -4409,26 +4409,15 @@ body .destaque.aceso{box-shadow:0 0 0 2px var(--gold),0 0 30px 6px color-mix(in 
 /* ═══ FIM VISUAL VIVO ═══ */
 </style>
 <script id="vivo-js">
-/* ═══ INÍCIO VISUAL VIVO (script): acende o botão tocado por alguns segundos. Não impede nenhum clique. ═══ */
+/* ═══ INÍCIO VISUAL VIVO (script): tremidinha no celular ao tocar. A luz do botão fica no script "teclas-central-js". ═══ */
 (function () {
   if (window.__vivoLigado) return;
   window.__vivoLigado = true;
   var SEL = '.item-link,.mundo,.acao,.dock [data-go],.dock a,.vchip,.pill,.wa-btn,.destaque';
-  function acender(e) {
-    var t = e.target;
-    if (!t || !t.closest) return;
-    var el = t.closest(SEL);
-    if (!el) return;
-    el.classList.add('aceso');
-    clearTimeout(el._vivoT);
-    el._vivoT = setTimeout(function () { el.classList.remove('aceso'); }, 1600);
-    if (e.type === 'pointerdown' && e.pointerType === 'touch') {
-      try { if (navigator.vibrate) navigator.vibrate(10); } catch (x) {}
-    }
-  }
-  document.addEventListener('pointerdown', acender, { capture: true, passive: true });
-  document.addEventListener('click', acender, { capture: true, passive: true });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') acender(e); }, true);
+  document.addEventListener('pointerdown', function (e) {
+    if (e.pointerType !== 'touch' || !e.target || !e.target.closest || !e.target.closest(SEL)) return;
+    try { if (navigator.vibrate) navigator.vibrate(10); } catch (x) {}
+  }, { capture: true, passive: true });
 })();
 /* ═══ FIM VISUAL VIVO (script) ═══ */
 </script>
@@ -4531,10 +4520,29 @@ html body .item-link.item-link.item-link.item-link.item-link.led{transform:trans
   var LUZ = "central_luzes", SOM = "central_som", ac = null;
   function ler(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function gravar(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-  var acesos = {};
-  try { acesos = JSON.parse(ler(LUZ) || "{}") || {}; } catch (e) {}
+  /* UM BOTÃO ACESO POR VEZ (24/12/2026, v235), pedido do Sérgio: o botão clicado fica aceso até clicar em outro,
+     e aí o anterior apaga sozinho. As abas (lateral, barra de cima e pastilhas) já mostram a aba aberta com a classe "on":
+     clicar nelas só apaga o botão que estava aceso. */
+  var TECLA = [".ck-a", ".item-link", ".ck-wa", ".ck-wfc-ins", ".simples-btn", ".mkt-msg-bt", ".desfazer-faixa", ".wa-btn", ".destaque", ".acao", ".mundo", ".ma-fix .ma-c", ".dock a", ".vchip:not([data-go]):not(.add):not(.ed-mais)"];
+  var TECLAS = TECLA.join(","), ABAS = ".dock [data-go],.vchip[data-go],.pill";
+  var aceso = ler(LUZ) || "", tocado = null;
+  function ident(b) { for (var i = 0; i < TECLA.length; i++) if (b.matches(TECLA[i])) return TECLA[i] + "¦" + chave(b); return ""; }
+  function luz(b) { return b.matches(".ck-a,.item-link") ? "led" : "aceso"; }
+  function acender(b) { tocado = b; aceso = b ? ident(b) : ""; gravar(LUZ, aceso); iluminar(); }
+  function iluminar() {
+    var alvo = null;
+    if (aceso) {
+      if (tocado && tocado.isConnected && ident(tocado) === aceso) alvo = tocado;
+      else {
+        var iguais = [].filter.call(document.querySelectorAll(TECLAS), function (b) { return ident(b) === aceso; });
+        alvo = iguais.filter(function (b) { return b.offsetWidth; })[0] || iguais[0] || null; /* a mesma ferramenta pode aparecer em mais de um lugar */
+      }
+    }
+    [].forEach.call(document.querySelectorAll(".led,.aceso"), function (b) { if (b !== alvo && b.matches(TECLAS)) b.classList.remove("led", "aceso"); });
+    if (alvo && !alvo.classList.contains(luz(alvo))) alvo.classList.add(luz(alvo));
+  }
   var som = ler(SOM) !== "0";
-  function chave(b) { return b.getAttribute("data-ck") || b.getAttribute("href") || b.getAttribute("data-t") || b.textContent.trim(); }
+  function chave(b) { return b.getAttribute("data-ck") || b.getAttribute("href") || b.getAttribute("data-go") || b.getAttribute("data-t") || b.textContent.trim(); }
   function clique(b) {
     if (!som) return;
     if (window.fcClique) return window.fcClique(b); /* (v145) clique de tecla de verdade, diferente em cada botão */
@@ -4555,10 +4563,7 @@ html body .item-link.item-link.item-link.item-link.item-link.led{transform:trans
       s.classList.add("tc" + (nome in COR ? COR[nome] : i % 10));
       var q = document.createElement("span"); q.className = "qt"; q.textContent = s.querySelectorAll(".ck-a").length; h.appendChild(q);
     });
-    [].forEach.call(document.querySelectorAll(".ck-a,.item-link"), function (b) {
-      var on = !!acesos[chave(b)];
-      if (b.classList.contains("led") !== on) b.classList.toggle("led", on);
-    });
+    iluminar();
     var barra = document.querySelector(".ck-sw");
     if (barra && !barra.querySelector("#tc-apagar")) {
       [["tc-apagar", "Apagar luzes"], ["tc-som", som ? "Som ligado" : "Som desligado"]].forEach(function (x) {
@@ -4569,13 +4574,21 @@ html body .item-link.item-link.item-link.item-link.item-link.led{transform:trans
   document.addEventListener("click", function (e) {
     var t = e.target;
     if (!t || !t.closest) return;
-    if (t.closest("#tc-apagar")) { acesos = {}; gravar(LUZ, "{}"); pintar(); return; }
+    if (t.closest("#tc-apagar")) { acender(null); return; }
     var s = t.closest("#tc-som");
     if (s) { som = !som; gravar(SOM, som ? "1" : "0"); s.textContent = som ? "Som ligado" : "Som desligado"; if (som && window.fcSomForte) window.fcSomForte.tocar("som"); return; }
     var b = t.closest(".ck-a,.item-link");
     if (!b || document.querySelector(".ck-editando")) return;
-    acesos[chave(b)] = 1; gravar(LUZ, JSON.stringify(acesos)); b.classList.add("led"); clique(b);
+    clique(b);
   });
+  /* antes de tudo (captura), porque muitos cliques redesenham a tela */
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (!t || !t.closest || document.querySelector(".ck-editando")) return;
+    var b = t.closest(TECLAS), dentro = t.closest("button,a");
+    if (b) { if (dentro && dentro !== b && b.contains(dentro)) return; acender(b); } /* estrela e "?" dentro do botão não acendem */
+    else if (aceso && t.closest(ABAS)) acender(null);
+  }, true);
   var espera = 0;
   new MutationObserver(function () { if (!espera) espera = requestAnimationFrame(function () { espera = 0; pintar(); }); })
     .observe(document.body, { childList: true, subtree: true });
@@ -4594,10 +4607,11 @@ html body .item-link.item-link.item-link.item-link.item-link.led{transform:trans
  box-shadow:inset 0 0 14px 4px rgba(255,255,255,.75),inset 0 1px 0 #fff,0 1px 0 color-mix(in srgb,var(--cap2) 60%,#000),0 0 0 5px color-mix(in srgb,var(--cap2) 55%,#0c0e11),0 0 12px 5px var(--cap1),0 0 34px 12px var(--cap2),0 0 80px 26px color-mix(in srgb,var(--cap2) 55%,transparent)!important;
  animation:fc-zumbido 2.2s ease-in-out infinite}
 .ck .ck-main .ck-p .ck-a.led.led::after{background:radial-gradient(110% 95% at 50% 38%,rgba(255,255,255,.9),color-mix(in srgb,var(--cap1) 60%,transparent) 55%,transparent 100%)}
+.ck .ck-main .ck-p .ck-a.com-logo.led.led::after{background:none} /* não apaga o desenho da marca */
 @keyframes fc-zumbido{0%,100%{filter:brightness(1.12) saturate(1.25)}50%{filter:brightness(1.24) saturate(1.3)}}
 @media(prefers-reduced-motion:reduce){.ck .ck-main .ck-p .ck-a.led,html body .item-link.led{animation:none!important}}
 </style>
 <!-- PAINEL REALISTA (v212): fica por último de propósito -->
-<link rel="stylesheet" href="painel-real.css?v=234">
+<link rel="stylesheet" href="painel-real.css?v=235">
 </body>
 </html>

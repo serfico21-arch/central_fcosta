@@ -37,7 +37,7 @@ html body :is(.dock>button,.dock>a,#dock-extra>*,.acao.acao,.mundo.mundo,.pill.p
 html body :is(.dock>button,.dock>a,.acao.acao,.mundo.mundo,.pill.pill,.simples-btn,.mkt-msg-bt,.mkt-msg summary,.desfazer-faixa,.wa-btn,.destaque,.ck .ck-wa,.ck .ck-nota-bt button,.ma-fix .ma-c,.top .icon-btn,#visor-bar button,#visor-bar a,.mais-tudo>summary,.ver-todos,.dz-ver,.ck .ck-wfc-ins,.ck .ck-da button):active{
  transform:translateY(3px)!important;box-shadow:inset 0 2px 5px rgba(0,0,0,.35),0 1px 0 color-mix(in srgb,var(--c2) 48%,#000),0 0 0 4px #0c0e11,0 1px 0 5px rgba(255,255,255,.16)!important}
 /* tecla ACESA (aba aberta ou recém-tocada) */
-html body :is(.dock>button.on,.dock>a.on,.pill.pill.on,.dock>.aceso,.acao.aceso,.mundo.aceso,.pill.aceso,.wa-btn.aceso,.destaque.aceso,#visor-bar #visor-chips .vchip.on,#visor-bar #visor-chips .vchip.aceso){
+html body :is(.dock>button.on,.dock>a.on,.pill.pill.on,.dock>.aceso,.acao.aceso,.mundo.aceso,.pill.aceso,.wa-btn.aceso,.destaque.aceso,.simples-btn.aceso,.mkt-msg-bt.aceso,.desfazer-faixa.aceso,.ck .ck-wa.aceso,.ck .ck-wfc-ins.aceso,.ma-fix .ma-c.aceso,#visor-bar #visor-chips .vchip.on,#visor-bar #visor-chips .vchip.aceso){
  transform:translateY(3px)!important;outline:0!important;color:#0a101c!important;
  background:radial-gradient(110% 95% at 50% 38%,#fff 0%,color-mix(in srgb,var(--c1) 55%,#fff) 26%,var(--c1) 55%,var(--c2) 100%)!important;
  box-shadow:inset 0 0 12px 3px rgba(255,255,255,.75),0 1px 0 color-mix(in srgb,var(--c2) 60%,#000),0 0 0 4px color-mix(in srgb,var(--c2) 50%,#0c0e11),0 0 14px 6px color-mix(in srgb,var(--c2) 75%,transparent)!important}
