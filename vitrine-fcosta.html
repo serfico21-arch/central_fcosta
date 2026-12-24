@@ -102,7 +102,7 @@ nav button.on{color:var(--ink);background:#e9e2d2}
 #aviso.on{opacity:1}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<script src="video-auto.js?v=208" defer></script>
+<script src="video-auto.js?v=227" defer></script>
 </head>
 <body>
 <header><h1>Vitrine Fcosta</h1><p>Do anúncio ao post, ao carrossel e ao vídeo</p></header>
@@ -822,5 +822,6 @@ details:has(#fcL) *:not(.fck){color:#17233c!important}
 html body :is(button,a.btn).fck{border-radius:12px!important}
 </style>
 <script>setTimeout(()=>{const f=document.getElementById('fcL');if(!f)return;const d=f.closest('details');d.open=false;const w=document.createTreeWalker(d,4);let t;while(t=w.nextNode())if(t.textContent.includes('Logo da construtora')){const r=t.splitText(t.textContent.indexOf('Logo da construtora')+19);r.before(f);break}},300)</script>
+<script src="painel-real.js?v=227"></script>
 </body>
 </html>
