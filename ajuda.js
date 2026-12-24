@@ -140,11 +140,7 @@
 
     /* ---------- Pastor ---------- */
     'pix.html': { o: 'Financeiro da igreja (Pix).', p: ['Faça o lançamento.', 'Salve o relatório ou imprima.'] },
-    'church-rapido.html': { o: 'Anota entradas e saídas e passa para o Church.', p: ['Toque em "Entrada" ou "Saída".', 'Toque em "Passar para o Church".'] },
-    'gerador-esboco.html': { o: 'Gera esboço de sermão por palavra-chave.', p: ['Digite a palavra.', 'Toque em "Gerar esboço".'] },
-    'biblia-explicada.html': { o: 'Bíblia com explicação dos versículos.', p: ['Escolha o livro e o capítulo.'] },
-    'visitas-pastorais.html': { o: 'Visitas e aconselhamento.', p: ['Preencha e toque em "Salvar".'] },
-    'pedidos-oracao.html': { o: 'Pedidos de oração.', p: ['Anote o pedido e toque em "Salvar".'] }
+    'church-rapido.html': { o: 'Anota entradas e saídas e passa para o Church.', p: ['Toque em "Entrada" ou "Saída".', 'Toque em "Passar para o Church".'] }
   };
 
   function chave(href) {
