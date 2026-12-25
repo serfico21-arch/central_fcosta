@@ -283,7 +283,7 @@ function savePay(ver){
  var d=v("dd"),val=parseFloat(v("dv"));if(!d||!(val>0)){alert("Informe a data e o valor.");return}
  var en=parseFloat(v("den"))||0,mj=parseFloat(v("dmj"))||0,ds=parseFloat(v("dds"))||0;
  if(val-en-mj+ds<0){alert("Encargos, multa e desconto não podem passar do valor total. Confira os valores.");return}
- var t=get(pay.id),o=t.pag[pay.k];t.pag[pay.k]={data:d,valor:val,forma:v("dfp"),obs:v("dob"),enc:en,encd:v("dend").trim(),mj:mj,ds:ds,atr:(atrAtual&&Math.abs(atrAtual.mu+atrAtual.ju-mj)<0.01)?atrAtual:null,num:o&&o.num?o.num:proxNum()};save();dlg.close();render();if(ver)recibo(pay.id,pay.k)}
+ var t=get(pay.id),o=t.pag[pay.k];t.pag[pay.k]={data:d,valor:val,forma:v("dfp"),obs:v("dob"),enc:en,encd:v("dend").trim(),mj:mj,ds:ds,atr:(atrAtual&&Math.abs(atrAtual.mu+atrAtual.ju-mj)<0.01)?atrAtual:null,num:o&&o.num?o.num:proxNum()};save();noDrive(pay.id,pay.k);dlg.close();render();if(ver)recibo(pay.id,pay.k)}
 function undoPay(){if(confirm("Desfazer este pagamento?")){delete get(pay.id).pag[pay.k];save();dlg.close();render()}}
 
 function recibo(id,k){
@@ -375,10 +375,10 @@ async function arquivo(tipo){
  else{if(h>mh){h=mh;w=c.width*h/c.height}
  pdf.addImage(c.toDataURL("image/png"),"PNG",(210-w)/2,m,w,h)}
  return new File([pdf.output("blob")],nome+".pdf",{type:"application/pdf"})}
-async function enviarRecibo(tipo){try{var f=await arquivo(tipo);
+async function enviarRecibo(tipo){if(rinfo&&!rinfo.pre&&rinfo.k)noDrive(rinfo.id,rinfo.k);try{var f=await arquivo(tipo);
  if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:rinfo.tit||"Recibo de aluguel"});else{baixar(f,f.name);alert("Arquivo salvo no aparelho. Anexe no WhatsApp.")}}
  catch(e){if(e&&e.name==="AbortError")return;alert("Não foi possível gerar o arquivo. Verifique a internet e tente de novo.")}}
-async function baixarRecibo(tipo){try{var f=await arquivo(tipo);baixar(f,f.name)}catch(e){alert("Não foi possível gerar o arquivo. Verifique a internet e tente de novo.")}}
+async function baixarRecibo(tipo){if(rinfo&&!rinfo.pre&&rinfo.k)noDrive(rinfo.id,rinfo.k);try{var f=await arquivo(tipo);baixar(f,f.name)}catch(e){alert("Não foi possível gerar o arquivo. Verifique a internet e tente de novo.")}}
 var cdlg=document.getElementById("cdlg"),CK="FCOSTA\nCorretor de Imóveis\nCRECI-SP 294791-F\nCNAI 52708";
 var NOME_PAD="FCosta Corretor de Imóveis",QUAL_PAD="CRECI-SP 294791-F • CNAI 52708";
 function sNome(){var n=(db.cfg.nome||"").trim();return(!n||/^s[eé]rgio\s+costa$/i.test(n))?NOME_PAD:n}
@@ -530,6 +530,21 @@ function listaDocs(q){
 
 function certidoes(){var t=get(cur);document.getElementById("cern").textContent=t.nome;document.getElementById("cerc").textContent=t.cpf?"CPF "+t.cpf:"CPF não cadastrado (use Editar)";cerdlg.showModal()}
 function copiarCpf(){var t=get(cur);if(!t.cpf){alert("Cadastre o CPF do locatário em Editar.");return}try{navigator.clipboard.writeText(t.cpf).then(function(){alert("CPF copiado.")},function(){alert("Não consegui copiar. Selecione o CPF na tela e copie.")})}catch(e){alert("Não consegui copiar. Selecione o CPF na tela e copie.")}}
+
+/* PASTA AUTOMÁTICA NO DRIVE (v236): pagamento salvo = recibo em PDF na pasta. Ver recibos-pasta.js */
+function noDrive(id,k){if(window.FCPasta)FCPasta.guardar("a:"+id+":"+k)}
+/* desenha o recibo fora da tela, sem mexer no que está aberto: troca a folha por um instante e devolve */
+function folhaDrive(id,k){var a=document.getElementById("paper"),q=document.getElementById("recibo"),m=q.style.display,x=rinfo,sp=document.getElementById("sepb"),sd=sp.style.display,n=a.cloneNode(false);a.id="paper_tela";document.body.appendChild(n);
+ try{recibo(id,k)}finally{n.remove();n.removeAttribute("id");a.id="paper";rinfo=x;q.style.display=m;sp.style.display=sd}
+ n.style.width="794px";n.style.maxWidth="none";n.style.margin="0";return n}
+</script>
+<script src="recibos-pasta.js"></script>
+<script>
+if(window.FCPasta)FCPasta.iniciar({prefixo:"a:",onde:document.getElementById("main"),
+ desenhar:function(ch){var i=ch.lastIndexOf(":");return folhaDrive(ch.slice(2,i),ch.slice(i+1))},
+ itens:function(){var l=[];db.t.forEach(function(t){Object.keys(t.pag||{}).forEach(function(k){var p=t.pag[k],pt=k.split("-"),m=MESL[Number(pt[1])-1]||"";
+  l.push({chave:"a:"+t.id+":"+k,inquilino:t.nome,nome:"Recibo "+(p.num?numRec(p).replace(/\//g,"-"):"sem número")+" - "+t.nome+" - "+m.charAt(0).toUpperCase()+m.slice(1)+" "+pt[0],
+   marca:FCPasta.marca(JSON.stringify([p,t.nome,t.cpf,t.end,t.venc,t.lnome,t.lcpf]))})})});return l}});
 </script>
 <script src="juntar.js" defer></script>
 </body>
