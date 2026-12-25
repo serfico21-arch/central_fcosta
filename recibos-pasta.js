@@ -150,7 +150,7 @@
     if (erro && n) caixa.appendChild(botao('🔄 Tentar de novo', function () { tentativas = 0; andar(); }, '#c0392b'));
     if (/^https:\/\/drive\.google\.com\//.test(d.pasta || '')) caixa.appendChild(botao('📂 Abrir a pasta', function () { window.open(d.pasta, '_blank', 'noopener'); }, '#198754'));
     var f = faltam().filter(function (i) { return !d.fila[i.chave]; }).length;
-    if (f) caixa.appendChild(botao('Guardar os antigos (' + f + ')', todos));
+    if (f) caixa.appendChild(botao('Guardar os que faltam (' + f + ')', todos));
     var x = botao('Desligar', desligar); x.style.background = 'transparent'; x.style.color = '#6b7785'; x.style.fontSize = '13px'; caixa.appendChild(x);
   }
 
