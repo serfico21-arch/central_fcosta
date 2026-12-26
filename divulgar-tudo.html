@@ -104,7 +104,8 @@ function norm(id,d){var slug=String(d.slug||"").replace(/^\/+|\/+$/g,"");return{
  quartos:+d.quartos||0,banheiros:+d.banheiros||0,vagas:+d.vagas||0,bairro:d.bairro||"",cidade:d.cidade||"",descricao:String(d.descricao||"").trim(),fotos:achaFotos(d),terreno:d.areaTotal||d.area_total||d.areaTerreno||d.area_terreno||d.terreno||"",construida:d.areaConstruida||d.area_construida||d.construida||d.areaUtil||"",endereco:d.endereco||d.rua||"",video:[d.tourMp4,d.videoMp4].filter(function(v){return typeof v==="string"&&/^https?:\/\/\S+$/.test(v)})[0]||"",destaque:!!d.destaque,atualizado:d.atualizado||"",
  link:/^[a-z0-9-]+$/i.test(slug)?SITE+"/"+slug+"/":SITE+"/imovel?id="+encodeURIComponent(id)}}
 /* ===== CHAMADAS (26/12/2026, pedido do Sérgio): captação, "quer comprar" e outras vão para os mesmos lugares dos imóveis.
-   Cada uma tem imagem (divulgar/chamadas/NOME.jpg), imagem deitada para o Google (NOME-google.jpg) e vídeo de 12 s (NOME.mp4). ===== */
+   Cada uma tem imagem (divulgar/chamadas/NOME.jpg), imagem deitada para o Google (NOME-google.jpg) e vídeo de 12 s (NOME.mp4).
+   As que levam ao formulário (form) vão SEM o número do WhatsApp: o cliente tocava nele em vez do link. ===== */
 var CH=[
  ["vender","🏠","Quer vender seu imóvel?","Venda com segurança, do anúncio à escritura. Cuido do anúncio no site e nas redes, do atendimento aos interessados e da documentação.","Preencha o formulário","/anuncie","#vendaseuimovel"],
  ["comprar","🔑","Quer comprar um imóvel?","Me diga o que procura: tipo, região e valor. Eu ajudo você a encontrar, marco a visita e oriento nos documentos.","Veja os imóveis","/comprar","#comprarimovel"],
@@ -112,8 +113,8 @@ var CH=[
  ["valor","💰","Quanto vale o seu imóvel hoje?","Preço certo é o primeiro passo para vender bem. Sou corretor e avaliador, CNAI 52708. Fale comigo sem compromisso.","Mande os dados do imóvel","/anuncie","#avaliacaodeimoveis"],
  ["heranca","📜","Herdou um imóvel e não sabe por onde começar?","Converso com você sem compromisso, passo a lista do que precisa providenciar e acompanho até o cartório. Tudo com calma.","Mande os dados do imóvel","/anuncie","#imoveldeheranca"],
  ["site","🌐","Conheça a FCosta Corretor de Imóveis","Imóveis à venda na Zona Leste de São Paulo e região, com fotos e vídeo. Atendimento pessoal e direto.","Visite o site","/","#zonalestesp"]
-].map(function(c){function arq(f){return new URL("divulgar/chamadas/"+c[0]+f,location.href).href}
- return{id:"ch-"+c[0],ch:1,ic:c[1],codigo:"",titulo:c[2],descricao:c[3],acao:c[4],link:SITE+c[5],tag:c[6],status:"",preco:"",bairro:"",cidade:"",fotos:[arq(".jpg")],fotoG:arq("-google.jpg"),video:arq(".mp4")}});
+].map(function(c){function arq(f){return new URL("divulgar/chamadas/"+c[0]+f+"?v=2",location.href).href}
+ return{id:"ch-"+c[0],ch:1,form:c[5]==="/anuncie",ic:c[1],codigo:"",titulo:c[2],descricao:c[3],acao:c[4],link:SITE+c[5],tag:c[6],status:"",preco:"",bairro:"",cidade:"",fotos:[arq(".jpg")],fotoG:arq("-google.jpg"),video:arq(".mp4")}});
 function acha(id){return IM.concat(CH).filter(function(i){return i.id===id||(i.codigo&&i.codigo===id)})[0]}
 function carregar(){fetch(DB+"/fcosta_imoveis.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(d){
   var l=Object.keys(d||{}).filter(function(k){var x=d[k];return x&&typeof x==="object"&&x.publicado!==false&&x._del!==true&&x._excluido!==true&&x.status!=="panfleto"&&x.status!=="vendido"}).map(function(k){return norm(k,d[k])});
@@ -132,11 +133,11 @@ function curta(i,n){var d=i.descricao.replace(/\s+/g," ");return d.length>n?d.sl
 function fone(){var d=String(CFG.whats||"").replace(/\D/g,"").replace(/^55/,"");return d.length===11?"("+d.slice(0,2)+") "+d.slice(2,7)+"-"+d.slice(7):d}
 function abre(i){return i.ch?i.ic+" "+i.titulo:(i.status==="aluguel"?"🔑 PARA ALUGAR":i.status==="lancamento"?"🚀 LANÇAMENTO":"🏡 À VENDA")+" – "+i.titulo}
 function limpa(a){return a.filter(function(x){return x!==false&&x!==0&&x!=null}).join("\n").replace(/\n{3,}/g,"\n\n").trim()}
-function txtLongo(i){if(i.ch)return[abre(i),"",i.descricao,"","👉 "+i.acao+": "+i.link,"💬 WhatsApp: "+fone(),"",CFG.nome+" · "+CFG.creci].join("\n");var ft=feats(i);return limpa([abre(i),"📍 "+onde(i)+" · 💰 "+preco(i),ft&&"🛏️ "+ft,"","👉 Fotos e detalhes: "+i.link,"💬 WhatsApp: "+fone(),"",curta(i,350),"",CFG.nome+" · "+CFG.creci+(i.codigo?" · Cód. "+i.codigo:"")])}
+function txtLongo(i){if(i.ch)return[abre(i),"",i.descricao,"","👉 "+i.acao+": "+i.link,!i.form&&"💬 WhatsApp: "+fone(),"",CFG.nome+" · "+CFG.creci].filter(function(x){return x!==false}).join("\n");var ft=feats(i);return limpa([abre(i),"📍 "+onde(i)+" · 💰 "+preco(i),ft&&"🛏️ "+ft,"","👉 Fotos e detalhes: "+i.link,"💬 WhatsApp: "+fone(),"",curta(i,350),"",CFG.nome+" · "+CFG.creci+(i.codigo?" · Cód. "+i.codigo:"")])}
 /* Grupo do Facebook: se o robô já postou o vídeo deste imóvel, o link do vídeo vem primeiro (o Facebook mostra ele no post). */
 function txtGrupo(i){var t=txtLongo(i);return VIDFB?t.replace("👉 Fotos e detalhes:","▶️ Veja o vídeo: "+VIDFB+"\n👉 Fotos e detalhes:"):t}
-function txtCurto(i){if(i.ch)return[abre(i),"👉 "+i.acao+": "+i.link,"💬 "+fone()].join("\n");return limpa([abre(i),"📍 "+onde(i)+" · 💰 "+preco(i),feats(i)&&"🛏️ "+feats(i),"👉 "+i.link,"💬 "+fone()])}
-function txtInsta(i){if(i.ch)return[abre(i),"",i.descricao,"","💬 WhatsApp: "+fone(),"🔗 Link na bio","",CFG.nome+" · "+CFG.creci,"",i.tag+" #corretordeimoveis #imoveissp #fcostacorretor"].join("\n");var tg=["#imoveis",i.status==="aluguel"?"#aluguel":"#imovelavenda","#corretordeimoveis"];
+function txtCurto(i){if(i.ch)return[abre(i),"👉 "+i.acao+": "+i.link].concat(i.form?[]:["💬 "+fone()]).join("\n");return limpa([abre(i),"📍 "+onde(i)+" · 💰 "+preco(i),feats(i)&&"🛏️ "+feats(i),"👉 "+i.link,"💬 "+fone()])}
+function txtInsta(i){if(i.ch)return[abre(i),"",i.descricao,"",i.form?"👉 "+i.acao+": "+i.link.replace("https://",""):"💬 WhatsApp: "+fone()+"\n🔗 Link na bio","",CFG.nome+" · "+CFG.creci,"",i.tag+" #corretordeimoveis #imoveissp #fcostacorretor"].join("\n");var tg=["#imoveis",i.status==="aluguel"?"#aluguel":"#imovelavenda","#corretordeimoveis"];
  [i.bairro,i.cidade].forEach(function(x){if(x)tg.push("#"+x.normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]/gi,"").toLowerCase())});
  return limpa([abre(i),"📍 "+onde(i)+" · 💰 "+preco(i),feats(i)&&"🛏️ "+feats(i),"","💬 WhatsApp: "+fone(),"🔗 Link na bio · Cód. "+(i.codigo||""),"",curta(i,300),"",CFG.nome+" · "+CFG.creci,"",tg.join(" ")])}
 
@@ -352,6 +353,7 @@ function render(){var h="";
   if(!fz&&PEND[chave(L.k)])return'<div class="aberto"><b>'+L.ic+' '+esc(L.n)+'</b><p style="margin:6px 0 10px">'+esc(L.dica)+'</p>'
    +(L.k==="mkt"?'<div class="fic">'+ficha(i).map(function(x,q){return'<button type="button" data-fi="'+q+'"><small>copiar</small>'+esc(x[0])+(q?': '+esc(x[1]):'')+'</button>'}).join("")+'</div><p class="mut">Abriu a página inicial do Marketplace? Falta entrar no Facebook. Entre, volte aqui e clique em Abrir de novo.</p>':'')
    +((L.k==="tiktok"||L.k==="youtube")&&!i.video?'<button class="btn" type="button" data-video-auto="'+esc(i.id)+'" style="margin-bottom:10px">⚡ Fazer e salvar o vídeo</button>':'')
+   +(i.ch?(L.k==="gmn"?'<p><b>Antes de Postagem:</b> toque em <b>Adicionar um botão</b> › <b>Saiba mais</b> e cole o link.</p>':'')+'<button class="btn" type="button" data-a="link" style="margin-bottom:10px">🔗 Copiar só o link'+(i.form?' do formulário':'')+'</button>':'')
    +'<button class="btn ok" type="button" data-ok="'+esc(L.k)+'">✅ Já postei</button><div class="fim2"><button class="btn" type="button" data-l="'+esc(L.k)+'">Abrir de novo</button><button class="btn" type="button" data-pula="'+esc(L.k)+'">Fechar</button></div></div>';
   return'<button class="qd'+(fz?" feito":"")+'" type="button" data-l="'+esc(L.k)+'"><i>'+(fz?"✅":L.ic)+'</i>'+esc(L.n)+(fz?'<small>'+(L.k==="mkt"?"já está no ar":"postado hoje")+'</small>':mr?'<small>hora de renovar</small>':L.s?'<small>'+esc(L.s)+'</small>':'')+'</button>'}).join("")+'</div><p class="mut" id="vst" style="margin:10px 0 0"></p></div>';
  h+=(i.ch?'':'<button class="btn" type="button" data-video-auto="'+esc(i.id)+'">⚡ Fazer o vídeo deste imóvel</button>')+(CEL?'':'<p style="margin:14px 0 0"><a href="#" data-a="qr">Pôr a Central no celular (código QR)</a></p>');
@@ -362,6 +364,7 @@ document.addEventListener("click",function(e){var t=e.target.closest("[data-im],
  if(t.dataset.ok){marca(t.dataset.ok);toast("✅ Anotado!");return}
  if(t.dataset.fi!=null){var x=ficha(cur)[+t.dataset.fi];copiar(String(x[1]));toast(x[0]+" copiado. Cole no Facebook.");return}
  if(t.dataset.pula){delete PEND[chave(t.dataset.pula)];guardaPend();render();return}
+ if(t.dataset.a==="link"){copiar(cur.link);toast("Link copiado. Agora é só colar.");return}
  if(t.dataset.a==="chave"){pedeChave();return}
  if(t.dataset.l){fazer(t.dataset.l);return}
  if(t.dataset.a==="qr"){noCelular();return}
