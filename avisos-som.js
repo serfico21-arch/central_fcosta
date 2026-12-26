@@ -26,7 +26,7 @@
     aniv: { i: '🎂', n: 'Aniversário', p: 'aniversarios.html', s: [523, 659, 784, 1047] },
     visita: { i: '📅', n: 'Visita marcada', p: 'agenda-fcosta.html', s: [880, 0, 880, 0, 880] },
     cliente: { i: '📞', n: 'Cliente para retornar', p: 'followup-leads.html', s: [660, 990] },
-    mkt: { i: '🔁', n: 'Renovar no Marketplace', p: 'marketplace.html', s: [440, 660, 440] },
+    mkt: { i: '🔁', n: 'Renovar no Marketplace', p: 'marketplace.html?renovar=1', s: [440, 660, 440] },
     tarefa: { i: '📝', n: 'Pendência aberta', p: '', s: [600] },
     agenda: { i: '🗓️', n: 'Agenda FCosta', p: 'agenda-fcosta.html', s: [784, 0, 988, 0, 784] },
     lembrete: { i: '📌', n: 'Lembrete', p: 'agenda-fcosta.html', s: [988, 784, 988] }

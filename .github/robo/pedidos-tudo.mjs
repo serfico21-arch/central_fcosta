@@ -42,7 +42,7 @@ for (const [k, p] of novos) {
   const repetido = feitosHoje.find(x => (p.imovelId && x.imovelId === p.imovelId) || (p.codigo && x.codigo === p.codigo));
   const noDia = doDia.dia === hoje && p.codigo && doDia.codigo === p.codigo;
   if (repetido || noDia || feitosHoje.length >= LIMITE_DIA) {
-    const motivo = repetido ? "Este imóvel já foi postado hoje." : noDia ? "Este imóvel já saiu hoje, no vídeo do dia." : "Limite de " + LIMITE_DIA + " posts por dia.";
+    const motivo = repetido ? "Já foi postado hoje." : noDia ? "Este imóvel já saiu hoje, no vídeo do dia." : "Limite de " + LIMITE_DIA + " posts por dia.";
     console.log("Pedido " + k + " não postado: " + motivo);
     st[k] = { ...base, quando: agora(), ok: !!(repetido || noDia), paginas: 0, posts: [], motivo, // ok: já está no ar
       links: repetido ? repetido.links || (repetido.posts || []).map(id => ({ n: "Facebook", u: "https://www.facebook.com/" + id })) : noDia ? [{ n: "Facebook", u: doDia.post }] : [] };
@@ -57,7 +57,7 @@ for (const [k, p] of novos) {
     env: { ...process.env, IMOVEL: p.codigo || p.imovelId, PEDIDO: "1", VIDEO: "sim", ESTILO: String(estilo), SO_PREVIA: temChave ? "nao" : "sim" } });
   const saida = (r.stdout || "") + "\n" + (r.stderr || ""); console.log(saida.replace(/EAA[A-Za-z0-9]+/g, "[chave]"));
   const x = leSaida(saida), falta = [];
-  if (x.paginas < 2) falta.push("uma das Páginas do Facebook"); if (!x.insta) falta.push("o Instagram");
+  if (x.paginas < (/^ch-/.test(p.imovelId || "") ? 1 : 2)) falta.push("uma das Páginas do Facebook"); if (!x.insta) falta.push("o Instagram");
   st[k] = { ...base, quando: agora(), ok: x.paginas > 0, paginas: x.paginas, posts: [...saida.matchAll(/Facebook postado: (\d+_\d+)/g)].map(m => m[1]), links: x.links, stories: x.stories };
   if (!x.paginas) st[k].motivo = /vencido ou cancelado|ausente ou vazio/.test(saida) && !/^Página: /m.test(saida) ? "A chave do Facebook venceu. Peça ao Claude para renovar."
     : /não encontrado, vendido ou sem foto/.test(saida) ? "Imóvel sem foto, vendido ou não publicado no Painel." : "O Facebook recusou. Tente de novo mais tarde.";

@@ -49,28 +49,38 @@ async function api(caminho, params = {}, metodo = "POST") {
   const u = new URL(G + caminho); const body = new URLSearchParams({ ...params, access_token: TOKEN });
   const r = metodo === "GET" ? await fetch(u + "?" + body) : await fetch(u, { method: "POST", body });
   const j = await r.json(); if (!r.ok || j.error) throw new Error(caminho + ": " + JSON.stringify(j.error || j)); return j }
+// Chamadas do Divulgar em Tudo (26/12/2026): IMOVEL=ch-NOME. O texto vem do repositório, nunca do pedido. Vídeo e imagem prontos.
+async function chamada(id) {
+  const fs = await import("node:fs"), s = fs.readFileSync("divulgar/chamadas/chamadas.js", "utf8"), p = s.indexOf("[", s.indexOf("FC_CHAMADAS="));
+  const c = JSON.parse(s.slice(p, s.lastIndexOf("]") + 1)).find(x => "ch-" + x[0] === id); if (!c) throw new Error("Chamada pedida (" + id + ") não encontrada. Nada foi postado.");
+  const site = SITE.replace("https://", "") + c[5], ass = CFG.nome + " · " + CFG.creci, abre = c[1] + " " + c[2];
+  return { i: { id, codigo: "", titulo: c[2] }, video: "divulgar/chamadas/" + c[0] + ".mp4", fotos: ["https://raw.githubusercontent.com/serfico21-arch/central_fcosta/main/divulgar/chamadas/" + c[0] + ".jpg"],
+    fb: [abre, "", c[3], "", "👉 " + c[4] + ": " + SITE + c[5], "", ass].join("\n"), ig: [abre, "", c[3], "", "👉 " + c[4] + ": " + site, "", ass, "", c[6] + " #corretordeimoveis #imoveissp #fcostacorretor"].join("\n") } }
 const IG_FEITO = new Set(); // cada Instagram recebe o imóvel uma vez só
 const espera = ms => new Promise(r => setTimeout(r, ms));
 
 async function main() {
-  const d = process.env.DADOS_ARQ ? JSON.parse((await import("node:fs")).readFileSync(process.env.DADOS_ARQ, "utf8")) : await (await fetch(DB + "/fcosta_imoveis.json")).json();
+  const ch = /^ch-/.test(process.env.IMOVEL || "") ? await chamada(process.env.IMOVEL) : null;
+  if (ch) console.log("CHAMADA: " + ch.i.titulo + "\n\n===== FACEBOOK =====\n" + ch.fb + "\n\n===== INSTAGRAM =====\n" + ch.ig + "\n");
+  if (ch && TESTE) { console.log("Só prévia: nada foi postado."); return }
+  const d = ch ? {} : process.env.DADOS_ARQ ? JSON.parse((await import("node:fs")).readFileSync(process.env.DADOS_ARQ, "utf8")) : await (await fetch(DB + "/fcosta_imoveis.json")).json();
   const l = Object.keys(d || {}).filter(k => { const x = d[k]; return x && typeof x === "object" && x.publicado !== false && x._del !== true && x._excluido !== true && x.status !== "panfleto" && x.status !== "vendido" }).map(k => norm(k, d[k]));
   l.sort((a, b) => (b.destaque - a.destaque) || String(b.atualizado).localeCompare(String(a.atualizado)));
   const comFoto = l.filter(i => i.fotos.length);
-  if (!comFoto.length) throw new Error("Nenhum imóvel com foto no Painel");
+  if (!ch && !comFoto.length) throw new Error("Nenhum imóvel com foto no Painel");
   const dia = Math.floor((Date.now() - 3 * 3600e3) / 864e5); // dia de Brasília, igual à Central
-  const escolhido = process.env.IMOVEL ? comFoto.find(i => i.codigo === process.env.IMOVEL || i.id === process.env.IMOVEL) : null;
-  if (process.env.IMOVEL && !escolhido) throw new Error("Imóvel pedido (" + process.env.IMOVEL + ") não encontrado, vendido ou sem foto. Nada foi postado (não troca por outro)."); // 23/12/2026
-  const i = escolhido || comFoto[dia % comFoto.length], v = dia % 5;
-  const fotos = i.fotos.slice(0, 5).map(u => cloud(u, 1080));
-  const fb = textoFb(i, v), ig = textoIg(i, v);
-  console.log("IMÓVEL DO DIA: " + i.codigo + " · " + i.titulo + "\nFOTOS:\n" + fotos.join("\n") + "\n\n===== FACEBOOK =====\n" + fb + "\n\n===== INSTAGRAM =====\n" + ig + "\n");
+  const escolhido = process.env.IMOVEL && !ch ? comFoto.find(i => i.codigo === process.env.IMOVEL || i.id === process.env.IMOVEL) : null;
+  if (process.env.IMOVEL && !ch && !escolhido) throw new Error("Imóvel pedido (" + process.env.IMOVEL + ") não encontrado, vendido ou sem foto. Nada foi postado (não troca por outro)."); // 23/12/2026
+  const i = ch ? ch.i : escolhido || comFoto[dia % comFoto.length], v = dia % 5;
+  const fotos = ch ? ch.fotos : i.fotos.slice(0, 5).map(u => cloud(u, 1080));
+  const fb = ch ? ch.fb : textoFb(i, v), ig = ch ? ch.ig : textoIg(i, v);
+  if (!ch) console.log("IMÓVEL DO DIA: " + i.codigo + " · " + i.titulo + "\nFOTOS:\n" + fotos.join("\n") + "\n\n===== FACEBOOK =====\n" + fb + "\n\n===== INSTAGRAM =====\n" + ig + "\n");
   const hoje = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10), fs = await import("node:fs"), ARQ = "divulgar/robo-ultimo-dia.txt";
   if (!TESTE && !process.env.PEDIDO && process.env.GITHUB_EVENT_NAME === "schedule" && fs.existsSync(ARQ) && fs.readFileSync(ARQ, "utf8").trim() === hoje) { console.log("Hoje (" + hoje + ") já foi postado. Nada a fazer."); return }
   if (!TOKEN && process.env.SO_PREVIA !== "sim" && !process.env.PEDIDO) { console.log("::error::SECRET META_PAGE_TOKEN ausente ou vazio. Crie em Settings > Secrets and variables > Actions. Nada foi postado."); process.exit(1) }
   // Vídeo (Reels e Stories), no imóvel do dia e no pedido do botão "Divulgar em tudo" (desde 23/12/2026). Se o vídeo não sair, posta as fotos.
-  let video = "";
-  if (process.env.VIDEO === "sim" && process.env.SO_CONFERIR !== "sim") { try { video = await fazVideo(i, fotos, process.env.ESTILO ? +process.env.ESTILO : dia); console.log("🎬 Vídeo pronto: " + video + " (" + Math.round(fs.statSync(video).size / 1024) + " KB)") }
+  let video = ch ? ch.video : "";
+  if (!ch && process.env.VIDEO === "sim" && process.env.SO_CONFERIR !== "sim") { try { video = await fazVideo(i, fotos, process.env.ESTILO ? +process.env.ESTILO : dia); console.log("🎬 Vídeo pronto: " + video + " (" + Math.round(fs.statSync(video).size / 1024) + " KB)") }
     catch (e) { console.log("::warning::O vídeo não saiu; vai com fotos. Detalhe: " + String(e.message).slice(0, 400)) } }
   if (TESTE) { console.log(TOKEN ? "Só prévia: nada foi postado." : "Sem a chave da Meta ainda: só prévia."); return }
 
@@ -89,7 +99,10 @@ async function main() {
     return }
   let erros = 0, feitas = 0, enviadas = 0; // enviadas: o vídeo foi, mas a confirmação falhou
   for (const pg of PAGINAS) { if (!chaves[pg.id]) { console.log("::error::Nada postado na Página " + pg.nome + ": nenhuma chave válida para ela."); continue }
-    TOKEN = chaves[pg.id]; try { const link = await postar(pg, fotos, fb, ig, video); feitas++; if (!process.env.PEDIDO) anotaVideo(fs, pg, i, link, hoje) } catch (e) { erros++; if (e.jaEnviado) enviadas++; console.error("❌ " + pg.nome + ": " + e.message); console.log("::error::" + pg.nome + ": " + String(e.message).replace(/EAA[A-Za-z0-9]+/g, "[chave]").slice(0, 900)) } }
+    TOKEN = chaves[pg.id];
+    // Chamada: no Facebook, só a Página FCosta corretor. O Instagram do Sérgio está ligado à outra Página, por isso ela entra só para ele.
+    if (ch && pg.id !== PAGINAS[0].id) { console.log("Página: " + pg.nome + " (só o Instagram)"); await instaReel(pg, video, ig); continue }
+    try { const link = await postar(pg, fotos, fb, ig, video); feitas++; if (!process.env.PEDIDO) anotaVideo(fs, pg, i, link, hoje) } catch (e) { erros++; if (e.jaEnviado) enviadas++; console.error("❌ " + pg.nome + ": " + e.message); console.log("::error::" + pg.nome + ": " + String(e.message).replace(/EAA[A-Za-z0-9]+/g, "[chave]").slice(0, 900)) } }
   if ((feitas || enviadas) && !process.env.PEDIDO) { fs.mkdirSync("divulgar", { recursive: true }); fs.writeFileSync(ARQ, hoje + "\n") } /* pedido do botão "Divulgar em tudo" não conta como o imóvel do dia */
   if (erros || !feitas) process.exit(1);
 }
