@@ -181,7 +181,8 @@
 
   var buscaT = 0; /* (v244) espera uma pausa na digitação */
   campo.addEventListener('input', function () { clearTimeout(buscaT); buscaT = setTimeout(buscar, campo.value.trim() ? 220 : 0); });
-  window.addEventListener('storage', pintar);
-  window.addEventListener('focus', pintar);
+  var pintarT = 0; window.addEventListener('storage', function () { clearTimeout(pintarT); pintarT = setTimeout(function () { if (!limpo(campo.value).trim()) pintar(); }, 500); });
+  /* (v245) voltar para a janela não refaz a busca que já está na tela */
+  window.addEventListener('focus', function () { if (!limpo(campo.value).trim()) pintar(); });
   pintar();
 })();
