@@ -46,6 +46,7 @@
     'assinatura-profissional.html': { o: 'Cria sua assinatura e carimbo profissional.', p: ['Confira nome, CRECI e telefone.', 'Toque em "Gerar assinatura".', 'Copie o texto ou baixe a imagem.'] },
     'link-whatsapp.html': { o: 'Cria link do WhatsApp com mensagem pronta.', p: ['Digite o número e a mensagem.', 'Toque em "Gerar link" e "Copiar link".'] },
     'whatsapp-respostas.html': { o: 'Respostas prontas: toque e o WhatsApp abre com o texto.', p: ['Digite para quem (ou deixe em branco).', 'Toque na resposta desejada.', 'Use "Nova resposta" para criar outra.'] },
+    'impressoras.html': { o: 'Suas impressoras e o scanner num lugar só.', p: ['Ache o cartão da impressora.', 'Toque em "Imprimir folha de teste" e escolha a impressora em Destino.', 'Se não sair, abra "Não imprime, e agora?".'], d: 'A Central não sabe se a impressora está ligada.' },
     'glossario-marketing.html': { o: 'Dicionário de termos de marketing digital.', p: ['Procure o termo na lista.', 'Use "Novo termo" para acrescentar.'] },
 
     /* ---------- Clientes ---------- */
