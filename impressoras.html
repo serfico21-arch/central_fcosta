@@ -42,6 +42,11 @@ button.pri, a.bt.pri { background: var(--cor); color: #fff; }
 .acoes { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
 details { border-top: 1.5px solid var(--borda); padding-top: 10px; margin-top: 10px; }
 summary { cursor: pointer; font-weight: 700; font-size: 1.05rem; padding: 6px 0; }
+[hidden] { display: none !important; }
+.verso { border: 2px solid var(--cor); border-radius: 14px; padding: 14px; margin: 12px 0; scroll-margin-top: 12px; }
+.verso h3 { font-size: 1.15rem; margin-bottom: 8px; }
+.verso h4 { font-size: 1.05rem; margin: 14px 0 4px; }
+.aviso { background: #fff3d6; color: #4a3200; border-radius: 10px; padding: 10px 12px; }
 ol { padding-left: 1.5em; margin: 6px 0; }
 li { margin-bottom: 7px; }
 .form label { display: block; font-weight: 700; margin: 8px 0 4px; }
@@ -92,7 +97,7 @@ var WIFI = 'Veja se o computador está no Wi-Fi <b>Familia Costa_2.4G</b>. Em ou
 var FILA = 'Toque em <b>Impressoras do Windows</b>, no alto desta página. Escolha a impressora e abra a fila. Se tiver algo parado, cancele e mande de novo.';
 /* ip = endereço da impressora na rede (pode mudar se o roteador trocar; dá para corrigir na página) */
 var APARELHOS = [
-  { id:'hp', n:'HP LaserJet P4014/P4015', s:'A principal. Laser, preto e branco.', img:'hp-laserjet', win:'HP LaserJet P4014/P4015 PCL6 Class Driver', ip:'192.168.1.50',
+  { id:'hp', n:'HP LaserJet P4014/P4015', s:'A principal. Laser, preto e branco. Imprime frente e verso.', img:'hp-laserjet', verso:1, win:'HP LaserJet P4014/P4015 PCL6 Class Driver', ip:'192.168.1.50',
     man:'https://support.hp.com/br-pt/product/setup-user-guides/hp-laserjet-p4015-printer-series/model/3558794',
     aj:['Veja se ela está ligada e se tem papel.', WIFI, 'Leia o visor dela. Papel preso ou tampa aberta aparece escrito ali.', FILA, 'Desligue a impressora, conte até 10 e ligue de novo.'] },
   { id:'epson', n:'Epson L355', s:'Colorida, com tanque de tinta. Imprime pelo Wi-Fi, sem cabo.', img:'epson-l355', win:'Epson L355 Wi-Fi', ip:'192.168.1.69',
@@ -105,6 +110,9 @@ var APARELHOS = [
     man:'https://support.brother.com/g/b/countrytop.aspx?c=br&lang=pt',
     aj:['Ligue na tomada e veja se tem papel.', WIFI, FILA, 'Desligue, conte até 10 e ligue de novo.'] }
 ];
+/* Passo a passo do frente e verso (botão no cartão da HP; abre direto em impressoras.html#hp-verso) */
+var VERSO_IMPRIMIR = ['Aperte juntas as teclas <b>Ctrl + P</b>.', 'Em <b>Destino</b>, escolha a <b>HP LaserJet</b>.', 'Clique em <b>Mais definições</b>.', 'Marque <b>Imprimir nos dois lados</b>.', 'Clique em <b>Imprimir</b>.'];
+var VERSO_COPIAR = ['Coloque a folha no scanner. O visor dele deve mostrar <b>1</b>.', 'Aperte o botão do scanner uma vez.', 'Na Área de Trabalho, abra a pasta <b>DIGITALIZADOS</b>.', 'Abra o arquivo mais novo.'].concat(VERSO_IMPRIMIR);
 var CH = 'fc_impressoras', D = { ips:{}, extras:[] };
 try { var g = JSON.parse(localStorage.getItem(CH) || 'null'); if (g && typeof g === 'object') D = { ips: g.ips || {}, extras: Array.isArray(g.extras) ? g.extras : [] }; } catch (e) {}
 function $(i) { return document.getElementById(i); }
@@ -122,15 +130,23 @@ function render() {
     var ip = ipDe(a);
     return '<section class="ap" id="' + esc(a.id) + '"><div class="topo"><img src="icones-links/' + a.img + '.svg" alt="" /><div><h2>' + esc(a.n) + '</h2><p>' + esc(a.s) + '</p></div></div>' +
       (a.usar ? '<p><b>Como digitalizar</b></p>' + passos(a.usar) : '') +
-      '<div class="acoes">' + (a.scan ? '' : '<button type="button" class="pri" data-op="teste" data-id="' + esc(a.id) + '"><i class="ti ti-printer"></i>Imprimir folha de teste</button><a class="bt so-pc" href="impressoras.html?folha=' + encodeURIComponent(a.id) + '" target="_blank" rel="noopener"><i class="ti ti-help"></i>Ela não aparece na lista</a>') +
+      '<div class="acoes">' + (a.verso ? '<button type="button" class="pri" data-op="verso" data-id="' + esc(a.id) + '" aria-expanded="false" aria-controls="hp-verso"><i class="ti ti-copy"></i>Frente e verso</button>' : '') + (a.scan ? '' : '<button type="button" class="pri" data-op="teste" data-id="' + esc(a.id) + '"><i class="ti ti-printer"></i>Imprimir folha de teste</button><a class="bt so-pc" href="impressoras.html?folha=' + encodeURIComponent(a.id) + '" target="_blank" rel="noopener"><i class="ti ti-help"></i>Ela não aparece na lista</a>') +
       (ip ? '<a class="bt" href="http://' + ip + '/" target="_blank" rel="noopener"><i class="ti ti-world"></i>Abrir a página dela</a>' : '') +
       (a.man ? '<a class="bt" href="' + esc(a.man) + '" target="_blank" rel="noopener"><i class="ti ti-book"></i>Manual e ajuda</a>' : '') +
-      (a.extra ? '<button type="button" data-op="tirar" data-id="' + esc(a.id) + '"><i class="ti ti-trash"></i>Tirar da lista</button>' : '') + '</div>' +
+      (a.extra ? '<button type="button" data-op="tirar" data-id="' + esc(a.id) + '"><i class="ti ti-trash"></i>Tirar da lista</button>' : '') + '</div>' + (a.verso ? versoHtml() : '') +
       '<details><summary>' + (a.scan ? 'Não digitaliza, e agora?' : 'Não imprime, e agora?') + '</summary>' + passos(a.aj) + '</details>' +
       (a.scan ? '' : '<details><summary>Endereço na rede</summary><div class="form"><p>É o número que abre a página da impressora. Só funciona no Wi-Fi de casa. Se a página não abrir, o número pode ter mudado.</p><label for="ip-' + esc(a.id) + '">Número (exemplo: 192.168.0.50)</label><input id="ip-' + esc(a.id) + '" inputmode="decimal" autocomplete="off" value="' + esc(ip) + '" /><div class="acoes"><button type="button" data-op="ip" data-id="' + esc(a.id) + '"><i class="ti ti-check"></i>Guardar</button></div></div></details>') +
       '</section>';
   }).join('');
 }
+function versoHtml() {
+  return '<div class="verso" id="hp-verso" hidden><h3>Frente e verso: os dois lados na mesma folha</h3>' +
+    '<p class="aviso"><b>✋ Não puxe a folha.</b> Ela sai um pouco, volta para dentro e sai de novo. É assim que a HP vira o papel.</p>' +
+    '<h4>O documento já está no computador</h4><p>Abra o documento e siga:</p>' + passos(VERSO_IMPRIMIR) +
+    '<h4>Copiar uma folha de papel</h4>' + passos(VERSO_COPIAR) +
+    '<p>O documento precisa ter 2 páginas ou mais. Não achou <b>Imprimir nos dois lados</b>? Procure <b>Frente e verso</b>.</p></div>';
+}
+function abreVerso(abrir) { var v = $('hp-verso'); if (!v) return; v.hidden = !abrir; document.querySelector('[data-op="verso"]').setAttribute('aria-expanded', String(!v.hidden)); }
 function acha(id) { return todos().filter(function (a) { return a.id === id; })[0]; }
 document.addEventListener('click', function (e) {
   var b = e.target.closest('[data-op]'); if (!b) return;
@@ -139,6 +155,7 @@ document.addEventListener('click', function (e) {
     preencheFolha(a);
     toast('Na janela que abrir, em Destino, escolha: ' + a.win);
     setTimeout(function () { window.print(); }, 1200);
+  } else if (op === 'verso') { abreVerso($('hp-verso').hidden);
   } else if (op === 'ip') {
     var v = $('ip-' + id).value.trim();
     if (v && !ipOk(v)) { toast('Confira o número. Exemplo: 192.168.0.50'); return; }
@@ -161,7 +178,7 @@ $('nova').addEventListener('click', function () {
 });
 if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) document.body.classList.add('cel');
 render();
-function irAlvo() { var el = /^#[\w-]+$/.test(location.hash) && $(location.hash.slice(1)); if (el && el.classList.contains('ap')) { el.classList.add('alvo'); setTimeout(function () { el.scrollIntoView({ block:'start' }); }, 350); } }
+function irAlvo() { if (location.hash === '#hp-verso') { abreVerso(true); var h = $('hp'), v = $('hp-verso'); if (h && v) { h.classList.add('alvo'); setTimeout(function () { v.scrollIntoView({ block:'start' }); }, 350); } return; } var el = /^#[\w-]+$/.test(location.hash) && $(location.hash.slice(1)); if (el && el.classList.contains('ap')) { el.classList.add('alvo'); setTimeout(function () { el.scrollIntoView({ block:'start' }); }, 350); } }
 /* ?folha=epson: só a folha de teste, em janela separada. Dentro da Central, o Ctrl+Shift+P imprimiria a Central inteira. */
 (function () {
   var a = acha(new URLSearchParams(location.search).get('folha')); if (!a || a.scan) return;
