@@ -9,6 +9,9 @@
 
   PARA PÔR OUTRA IMPRESSORA: botão "Nova impressora" na página, ou copie um bloco da lista APARELHOS.
   O que ele muda fica no navegador (chave fc_impressoras) e sobe para a nuvem.
+  IMPRIMIR PDF OU FOTO / RG NA MESMA FOLHA: botões que imprimem de verdade (o arquivo não sai do computador).
+  AJUDAS: em cada aparelho, a lista "ajudas" vira botões que só mostram os passos (t = nome, p = passos, obs = aviso).
+  No PC dele o PDF abre no WPS; por isso os passos usam o botão "Imprimir PDF ou foto", que abre a janela do Chrome.
   LIMITE: a Central não sabe se a impressora está ligada. A folha de teste abre a janela de
   impressão do navegador, e é nela que se escolhe a impressora.
   ============================================================
@@ -43,6 +46,14 @@ button.pri, a.bt.pri { background: var(--cor); color: #fff; }
 details { border-top: 1.5px solid var(--borda); padding-top: 10px; margin-top: 10px; }
 summary { cursor: pointer; font-weight: 700; font-size: 1.05rem; padding: 6px 0; }
 [hidden] { display: none !important; }
+.nota { color: var(--muted); }
+.guia { border: 2px solid var(--cor); border-radius: 14px; padding: 14px; margin: 4px 0 12px; scroll-margin-top: 12px; }
+.guia h3 { font-size: 1.15rem; margin-bottom: 6px; }
+#agora iframe { width: 100%; height: 60vh; border: 1.5px solid var(--borda); border-radius: 10px; margin-top: 10px; background: #fff; }
+.mini { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.mini img { height: 110px; max-width: 100%; border: 1px solid var(--borda); border-radius: 8px; background: #fff; }
+button[aria-pressed="true"] { outline: 3px solid #ff9f1a; outline-offset: 2px; }
+#papel { display: none; }
 .verso { border: 2px solid var(--cor); border-radius: 14px; padding: 14px; margin: 12px 0; scroll-margin-top: 12px; }
 .verso h3 { font-size: 1.15rem; margin-bottom: 8px; }
 .verso h4 { font-size: 1.05rem; margin: 14px 0 4px; }
@@ -56,8 +67,19 @@ li { margin-bottom: 7px; }
 #folha { display: none; }
 .so-pc { display: inline-flex; }
 .cel .so-pc { display: none !important; }
+@page { margin: 8mm; }
 @media print {
   body > *:not(#folha) { display: none !important; }
+  body.fotos > *:not(#papel) { display: none !important; }
+  body.fotos { padding: 0 !important; margin: 0; }
+  body.fotos #papel { display: block !important; }
+  #papel .pag { height: calc(100vh - 1mm); display: grid; gap: 6mm; page-break-after: always; break-after: page; overflow: hidden; }
+  #papel .pag:last-child { page-break-after: auto; break-after: auto; }
+  #papel .n1 { grid-template: 100% / 100%; }
+  #papel .n2 { grid-template: repeat(2, minmax(0, 1fr)) / 100%; }
+  #papel .n4 { grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); }
+  #papel .rg { grid-template: 85mm 85mm / 125mm; align-content: start; justify-content: center; padding-top: 12mm; gap: 12mm; }
+  #papel img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
   body { background: #fff !important; padding: 0; }
   #folha { display: block !important; color: #000; padding: 8mm; font-size: 14pt; }
   #folha h1 { font-size: 24pt; margin-bottom: 6mm; }
@@ -66,7 +88,7 @@ li { margin-bottom: 7px; }
   #folha .linhas { height: 30mm; background: repeating-linear-gradient(0deg, #000 0 .4mm, #fff .4mm 3mm); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 </style>
-<script src="ajuda.js?v=238" defer></script>
+<script src="ajuda.js?v=243" defer></script>
 </head>
 <body>
 <header>
@@ -80,10 +102,22 @@ li { margin-bottom: 7px; }
     <button type="button" id="nova"><i class="ti ti-plus"></i>Nova impressora</button>
   </div>
   <section class="ap" id="wifi"><p><b>⚠️ Antes de imprimir, olhe o Wi-Fi do computador.</b></p><p>Certo: <b>Familia Costa_2.4G</b>. O <b>Familia Costa_5G</b> também é seu. Errado: qualquer <b>BARBERSHOP</b>.</p><p>O desenho do Wi-Fi fica perto do relógio. Esta página não consegue ver sozinha em qual Wi-Fi você está.</p></section>
+  <section class="ap" id="agora">
+    <h2>Imprimir agora</h2>
+    <p>Estes dois botões imprimem de verdade. Você confere antes de sair no papel.</p>
+    <div class="acoes">
+      <button type="button" class="pri" data-op="escolher" data-id="arquivo"><i class="ti ti-file"></i>Imprimir PDF ou foto</button>
+      <button type="button" class="pri" data-op="escolher" data-id="rg"><i class="ti ti-id"></i>RG ou CNH na mesma folha</button>
+    </div>
+    <p class="nota">No RG, escolha as duas fotos: a da frente e a do verso.</p>
+    <input type="file" id="arq" accept="application/pdf,image/*" multiple hidden />
+    <div id="previa"></div>
+  </section>
   <div id="formNova"></div>
   <div id="lista"></div>
 </main>
 <div class="toast" id="toast" role="status"></div>
+<section id="papel" aria-hidden="true"></section>
 <section id="folha" aria-hidden="true">
   <h1>Folha de teste — FCosta</h1>
   <p id="folhaQual"></p><p id="folhaData"></p>
@@ -111,8 +145,34 @@ var APARELHOS = [
     aj:['Ligue na tomada e veja se tem papel.', WIFI, FILA, 'Desligue, conte até 10 e ligue de novo.'] }
 ];
 /* Passo a passo do frente e verso (botão no cartão da HP; abre direto em impressoras.html#hp-verso) */
-var VERSO_IMPRIMIR = ['Aperte juntas as teclas <b>Ctrl + P</b>.', 'Em <b>Destino</b>, escolha a <b>HP LaserJet</b>.', 'Clique em <b>Mais definições</b>.', 'Marque <b>Imprimir nos dois lados</b>.', 'Clique em <b>Imprimir</b>.'];
-var VERSO_COPIAR = ['Coloque a folha no scanner. O visor dele deve mostrar <b>1</b>.', 'Aperte o botão do scanner uma vez.', 'Na Área de Trabalho, abra a pasta <b>DIGITALIZADOS</b>.', 'Abra o arquivo mais novo.'].concat(VERSO_IMPRIMIR);
+function abrirEm(nome) { return ['No alto desta página, toque em <b>Imprimir PDF ou foto</b>.', 'Escolha o arquivo e clique em <b>Abrir</b>.', 'Confira e toque em <b>Imprimir</b>.', 'Em <b>Destino</b>, escolha a <b>' + nome + '</b>.']; }
+var NA_HP = abrirEm('HP LaserJet'), NA_EPSON = abrirEm('Epson L355 Wi-Fi');
+var VERSO_IMPRIMIR = NA_HP.concat(['Clique em <b>Mais definições</b>.', 'Marque <b>Imprimir nos dois lados</b>.', 'Clique em <b>Imprimir</b>.']);
+var VERSO_COPIAR = ['Coloque a folha no scanner. O visor dele deve mostrar <b>1</b>.', 'Aperte o botão do scanner uma vez e espere.', VERSO_IMPRIMIR[0], 'Abra a pasta <b>DIGITALIZADOS</b>, na Área de Trabalho, e escolha o arquivo mais novo.'].concat(VERSO_IMPRIMIR.slice(2));
+var AJUDAS = {
+  hp: [
+    { t:'Economizar papel', p: NA_HP.concat(['Clique em <b>Mais definições</b>.', 'Em <b>Páginas por folha</b>, escolha <b>2</b>.', 'Clique em <b>Imprimir</b>.']), obs:'Saem 2 páginas em cada lado, com a letra menor. Com frente e verso junto, 4 páginas cabem em uma folha.' },
+    { t:'Imprimir só algumas páginas', p: NA_HP.concat(['Em <b>Páginas</b>, escolha <b>Personalizado</b>.', 'Escreva quais quer. Exemplo: <b>1-3</b> ou <b>2,5</b>.', 'Clique em <b>Imprimir</b>.']) },
+    { t:'Gastar menos toner', p:['No painel da HP, aperte <b>OK</b> para abrir o menu.', 'Entre em <b>Configurar dispositivo</b>.', 'Entre em <b>Qualidade de impressão</b>.', 'Procure <b>EconoMode</b> e ligue.'], obs:'A letra sai mais clara e vale para tudo, até você desligar no mesmo lugar. Para contrato, deixe desligado.' },
+    { t:'Folha saindo suja', p:['No painel da HP, aperte <b>OK</b> para abrir o menu.', 'Entre em <b>Configurar dispositivo</b> e depois em <b>Qualidade de impressão</b>.', 'Procure a <b>página de limpeza</b> e aperte <b>OK</b>.', 'Siga o que vier escrito na folha.'] }
+  ],
+  epson: [
+    { t:'Tirar cópia sem computador', p:['Levante a tampa e ponha o papel no vidro, com a escrita para baixo.', 'Feche a tampa.', 'Aperte o botão de cópia <b>em preto e branco</b> ou o de cópia <b>em cores</b>.'], obs:'Quer mais cópias? Aperte o mesmo botão várias vezes seguidas, sem demorar. Vai até 20.' },
+    { t:'Imprimir foto', p: NA_EPSON.concat(['Clique em <b>Mais definições</b>.', 'Em <b>Tamanho do papel</b>, escolha o da folha. Foto comum é <b>10x15</b>.', 'Clique em <b>Imprimir</b>.']), obs:'Use papel de foto. Nesta impressora sempre fica uma bordinha branca.' },
+    { t:'Economizar tinta colorida', p: NA_EPSON.concat(['Em <b>Cor</b>, escolha <b>Preto e branco</b>.', 'Clique em <b>Imprimir</b>.']), obs:'Texto simples? Use a HP e guarde a tinta da Epson.' },
+    { t:'Digitalizar livro ou documento', p:['Ponha o livro ou documento no vidro, virado para baixo.', 'No computador, abra o menu Iniciar.', 'Escreva <b>EPSON Scan</b> e abra o programa.', 'Clique em <b>Digitalizar</b>.'], obs:'Use este caminho para o que não passa no scanner Kodak.' },
+    { t:'Imprimir pelo celular', p:['Ponha o celular no Wi-Fi <b>Familia Costa</b>.', 'Instale o aplicativo <b>Epson iPrint</b>.', 'Abra e escolha a impressora <b>L355</b>.', 'Escolha a foto ou o documento e toque em <b>Imprimir</b>.'] },
+    { t:'Testar a tinta', p:['Desligue a Epson e deixe papel comum nela.', 'Segure o botão <b>cancelar</b> e aperte o de <b>ligar</b>.', 'Quando ela ligar, solte os dois. Sai uma folha com linhas.', 'Linhas inteiras: está boa. Linhas com falha: use “Limpar a tinta”.'] },
+    { t:'Limpar a tinta', p:['Veja se os tanques têm tinta acima do risco de baixo.', 'Segure o botão <b>cancelar</b> por 3 segundos.', 'Espere a luz parar de piscar.', 'Faça “Testar a tinta” para conferir.'], obs:'<b>Não desligue a Epson enquanto a luz pisca.</b> A limpeza gasta tinta: faça só se estiver falhando. Depois de 4 limpezas sem melhorar, deixe desligada por 6 horas.' }
+  ],
+  scanner: [
+    { t:'Várias folhas de uma vez', p:['Junte até <b>20 folhas</b>, bem alinhadas.', 'Ponha todas na entrada, até encostar no fundo.', 'Encoste as guias dos lados no papel.', 'Veja se o visor mostra <b>1</b> e aperte o botão.'], obs:'Sai um PDF só, com todas. Não coloque mais folhas enquanto ele puxa.' },
+    { t:'Passar RG, CNH ou cartão', p:['Empurre a chave de <b>documento grosso</b> para a <b>direita</b>.', 'Ponha <b>um</b> cartão de cada vez.', 'Veja se o visor mostra <b>1</b> e aperte o botão.', 'Volte a chave para a <b>esquerda</b>, para usar papel comum.'] },
+    { t:'O que faz cada número', p:['<b>PDF colorido</b>, em DIGITALIZADOS. É este que você usa.', 'Cópia direto na HP. <b>Ainda em teste, não use.</b>', 'Texto para mexer no Word, preto e branco.', 'Foto colorida (JPEG).', 'Imagem preto e branco, um arquivo por folha.', 'Imagem preto e branco, tudo em um arquivo.', 'PDF preto e branco para mandar por e-mail.', 'PDF colorido, para ajeitar antes de guardar.', 'Foto colorida, para ajustar antes.'], obs:'Do 3 em diante eu ainda não testei com você, e o arquivo não vai para DIGITALIZADOS. No dia a dia, deixe no <b>1</b>.' },
+    { t:'Folha muito comprida', p:['Ponha a ponta da folha na entrada, bem reta.', 'Veja se o visor mostra <b>1</b> e aperte o botão.', 'Acompanhe com a mão, sem puxar.'], obs:'Ele aceita folha de até 1 metro e meio. Uma de cada vez.' },
+    { t:'Apareceu U8 no visor', p:['Entraram duas folhas juntas. Tire o papel.', 'Separe as folhas e alinhe de novo.', 'Veja se a chave de documento grosso está para a esquerda.', 'Coloque de novo e aperte o botão.'] }
+  ]
+};
 var CH = 'fc_impressoras', D = { ips:{}, extras:[] };
 try { var g = JSON.parse(localStorage.getItem(CH) || 'null'); if (g && typeof g === 'object') D = { ips: g.ips || {}, extras: Array.isArray(g.extras) ? g.extras : [] }; } catch (e) {}
 function $(i) { return document.getElementById(i); }
@@ -130,28 +190,83 @@ function render() {
     var ip = ipDe(a);
     return '<section class="ap" id="' + esc(a.id) + '"><div class="topo"><img src="icones-links/' + a.img + '.svg" alt="" /><div><h2>' + esc(a.n) + '</h2><p>' + esc(a.s) + '</p></div></div>' +
       (a.usar ? '<p><b>Como digitalizar</b></p>' + passos(a.usar) : '') +
-      '<div class="acoes">' + (a.verso ? '<button type="button" class="pri" data-op="verso" data-id="' + esc(a.id) + '" aria-expanded="false" aria-controls="hp-verso"><i class="ti ti-copy"></i>Frente e verso</button>' : '') + (a.scan ? '' : '<button type="button" class="pri" data-op="teste" data-id="' + esc(a.id) + '"><i class="ti ti-printer"></i>Imprimir folha de teste</button><a class="bt so-pc" href="impressoras.html?folha=' + encodeURIComponent(a.id) + '" target="_blank" rel="noopener"><i class="ti ti-help"></i>Ela não aparece na lista</a>') +
+      '<div class="acoes">' + (a.verso ? '<button type="button" class="pri" data-op="verso" data-id="' + esc(a.id) + '" aria-expanded="false" aria-controls="hp-verso"><i class="ti ti-copy"></i>Frente e verso: ver os passos</button>' : '') + (a.scan ? '' : '<button type="button" class="pri" data-op="teste" data-id="' + esc(a.id) + '"><i class="ti ti-printer"></i>Imprimir folha de teste</button><a class="bt so-pc" href="impressoras.html?folha=' + encodeURIComponent(a.id) + '" target="_blank" rel="noopener"><i class="ti ti-help"></i>Ela não aparece na lista</a>') +
       (ip ? '<a class="bt" href="http://' + ip + '/" target="_blank" rel="noopener"><i class="ti ti-world"></i>Abrir a página dela</a>' : '') +
       (a.man ? '<a class="bt" href="' + esc(a.man) + '" target="_blank" rel="noopener"><i class="ti ti-book"></i>Manual e ajuda</a>' : '') +
-      (a.extra ? '<button type="button" data-op="tirar" data-id="' + esc(a.id) + '"><i class="ti ti-trash"></i>Tirar da lista</button>' : '') + '</div>' + (a.verso ? versoHtml() : '') +
+      (a.extra ? '<button type="button" data-op="tirar" data-id="' + esc(a.id) + '"><i class="ti ti-trash"></i>Tirar da lista</button>' : '') + '</div>' + (a.verso ? versoHtml() : '') + ajudasHtml(a) +
       '<details><summary>' + (a.scan ? 'Não digitaliza, e agora?' : 'Não imprime, e agora?') + '</summary>' + passos(a.aj) + '</details>' +
       (a.scan ? '' : '<details><summary>Endereço na rede</summary><div class="form"><p>É o número que abre a página da impressora. Só funciona no Wi-Fi de casa. Se a página não abrir, o número pode ter mudado.</p><label for="ip-' + esc(a.id) + '">Número (exemplo: 192.168.0.50)</label><input id="ip-' + esc(a.id) + '" inputmode="decimal" autocomplete="off" value="' + esc(ip) + '" /><div class="acoes"><button type="button" data-op="ip" data-id="' + esc(a.id) + '"><i class="ti ti-check"></i>Guardar</button></div></div></details>') +
       '</section>';
   }).join('');
 }
+function ajudasHtml(a) {
+  var l = AJUDAS[a.id]; if (!l) return '';
+  return '<p><b>Aprenda a usar</b></p><p class="nota">Estes botões só mostram os passos. Eles não imprimem.</p><div class="acoes">' + l.map(function (x, i) {
+    return '<button type="button" data-op="guia" data-id="' + a.id + '" data-n="' + i + '" aria-expanded="false" aria-controls="guia-' + a.id + '"><i class="ti ti-help"></i>' + x.t + '</button>';
+  }).join('') + '</div><div class="guia" id="guia-' + a.id + '" hidden></div>';
+}
+function abreGuia(b, id) {
+  var g = $('guia-' + id), x = AJUDAS[id][+b.getAttribute('data-n')], abrir = b.getAttribute('aria-expanded') !== 'true';
+  document.querySelectorAll('[data-op="guia"][data-id="' + id + '"]').forEach(function (o) { o.setAttribute('aria-expanded', 'false'); });
+  g.hidden = !abrir; if (!abrir) return;
+  b.setAttribute('aria-expanded', 'true');
+  g.innerHTML = '<h3>' + x.t + '</h3>' + passos(x.p) + (x.obs ? '<p class="aviso">' + x.obs + '</p>' : '');
+  g.scrollIntoView({ block:'nearest', behavior:'smooth' });
+}
+/* ===== Imprimir agora: o arquivo fica só neste aparelho ===== */
+var modo = 'arquivo', fotos = [], porFolha = 1, urls = [];
+function limpaPrevia() { urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = []; fotos = []; $('previa').innerHTML = ''; $('papel').innerHTML = ''; }
+function urlDe(f) { var u = URL.createObjectURL(f); urls.push(u); return u; }
+function ehPdf(f) { return f.type === 'application/pdf' || /\.pdf$/i.test(f.name); }
+function recebe(lista) {
+  var fs = Array.prototype.slice.call(lista); if (!fs.length) return;
+  var pdf = fs.filter(ehPdf)[0], imgs = fs.filter(function (f) { return !ehPdf(f) && /^image\//.test(f.type); });
+  if (modo === 'rg' && (pdf || imgs.length !== 2)) { toast(pdf ? 'Aqui são fotos. Para PDF, use "Imprimir PDF ou foto".' : 'Escolha 2 fotos juntas: segure a tecla Ctrl e clique nas duas.'); return; }
+  if (!pdf && !imgs.length) { toast('Escolha um PDF ou uma foto. Arquivo do Word: salve como PDF antes.'); return; }
+  if (pdf && fs.length > 1) { toast('Escolha um PDF de cada vez.'); return; }
+  limpaPrevia();
+  if (pdf) {
+    var u = urlDe(pdf);
+    if (document.body.classList.contains('cel')) { $('previa').innerHTML = '<div class="acoes"><a class="bt pri" target="_blank" rel="noopener" href="' + u + '">Abrir o PDF</a></div><p>No celular, abra o PDF e escolha <b>Imprimir</b> no menu.</p>'; return; }
+    $('previa').innerHTML = botoesPrevia() + '<iframe id="pdf" title="Documento para imprimir" src="' + u + '"></iframe>';
+  } else {
+    fotos = imgs.map(urlDe); porFolha = 1;
+    $('previa').innerHTML = (modo === 'rg' || fotos.length < 2 ? '' : '<p><b>Quantas fotos em cada folha?</b></p><div class="acoes">' + [1, 2, 4].map(function (n) { return '<button type="button" data-op="porfolha" data-id="' + n + '" aria-pressed="' + (n === 1) + '">' + n + '</button>'; }).join('') + '</div>') +
+      '<div class="mini">' + fotos.map(function (f) { return '<img alt="Foto escolhida" src="' + f + '" />'; }).join('') + '</div>' + botoesPrevia();
+  }
+  $('previa').scrollIntoView({ block:'nearest', behavior:'smooth' });
+}
+function botoesPrevia() { return '<div class="acoes"><button type="button" class="pri" data-op="imprimir"><i class="ti ti-printer"></i>Imprimir</button><button type="button" data-op="cancelar">Cancelar</button></div>'; }
+function imprime() {
+  var q = $('pdf');
+  if (q) { try { q.contentWindow.focus(); q.contentWindow.print(); } catch (e) { window.open(q.src, '_blank'); toast('Na janela que abriu, aperte Ctrl + P.'); } return; }
+  var n = modo === 'rg' ? 2 : porFolha, h = '';
+  for (var i = 0; i < fotos.length; i += n) h += '<div class="pag ' + (modo === 'rg' ? 'rg' : 'n' + n) + '">' + fotos.slice(i, i + n).map(function (f) { return '<img alt="" src="' + f + '" />'; }).join('') + '</div>';
+  $('papel').innerHTML = h;
+  Promise.all([].map.call($('papel').querySelectorAll('img'), function (m) { return m.decode(); })).then(function () {
+    document.body.classList.add('fotos'); window.print();
+  }).catch(function () { toast('Não consegui abrir essa foto. Tente outra, em JPG ou PNG.'); });
+}
+window.addEventListener('afterprint', function () { document.body.classList.remove('fotos'); });
 function versoHtml() {
   return '<div class="verso" id="hp-verso" hidden><h3>Frente e verso: os dois lados na mesma folha</h3>' +
     '<p class="aviso"><b>✋ Não puxe a folha.</b> Ela sai um pouco, volta para dentro e sai de novo. É assim que a HP vira o papel.</p>' +
-    '<h4>O documento já está no computador</h4><p>Abra o documento e siga:</p>' + passos(VERSO_IMPRIMIR) +
+    '<h4>O documento já está no computador</h4>' + passos(VERSO_IMPRIMIR) +
     '<h4>Copiar uma folha de papel</h4>' + passos(VERSO_COPIAR) +
-    '<p>O documento precisa ter 2 páginas ou mais. Não achou <b>Imprimir nos dois lados</b>? Procure <b>Frente e verso</b>.</p></div>';
+    '<p>O documento precisa ter 2 páginas ou mais. Não achou <b>Imprimir nos dois lados</b>? Procure <b>Frente e verso</b>. Arquivo do Word? Salve como PDF antes.</p></div>';
 }
 function abreVerso(abrir) { var v = $('hp-verso'); if (!v) return; v.hidden = !abrir; document.querySelector('[data-op="verso"]').setAttribute('aria-expanded', String(!v.hidden)); }
 function acha(id) { return todos().filter(function (a) { return a.id === id; })[0]; }
 document.addEventListener('click', function (e) {
   var b = e.target.closest('[data-op]'); if (!b) return;
   var id = b.getAttribute('data-id'), a = acha(id), op = b.getAttribute('data-op');
-  if (op === 'teste') {
+  if (op === 'guia') abreGuia(b, id);
+  else if (op === 'escolher') { modo = id; $('arq').accept = id === 'rg' ? 'image/*' : 'application/pdf,image/*'; $('arq').value = ''; $('arq').click(); }
+  else if (op === 'porfolha') { porFolha = +id; document.querySelectorAll('[data-op="porfolha"]').forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); }); }
+  else if (op === 'imprimir') imprime();
+  else if (op === 'cancelar') limpaPrevia();
+  else if (op === 'teste') {
+    document.body.classList.remove('fotos');
     preencheFolha(a);
     toast('Na janela que abrir, em Destino, escolha: ' + a.win);
     setTimeout(function () { window.print(); }, 1200);
@@ -172,6 +287,7 @@ document.addEventListener('click', function (e) {
     if (salvar()) { $('formNova').innerHTML = ''; render(); toast('Impressora colocada na lista.'); $(x.id).scrollIntoView(); }
   }
 });
+$('arq').addEventListener('change', function () { recebe(this.files); });
 $('nova').addEventListener('click', function () {
   $('formNova').innerHTML = '<section class="ap form"><h2>Nova impressora</h2><label for="nN">Nome, igual ao do Windows</label><input id="nN" /><label for="nS">Para que serve (se quiser)</label><input id="nS" /><label for="nI">Endereço na rede (se souber)</label><input id="nI" inputmode="decimal" /><div class="acoes"><button type="button" class="pri" data-op="criar"><i class="ti ti-check"></i>Colocar na lista</button><button type="button" data-op="fechar">Cancelar</button></div></section>';
   $('nN').focus();
