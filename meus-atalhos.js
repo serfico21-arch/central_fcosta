@@ -179,7 +179,8 @@
     buscar();
   }
 
-  campo.addEventListener('input', buscar);
+  var buscaT = 0; /* (v244) espera uma pausa na digitação */
+  campo.addEventListener('input', function () { clearTimeout(buscaT); buscaT = setTimeout(buscar, campo.value.trim() ? 220 : 0); });
   window.addEventListener('storage', pintar);
   window.addEventListener('focus', pintar);
   pintar();

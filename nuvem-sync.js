@@ -367,6 +367,9 @@
     status('☁️ Conectando…');
     ref = db.ref('central_sync/' + uid + '/k');
     var r0 = ref;
+    /* (26/12/2026, v244) deixa UMA escuta aberta desde o começo. Sem ela, o Firebase baixava TODOS os dados
+       duas vezes em cada página aberta (uma no once e outra nas escutas ao vivo lá embaixo). */
+    ref.on('value', function () {}, function () {});
     ref.once('value').then(function (snap) { return juntar(snap.val()); }).then(function (mudou) {
       if (r0 !== ref) return;
       if (mudou && primeira && !sessionStorage.getItem('_fc_nuvem_rl')) {
