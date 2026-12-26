@@ -74,7 +74,7 @@ li { margin-bottom: 7px; }
     <a class="bt so-pc" href="ms-settings:network-wifi"><i class="ti ti-wifi"></i>Wi-Fi do computador</a>
     <button type="button" id="nova"><i class="ti ti-plus"></i>Nova impressora</button>
   </div>
-  <section class="ap" id="wifi"><p><b>⚠️ Antes de imprimir, olhe o Wi-Fi do computador.</b></p><p>Certo: <b>Familia Costa</b> ou <b>Familia Costa_2.4G</b>. Errado: <b>BARBERSHOP_170D</b>.</p><p>O desenho do Wi-Fi fica perto do relógio. Esta página não consegue ver sozinha em qual Wi-Fi você está.</p></section>
+  <section class="ap" id="wifi"><p><b>⚠️ Antes de imprimir, olhe o Wi-Fi do computador.</b></p><p>Certo: <b>Familia Costa_2.4G</b>. O <b>Familia Costa_5G</b> também é seu. Errado: qualquer <b>BARBERSHOP</b>.</p><p>O desenho do Wi-Fi fica perto do relógio. Esta página não consegue ver sozinha em qual Wi-Fi você está.</p></section>
   <div id="formNova"></div>
   <div id="lista"></div>
 </main>
@@ -88,7 +88,7 @@ li { margin-bottom: 7px; }
 </section>
 
 <script>
-var WIFI = 'Veja se o computador está no Wi-Fi <b>Familia Costa</b> (ou Familia Costa_2.4G). Em outro Wi-Fi, a impressora não responde.';
+var WIFI = 'Veja se o computador está no Wi-Fi <b>Familia Costa_2.4G</b>. Em outro Wi-Fi, a impressora não responde.';
 var FILA = 'Toque em <b>Impressoras do Windows</b>, no alto desta página. Escolha a impressora e abra a fila. Se tiver algo parado, cancele e mande de novo.';
 /* ip = endereço da impressora na rede (pode mudar se o roteador trocar; dá para corrigir na página) */
 var APARELHOS = [
@@ -99,7 +99,7 @@ var APARELHOS = [
     man:'https://files.support.epson.com/htmldocs/l355__/l355__ug7/helpcontents.html',
     aj:['Veja se ela está ligada e se tem papel.', WIFI, 'Olhe os tanques do lado. Se a tinta estiver abaixo do risco, coloque mais.', FILA, 'Saiu falhado ou com risco? Procure no manual “Verificação dos jatos de impressão”.', 'Desligue a impressora, conte até 10 e ligue de novo.'] },
   { id:'scanner', n:'Scanner Kodak ScanMate i940', s:'Passa o papel para PDF. Ele não imprime.', img:'scanner-kodak', scan:1,
-    man:'https://support.alarisworld.com/i940-scanner', usar:['Abra a tampa de cima. É assim que ele liga. Espere a luz verde parar de piscar.', 'Coloque a folha até encostar no fundo.', 'Veja se o visor mostra <b>1</b>.', 'Aperte o botão de digitalizar uma vez.', 'O PDF vai para a pasta <b>Downloads</b>.'],
+    man:'https://support.alarisworld.com/i940-scanner', usar:['Abra a tampa de cima. É assim que ele liga. Espere a luz verde parar de piscar.', 'Coloque a folha até encostar no fundo.', 'Veja se o visor mostra <b>1</b>.', 'Aperte o botão de digitalizar uma vez.', 'O PDF sai com frente e verso, na pasta <b>DIGITALIZADOS</b>, na Área de Trabalho.'],
     aj:['A luz não acende? Veja se a fonte está na tomada e bem encaixada atrás dele. Depois feche e abra a tampa.', 'Use só a fonte de 12V que está funcionando nele. Só com o cabo USB ele para no meio.', 'Confira se o cabo USB está no computador.', 'A folha não entrou? Tire e coloque de novo, até o fundo.', 'A folha passou e o PDF não chegou? Feche e abra o programa <b>Smart Touch</b> no computador.'] },
   { id:'brother', n:'Brother HL-2170W', s:'Laser, preto e branco. Aparece desligada no computador.', img:'brother-laser', win:'Brother HL-2170W series', ip:'',
     man:'https://support.brother.com/g/b/countrytop.aspx?c=br&lang=pt',
