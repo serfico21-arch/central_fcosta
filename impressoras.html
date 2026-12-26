@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<!--
+  ============================================================
+  AJUDA — impressoras.html
+  Categoria: Impressoras (aba Corretor e botão na Início)
+  O que faz: um cartão para cada impressora e para o scanner do Sérgio, com folha de teste,
+             página da impressora na rede, manual e "Não imprime, e agora?".
+  Endereço: https://serfico21-arch.github.io/central_fcosta/impressoras.html
+
+  PARA PÔR OUTRA IMPRESSORA: botão "Nova impressora" na página, ou copie um bloco da lista APARELHOS.
+  O que ele muda fica no navegador (chave fc_impressoras) e sobe para a nuvem.
+  LIMITE: a Central não sabe se a impressora está ligada. A folha de teste abre a janela de
+  impressão do navegador, e é nela que se escolhe a impressora.
+  ============================================================
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<script src="copias-seguranca.js"></script>
+<script src="nuvem-sync.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Impressoras — Sérgio Costa</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css" />
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --cor: #1d6fd1; --ink: #14202c; --muted: #45525f; --borda: rgba(29,111,209,.28); }
+body { font-family: system-ui, sans-serif; background: #eef3f9; color: var(--ink); min-height: 100vh; padding-bottom: 90px; font-size: 17px; line-height: 1.5; }
+header { background: #fff; border-bottom: 2px solid var(--cor); padding: 1rem 1.2rem; display: flex; align-items: center; gap: 14px; }
+header img { width: 52px; height: 52px; border-radius: 13px; flex-shrink: 0; }
+header h1 { font-size: 1.35rem; line-height: 1.2; }
+header p { color: var(--muted); font-size: 1rem; }
+main { max-width: 900px; margin: 0 auto; padding: 1rem; }
+.barra { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+button, a.bt { font: inherit; font-size: 1rem; font-weight: 700; padding: 11px 16px; border-radius: 12px; border: 2px solid var(--cor); background: #fff; color: #0f4f9c; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; text-decoration: none; }
+button.pri, a.bt.pri { background: var(--cor); color: #fff; }
+.ap { background: #fff; border: 1.5px solid var(--borda); border-radius: 16px; padding: 16px; margin-bottom: 16px; scroll-margin-top: 12px; }
+.ap.alvo { outline: 4px solid #ff9f1a; outline-offset: 3px; }
+.topo { display: flex; gap: 14px; align-items: center; margin-bottom: 8px; }
+.topo img { width: 68px; height: 68px; border-radius: 15px; flex-shrink: 0; }
+.topo h2 { font-size: 1.25rem; line-height: 1.2; }
+.topo p { color: var(--muted); }
+.acoes { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+details { border-top: 1.5px solid var(--borda); padding-top: 10px; margin-top: 10px; }
+summary { cursor: pointer; font-weight: 700; font-size: 1.05rem; padding: 6px 0; }
+ol { padding-left: 1.5em; margin: 6px 0; }
+li { margin-bottom: 7px; }
+.form label { display: block; font-weight: 700; margin: 8px 0 4px; }
+.form input { width: 100%; font: inherit; padding: 11px 12px; border-radius: 10px; border: 1.5px solid var(--borda); }
+.toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); background: #14202c; color: #fff; padding: 11px 18px; border-radius: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 60; max-width: 92vw; text-align: center; }
+.toast.on { opacity: 1; }
+#folha { display: none; }
+.so-pc { display: inline-flex; }
+.cel .so-pc { display: none !important; }
+@media print {
+  body > *:not(#folha) { display: none !important; }
+  body { background: #fff !important; padding: 0; }
+  #folha { display: block !important; color: #000; padding: 8mm; font-size: 14pt; }
+  #folha h1 { font-size: 24pt; margin-bottom: 6mm; }
+  #folha .cores { display: flex; margin: 8mm 0; }
+  #folha .cores span { flex: 1; height: 26mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #folha .linhas { height: 30mm; background: repeating-linear-gradient(0deg, #000 0 .4mm, #fff .4mm 3mm); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+<script src="ajuda.js?v=238" defer></script>
+</head>
+<body>
+<header>
+  <img src="icones-links/impressoras.svg" alt="" />
+  <div><h1>Impressoras</h1><p>Suas impressoras e o scanner num lugar só.</p></div>
+</header>
+<main>
+  <div class="barra">
+    <a class="bt pri so-pc" href="ms-settings:printers"><i class="ti ti-settings"></i>Impressoras do Windows</a>
+    <a class="bt so-pc" href="ms-settings:network-wifi"><i class="ti ti-wifi"></i>Wi-Fi do computador</a>
+    <button type="button" id="nova"><i class="ti ti-plus"></i>Nova impressora</button>
+  </div>
+  <section class="ap" id="wifi"><p><b>⚠️ Antes de imprimir, olhe o Wi-Fi do computador.</b></p><p>Certo: <b>Familia Costa</b> ou <b>Familia Costa_2.4G</b>. Errado: <b>BARBERSHOP_170D</b>.</p><p>O desenho do Wi-Fi fica perto do relógio. Esta página não consegue ver sozinha em qual Wi-Fi você está.</p></section>
+  <div id="formNova"></div>
+  <div id="lista"></div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<section id="folha" aria-hidden="true">
+  <h1>Folha de teste — FCosta</h1>
+  <p id="folhaQual"></p><p id="folhaData"></p>
+  <div class="cores"><span style="background:#000"></span><span style="background:#00a6e0"></span><span style="background:#e6007e"></span><span style="background:#ffdd00"></span></div>
+  <div class="linhas"></div>
+  <p style="margin-top:8mm">Se você lê este texto sem falhas e as linhas estão inteiras, a impressora está boa.</p>
+</section>
+
+<script>
+var WIFI = 'Veja se o computador está no Wi-Fi <b>Familia Costa</b> (ou Familia Costa_2.4G). Em outro Wi-Fi, a impressora não responde.';
+var FILA = 'Toque em <b>Impressoras do Windows</b>, no alto desta página. Escolha a impressora e abra a fila. Se tiver algo parado, cancele e mande de novo.';
+/* ip = endereço da impressora na rede (pode mudar se o roteador trocar; dá para corrigir na página) */
+var APARELHOS = [
+  { id:'hp', n:'HP LaserJet P4014/P4015', s:'A principal. Laser, preto e branco.', img:'hp-laserjet', win:'HP LaserJet P4014/P4015 PCL6 Class Driver', ip:'',
+    man:'https://support.hp.com/br-pt/product/setup-user-guides/hp-laserjet-p4015-printer-series/model/3558794',
+    aj:['Veja se ela está ligada e se tem papel.', WIFI, 'Leia o visor dela. Papel preso ou tampa aberta aparece escrito ali.', FILA, 'Desligue a impressora, conte até 10 e ligue de novo.'] },
+  { id:'epson', n:'Epson L355', s:'Colorida, com tanque de tinta. Imprime pelo Wi-Fi, sem cabo.', img:'epson-l355', win:'Epson L355 Wi-Fi', ip:'',
+    man:'https://files.support.epson.com/htmldocs/l355__/l355__ug7/helpcontents.html',
+    aj:['Veja se ela está ligada e se tem papel.', WIFI, 'Olhe os tanques do lado. Se a tinta estiver abaixo do risco, coloque mais.', FILA, 'Saiu falhado ou com risco? Procure no manual “Verificação dos jatos de impressão”.', 'Desligue a impressora, conte até 10 e ligue de novo.'] },
+  { id:'scanner', n:'Scanner Kodak ScanMate i940', s:'Passa o papel para PDF. Ele não imprime.', img:'scanner-kodak', scan:1,
+    man:'https://support.alarisworld.com/i940-scanner', usar:['Abra a tampa de cima. É assim que ele liga. Espere a luz verde parar de piscar.', 'Coloque a folha até encostar no fundo.', 'Veja se o visor mostra <b>1</b>.', 'Aperte o botão de digitalizar uma vez.', 'O PDF vai para a pasta <b>Downloads</b>.'],
+    aj:['A luz não acende? Veja se a fonte está na tomada e bem encaixada atrás dele. Depois feche e abra a tampa.', 'Use só a fonte de 12V que está funcionando nele. Só com o cabo USB ele para no meio.', 'Confira se o cabo USB está no computador.', 'A folha não entrou? Tire e coloque de novo, até o fundo.', 'A folha passou e o PDF não chegou? Feche e abra o programa <b>Smart Touch</b> no computador.'] },
+  { id:'brother', n:'Brother HL-2170W', s:'Laser, preto e branco. Aparece desligada no computador.', img:'brother-laser', win:'Brother HL-2170W series', ip:'',
+    man:'https://support.brother.com/g/b/countrytop.aspx?c=br&lang=pt',
+    aj:['Ligue na tomada e veja se tem papel.', WIFI, FILA, 'Desligue, conte até 10 e ligue de novo.'] }
+];
+var CH = 'fc_impressoras', D = { ips:{}, extras:[] };
+try { var g = JSON.parse(localStorage.getItem(CH) || 'null'); if (g && typeof g === 'object') D = { ips: g.ips || {}, extras: Array.isArray(g.extras) ? g.extras : [] }; } catch (e) {}
+function $(i) { return document.getElementById(i); }
+function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+function salvar() { try { localStorage.setItem(CH, JSON.stringify(D)); return true; } catch (e) { toast('Não consegui guardar neste aparelho.'); return false; } }
+var tT; function toast(t) { $('toast').textContent = t; $('toast').classList.add('on'); clearTimeout(tT); tT = setTimeout(function () { $('toast').classList.remove('on'); }, 5000); }
+/* só aceita endereço de rede de casa: 192.168.x.x, 10.x.x.x ou 172.16-31.x.x */
+function ipOk(v) { var p = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(v); if (!p) return false; p = p.slice(1).map(Number); return p.every(function (n) { return n < 256; }) && (p[0] === 10 || (p[0] === 192 && p[1] === 168) || (p[0] === 172 && p[1] > 15 && p[1] < 32)); }
+function todos() { return APARELHOS.concat(D.extras.map(function (x) { return { id:x.id, n:x.n, s:x.s || 'Impressora que você colocou.', img:'impressoras', win:x.n, extra:1, aj:['Veja se ela está ligada e se tem papel.', WIFI, FILA, 'Desligue, conte até 10 e ligue de novo.'] }; })); }
+function ipDe(a) { var v = Object.prototype.hasOwnProperty.call(D.ips, a.id) ? D.ips[a.id] : a.ip; return ipOk(v || '') ? v : ''; }
+function passos(l) { return '<ol>' + l.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>'; }
+function render() {
+  $('lista').innerHTML = todos().map(function (a) {
+    var ip = ipDe(a);
+    return '<section class="ap" id="' + esc(a.id) + '"><div class="topo"><img src="icones-links/' + a.img + '.svg" alt="" /><div><h2>' + esc(a.n) + '</h2><p>' + esc(a.s) + '</p></div></div>' +
+      (a.usar ? '<p><b>Como digitalizar</b></p>' + passos(a.usar) : '') +
+      '<div class="acoes">' + (a.scan ? '' : '<button type="button" class="pri" data-op="teste" data-id="' + esc(a.id) + '"><i class="ti ti-printer"></i>Imprimir folha de teste</button>') +
+      (ip ? '<a class="bt" href="http://' + ip + '/" target="_blank" rel="noopener"><i class="ti ti-world"></i>Abrir a página dela</a>' : '') +
+      (a.man ? '<a class="bt" href="' + esc(a.man) + '" target="_blank" rel="noopener"><i class="ti ti-book"></i>Manual e ajuda</a>' : '') +
+      (a.extra ? '<button type="button" data-op="tirar" data-id="' + esc(a.id) + '"><i class="ti ti-trash"></i>Tirar da lista</button>' : '') + '</div>' +
+      '<details><summary>' + (a.scan ? 'Não digitaliza, e agora?' : 'Não imprime, e agora?') + '</summary>' + passos(a.aj) + '</details>' +
+      (a.scan ? '' : '<details><summary>Endereço na rede</summary><div class="form"><p>É o número que abre a página da impressora. Só funciona no Wi-Fi de casa. Se a página não abrir, o número pode ter mudado.</p><label for="ip-' + esc(a.id) + '">Número (exemplo: 192.168.0.50)</label><input id="ip-' + esc(a.id) + '" inputmode="decimal" autocomplete="off" value="' + esc(ip) + '" /><div class="acoes"><button type="button" data-op="ip" data-id="' + esc(a.id) + '"><i class="ti ti-check"></i>Guardar</button></div></div></details>') +
+      '</section>';
+  }).join('');
+}
+function acha(id) { return todos().filter(function (a) { return a.id === id; })[0]; }
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-op]'); if (!b) return;
+  var id = b.getAttribute('data-id'), a = acha(id), op = b.getAttribute('data-op');
+  if (op === 'teste') {
+    $('folhaQual').textContent = 'Impressora: ' + a.n; $('folhaData').textContent = new Date().toLocaleString('pt-BR');
+    toast('Na janela que abrir, em Destino, escolha: ' + a.win);
+    setTimeout(function () { window.print(); }, 1200);
+  } else if (op === 'ip') {
+    var v = $('ip-' + id).value.trim();
+    if (v && !ipOk(v)) { toast('Confira o número. Exemplo: 192.168.0.50'); return; }
+    D.ips[id] = v; if (salvar()) { render(); toast('Guardado.'); }
+  } else if (op === 'tirar') {
+    if (!window.confirm('Tirar "' + a.n + '" desta lista? No Windows ela continua igual.')) return;
+    D.extras = D.extras.filter(function (x) { return x.id !== id; }); delete D.ips[id]; if (salvar()) render();
+  } else if (op === 'fechar') $('formNova').innerHTML = '';
+  else if (op === 'criar') {
+    var n = $('nN').value.trim(), ip = $('nI').value.trim();
+    if (!n) { toast('Escreva o nome da impressora.'); return; }
+    if (ip && !ipOk(ip)) { toast('Confira o número. Exemplo: 192.168.0.50'); return; }
+    var x = { id:'i' + Date.now(), n:n, s:$('nS').value.trim() }; D.extras.push(x); if (ip) D.ips[x.id] = ip;
+    if (salvar()) { $('formNova').innerHTML = ''; render(); toast('Impressora colocada na lista.'); $(x.id).scrollIntoView(); }
+  }
+});
+$('nova').addEventListener('click', function () {
+  $('formNova').innerHTML = '<section class="ap form"><h2>Nova impressora</h2><label for="nN">Nome, igual ao do Windows</label><input id="nN" /><label for="nS">Para que serve (se quiser)</label><input id="nS" /><label for="nI">Endereço na rede (se souber)</label><input id="nI" inputmode="decimal" /><div class="acoes"><button type="button" class="pri" data-op="criar"><i class="ti ti-check"></i>Colocar na lista</button><button type="button" data-op="fechar">Cancelar</button></div></section>';
+  $('nN').focus();
+});
+if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) document.body.classList.add('cel');
+render();
+function irAlvo() { var el = /^#[\w-]+$/.test(location.hash) && $(location.hash.slice(1)); if (el && el.classList.contains('ap')) { el.classList.add('alvo'); setTimeout(function () { el.scrollIntoView({ block:'start' }); }, 350); } }
+irAlvo(); window.addEventListener('hashchange', irAlvo);
+</script>
+</body>
+</html>
