@@ -64,7 +64,7 @@ summary{cursor:pointer;font-weight:700;padding:4px 0}
 #cpy{position:fixed;left:-9999px;top:0;opacity:0}
 </style>
 <script src="ajuda.js?v=250" defer></script>
-<script src="divulgar/chamadas/chamadas.js?v=250"></script>
+<script src="divulgar/chamadas/chamadas.js?v=251"></script>
 <script src="video-auto.js?v=229" defer></script>
 </head>
 <body>
@@ -111,7 +111,7 @@ function norm(id,d){var slug=String(d.slug||"").replace(/^\/+|\/+$/g,"");return{
    Cada uma tem imagem (divulgar/chamadas/NOME.jpg), imagem deitada para o Google (NOME-google.jpg) e vídeo de 12 s (NOME.mp4).
    As que levam ao formulário (form) vão SEM o número do WhatsApp: o cliente tocava nele em vez do link. ===== */
 var CH=(window.FC_CHAMADAS||[]).map(function(c){function arq(f){return new URL("divulgar/chamadas/"+c[0]+f+"?v=2",location.href).href}
- return{id:"ch-"+c[0],ch:1,form:c[5]==="/anuncie",ic:c[1],codigo:"",titulo:c[2],descricao:c[3],acao:c[4],link:SITE+c[5],tag:c[6],status:"",preco:"",bairro:"",cidade:"",fotos:[arq(".jpg")],fotoG:arq("-google.jpg"),video:arq(".mp4")}});
+ return{id:"ch-"+c[0],ch:1,form:c[5]==="/anuncie",ic:c[1],codigo:"",titulo:c[2],descricao:c[3],acao:c[4],link:/^https:/.test(c[5])?c[5]:SITE+c[5],tag:c[6],status:"",preco:"",bairro:"",cidade:"",fotos:[arq(".jpg")],fotoG:arq("-google.jpg"),video:arq(".mp4")}});
 function acha(id){return IM.concat(CH).filter(function(i){return i.id===id||(i.codigo&&i.codigo===id)})[0]}
 function carregar(){fetch(DB+"/fcosta_imoveis.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(d){
   var l=Object.keys(d||{}).filter(function(k){var x=d[k];return x&&typeof x==="object"&&x.publicado!==false&&x._del!==true&&x._excluido!==true&&x.status!=="panfleto"&&x.status!=="vendido"}).map(function(k){return norm(k,d[k])});
@@ -339,7 +339,7 @@ function lista(){var t=busca.toLowerCase(),l=IM.filter(function(i){return!t||(i.
  return l.map(function(i){var f=i.fotos[0];return'<div class="li"><button class="imv" data-im="'+esc(i.id)+'">'+(f?'<img loading="lazy" src="'+esc(cloud(f,200))+'" alt="">':'<div class="ph"></div>')+'<div><b>'+esc(i.titulo)+'</b><span>'+esc([i.codigo,onde(i)].filter(Boolean).join(" · "))+'<br>'+esc(preco(i))+'</span></div></button>'+botaoJa(i)+'</div>'}).join("")||'<p class="mut">'+(CARREGOU?"Nenhum imóvel encontrado.":"⏳ Carregando os imóveis…")+'</p>'}
 function escolhe(i){cur=i;ROBOMSG="";ROBOOK=false;ROBORES=null;try{history.replaceState(null,"","?id="+encodeURIComponent(i.id))}catch(e){}prepFotos(i);prepVideo(i);render();window.scrollTo(0,0);lerRobo()}
 function render(){var h="";
- if(!cur){h+='<div class="card"><h2>📣 Chamadas</h2><div class="grade">'+CH.map(function(c){return'<div class="cx"><button class="qd" type="button" data-im="'+c.id+'"><i>'+c.ic+'</i>'+esc(c.id==="ch-heranca"?"Herdou um imóvel?":c.id==="ch-site"?"Site FCosta":c.id==="ch-vender"?"Captação: quer vender?":c.titulo)+'</button>'+botaoJa(c)+'</div>'}).join("")+'</div></div><div class="card"><h2>🏡 Ou escolha um imóvel</h2><input id="bus" type="search" placeholder="🔎 Procurar (nome, código, bairro)" value="'+esc(busca)+'" aria-label="Procurar imóvel"></div><a class="btn" href="grupo-facebook.html" style="margin-bottom:14px">🎬 Vídeo do dia no meu grupo</a><div id="lis">'+lista()+'</div>';
+ if(!cur){h+='<div class="card"><h2>📣 Chamadas</h2><div class="grade">'+CH.map(function(c){return'<div class="cx"><button class="qd" type="button" data-im="'+c.id+'"><i>'+c.ic+'</i>'+esc(c.id==="ch-heranca"?"Herdou um imóvel?":c.id==="ch-site"?"Site FCosta":c.id==="ch-app"?"Baixar o aplicativo":c.id==="ch-vender"?"Captação: quer vender?":c.titulo)+'</button>'+botaoJa(c)+'</div>'}).join("")+'</div></div><div class="card"><h2>🏡 Ou escolha um imóvel</h2><input id="bus" type="search" placeholder="🔎 Procurar (nome, código, bairro)" value="'+esc(busca)+'" aria-label="Procurar imóvel"></div><a class="btn" href="grupo-facebook.html" style="margin-bottom:14px">🎬 Vídeo do dia no meu grupo</a><div id="lis">'+lista()+'</div>';
   $("app").innerHTML=h;var b=$("bus");if(b)b.oninput=function(){busca=this.value;$("lis").innerHTML=lista()};return}
  var i=cur,f=i.fotos[0],ped=feito("fbauto"),T=todos(),n=T.filter(function(L){return feito(L.k)}).length;
  h+='<div class="card esc">'+(f?'<img src="'+esc(cloud(f,300))+'" alt="">':'')+'<div><b>'+esc(i.titulo)+'</b><span class="mut">'+esc(i.ch?"Imagem, vídeo e texto prontos":[i.codigo,preco(i)].filter(Boolean).join(" · "))+'</span><br><a href="#" data-a="trocar">'+(i.ch?"Escolher outra":"Trocar imóvel")+'</a></div></div>';

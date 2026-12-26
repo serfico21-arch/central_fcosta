@@ -53,9 +53,9 @@ async function api(caminho, params = {}, metodo = "POST") {
 async function chamada(id) {
   const fs = await import("node:fs"), s = fs.readFileSync("divulgar/chamadas/chamadas.js", "utf8"), p = s.indexOf("[", s.indexOf("FC_CHAMADAS="));
   const c = JSON.parse(s.slice(p, s.lastIndexOf("]") + 1)).find(x => "ch-" + x[0] === id); if (!c) throw new Error("Chamada pedida (" + id + ") não encontrada. Nada foi postado.");
-  const site = SITE.replace("https://", "") + c[5], ass = CFG.nome + " · " + CFG.creci, abre = c[1] + " " + c[2];
+  const url = /^https:/.test(c[5]) ? c[5] : SITE + c[5], site = url.replace("https://", ""), ass = CFG.nome + " · " + CFG.creci, abre = c[1] + " " + c[2];
   return { i: { id, codigo: "", titulo: c[2] }, video: "divulgar/chamadas/" + c[0] + ".mp4", fotos: ["https://raw.githubusercontent.com/serfico21-arch/central_fcosta/main/divulgar/chamadas/" + c[0] + ".jpg"],
-    fb: [abre, "", c[3], "", "👉 " + c[4] + ": " + SITE + c[5], "", ass].join("\n"), ig: [abre, "", c[3], "", "👉 " + c[4] + ": " + site, "", ass, "", c[6] + " #corretordeimoveis #imoveissp #fcostacorretor"].join("\n") } }
+    fb: [abre, "", c[3], "", "👉 " + c[4] + ": " + url, "", ass].join("\n"), ig: [abre, "", c[3], "", "👉 " + c[4] + ": " + site, "", ass, "", c[6] + " #corretordeimoveis #imoveissp #fcostacorretor"].join("\n") } }
 const IG_FEITO = new Set(); // cada Instagram recebe o imóvel uma vez só
 const espera = ms => new Promise(r => setTimeout(r, ms));
 
