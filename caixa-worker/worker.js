@@ -583,10 +583,11 @@ function assuntoDe(texto) {
   if (imovel || casa) t = t.replace(/\b(?:perto|proxim[oa]|ao lado|em frente|frente|lado|atras)\s+(?:d?[aeo]s?|de|a)\s+(?:\w+\s+)?igrejas?\b|\b(?:para|pra|pro)\s+(?:a |uma |minha |nossa )?igreja\b/g, ' ');
   const igreja = /\bigrejas?\b|\bcultos?\b|santa ceia|escola (?:biblica|dominical)|\bebd\b|\bbatis|\bbatiz|\bobpc\b|brasil para cristo|\bdizimo|\blouvor|\bpregacao|\bpregador|\bdoutrina|\bbiblia\b|\bevangel|\b(?:jubrac|ufebrac|menibrac|umasbrac|umebrac|adobrac)\b|\bobreiros?\b|\bdiac|visita do pastor|congrega|\bcoral\b/.test(t);
   /* "Olá, vim pelo site." é o texto dos botões do fcostacorretor.com; o site da igreja não manda essa frase */
-  if (!imovel && !igreja && (casa || /\b(?:vim|venho|cheguei|vi|achei|encontrei|entrei|cliquei)\b.{0,25}\bsite\b/.test(t))) imovel = true;
+  if (!imovel && !igreja && (casa || /\b(?:vim|venho|cheguei|vi|achei|encontrei|entrei|cliquei)\b.{0,25}\bsite\b/.test(t) || /\b\d+ mil\b|r\$ ?\d/.test(t) ||
+    (/\b(?:tem|tenha|algo|alguma coisa|procuro|quero|queria|busco|opcao|opcoes)\b/.test(t) && /\b(?:suzano|poa|itaim|itaquera|guaianases|mogi|itaqua|itaquaquecetuba|sao miguel|sao mateus|kemel|guararema|praia grande|zona leste|alto tiete|vila [a-z]+)\b/.test(t)))) imovel = true;
   if (imovel && igreja) return 'misto';
   if (imovel) return 'imovel';
-  if (igreja || /\bpastora?\b|\bpaz do senhor|\ba paz\b|gloria a deus/.test(t)) return 'igreja';
+  if (igreja || /\bpastora?\b|\bpaz do senhor|\ba paz\b|gloria a deus|\bamem\b/.test(t)) return 'igreja';
   if (/\bsou (?:o |a |um |uma )?(?:\w+ )?(?:prim[oa]|ti[oa]|irmao|irma|amig[oa]|sobrinh[oa]|cunhad[oa]|filh[oa]|net[oa]|parente|vizinh[oa]|compadre|comadre|esposa|mulher)\b|assunto (?:pessoal|particular|de familia)|\b(?:almoco|jantar|churrasco)\b/.test(t)) return 'pessoal';
   return '';
 }
@@ -603,6 +604,7 @@ function rotular(conversa, guardadas) { /* assunto de cada mensagem, herdando o 
   else if (juntos.has('imovel')) for (let k = i; k < r.length; k++) r[k] = 'imovel';
   return r;
 }
+function falaDaIgreja(t) { return /agenda|escala|domingo|segunda|terca|quarta|quinta|sexta|sabado|\bhoje\b|amanha|preg|dirig|minist|ensaio|recepcao|porta|virada|natal|horario|que horas/.test(norm(t)); }
 function textoIgreja(ig) {
   return `ASSUNTO DESTA CONVERSA: A IGREJA
 - Igreja Evangélica Pentecostal O Brasil para Cristo, Jd. São Fernando. O pastor é o Pastor Sérgio (chame-o assim). Seja fraterno. Não chame a pessoa de "irmão" nem "irmã", a não ser que ela use primeiro.
@@ -831,6 +833,7 @@ async function conversarIA(env, R, conversa, nome, assunto, guardadas, rotulos, 
   if (barrada.length && ig && !ig.ok) return { texto: AG_FALHA, passar: true, barrada, citados: [] };
   if (barrada.length && ig && ehRecado(recentes)) return { texto: 'Entendi, obrigado por avisar. Vou passar o seu recado ao Pastor Sérgio.', passar: true, barrada, citados: [] };
   /* só horário, data ou nome não bateu: em vez de fugir da pergunta, manda a agenda como está no site */
+  if (barrada.length && ig && !assuntoDe(recentes) && !falaDaIgreja(recentes)) return { texto: 'Me diga só uma coisa: você está falando da igreja ou de imóvel?', passar: false, barrada, citados: [] };
   if (barrada.length && barrada.every(x => /^(horário|data|nome) /.test(x)) && ig && ig.dias.length) {
     const l = ig.dias.filter(x => !diaVazio(x)).slice(0, 3).map(x => '• ' + x.replace(/^(HOJE|AMANHÃ), /, (m, p) => p === 'HOJE' ? 'Hoje, ' : 'Amanhã, ').replace(/ \| [\s\S]*?(?= \/\/ |$)/g, '').replace(/ \/\/ /g, '\n  ').replace(/Horário da semana: /g, ''));
     if (l.length) return { texto: 'Na agenda da igreja está assim:\n\n' + l.join('\n') + '\n\nAgenda completa: ' + SITE_IGREJA + '#agenda', passar: false, barrada, citados: [] };
