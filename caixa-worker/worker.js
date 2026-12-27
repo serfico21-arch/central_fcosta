@@ -685,7 +685,7 @@ function textoImoveis(cat, R, dito) {
   const valor = x => valoresReais(x.preco)[0] || 0, resumo = (l, t) => { const o = l.filter(valor).sort((x, y) => valor(x) - valor(y)); return l.length + ' ' + t + (o.length > 1 ? ', de ' + o[0].preco + ' a ' + o[o.length - 1].preco : o.length ? ', por ' + o[0].preco : ''); };
   return `ASSUNTO DESTA CONVERSA: IMÓVEIS
 - O Sérgio é corretor e avaliador de imóveis (CRECI-SP 294791-F, CNAI 52708). Atende ${(a.dias || [1, 2, 3, 4, 5, 6]).map(d => dias[d]).join(', ')}, das ${a.de || '09:00'} às ${a.ate || '18:00'}.
-- Fale só de imóveis. Não cite igreja, culto nem pastor.
+- Fale só de imóveis. Não cite igreja, culto nem pastor. "Perto da igreja" é só o lugar que a pessoa procura: pergunte o bairro. Nunca diga que não trata de religião.
 - De cada imóvel você sabe só o que está na LISTA abaixo. Detalhe que não está lá (endereço exato, condomínio, IPTU, documento, se aceita financiamento): diga qual dado falta e que vai perguntar ao Sérgio (passar=true), mas antes responda o que dá para responder em geral.
 - Ao indicar imóvel: código, bairro, o que ele tem, preço e link exatos da lista. No máximo 2 por mensagem, cada um em seu parágrafo, com linha em branco entre eles. Escolha pelo pedido da pessoa e diga em poucas palavras por que serve.
 - "Qual é melhor?", para morar ou investir: compare com os dados da lista (preço, tamanho, quartos, vaga, bairro) e diga qual combina mais com o pedido e por quê. Não prometa lucro, valorização nem valor de aluguel, e não fale de procura nem de liquidez: você não tem esse dado. Não passe para o Sérgio só por isso.
