@@ -100,3 +100,8 @@ Limite do KV grátis: ~1.000 gravações por dia (cada mensagem grava 2-3 vezes)
 - A agenda do mês (escala e próximos cultos) manda. O horário fixo da semana não cria culto num dia: só completa a hora de um culto marcado, ou responde pergunta geral, dizendo que é o costume (v205).
 - Caixa › Robô mostra o que ele leu da agenda, com o erro de cada parte (`/api/agenda`).
 - **Foro íntimo** (saúde, família, dinheiro, vida particular de qualquer pessoa): o FCosta Virtual não responde (v197).
+
+## Apagar conversa e aviso de código novo (v253)
+- Cada conversa da lista tem o botão **Apagar**, com pergunta antes. Some só da Caixa (`/api/apagar`); o WhatsApp da pessoa não muda. Não tem volta.
+- Continuam valendo a conta de mensagens do mês e o "Robô: não" daquela pessoa.
+- A aba Conversas mostra **Copiar código do robô** quando o código do Cloudflare é mais velho que o do site (`/api/versao`). Ao mudar o worker.js, troque a versão na 1ª linha e em `VERSAO_ROBO`.

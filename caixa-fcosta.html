@@ -48,6 +48,13 @@ main{padding:10px 12px 30px;max-width:760px;margin:0 auto}
 .conv small{display:block;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
 .conv .q{flex:none;text-align:right;font-size:12px;color:var(--mu)}
 .nl{display:inline-block;margin-top:4px;background:#1fc47a;color:#032414;border-radius:12px;min-width:22px;padding:1px 7px;font:700 13px/20px Inter;text-align:center;box-shadow:0 0 8px rgba(31,196,122,.7)}
+/* apagar conversa e aviso de código novo */
+.cl{display:flex;align-items:stretch;gap:8px;margin:8px 0}.cl .conv{flex:1;margin:0}
+.lixo{flex:none;width:74px;border:0;border-radius:12px;background:rgba(224,83,63,.14);box-shadow:inset 0 0 0 1px rgba(255,150,130,.35);color:#ffb4a8;font:600 14px Inter,sans-serif;cursor:pointer}.lixo span{display:block;font-size:21px;line-height:1.25}
+.lixo:hover,.lixo:focus-visible{background:rgba(224,83,63,.32)}
+#apagar{border:0;border-radius:16px;padding:20px;max-width:430px;width:calc(100% - 28px);background:#1a2026;color:var(--tx);box-shadow:inset 0 0 0 1px #37414b,0 20px 60px #000}#apagar::backdrop{background:rgba(0,0,0,.72)}
+#apagar h2{margin:0 0 10px;font:700 23px/1.2 var(--kf);overflow-wrap:anywhere}#apagar p{margin:8px 0}.b.pe{--cap1:#ffb4a8;--cap2:#e0533f;--k-ink:#2b0700}
+.novo{background:#3b2a08;color:#ffe2a6;border-radius:12px;padding:12px 14px;margin:10px 0}.novo .dica{color:#ffd98a}
 /* conversa aberta */
 #conversa{position:fixed;inset:0;z-index:10;background:#0b141a;display:none;flex-direction:column}
 #conversa.on{display:flex}
@@ -119,6 +126,7 @@ main{padding:10px 12px 30px;max-width:760px;margin:0 auto}
 </section>
 <input type="file" id="arq" multiple hidden accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv">
 <button type="button" id="zoom" aria-label="Fechar a foto"></button>
+<dialog id="apagar" aria-labelledby="ap-t"><h2 id="ap-t"></h2><p>Ela some só desta Caixa. No WhatsApp da pessoa, tudo continua igual.</p><p><b>Não dá para desfazer.</b></p><div class="linha"><button type="button" class="b" id="ap-nao">Não, voltar</button><button type="button" class="b pe" id="ap-sim">Sim, apagar</button></div></dialog>
 <div id="aviso" role="status"></div>
 <script src="caixa-midia.js"></script>
 <script src="painel-som.js?v=2"></script>
@@ -154,16 +162,27 @@ function telaAjustes(){
 function pararTimer(){if(timer){clearInterval(timer);timer=null}}
 function telaLista(){
  if(!cfg.url){telaAjustes();return}
- $('tela').innerHTML=abas('conv')+'<p class="dica" id="estado">Carregando conversas...</p><div id="lista"></div>';
- carregarLista();pararTimer();timer=setInterval(function(){if(!document.hidden)aberta?carregarMsgs(true):carregarLista()},8000);
+ $('tela').innerHTML=abas('conv')+'<p class="dica" id="estado">Carregando conversas...</p><div id="novo"></div><div id="lista"></div>';
+ carregarLista();verVersao();pararTimer();timer=setInterval(function(){if(!document.hidden)aberta?carregarMsgs(true):carregarLista()},8000);
 }
 function carregarLista(){
  api('/api/conversas').then(function(l){lista=l;var nl=l.reduce(function(s,c){return s+(c.naoLidas||0)},0);
   document.title=(nl?'('+nl+') ':'')+'Caixa FCosta';
   var e=$('estado');if(e)e.textContent=l.length?(nl?nl+' mensagem(ns) nova(s).':'Tudo lido.'):'Nenhuma conversa ainda. Quando um cliente escrever, aparece aqui.';
   var d=$('lista');if(!d)return;
-  d.innerHTML=l.map(function(c){var n=nomeDe(c);return'<button type="button" class="conv" data-wa="'+esc(c.wa)+'"><span class="av">'+esc((n.replace('+55 ','')[0]||'?').toUpperCase())+'</span><div><b>'+esc(n)+'</b>'+(c.chamar?'<small style="color:#ffd279;font-weight:600">🙋 O FCosta Virtual está chamando você</small>':'')+'<small>'+(c.de==='eu'?'Você: ':'')+esc(c.ultima||'')+'</small></div><span class="q">'+(c.quando?hora(c.quando):'')+(c.naoLidas?'<br><span class="nl">'+c.naoLidas+'</span>':'')+'</span></button>'}).join('');
+  d.innerHTML=l.map(function(c){var n=nomeDe(c);return'<div class="cl"><button type="button" class="conv" data-wa="'+esc(c.wa)+'"><span class="av">'+esc((n.replace('+55 ','')[0]||'?').toUpperCase())+'</span><div><b>'+esc(n)+'</b>'+(c.chamar?'<small style="color:#ffd279;font-weight:600">🙋 O FCosta Virtual está chamando você</small>':'')+'<small>'+(c.de==='eu'?'Você: ':'')+esc(c.ultima||'')+'</small></div><span class="q">'+(c.quando?hora(c.quando):'')+(c.naoLidas?'<br><span class="nl">'+c.naoLidas+'</span>':'')+'</span></button><button type="button" class="lixo" data-lixo="'+esc(c.wa)+'" aria-label="Apagar a conversa com '+esc(n)+'"><span aria-hidden="true">🗑️</span>Apagar</button></div>'}).join('');
  }).catch(function(er){var e=$('estado');if(er.message==='senha'){aviso('Senha da Caixa errada.');telaAjustes();return}if(e)e.textContent='Sem conexão com o recebedor: '+er.message})}
+/* ---------- apagar uma conversa: pergunta antes, porque não tem volta ---------- */
+var vaiApagar='';
+function pedirApagar(wa){vaiApagar=wa;var c=lista.filter(function(x){return x.wa===wa})[0]||{wa:wa};$('ap-t').textContent='Apagar a conversa com '+nomeDe(c)+'?';$('ap-sim').disabled=false;$('ap-sim').textContent='Sim, apagar';$('apagar').showModal();$('ap-nao').focus()}
+$('ap-nao').onclick=function(){$('apagar').close()};
+$('ap-sim').onclick=function(){var wa=vaiApagar,b=this;b.disabled=true;b.textContent='Apagando...';
+ api('/api/apagar',{wa:wa}).then(function(){aviso('Conversa apagada da Caixa.')}).catch(function(er){aviso('Não apagou. '+(er.message==='caminho'?'Primeiro falta colar o código novo do robô no Cloudflare.':erroArq(er).indexOf('Meta')>0?er.message:erroArq(er)),12000)}).then(function(){$('apagar').close();carregarLista()})};
+/* o código colado no Cloudflare é mais velho que o do site? Mostra o botão de copiar já aqui, sem precisar achar a aba Robô */
+function verVersao(){
+ Promise.all([buscarCodigo(),api('/api/versao').then(function(d){return d.versao},function(er){if(er.message==='caminho')return'';throw er})]).then(function(x){
+  var v=(x[0].match(/Versão do código do robô: (v\d+)/)||[])[1],d=$('novo');if(!d||!v||v===x[1])return;
+  d.innerHTML='<div class="novo"><b>Tem código novo do robô ('+v+').</b><p class="dica">No computador: copie aqui e cole no Cloudflare. Depois de colar, este aviso some.</p><div class="linha"><button type="button" class="b ve" id="r-copia" style="font-size:18px;padding:14px">📋 Copiar código do robô</button></div><p class="dica" id="r-copiares" aria-live="polite"></p></div>'}).catch(function(){})}
 function abrir(wa){
  aberta=wa;var c=lista.filter(function(x){return x.wa===wa})[0]||{wa:wa},n=nomeDe(c);
  $('c-nome').textContent=n;var rb=$('c-robo');rb.classList.toggle('on',!c.semRobo);rb.textContent=c.semRobo?'Robô: não':'Robô: sim';$('c-num').textContent=fone(wa);$('c-av').textContent=(n.replace('+55 ','')[0]||'?').toUpperCase();
@@ -443,6 +462,7 @@ $('tela').addEventListener('change',function(e){if(e.target.id==='m-todos'){docu
 $('tela').addEventListener('keydown',function(e){if(e.target.id==='r-iatx'&&e.key==='Enter'){e.preventDefault();perguntarTeste()}});
 $('tela').addEventListener('input',function(e){if(e.target.id==='m-extra')custo()});
 $('tela').addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;
+ if(t.dataset.lixo){pedirApagar(t.dataset.lixo);return}
  if(t.dataset.aba){irAba(t.dataset.aba);return}
  if(t.id==='r-liga'){lerRobo();var antes=R.ligado;R.ligado=!R.ligado;salvarRobo(R.ligado?'Robô LIGADO. Ele responde sozinho pela API oficial.':'Robô desligado.',t,function(){R.ligado=antes});return}
  if(t.id==='r-ia'){if(!R.ia.ligada&&!(iaInfo&&iaInfo.chave&&iaInfo.banco)){aviso('Ainda não dá para ligar: '+$('r-iast').textContent,9000);return}
