@@ -1,4 +1,4 @@
-/* Versão do código do robô: v254 (27/12/2026). Mudou este arquivo? Troque o número aqui e em VERSAO_ROBO: o botão "Copiar código do robô" mostra. */
+/* Versão do código do robô: v255 (27/12/2026). Mudou este arquivo? Troque o número aqui e em VERSAO_ROBO: o botão "Copiar código do robô" mostra. */
 /* Caixa de conversas FCosta — recebedor do WhatsApp oficial (Meta Cloud API)
    Roda grátis no Cloudflare Workers. NÃO tem senha nem chave aqui dentro:
    tudo secreto fica nas "Variáveis e segredos" do Worker, que só o Sérgio vê.
@@ -38,7 +38,7 @@
     POST /api/telegram             testa o aviso do Telegram (ou mostra o número para o TG_CHAT)
   Cron (Cloudflare › Worker › Configurações › Gatilhos › Cron, a cada 30 min): follow up automático.
 */
-const VERSAO_ROBO = 'v254';
+const VERSAO_ROBO = 'v255';
 const GRAPH = 'https://graph.facebook.com/v23.0';
 const ORIGENS = ['https://serfico21-arch.github.io', 'https://fcostacorretor.com', 'https://www.fcostacorretor.com'];
 const MAX_MSGS = 300;
@@ -578,12 +578,13 @@ function assuntoDe(texto) {
   let t = norm(texto).replace(/https?:\/\/\S*fcostacorretor\S*/g, ' imovel ').replace(/https?:\/\/\S*obpc\S*/g, ' igreja ').replace(/https?:\/\/\S+/g, ' ');
   const reImovel = /\bimove(?:l|is)\b|apartamento|\bapt?o?s?\b|\bsobrados?\b|\bterrenos?\b|\bgalpao\b|kitnet|\bchacara|\bfc[val]? ?-?\d{2,}|\balug(?:ar|a|o|uel|ueis|ada|ado)\b|\blocacao\b|inquilin|financia|\bfgts\b|\bitbi\b|\bescritura\b|\bcorretor|\bcreci\b|\blaudo\b|\bptam\b|\bavalia(?:r|cao)\b|\banunciar\b|minha casa minha vida|\bquintal\b|\bcondominio\b|\biptu\b|\bgaragem\b|\bquartos?\b|\binvest(?:ir|imento)\b|\b(?:comprar|compra|vender|vende|vendem|venda|vendo)\b/;
   const casa = /\bcasas?\b/.test(t) && /procur|busc|interess|\bter?m\b|\bmil\b|valor|preco|quant|visitar|grande|barat/.test(t);
+  const casaSolta = /\bcasas?\b/.test(t) && !/\b(?:em|na|pra|para|de|minha|nossa|sua|tua)\s+casa\b|\bcasas? d[aeo]s? (?:deus|senhor|oracao|pastora?|irma|irmao|paz)\b/.test(t);
   let imovel = reImovel.test(t) || /\bf ?costa\b(?! virtual)/.test(t);
   /* "apartamento perto da igreja" e "salão para igreja" são imóvel */
-  if (imovel || casa) t = t.replace(/\b(?:perto|proxim[oa]|ao lado|em frente|frente|lado|atras)\s+(?:d?[aeo]s?|de|a)\s+(?:\w+\s+)?igrejas?\b|\b(?:para|pra|pro)\s+(?:a |uma |minha |nossa )?igreja\b/g, ' ');
+  if (imovel || casa || casaSolta) t = t.replace(/\b(?:perto|proxim[oa]|ao lado|em frente|frente|lado|atras)\s+(?:d?[aeo]s?|de|a)\s+(?:\w+\s+)?igrejas?\b|\b(?:para|pra|pro)\s+(?:a |uma |minha |nossa )?igreja\b/g, ' ');
   const igreja = /\bigrejas?\b|\bcultos?\b|santa ceia|escola (?:biblica|dominical)|\bebd\b|\bbatis|\bbatiz|\bobpc\b|brasil para cristo|\bdizimo|\blouvor|\bpregacao|\bpregador|\bdoutrina|\bbiblia\b|\bevangel|\b(?:jubrac|ufebrac|menibrac|umasbrac|umebrac|adobrac)\b|\bobreiros?\b|\bdiac|visita do pastor|congrega|\bcoral\b/.test(t);
   /* "Olá, vim pelo site." é o texto dos botões do fcostacorretor.com; o site da igreja não manda essa frase */
-  if (!imovel && !igreja && (casa || /\b(?:vim|venho|cheguei|vi|achei|encontrei|entrei|cliquei)\b.{0,25}\bsite\b/.test(t) || /\b\d+ mil\b|r\$ ?\d/.test(t) ||
+  if (!imovel && !igreja && (casa || casaSolta || /\banuncios?\b|marketplace|\bdormitorios?\b|salao comercial|\b(?:para|pra) morar\b/.test(t) || /\b(?:vim|venho|cheguei|vi|achei|encontrei|entrei|cliquei)\b.{0,25}\bsite\b/.test(t) || /\b\d+ mil\b|r\$ ?\d/.test(t) ||
     (/\b(?:tem|tenha|algo|alguma coisa|procuro|quero|queria|busco|opcao|opcoes)\b/.test(t) && /\b(?:suzano|poa|itaim|itaquera|guaianases|mogi|itaqua|itaquaquecetuba|sao miguel|sao mateus|kemel|guararema|praia grande|zona leste|alto tiete|vila [a-z]+)\b/.test(t)))) imovel = true;
   if (imovel && igreja) return 'misto';
   if (imovel) return 'imovel';
@@ -591,9 +592,14 @@ function assuntoDe(texto) {
   if (/\bsou (?:o |a |um |uma )?(?:\w+ )?(?:prim[oa]|ti[oa]|irmao|irma|amig[oa]|sobrinh[oa]|cunhad[oa]|filh[oa]|net[oa]|parente|vizinh[oa]|compadre|comadre|esposa|mulher)\b|assunto (?:pessoal|particular|de familia)|\b(?:almoco|jantar|churrasco)\b/.test(t)) return 'pessoal';
   return '';
 }
+/* "Paz do Senhor", "amém" e "pastor" são o jeito de cumprimentar: sozinhos não provam que o assunto é a igreja */
+function soCumprimento(texto) { return assuntoDe(texto) === 'igreja' && !assuntoDe(norm(texto).replace(/\bpastora?\b|\bpaz do senhor|\ba paz\b|gloria a deus|\bamem\b/g, ' ')); }
+const IGREJA_VENCE = 6 * 3600e3; /* depois desse tempo, um "boa tarde" não continua mais no assunto igreja */
 function rotular(conversa, guardadas) { /* assunto de cada mensagem, herdando o de antes */
   let agora = ''; const r = conversa.map((m, i) => {
-    const s = guardadas[i] ? 'igreja' : assuntoDe(m.texto);
+    let s = guardadas[i] ? 'igreja' : assuntoDe(m.texto); const antes = conversa[i - 1];
+    if (agora === 'igreja' && antes && m.quando && antes.quando && m.quando - antes.quando > IGREJA_VENCE) agora = '';
+    if (agora === 'imovel' && !guardadas[i] && soCumprimento(m.texto)) s = '';
     if (m.de === 'cliente' || (s && s !== 'misto')) agora = s || agora;
     if (!agora && m.de === 'cliente' && /\brecado\b|(?:fala|diz|avisa|pede)r? (?:pra|para|pro|ao|com) (?:ele|o sergio|sergio)|(?:ele|sergio) me lig/.test(norm(m.texto))) agora = 'pessoal';
     return agora;
@@ -638,7 +644,7 @@ function falasReservadas(conversa) {
   let s = ''; const r = conversa.map(m => {
     let t = String(m.texto || '');
     if (m.de !== 'cliente') { t = t.replace(/^Obrigada por/, 'Obrigado por'); s = t === ORACAO_TX || t === ORACAO_SEG || t === CRISE_TX ? s || 'oracao' : ''; return ''; }
-    if (ehCrise(t)) s = 'crise'; else if (ehOracao(t)) s = 'oracao'; else if (/\?|\bFC[VAL] ?\d|culto|endere|hor[aá]rio|im[oó]ve|\balug|\bcompr|pre[cç]o/i.test(t)) s = '';
+    if (ehCrise(t)) s = 'crise'; else if (ehOracao(t)) s = 'oracao'; else if (/\?|\bFC[VAL] ?\d|culto|endere|hor[aá]rio|im[oó]ve|\balug|\bcompr|pre[cç]o/i.test(t) || assuntoDe(t) === 'imovel') s = '';
     return s;
   });
   return r;
@@ -679,7 +685,7 @@ function textoImoveis(cat, R, dito) {
   const valor = x => valoresReais(x.preco)[0] || 0, resumo = (l, t) => { const o = l.filter(valor).sort((x, y) => valor(x) - valor(y)); return l.length + ' ' + t + (o.length > 1 ? ', de ' + o[0].preco + ' a ' + o[o.length - 1].preco : o.length ? ', por ' + o[0].preco : ''); };
   return `ASSUNTO DESTA CONVERSA: IMÓVEIS
 - O Sérgio é corretor e avaliador de imóveis (CRECI-SP 294791-F, CNAI 52708). Atende ${(a.dias || [1, 2, 3, 4, 5, 6]).map(d => dias[d]).join(', ')}, das ${a.de || '09:00'} às ${a.ate || '18:00'}.
-- Fale só de imóveis. Não cite igreja, culto nem pastor.
+- Fale só de imóveis. Não cite igreja, culto nem pastor. "Perto da igreja" é só o lugar que a pessoa procura: pergunte o bairro. Nunca diga que não trata de religião.
 - De cada imóvel você sabe só o que está na LISTA abaixo. Detalhe que não está lá (endereço exato, condomínio, IPTU, documento, se aceita financiamento): diga qual dado falta e que vai perguntar ao Sérgio (passar=true), mas antes responda o que dá para responder em geral.
 - Ao indicar imóvel: código, bairro, o que ele tem, preço e link exatos da lista. No máximo 2 por mensagem, cada um em seu parágrafo, com linha em branco entre eles. Escolha pelo pedido da pessoa e diga em poucas palavras por que serve.
 - "Qual é melhor?", para morar ou investir: compare com os dados da lista (preço, tamanho, quartos, vaga, bairro) e diga qual combina mais com o pedido e por quê. Não prometa lucro, valorização nem valor de aluguel, e não fale de procura nem de liquidez: você não tem esse dado. Não passe para o Sérgio só por isso.
@@ -726,7 +732,7 @@ const TEXTO_INDEFINIDO = `ASSUNTO: AINDA NÃO ESTÁ CLARO
 - Pediu para falar com o Sérgio ou com uma pessoa: diga que vai chamá-lo (passar=true) e pergunte só sobre o que é.
 `;
 const TEXTO_TROCA = `
-MARQUE EM "assunto" DO QUE TRATA A ÚLTIMA MENSAGEM: "imovel" (comprar, vender, alugar, bairro, valor, site FCosta), "igreja" (culto, fé, Pastor Sérgio) ou "pessoal" (recado de amigo ou parente). Mensagem curta, como "tudo bem", "obrigado", "sim" ou "e amanhã?", continua no assunto desta conversa. Só marque outro se ela mudou de assunto.`;
+MARQUE EM "assunto" DO QUE TRATA A ÚLTIMA MENSAGEM: "imovel" (comprar, vender, alugar, morar, visitar ou ver um imóvel, bairro, valor, fotos, anúncio, site FCosta), "igreja" (culto, fé, agenda da igreja) ou "pessoal" (recado de amigo ou parente). Mensagem curta, como "tudo bem", "obrigado", "sim" ou "e amanhã?", continua no assunto desta conversa. Só marque outro se ela mudou de assunto. Cumprimento como "paz do Senhor", "amém" ou "pastor" não decide o assunto: vale o que ela pede.`;
 /* Um texto de regras para cada assunto: o que não é do assunto nem chega à inteligência artificial */
 function regrasIA(assunto, cat, R, nome, ig, jaFalou, dito) {
   return `Você é o FCosta Virtual, robô que atende no WhatsApp do Sérgio Costa. Hoje é ${dataBR(datasSP().dia)}.
@@ -792,13 +798,16 @@ async function reservarIA(env, ia, valor) {
 /* conversa: [{de:'cliente'|'eu', texto}] em ordem. Devolve {texto, passar, barrada, citados} ou dá erro (aí valem os botões). */
 async function perguntarIA(env, R, conversa, nome) {
   const comIgreja = iaRegras(R).igreja !== false, reservada = respostaReservada(conversa); if (reservada) return reservada;
-  const pedida = comIgreja && perguntaAgenda(conversa);
+  const guardadas = falasReservadas(conversa), rotulos = rotular(conversa, guardadas), assunto = rotulos[rotulos.length - 1];
+  /* quem está falando de imóvel e pergunta "tem agenda no sábado?" quer visitar: só recebe a agenda da igreja se falar dela */
+  let fim = conversa.length; while (fim > 0 && conversa[fim - 1].de === 'cliente') fim--;
+  const falaIgreja = /\bigreja|\bcultos?\b|\bescala\b|\bpreg|\bministr|\bdirig|santa ceia|\bensaio/.test(norm(conversa.slice(fim).map(m => m.texto).join(' ')));
+  const pedida = comIgreja && (assunto !== 'imovel' || falaIgreja) && perguntaAgenda(conversa);
   if (pedida) { const x = respostaAgenda(await cultosIgreja(env), pedida, conversa), jaDisse = conversa.slice(-6).some(m => m.de !== 'cliente' && String(m.texto || '').replace('Aqui é o FCosta Virtual. ', '') === x.texto); if (!jaDisse) return x; }
   if (!env.GEMINI_KEY) throw new Error('falta a chave GEMINI_KEY');
   if (!env.DB) throw new Error('falta o banco D1 (ligação DB)');
-  const guardadas = falasReservadas(conversa), rotulos = rotular(conversa, guardadas), assunto = rotulos[rotulos.length - 1];
   /* a mensagem não diz o assunto e ele foi herdado da conversa: a inteligência artificial confere se a pessoa mudou de assunto */
-  let i = conversa.length, claro = false; while (i > 0 && conversa[i - 1].de === 'cliente') { i--; claro = claro || guardadas[i] || !!assuntoDe(conversa[i].texto); }
+  let i = conversa.length, claro = false; while (i > 0 && conversa[i - 1].de === 'cliente') { i--; claro = claro || guardadas[i] || (!!assuntoDe(conversa[i].texto) && !soCumprimento(conversa[i].texto)); }
   const r = await conversarIA(env, R, conversa, nome, assunto, guardadas, rotulos, comIgreja, !claro && assunto !== 'misto');
   /* o assunto é outro: responde de novo, agora com os dados do assunto certo */
   return r.trocar ? conversarIA(env, R, conversa, nome, r.trocar, guardadas, rotulos, comIgreja, false) : r;
@@ -810,7 +819,7 @@ async function conversarIA(env, R, conversa, nome, assunto, guardadas, rotulos, 
   let fim = conversa.length; while (fim > 0 && conversa[fim - 1].de === 'cliente') fim--;
   const desde = Math.max(0, conversa.length - 16);
   conversa.slice(desde).forEach((m, i) => {
-    i += desde; if (assunto && assunto !== 'misto' && i < fim && rotulos[i] && rotulos[i] !== assunto && rotulos[i] !== 'misto') return;
+    i += desde; if (assunto !== 'misto' && i < fim && rotulos[i] && rotulos[i] !== assunto && rotulos[i] !== 'misto') return;
     if (guardadas[i]) m = { de: 'cliente', texto: '[assunto pessoal, já passado ao Sérgio]' };
     const role = m.de === 'cliente' ? 'user' : 'model', t = semDocumento(String(m.texto || '').replace(/^\[foto do imóvel\] /, '')).slice(0, 1200); if (!t) return;
     const u = falas[falas.length - 1]; if (u && u.role === role) u.parts[0].text += '\n' + t; else falas.push({ role, parts: [{ text: t }] });
@@ -829,6 +838,7 @@ async function conversarIA(env, R, conversa, nome, assunto, guardadas, rotulos, 
     if (j2) { j = j2; barrada = conferir(j.texto); }
   }
   if (!j) return { texto: IA_FUGA, passar: true, barrada: ['resposta vazia'], citados: [] };
+  if (assunto === 'imovel' && barrada.includes('assunto igreja')) return { texto: IA_FUGA, passar: true, barrada, citados: [] }; /* cliente de imóvel nunca recebe coisa da igreja */
   barrada = barrada.filter(x => !x.startsWith('assunto ')); /* só puxou outro assunto: melhor responder assim do que não responder */
   if (barrada.length && ig && !ig.ok) return { texto: AG_FALHA, passar: true, barrada, citados: [] };
   if (barrada.length && ig && ehRecado(recentes)) return { texto: 'Entendi, obrigado por avisar. Vou passar o seu recado ao Pastor Sérgio.', passar: true, barrada, citados: [] };
@@ -845,10 +855,11 @@ async function conversarIA(env, R, conversa, nome, assunto, guardadas, rotulos, 
 }
 /* Uma chamada ao Google, dentro do teto de gasto. Devolve {texto, passar, assunto} ou null se veio vazia. */
 async function chamarGoogle(env, R, instrucoes, falas, triagem) {
-  const campos = { resposta: { type: 'STRING' }, passar: { type: 'BOOLEAN' } }; if (triagem) campos.assunto = { type: 'STRING', enum: ['imovel', 'igreja', 'pessoal', 'indefinido'] };
+  /* o assunto vem primeiro: ele decide do que se trata antes de escrever a resposta */
+  const campos = Object.assign(triagem ? { assunto: { type: 'STRING', enum: ['imovel', 'igreja', 'pessoal', 'indefinido'] } } : {}, { resposta: { type: 'STRING' }, passar: { type: 'BOOLEAN' } });
   const corpo = JSON.stringify({
     systemInstruction: { parts: [{ text: instrucoes }] }, contents: falas,
-    generationConfig: { maxOutputTokens: IA_MAX_SAIDA, responseMimeType: 'application/json', responseSchema: { type: 'OBJECT', properties: campos, required: Object.keys(campos) } }
+    generationConfig: { maxOutputTokens: IA_MAX_SAIDA, responseMimeType: 'application/json', responseSchema: { type: 'OBJECT', properties: campos, required: Object.keys(campos), propertyOrdering: Object.keys(campos) } }
   });
   const acertar = await reservarIA(env, iaRegras(R), (corpo.length / 2.5 * IA_LE + IA_MAX_SAIDA * IA_ESCREVE) / 1e6);
   let r, d;
@@ -1087,7 +1098,7 @@ export default {
       if (url.pathname === '/api/ia') {
         if (req.method !== 'POST') { const R = await regras(env), g = await gastoIA(env), h = datasSP(); return json(req, Object.assign({ zap: await estadoZap(env, R), volta: g.mes > R.ia.tetoMes - IA_FOLGA ? h.mesQueVem : g.dia > R.ia.tetoDia - IA_FOLGA ? h.amanha : '', chave: !!env.GEMINI_KEY, banco: !!env.DB, telegram: !!(env.TG_TOKEN && env.TG_CHAT) }, g)); }
         /* conversa de teste: não manda nada no WhatsApp; gasta do mesmo teto */
-        const b = await req.json().catch(() => ({})), conversa = (Array.isArray(b.conversa) ? b.conversa : []).slice(-12).map(x => ({ de: x.de === 'cliente' ? 'cliente' : 'eu', texto: String(x.texto || '').slice(0, 1200) }));
+        const b = await req.json().catch(() => ({})), conversa = (Array.isArray(b.conversa) ? b.conversa : []).slice(-12).map(x => ({ de: x.de === 'cliente' ? 'cliente' : 'eu', texto: String(x.texto || '').slice(0, 1200), quando: +x.quando || 0 }));
         try { const r = await perguntarIA(env, await regras(env), conversa, ''); return json(req, { texto: r.texto, passar: r.passar, barrada: r.barrada, quieta: !r.texto }); }
         catch (e) { return json(req, { erro: String(e.message || e) }, 502); }
       }

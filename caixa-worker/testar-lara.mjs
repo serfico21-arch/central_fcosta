@@ -117,7 +117,7 @@ const casos = {
     let x = await p('me fala da igreja'); assert.match(x.s, /A IGREJA[\s\S]*Ermírio/); assert.match(x.s, /Líder Um \(Diácono\)/); assert.match(x.s, /Chá das Mulheres, domingo, 03\/01\/2027/); assert.match(x.s, /Novo horário da rádio/); assert.ok(!/FCV014|CRECI|LISTA DE IM/.test(x.s)); assert.ok(!/cirurgia|OCULTO/.test(x.s));
     x = await p('procuro apartamento'); assert.match(x.s, /FCV014/); assert.ok(!/Ermírio|AGENDA/.test(x.s));
     x = await p('sou primo do Sérgio, avisa ele'); assert.match(x.s, /RECADO PESSOAL/); assert.ok(!/FCV014|Ermírio/.test(x.s));
-    x = await p('tenho interesse no FCV014', 'O FCV014 é lindo.', 'paz do senhor jesus', 'A paz!', 'tudo bem'); assert.match(x.s, /A IGREJA/); assert.ok(!/FCV014/.test(x.s + x.c)); assert.match(x.c, /tudo bem/);
+    x = await p('tenho interesse no FCV014', 'O FCV014 é lindo.', 'e o culto da igreja?', 'Venha!', 'tudo bem'); assert.match(x.s, /A IGREJA/); assert.ok(!/FCV014/.test(x.s + x.c)); assert.match(x.c, /tudo bem/);
     x = await p('me fala da igreja', 'Somos da OBPC.', 'vocês vendem imóvel?', 'Sim.', 'qual o mais barato?'); assert.match(x.s, /FCV014/); assert.ok(!/OBPC/.test(x.c)); },
   'assunto que o código não reconhece: a inteligência artificial diz qual é e responde com os dados certos': async () => { await novo(LIGADA); let v = 0; google = () => v++ ? { resposta: 'Temos o FCV014 por R$ 296.000.', passar: false } : { resposta: 'x', passar: false, assunto: 'imovel' }; await manda(msg('quero uma coisa maior')); assert.equal(pedidos.length, 2); assert.ok(!/FCV014/.test(JSON.stringify(pedidos[0]))); assert.match(ultimo(), /FCV014/); },
   'recado de que não vai ao culto: não manda a agenda': async () => {
@@ -140,9 +140,21 @@ const casos = {
   'a versão da 1ª linha é a mesma que o robô informa': async () => { await novo(LIGADA); assert.equal((await api('/api/versao')).versao, codigo.match(/código do robô: (v\d+)/)[1]); },
   'troca de assunto no meio da conversa, nos dois sentidos': async () => { await semMemoria(); await novo(LIGADA); const p = async (...l) => { const a = pedidos.length; await api('/api/ia', { conversa: l.map((t, i) => ({ de: i % 2 ? 'eu' : 'cliente', texto: t })) }); const s = pedidos.at(-1).systemInstruction.parts[0].text; return (pedidos.length - a) + (/A IGREJA/.test(s) ? ' igreja' : /RECADO/.test(s) ? ' pessoal' : / IMÓVEIS\n/.test(s) ? ' imovel' : ' ?'); };
     const ig = ['hoje não posso estar no culto', 'Sentiremos a sua falta.'], im = ['procuro apartamento', 'Temos o FCV014.'];
-    assert.equal(await p(...ig, 'Olá, vim pelo site.'), '1 imovel'); assert.equal(await p(...ig, 'site fcosta'), '1 imovel'); assert.equal(await p(...im, 'paz do Senhor'), '1 igreja'); assert.equal(await p(...im, 'sou primo do Sérgio'), '1 pessoal'); assert.equal(await p(...ig, 'site fcosta', 'https://fcostacorretor.com', 'tudo bem'), '1 imovel');
+    assert.equal(await p(...ig, 'Olá, vim pelo site.'), '1 imovel'); assert.equal(await p(...ig, 'site fcosta'), '1 imovel'); assert.equal(await p(...im, 'paz do Senhor'), '1 imovel'); assert.equal(await p('paz do Senhor'), '1 igreja'); assert.equal(await p(...im, 'sou primo do Sérgio'), '1 pessoal'); assert.equal(await p(...ig, 'site fcosta', 'https://fcostacorretor.com', 'tudo bem'), '1 imovel');
     let v = 0; google = () => ({ resposta: 'Certo.', passar: false, assunto: v++ ? undefined : 'imovel' }); assert.equal(await p(...ig, 'quero uma coisa maior'), '2 imovel'); v = 0; google = () => ({ resposta: 'Certo.', passar: false, assunto: v++ ? undefined : 'igreja' }); assert.equal(await p(...im, 'e a escolinha das crianças?'), '2 igreja'); google = () => ({ resposta: 'Certo.', passar: false, assunto: 'igreja' }); assert.equal(await p(...ig, 'tudo bem'), '1 igreja');
     google = () => ({ resposta: 'Temos o Fulano aqui.', passar: false }); assert.match((await api('/api/ia', { conversa: [{ de: 'cliente', texto: ig[0] }, { de: 'eu', texto: ig[1] }, { de: 'cliente', texto: 'e aquele outro?' }] })).texto, /da igreja ou de imóvel/); },
+  'quem fala de imóvel não recebe coisa da igreja': async () => { await semMemoria(); await novo(LIGADA);
+    const H = 3600e3, ig = ['tem culto domingo?', 'Sim, tem culto!'], im = ['procuro apartamento', 'Temos o FCV014.'];
+    const p = async (l, passo) => { const a = pedidos.length; const r = await api('/api/ia', { conversa: l.map((t, i) => ({ de: i % 2 ? 'eu' : 'cliente', texto: t, quando: 1e12 + (i === l.length - 1 ? passo || 0 : 0) + i })) }); const s = pedidos.length > a ? pedidos.at(-1).systemInstruction.parts[0].text : ''; return !s ? 'agenda' : /A IGREJA/.test(s) ? 'igreja' : / IMÓVEIS\n/.test(s) ? 'imovel' : '?'; };
+    google = () => ({ resposta: 'Certo.', passar: false });
+    for (const t of ['quero uma casa', 'casa perto da igreja', 'vi o anúncio no facebook', 'amém, e a casa?', '2 dormitórios', 'salão comercial', 'quero um lugar pra morar']) assert.equal(await p([...ig, t]), 'imovel', t);
+    for (const t of ['tem agenda amanhã?', 'tem agenda no domingo?', 'amém', 'paz do Senhor, pastor, tem fotos?']) assert.equal(await p([...im, t]), 'imovel', t);
+    assert.equal(await p([...im, 'tem culto domingo?']), 'agenda'); assert.equal(await p([...im, 'quem prega domingo?']), 'agenda');
+    assert.equal(await p(['estou em casa, não vou ao culto']), 'igreja');
+    assert.equal(await p([...ig, 'boa tarde'], 7 * H), '?'); assert.equal(await p([...ig, 'boa tarde'], H), 'igreja'); assert.equal(await p([...im, 'boa tarde'], 30 * H), 'imovel');
+    let v = 0; google = () => ({ resposta: 'Certo.', passar: false, assunto: v++ ? undefined : 'imovel' }); assert.equal(await p(['paz do Senhor, ainda está disponível?']), 'imovel');
+    google = () => ({ resposta: 'O culto é domingo.', passar: false }); assert.doesNotMatch((await api('/api/ia', { conversa: [{ de: 'cliente', texto: 'quero uma casa' }] })).texto, /culto/);
+  },
   'trava de preço, código e link': async () => {
     const c = W.catalogoIA(Object.values(IMOVEIS).slice(0, 3)), ok = t => assert.deepEqual(W.conferirIA(t, c), [], t), nao = t => assert.ok(W.conferirIA(t, c).length, t);
     ok('O *FCV014* custa R$ 296.000,00.'); ok('FCV 014 por R$ 296 mil'); ok('FCV014: condomínio R$ 350'); ok('casa até R$ 1.500 no Itaim'); ok('A FCA001 é R$ 1.200/mês'); ok('Tem 43 m² e 2 quartos'); ok('veja https://fcostacorretor.com/comprar-ap-fcv014.');
