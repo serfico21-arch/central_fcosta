@@ -1,4 +1,4 @@
-/* Versão do código do robô: v253 (27/12/2026). Mudou este arquivo? Troque o número aqui e em VERSAO_ROBO: o botão "Copiar código do robô" mostra. */
+/* Versão do código do robô: v254 (27/12/2026). Mudou este arquivo? Troque o número aqui e em VERSAO_ROBO: o botão "Copiar código do robô" mostra. */
 /* Caixa de conversas FCosta — recebedor do WhatsApp oficial (Meta Cloud API)
    Roda grátis no Cloudflare Workers. NÃO tem senha nem chave aqui dentro:
    tudo secreto fica nas "Variáveis e segredos" do Worker, que só o Sérgio vê.
@@ -38,7 +38,7 @@
     POST /api/telegram             testa o aviso do Telegram (ou mostra o número para o TG_CHAT)
   Cron (Cloudflare › Worker › Configurações › Gatilhos › Cron, a cada 30 min): follow up automático.
 */
-const VERSAO_ROBO = 'v253';
+const VERSAO_ROBO = 'v254';
 const GRAPH = 'https://graph.facebook.com/v23.0';
 const ORIGENS = ['https://serfico21-arch.github.io', 'https://fcostacorretor.com', 'https://www.fcostacorretor.com'];
 const MAX_MSGS = 300;
@@ -578,11 +578,12 @@ function assuntoDe(texto) {
   let t = norm(texto).replace(/https?:\/\/\S*fcostacorretor\S*/g, ' imovel ').replace(/https?:\/\/\S*obpc\S*/g, ' igreja ').replace(/https?:\/\/\S+/g, ' ');
   const reImovel = /\bimove(?:l|is)\b|apartamento|\bapt?o?s?\b|\bsobrados?\b|\bterrenos?\b|\bgalpao\b|kitnet|\bchacara|\bfc[val]? ?-?\d{2,}|\balug(?:ar|a|o|uel|ueis|ada|ado)\b|\blocacao\b|inquilin|financia|\bfgts\b|\bitbi\b|\bescritura\b|\bcorretor|\bcreci\b|\blaudo\b|\bptam\b|\bavalia(?:r|cao)\b|\banunciar\b|minha casa minha vida|\bquintal\b|\bcondominio\b|\biptu\b|\bgaragem\b|\bquartos?\b|\binvest(?:ir|imento)\b|\b(?:comprar|compra|vender|vende|vendem|venda|vendo)\b/;
   const casa = /\bcasas?\b/.test(t) && /procur|busc|interess|\bter?m\b|\bmil\b|valor|preco|quant|visitar|grande|barat/.test(t);
-  let imovel = reImovel.test(t);
+  let imovel = reImovel.test(t) || /\bf ?costa\b(?! virtual)/.test(t);
   /* "apartamento perto da igreja" e "salão para igreja" são imóvel */
   if (imovel || casa) t = t.replace(/\b(?:perto|proxim[oa]|ao lado|em frente|frente|lado|atras)\s+(?:d?[aeo]s?|de|a)\s+(?:\w+\s+)?igrejas?\b|\b(?:para|pra|pro)\s+(?:a |uma |minha |nossa )?igreja\b/g, ' ');
   const igreja = /\bigrejas?\b|\bcultos?\b|santa ceia|escola (?:biblica|dominical)|\bebd\b|\bbatis|\bbatiz|\bobpc\b|brasil para cristo|\bdizimo|\blouvor|\bpregacao|\bpregador|\bdoutrina|\bbiblia\b|\bevangel|\b(?:jubrac|ufebrac|menibrac|umasbrac|umebrac|adobrac)\b|\bobreiros?\b|\bdiac|visita do pastor|congrega|\bcoral\b/.test(t);
-  if (!imovel && !igreja && casa) imovel = true;
+  /* "Olá, vim pelo site." é o texto dos botões do fcostacorretor.com; o site da igreja não manda essa frase */
+  if (!imovel && !igreja && (casa || /\b(?:vim|venho|cheguei|vi|achei|encontrei|entrei|cliquei)\b.{0,25}\bsite\b/.test(t))) imovel = true;
   if (imovel && igreja) return 'misto';
   if (imovel) return 'imovel';
   if (igreja || /\bpastora?\b|\bpaz do senhor|\ba paz\b|gloria a deus/.test(t)) return 'igreja';
@@ -591,8 +592,8 @@ function assuntoDe(texto) {
 }
 function rotular(conversa, guardadas) { /* assunto de cada mensagem, herdando o de antes */
   let agora = ''; const r = conversa.map((m, i) => {
-    const s = guardadas[i] ? 'igreja' : m.de === 'cliente' || !agora ? assuntoDe(m.texto) : '';
-    if (m.de === 'cliente' || (s && s !== 'misto' && /https?:/.test(m.texto))) agora = s || agora;
+    const s = guardadas[i] ? 'igreja' : assuntoDe(m.texto);
+    if (m.de === 'cliente' || (s && s !== 'misto')) agora = s || agora;
     if (!agora && m.de === 'cliente' && /\brecado\b|(?:fala|diz|avisa|pede)r? (?:pra|para|pro|ao|com) (?:ele|o sergio|sergio)|(?:ele|sergio) me lig/.test(norm(m.texto))) agora = 'pessoal';
     return agora;
   });
@@ -722,6 +723,8 @@ const TEXTO_INDEFINIDO = `ASSUNTO: AINDA NÃO ESTÁ CLARO
 - Se for "indefinido", responda ao que ela disse e, se fizer sentido, pergunte em uma frase curta qual é o assunto. Não invente dados.
 - Pediu para falar com o Sérgio ou com uma pessoa: diga que vai chamá-lo (passar=true) e pergunte só sobre o que é.
 `;
+const TEXTO_TROCA = `
+MARQUE EM "assunto" DO QUE TRATA A ÚLTIMA MENSAGEM: "imovel" (comprar, vender, alugar, bairro, valor, site FCosta), "igreja" (culto, fé, Pastor Sérgio) ou "pessoal" (recado de amigo ou parente). Mensagem curta, como "tudo bem", "obrigado", "sim" ou "e amanhã?", continua no assunto desta conversa. Só marque outro se ela mudou de assunto.`;
 /* Um texto de regras para cada assunto: o que não é do assunto nem chega à inteligência artificial */
 function regrasIA(assunto, cat, R, nome, ig, jaFalou, dito) {
   return `Você é o FCosta Virtual, robô que atende no WhatsApp do Sérgio Costa. Hoje é ${dataBR(datasSP().dia)}.
@@ -792,11 +795,13 @@ async function perguntarIA(env, R, conversa, nome) {
   if (!env.GEMINI_KEY) throw new Error('falta a chave GEMINI_KEY');
   if (!env.DB) throw new Error('falta o banco D1 (ligação DB)');
   const guardadas = falasReservadas(conversa), rotulos = rotular(conversa, guardadas), assunto = rotulos[rotulos.length - 1];
-  const r = await conversarIA(env, R, conversa, nome, assunto, guardadas, rotulos, comIgreja);
-  /* o código não reconheceu o assunto, mas a inteligência artificial sim: responde de novo, agora com os dados do assunto certo */
-  return !assunto && /^(imovel|igreja|pessoal)$/.test(r.assunto || '') ? conversarIA(env, R, conversa, nome, r.assunto, guardadas, rotulos, comIgreja) : r;
+  /* a mensagem não diz o assunto e ele foi herdado da conversa: a inteligência artificial confere se a pessoa mudou de assunto */
+  let i = conversa.length, claro = false; while (i > 0 && conversa[i - 1].de === 'cliente') { i--; claro = claro || guardadas[i] || !!assuntoDe(conversa[i].texto); }
+  const r = await conversarIA(env, R, conversa, nome, assunto, guardadas, rotulos, comIgreja, !claro && assunto !== 'misto');
+  /* o assunto é outro: responde de novo, agora com os dados do assunto certo */
+  return r.trocar ? conversarIA(env, R, conversa, nome, r.trocar, guardadas, rotulos, comIgreja, false) : r;
 }
-async function conversarIA(env, R, conversa, nome, assunto, guardadas, rotulos, comIgreja) {
+async function conversarIA(env, R, conversa, nome, assunto, guardadas, rotulos, comIgreja, triagem) {
   const cat = assunto === 'imovel' || assunto === 'misto' ? catalogoIA(await listaImoveis()) : []; if (!cat.length && (assunto === 'imovel' || assunto === 'misto')) throw new Error('lista de imóveis vazia');
   const ig = comIgreja && (assunto === 'igreja' || assunto === 'misto') ? await cultosIgreja(env) : null, falas = [];
   /* só vai a parte da conversa que é deste assunto; as últimas mensagens da pessoa vão sempre */
@@ -811,10 +816,10 @@ async function conversarIA(env, R, conversa, nome, assunto, guardadas, rotulos, 
   while (falas.length && falas[0].role !== 'user') falas.shift();
   if (!falas.length) throw new Error('conversa vazia');
   const dito = conversa.filter(m => m.de === 'cliente').map(m => m.texto).join(' ');
-  const instrucoes = regrasIA(assunto, cat, R, nome, assunto === 'misto' ? ig || SEM_AGENDA : ig, conversa.some(m => m.de !== 'cliente'), dito), recentes = conversa.slice(fim).map(m => m.texto).join(' ');
+  const instrucoes = regrasIA(assunto, cat, R, nome, assunto === 'misto' ? ig || SEM_AGENDA : ig, conversa.some(m => m.de !== 'cliente'), dito) + (triagem && assunto ? TEXTO_TROCA : ''), recentes = conversa.slice(fim).map(m => m.texto).join(' ');
   const conferir = t => conferirIA(t, cat, dito).concat(conferirHoras(t, ig || SEM_AGENDA, R, dito), ig && (ig.dias.length || !ig.ok) ? conferirIgreja(t, ig, instrucoes, dito) : [], conferirAssunto(assunto, t, dito));
-  let j = await chamarGoogle(env, R, instrucoes, falas, !assunto);
-  if (!assunto && j && /^(imovel|igreja|pessoal)$/.test(j.assunto || '')) return j;
+  let j = await chamarGoogle(env, R, instrucoes, falas, triagem);
+  if (triagem && j && j.assunto !== assunto && /^(imovel|igreja|pessoal)$/.test(j.assunto || '')) return { trocar: j.assunto };
   let barrada = j ? conferir(j.texto) : [];
   /* a trava pegou alguma coisa: pede uma vez para corrigir, em vez de já fugir da pergunta */
   if (barrada.length) {
