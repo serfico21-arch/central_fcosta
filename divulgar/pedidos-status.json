@@ -131,5 +131,27 @@
    "fb": true,
    "ig": true
   }
+ },
+ "-P9oof3dFI1z0g8zzxIB": {
+  "codigo": "",
+  "imovelId": "ch-vender",
+  "quando": "2026-12-27T01:41:54.317Z",
+  "ok": true,
+  "paginas": 1,
+  "posts": [],
+  "links": [
+   {
+    "n": "Facebook: FCosta corretor",
+    "u": "https://www.facebook.com/reel/1458496899641544"
+   },
+   {
+    "n": "Instagram",
+    "u": "https://www.instagram.com/reel/DhbxOrMTNV3/"
+   }
+  ],
+  "stories": {
+   "fb": true,
+   "ig": true
+  }
  }
 }
