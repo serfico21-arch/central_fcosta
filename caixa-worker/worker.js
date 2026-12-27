@@ -1,4 +1,4 @@
-/* Versão do código do robô: v252 (27/12/2026). Mudou este arquivo? Troque o número aqui: o botão "Copiar código do robô" mostra. */
+/* Versão do código do robô: v253 (27/12/2026). Mudou este arquivo? Troque o número aqui e em VERSAO_ROBO: o botão "Copiar código do robô" mostra. */
 /* Caixa de conversas FCosta — recebedor do WhatsApp oficial (Meta Cloud API)
    Roda grátis no Cloudflare Workers. NÃO tem senha nem chave aqui dentro:
    tudo secreto fica nas "Variáveis e segredos" do Worker, que só o Sérgio vê.
@@ -25,6 +25,8 @@
      POST /api/enviar-midia         manda foto, vídeo, áudio ou documento {wa, tipo, id, mime, nome, legenda, voz}
      GET  /api/midia?id=...         baixa uma foto, áudio, vídeo ou documento da conversa
      POST /api/lida {wa}            marca como lida na Caixa
+     POST /api/apagar {wa}          apaga a conversa da Caixa (não mexe no WhatsApp de ninguém)
+     GET  /api/versao               versão deste código, para a Caixa avisar quando há um novo
     GET/POST /api/regras           robô oficial: saudação, ausência, fluxos, follow up
     POST /api/semrobo {wa,valor}   desliga o robô só para um contato
     GET  /api/modelos              modelos aprovados (para envio em massa)
@@ -36,6 +38,7 @@
     POST /api/telegram             testa o aviso do Telegram (ou mostra o número para o TG_CHAT)
   Cron (Cloudflare › Worker › Configurações › Gatilhos › Cron, a cada 30 min): follow up automático.
 */
+const VERSAO_ROBO = 'v253';
 const GRAPH = 'https://graph.facebook.com/v23.0';
 const ORIGENS = ['https://serfico21-arch.github.io', 'https://fcostacorretor.com', 'https://www.fcostacorretor.com'];
 const MAX_MSGS = 300;
@@ -80,6 +83,17 @@ function loja(env) {
 }
 async function lerJSON(env, k, padrao) { const v = await loja(env).get(k); return v ? JSON.parse(v) : padrao; }
 
+/* Apaga a conversa só da Caixa. Grava vazio em vez de tirar a linha: sem a linha, voltaria a cópia antiga do KV.
+   Fica o que protege o Sérgio: a conta de mensagens do mês, o limite de IA da pessoa e o "Robô: não". */
+async function apagarConversa(env, wa) {
+  if (env.DB) await prepararZap(env, datasSP());
+  const marca = await lerJSON(env, 'auto:' + wa, {});
+  await loja(env).put('m:' + wa, '[]');
+  await loja(env).put('auto:' + wa, JSON.stringify(marca.iaDia ? { iaDia: marca.iaDia, iaN: marca.iaN } : {}));
+  const lista = await lerJSON(env, 'conversas', {}), c = lista[wa]; if (!c) return;
+  if (c.semRobo) lista[wa] = { wa, nome: '', naoLidas: 0, semRobo: true, apagada: true }; else delete lista[wa];
+  await loja(env).put('conversas', JSON.stringify(lista));
+}
 /* guarda uma mensagem e atualiza a lista de conversas. Devolve true se é a 1ª mensagem que este cliente manda na vida */
 async function guardar(env, wa, nome, msg) {
   const msgs = await lerJSON(env, 'm:' + wa, []);
@@ -94,7 +108,7 @@ async function guardar(env, wa, nome, msg) {
   c.ultima = (msg.texto || '').slice(0, 120); c.quando = msg.quando; c.de = msg.de;
   if (msg.de === 'cliente') { c.naoLidas = (c.naoLidas || 0) + 1; c.ultimaCliente = msg.quando; }
   if (msg.de === 'eu' && !msg.robo) { c.ultimaMinha = msg.quando; delete c.chamar; }
-  lista[wa] = c;
+  delete c.apagada; lista[wa] = c;
   await loja(env).put('conversas', JSON.stringify(lista));
   return novo;
 }
@@ -1010,7 +1024,7 @@ export default {
       if (!senhaOk(req, env)) return json(req, { erro: 'senha' }, 401);
       if (url.pathname === '/api/conversas') {
         const lista = await lerJSON(env, 'conversas', {});
-        return json(req, Object.values(lista).sort((a, b) => (b.quando || 0) - (a.quando || 0)));
+        return json(req, Object.values(lista).filter(c => !c.apagada).sort((a, b) => (b.quando || 0) - (a.quando || 0)));
       }
       if (url.pathname === '/api/msgs') {
         const wa = (url.searchParams.get('wa') || '').replace(/\D/g, '');
@@ -1020,6 +1034,11 @@ export default {
         const b = await req.json().catch(() => ({})); const wa = String(b.wa || '').replace(/\D/g, '');
         const lista = await lerJSON(env, 'conversas', {}); if (lista[wa]) { lista[wa].naoLidas = 0; await loja(env).put('conversas', JSON.stringify(lista)); }
         return json(req, { ok: true });
+      }
+      if (url.pathname === '/api/versao') return json(req, { versao: VERSAO_ROBO });
+      if (url.pathname === '/api/apagar' && req.method === 'POST') {
+        const b = await req.json().catch(() => ({})), wa = String(b.wa || '').replace(/\D/g, ''); if (wa.length < 8) return json(req, { erro: 'Falta o número' }, 400);
+        await apagarConversa(env, wa); return json(req, { ok: true });
       }
       if (url.pathname === '/api/enviar' && req.method === 'POST') {
         const b = await req.json().catch(() => ({}));
