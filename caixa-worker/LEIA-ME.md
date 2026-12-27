@@ -93,6 +93,10 @@ Limite do KV grátis: ~1.000 gravações por dia (cada mensagem grava 2-3 vezes)
 - Trava nova: horário de culto que não está na agenda não sai. No lugar vai a agenda como está no site.
 - Os nomes da escala só vão para o Google quando a conversa é sobre a igreja (v197).
 - Pergunta direta de culto ou escala é respondida pelo código com o texto da agenda, sem inteligência artificial (v200). Se a agenda não abrir, o FCosta Virtual não deduz: manda o link e chama o Sérgio. A última leitura boa vale por 24 horas (chave `igreja` no D1).
+- **Um assunto por vez (v252)**: `assuntoDe`/`rotular` descobrem se a conversa é de imóveis, igreja ou recado pessoal, e `regrasIA` manda para o Google só as regras, os dados e as mensagens daquele assunto. Se o código não reconhece, a inteligência artificial diz qual é e responde de novo com os dados certos. Dois assuntos na mesma mensagem: um parágrafo para cada.
+- **Objetivo (v252)**: a primeira frase já responde. Resposta barrada pela trava é corrigida uma vez antes de chamar o Sérgio. Quem cabe no valor da pessoa é conta do código (`textoValor`).
+- **Recado não é pergunta (v252)**: "hoje não posso estar no culto" não recebe a agenda (`ehRecado`), e a mesma agenda não sai duas vezes seguidas.
+- Da igreja lê também `eventos`, `avisos` e `lideranca` (só o que o site mostra; aviso de doença, luto ou oração fica de fora).
 - A agenda do mês (escala e próximos cultos) manda. O horário fixo da semana não cria culto num dia: só completa a hora de um culto marcado, ou responde pergunta geral, dizendo que é o costume (v205).
 - Caixa › Robô mostra o que ele leu da agenda, com o erro de cada parte (`/api/agenda`).
 - **Foro íntimo** (saúde, família, dinheiro, vida particular de qualquer pessoa): o FCosta Virtual não responde (v197).
