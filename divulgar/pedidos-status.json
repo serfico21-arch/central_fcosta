@@ -153,5 +153,27 @@
    "fb": true,
    "ig": true
   }
+ },
+ "-P9r_v30ZqBTDfLmP2LQ": {
+  "codigo": "",
+  "imovelId": "ch-app",
+  "quando": "2026-12-27T13:03:58.779Z",
+  "ok": true,
+  "paginas": 1,
+  "posts": [],
+  "links": [
+   {
+    "n": "Facebook: FCosta corretor",
+    "u": "https://www.facebook.com/reel/2390209175055285"
+   },
+   {
+    "n": "Instagram",
+    "u": "https://www.instagram.com/reel/Dhc_SclyyYY/"
+   }
+  ],
+  "stories": {
+   "fb": true,
+   "ig": true
+  }
  }
 }
