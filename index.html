@@ -1173,7 +1173,6 @@ var FERRAMENTAS = [
   {m:"pessoal", g:"agenda", t:"Desfazer e cópias", s:"Trazer de volta o que sumiu: dados das telas e versões antigas das páginas", i:"ti-lifebuoy", h:"copias.html", k:"desfazer cópias copia backup voltar recuperar sumiu perdi perdeu apagou lixeira versão antiga histórico restaurar", d:1, b:"Novo"},
   {m:"pessoal", g:"agenda", t:"Agenda FCosta", s:"Agenda única no Google Agenda: você e o Claude agendam e mudam", i:"ti-calendar", h:"agenda-fcosta.html", k:"agenda fcosta pessoal compromissos eventos lembretes notas lembrar visitas retornos aniversarios", d:1, b:"Principal"},
   {m:"pessoal", g:"agenda", t:"Bloco de Notas", s:"Anotações rápidas", i:"ti-notes", h:"notas.html", k:"bloco de notas anotações rápidas"},
-  {m:"pessoal", g:"agenda", t:"Minhas Notas (Obsidian)", s:"Abre o caderno no computador: igreja, imóveis, curso e projetos", i:"ti-notebook", h:"obsidian://open?vault=Obsidian%20Vault&file=In%C3%ADcio", k:"minhas notas obsidian cofre caderno anotações projetos igreja sermão imóveis curso ibbc chatbot claude", d:1, b:"Novo"},
   {m:"pessoal", g:"carro", t:"Manutenção do Idea", s:"Plano de manutenção — Fiat Idea Adventure 2012", i:"ti-engine", h:"manutencao-idea-adventure.html", k:"manutenção fiat idea adventure carro revisão óleo"},
   {m:"pessoal", g:"carro", t:"Manual do Proprietário", s:"Fiat Idea Adventure 1.8 16V (2012)", i:"ti-book", h:"manual-fiat-idea-2012.html", k:"manual fiat idea adventure 2012 proprietário"},
   {m:"pessoal", g:"cursos", t:"Curso Nova Economia", s:"Fiel às aulas: o que está em cada aula e o que não deu para ver, glossário do curso, material e clientes", i:"ti-school", h:"rota-dolar.html", k:"curso escola da nova economia rota do dolar dólar wix afiliado agência renda extra aulas glossário material anúncios clientes estudar aula", d:1, b:"Novo"},
@@ -3382,7 +3381,7 @@ var FERRAMENTAS = [
   function ctLinks() {
     var ch = lerStorage('painel_checagem', null), r = ch && ch.r ? ch.r : {}, itens = ligar(todosItens(true)), mapa = {}, ordem = [];
     itens.forEach(function (i) { if (!mapa[i.h]) { mapa[i.h] = []; ordem.push(i.h); } mapa[i.h].push(i); });
-    ordem = ordem.filter(function (h) { return !/^(mailto|tel|whatsapp|sms|javascript|obsidian):/i.test(h); });
+    ordem = ordem.filter(function (h) { return !/^(mailto|tel|whatsapp|sms|javascript):/i.test(h); });
     var ruim = [], pend = [], bom = [];
     ordem.forEach(function (h) { var s = r[h] && r[h].s; if (!s) pend.push(h); else if (s === 'ok') bom.push(h); else ruim.push(h); });
     function linha(h) {
@@ -3411,7 +3410,7 @@ var FERRAMENTAS = [
     if (ctVerificando) return;
     if (location.protocol === 'file:') { alert('A verificação só funciona com o painel publicado na internet (https), não aberto direto do arquivo.'); return; }
     var hrefs = [];
-    todosItens(true).forEach(function (i) { if (hrefs.indexOf(i.h) < 0 && !/^(mailto|tel|whatsapp|sms|javascript|obsidian):/i.test(i.h)) hrefs.push(i.h); });
+    todosItens(true).forEach(function (i) { if (hrefs.indexOf(i.h) < 0 && !/^(mailto|tel|whatsapp|sms|javascript):/i.test(i.h)) hrefs.push(i.h); });
     var res = {}, fila = hrefs.slice(), feito = 0, total = hrefs.length;
     ctVerificando = true; ctRepintarSe('links');
     function prog() {
@@ -3650,7 +3649,7 @@ var FERRAMENTAS = [
     var a = e.target.closest && e.target.closest('a[href]'); if (!a || a.hasAttribute('download')) return;
     var h = a.getAttribute('href') || '';
     /* (v106) WhatsApp, telefone, e-mail no celular: abre o app SEM o aviso "Sair do site?" (a Central não sai) */
-    if (/^(whatsapp|tel|mailto|sms|intent|geo|market|obsidian):/i.test(h)) { liberado = true; setTimeout(function () { liberado = false; }, 2500); return; }
+    if (/^(whatsapp|tel|mailto|sms|intent|geo|market):/i.test(h)) { liberado = true; setTimeout(function () { liberado = false; }, 2500); return; }
     if (a.target && !/^_(self|top|parent)$/.test(a.target)) return;
     if (!/^(https?:)?\/\//i.test(h)) return;
     var ext; try { ext = new URL(h, location.href).origin !== location.origin; } catch (x) { return; }
@@ -3797,7 +3796,7 @@ var FERRAMENTAS = [
     var a = e.target.closest('a[href]');
     if (!a || a.hasAttribute('download') || a.closest('.lead-item') || a.id === 'visor-externo') return;
     var h = a.getAttribute('href');
-    if (!h || /^(mailto:|tel:|javascript:|#|data:|blob:|sms:|whatsapp:|obsidian:)/i.test(h) || /^(https?:)?\/\/(wa\.me|api\.whatsapp\.com)/i.test(h)) return;
+    if (!h || /^(mailto:|tel:|javascript:|#|data:|blob:|sms:|whatsapp:)/i.test(h) || /^(https?:)?\/\/(wa\.me|api\.whatsapp\.com)/i.test(h)) return;
     if (a.target === '_blank' && !/^(https?:)?\/\//i.test(h)) return;
     /* site de outro domínio (RI Digital, GeoSampa, Prefeitura...) bloqueia iframe: deixa abrir em nova aba */
     if (/^(https?:)?\/\//i.test(h)) {
