@@ -56,6 +56,13 @@ async function chamada(id) {
   const url = /^https:/.test(c[5]) ? c[5] : SITE + c[5], site = url.replace("https://", ""), ass = CFG.nome + " · " + CFG.creci, abre = c[1] + " " + c[2];
   return { i: { id, codigo: "", titulo: c[2] }, video: "divulgar/chamadas/" + c[0] + ".mp4", fotos: ["https://raw.githubusercontent.com/serfico21-arch/central_fcosta/main/divulgar/chamadas/" + c[0] + ".jpg"],
     fb: [abre, "", c[3], "", "👉 " + c[4] + ": " + url, "", ass].join("\n"), ig: [abre, "", c[3], "", "👉 " + c[4] + ": " + site, "", ass, "", c[6] + " #corretordeimoveis #imoveissp #fcostacorretor"].join("\n") } }
+// Nunca posta em branco (29/12/2026): só usa foto que abre de verdade. Se o Cloudinary falhar, usa a cópia guardada no site.
+const copiaSite = u => { const m = /^https?:\/\/res\.cloudinary\.com\/[^\/]+\/image\/upload\/(?:[^?#]*\/)?([A-Za-z0-9_-]+)(?:\.[A-Za-z0-9]+)?(?:[?#].*)?$/.exec(u || ""); return m ? "https://fcostacorretor.com/fotos/nuvem/" + m[1] + ".jpg" : "" };
+const abre = async u => { try { const r = await fetch(u, { signal: AbortSignal.timeout(20000) }); return r.ok && /^image\//i.test(r.headers.get("content-type") || "") && (await r.arrayBuffer()).byteLength > 1000 } catch (e) { return false } };
+async function fotosBoas(lista, max) { const boas = [];
+  for (const o of lista) { if (boas.length >= max) break; const u = cloud(o, 1080), c = copiaSite(o);
+    if (await abre(u)) boas.push(u); else if (c && await abre(c)) { console.log("foto trocada pela cópia do site: " + c); boas.push(c) } else console.log("foto fora do ar, não usada: " + o) }
+  return boas }
 const IG_FEITO = new Set(); // cada Instagram recebe o imóvel uma vez só
 const espera = ms => new Promise(r => setTimeout(r, ms));
 
@@ -71,8 +78,10 @@ async function main() {
   const dia = Math.floor((Date.now() - 3 * 3600e3) / 864e5); // dia de Brasília, igual à Central
   const escolhido = process.env.IMOVEL && !ch ? comFoto.find(i => i.codigo === process.env.IMOVEL || i.id === process.env.IMOVEL) : null;
   if (process.env.IMOVEL && !ch && !escolhido) throw new Error("Imóvel pedido (" + process.env.IMOVEL + ") não encontrado, vendido ou sem foto. Nada foi postado (não troca por outro)."); // 23/12/2026
-  const i = ch ? ch.i : escolhido || comFoto[dia % comFoto.length], v = dia % 5;
-  const fotos = ch ? ch.fotos : i.fotos.slice(0, 5).map(u => cloud(u, 1080));
+  let i = ch ? ch.i : escolhido || comFoto[dia % comFoto.length], fotos = ch ? ch.fotos : await fotosBoas(i.fotos, 5); const v = dia % 5;
+  if (!fotos.length && escolhido) throw new Error("Imóvel pedido (" + process.env.IMOVEL + ") não encontrado, vendido ou sem foto. As fotos não abrem agora. Nada foi postado.");
+  for (let n = 1; !fotos.length && n < comFoto.length; n++) { console.log("::warning::" + i.codigo + " está com as fotos fora do ar; passo para o próximo imóvel."); i = comFoto[(dia + n) % comFoto.length]; fotos = await fotosBoas(i.fotos, 5) }
+  if (!fotos.length) throw new Error("As fotos de todos os imóveis estão fora do ar. Nada foi postado.");
   const fb = ch ? ch.fb : textoFb(i, v), ig = ch ? ch.ig : textoIg(i, v);
   if (!ch) console.log("IMÓVEL DO DIA: " + i.codigo + " · " + i.titulo + "\nFOTOS:\n" + fotos.join("\n") + "\n\n===== FACEBOOK =====\n" + fb + "\n\n===== INSTAGRAM =====\n" + ig + "\n");
   const hoje = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10), fs = await import("node:fs"), ARQ = "divulgar/robo-ultimo-dia.txt";
@@ -172,6 +181,7 @@ async function postar(pg, fotos, fb, ig, video) {
   if (video) { try { const link = await postarReel(pg, video, fb); await storyFb(pg, video); if (pg.insta) await instaReel(pg, video, ig); return link } catch (e) { if (e.jaEnviado) throw e; console.log("::warning::Vídeo não aceito em " + pg.nome + "; vai com fotos. Detalhe: " + String(e.message).replace(/EAA[A-Za-z0-9]+/g, "[chave]").slice(0, 400)) } }
   // Facebook: sobe as fotos sem publicar e depois faz um post único com todas
   const ids = []; for (const u of fotos) { try { ids.push((await api("/" + pg.id + "/photos", { url: u, published: "false" })).id) } catch (e) { console.log("foto pulada: " + e.message) } }
+  if (!ids.length) throw new Error("O Facebook não aceitou nenhuma foto. Nada foi postado, para não sair em branco."); // 29/12/2026
   const p = {}; ids.forEach((id, n) => p["attached_media[" + n + "]"] = JSON.stringify({ media_fbid: id }));
   const post = await api("/" + pg.id + "/feed", { message: fb, ...p });
   console.log("✅ Facebook postado: " + post.id); const link = "https://www.facebook.com/" + post.id;
