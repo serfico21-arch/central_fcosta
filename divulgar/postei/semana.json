@@ -1,0 +1,95 @@
+{
+ "ligado": false,
+ "hora": 12,
+ "pasta": "2027-01-04",
+ "posts": [
+  {
+   "dia": "2027-01-04",
+   "tipo": "feed",
+   "titulo": "Vai vender a casa? Separa estes 3 papéis antes.",
+   "imagens": [
+    "seg-1.jpg",
+    "seg-2.jpg",
+    "seg-3.jpg",
+    "seg-4.jpg",
+    "seg-5.jpg",
+    "seg-6.jpg"
+   ],
+   "legenda": "Está pensando em vender a casa? Começa pelos papéis.\n\nQuando o comprador aparece, ele quer saber se está tudo certo. Se você já separou a matrícula, o IPTU e os seus documentos, a conversa anda melhor.\n\nFaltou algum? Calma. Muita casa tem uma pendência, e o primeiro passo é saber qual é.\n\nSalva este post para conferir os papéis em casa.\n\nSergio Costa\nCorretor de imóveis | CRECI-SP 294791-F\nWhatsApp (11) 99350-9109\n\n#ferrazdevasconcelos #zonalestesp #altotiete #vendercasa #corretordeimoveis"
+  },
+  {
+   "dia": "2027-01-05",
+   "tipo": "feed",
+   "titulo": "Duas casas no mesmo terreno.",
+   "imagens": [
+    "ter-1.jpg",
+    "ter-2.jpg",
+    "ter-3.jpg",
+    "ter-4.jpg",
+    "ter-5.jpg"
+   ],
+   "legenda": "Quer morar perto da família, mas cada um na sua casa?\n\nEsta fica na Cidade Kemel, em São Paulo. São duas casas em um terreno de 10 x 25.\n\nNa frente: 2 quartos e 1 suíte, sala, cozinha, banheiro e lavanderia.\nNos fundos: 2 quartos, sala, cozinha, lavanderia e churrasqueira.\n\nDá para duas famílias, ou para morar em uma e alugar a outra.\n\nValor: R$ 399.000. Código FCV007.\n\nMe manda a palavra KEMEL no direct que eu te passo os detalhes.\n\nSergio Costa\nCorretor de imóveis | CRECI-SP 294791-F\nWhatsApp (11) 99350-9109\n\n#cidadekemel #itaimpaulista #zonalestesp #casaavenda #corretordeimoveis",
+   "imovel": {
+    "codigo": "FCV007",
+    "preco": 399000
+   }
+  },
+  {
+   "dia": "2027-01-06",
+   "tipo": "stories",
+   "titulo": "Quintal ou garagem para dois carros?",
+   "imagens": [
+    "qua-1.jpg",
+    "qua-2.jpg"
+   ],
+   "legenda": ""
+  },
+  {
+   "dia": "2027-01-07",
+   "tipo": "feed",
+   "titulo": "Antes do cliente chegar, eu olho isto aqui.",
+   "imagens": [
+    "qui-1.jpg",
+    "qui-2.jpg",
+    "qui-3.jpg",
+    "qui-4.jpg",
+    "qui-5.jpg"
+   ],
+   "legenda": "Visita boa começa antes do cliente chegar.\n\nAbro as janelas, abro a torneira, olho parede e teto. Se tem alguma coisa para arrumar, eu falo. Você precisa saber antes de decidir.\n\nE você, o que olha primeiro em uma casa?\n\nManda este post para alguém que está procurando.\n\nSergio Costa\nCorretor de imóveis | CRECI-SP 294791-F\nWhatsApp (11) 99350-9109\n\n#zonalestesp #ferrazdevasconcelos #altotiete #visitadeimovel #corretordeimoveis"
+  },
+  {
+   "dia": "2027-01-08",
+   "tipo": "feed",
+   "titulo": "Vai ao banco falar de financiamento? Leva estas 5 perguntas.",
+   "imagens": [
+    "sex-1.jpg",
+    "sex-2.jpg",
+    "sex-3.jpg",
+    "sex-4.jpg",
+    "sex-5.jpg",
+    "sex-6.jpg",
+    "sex-7.jpg"
+   ],
+   "legenda": "Muita gente sai do banco com um monte de papel e a mesma dúvida.\n\nPor isso deixei 5 perguntas prontas. É só abrir o celular e ler para o gerente.\n\nPede para ele escrever os valores. Em casa, com calma, você compara com outro banco.\n\nSalva para levar no dia.\n\nSergio Costa\nCorretor de imóveis | CRECI-SP 294791-F\nWhatsApp (11) 99350-9109\n\n#financiamentoimobiliario #comprarcasa #zonalestesp #altotiete #corretordeimoveis"
+  },
+  {
+   "dia": "2027-01-09",
+   "tipo": "stories",
+   "titulo": "Hoje eu respondo você. Qual é a sua dúvida?",
+   "imagens": [
+    "sab-1.jpg",
+    "sab-2.jpg"
+   ],
+   "legenda": ""
+  },
+  {
+   "dia": "2027-01-10",
+   "tipo": "feed",
+   "titulo": "Em qual rua ficava a sua primeira casa?",
+   "imagens": [
+    "dom-1.jpg"
+   ],
+   "legenda": "A gente esquece muita coisa, mas lembra da rua da primeira casa.\n\nA sua ainda está lá? Mudou muito?\n\nConta aqui nos comentários o nome da rua e do bairro.\n\nSergio Costa\nCorretor de imóveis | CRECI-SP 294791-F\n\n#zonalestesp #altotiete #ferrazdevasconcelos #itaimpaulista"
+  }
+ ]
+}

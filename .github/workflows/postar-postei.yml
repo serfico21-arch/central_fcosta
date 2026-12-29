@@ -1,0 +1,45 @@
+# ROBÔ DO POSTEI: publica no Instagram o post do dia, com imagens e texto prontos (divulgar/postei/semana.json).
+# Começa DESLIGADO. Para ligar: "ligado": true no semana.json, só com o SIM do Sérgio.
+# Para parar tudo: "ligado": false, ou criar o arquivo divulgar/PAUSADO.
+name: Postar o Postei no Instagram
+on:
+  schedule:
+    # O GitHub atrasa e pula horários; tenta de hora em hora, das 12h às 22h de Brasília, e posta 1 vez por dia
+    - cron: "23 15-23 * * *"
+    - cron: "23 0,1 * * *"
+  workflow_dispatch:
+    inputs:
+      so_previa:
+        description: "Só mostrar a prévia, sem postar? (sim/nao)"
+        default: "sim"
+      dia:
+        description: "Dia da prévia (ex.: 2027-01-04)"
+        default: ""
+concurrency: postar-postei
+permissions:
+  contents: write
+jobs:
+  postar:
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: |
+            .github/robo
+            divulgar
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Postar
+        if: ${{ hashFiles('divulgar/PAUSADO') == '' }}
+        env:
+          META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
+          SO_PREVIA: ${{ github.event.inputs.so_previa || 'nao' }}
+          DIA_PREVIA: ${{ github.event.inputs.dia || '' }}
+        run: |
+          git config user.name "robo-fcosta"
+          git config user.email "robo-fcosta@users.noreply.github.com"
+          node .github/robo/postar-postei.mjs
