@@ -60,7 +60,8 @@ for (const [k, p] of novos) {
   if (x.paginas < (/^ch-/.test(p.imovelId || "") ? 1 : 2)) falta.push("uma das Páginas do Facebook"); if (!x.insta) falta.push("o Instagram");
   st[k] = { ...base, quando: agora(), ok: x.paginas > 0, paginas: x.paginas, posts: [...saida.matchAll(/Facebook postado: (\d+_\d+)/g)].map(m => m[1]), links: x.links, stories: x.stories };
   if (!x.paginas) st[k].motivo = /vencido ou cancelado|ausente ou vazio/.test(saida) && !/^Página: /m.test(saida) ? "A chave do Facebook venceu. Peça ao Claude para renovar."
-    : /não encontrado, vendido ou sem foto/.test(saida) ? "Imóvel sem foto, vendido ou não publicado no Painel." : "O Facebook recusou. Tente de novo mais tarde.";
+    : /não encontrado ou vendido/.test(saida) ? "Imóvel vendido ou não publicado no Painel."
+    : /sem vídeo e sem foto/.test(saida) ? "As fotos não abriram e o vídeo não saiu. Nada foi postado." : "O Facebook recusou. Tente de novo mais tarde.";
   else if (falta.length) st[k].motivo = "Não saiu em: " + falta.join(" e ") + ".";
   grava();
 }

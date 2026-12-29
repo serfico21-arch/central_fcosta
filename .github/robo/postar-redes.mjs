@@ -67,20 +67,20 @@ async function main() {
   const l = Object.keys(d || {}).filter(k => { const x = d[k]; return x && typeof x === "object" && x.publicado !== false && x._del !== true && x._excluido !== true && x.status !== "panfleto" && x.status !== "vendido" }).map(k => norm(k, d[k]));
   l.sort((a, b) => (b.destaque - a.destaque) || String(b.atualizado).localeCompare(String(a.atualizado)));
   const comFoto = l.filter(i => i.fotos.length);
-  if (!ch && !comFoto.length) throw new Error("Nenhum imóvel com foto no Painel");
+  if (!ch && !l.length) throw new Error("Nenhum imóvel publicado no Painel");
   const dia = Math.floor((Date.now() - 3 * 3600e3) / 864e5); // dia de Brasília, igual à Central
-  const escolhido = process.env.IMOVEL && !ch ? comFoto.find(i => i.codigo === process.env.IMOVEL || i.id === process.env.IMOVEL) : null;
-  if (process.env.IMOVEL && !ch && !escolhido) throw new Error("Imóvel pedido (" + process.env.IMOVEL + ") não encontrado, vendido ou sem foto. Nada foi postado (não troca por outro)."); // 23/12/2026
-  const i = ch ? ch.i : escolhido || comFoto[dia % comFoto.length], v = dia % 5;
+  const escolhido = process.env.IMOVEL && !ch ? l.find(i => i.codigo === process.env.IMOVEL || i.id === process.env.IMOVEL) : null;
+  if (process.env.IMOVEL && !ch && !escolhido) throw new Error("Imóvel pedido (" + process.env.IMOVEL + ") não encontrado ou vendido. Nada foi postado (não troca por outro)."); // 23/12/2026
+  const i = ch ? ch.i : escolhido || (comFoto.length ? comFoto : l)[dia % (comFoto.length || l.length)], v = dia % 5;
   const fotos = ch ? ch.fotos : i.fotos.slice(0, 5).map(u => cloud(u, 1080));
-  const fb = ch ? ch.fb : textoFb(i, v), ig = ch ? ch.ig : textoIg(i, v);
+  let fb = ch ? ch.fb : textoFb(i, v), ig = ch ? ch.ig : textoIg(i, v);
   if (!ch) console.log("IMÓVEL DO DIA: " + i.codigo + " · " + i.titulo + "\nFOTOS:\n" + fotos.join("\n") + "\n\n===== FACEBOOK =====\n" + fb + "\n\n===== INSTAGRAM =====\n" + ig + "\n");
   const hoje = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10), fs = await import("node:fs"), ARQ = "divulgar/robo-ultimo-dia.txt";
   if (!TESTE && !process.env.PEDIDO && process.env.GITHUB_EVENT_NAME === "schedule" && fs.existsSync(ARQ) && fs.readFileSync(ARQ, "utf8").trim() === hoje) { console.log("Hoje (" + hoje + ") já foi postado. Nada a fazer."); return }
   if (!TOKEN && process.env.SO_PREVIA !== "sim" && !process.env.PEDIDO) { console.log("::error::SECRET META_PAGE_TOKEN ausente ou vazio. Crie em Settings > Secrets and variables > Actions. Nada foi postado."); process.exit(1) }
   // Vídeo (Reels e Stories), no imóvel do dia e no pedido do botão "Divulgar em tudo" (desde 23/12/2026). Se o vídeo não sair, posta as fotos.
   let video = ch ? ch.video : "";
-  if (!ch && process.env.VIDEO === "sim" && process.env.SO_CONFERIR !== "sim") { try { video = await fazVideo(i, fotos, process.env.ESTILO ? +process.env.ESTILO : dia); console.log("🎬 Vídeo pronto: " + video + " (" + Math.round(fs.statSync(video).size / 1024) + " KB)") }
+  if (!ch && process.env.VIDEO === "sim" && process.env.SO_CONFERIR !== "sim") { try { video = await fazVideo(i, fotos, process.env.ESTILO ? +process.env.ESTILO : dia); if (SEM_FOTO) { fb = fb.replace("Fotos e detalhes", "Detalhes"); ig = ig.replace("Fotos e detalhes", "Detalhes") } console.log("🎬 Vídeo pronto: " + video + " (" + Math.round(fs.statSync(video).size / 1024) + " KB)") }
     catch (e) { console.log("::warning::O vídeo não saiu; vai com fotos. Detalhe: " + String(e.message).slice(0, 400)) } }
   if (TESTE) { console.log(TOKEN ? "Só prévia: nada foi postado." : "Sem a chave da Meta ainda: só prévia."); return }
 
@@ -115,11 +115,13 @@ function anotaVideo(fs, pg, i, link, hoje) {
     fs.mkdirSync("divulgar", { recursive: true });
     fs.writeFileSync(ARQ_VIDEO, JSON.stringify({ dia: hoje, tipo: link.includes("/reel/") ? "video" : "fotos", post: link, pagina: pg.nome, codigo: i.codigo, titulo: i.titulo, onde: onde(i), preco: preco(i), detalhes: feats(i), status: i.status, foto: cloud(i.fotos[0], 600), link: i.link }, null, 1) + "\n");
   } catch (e) { console.log("::warning::Não guardei o link do vídeo do dia: " + e.message) } }
+let SEM_FOTO = false; // nenhuma foto abriu: o texto não promete fotos no site
 async function fazVideo(i, fotos, estilo) { // o estilo muda a cada dia (lista ESTILOS em video-imovel.mjs)
   const { montar } = await import("./video-imovel.mjs"), fs = await import("node:fs"), dir = "/tmp/video-do-dia"; fs.mkdirSync(dir, { recursive: true });
   const arqs = [];
   for (const u of fotos) { try { const r = await fetch(u); if (!r.ok) throw new Error("HTTP " + r.status); const a = dir + "/foto" + arqs.length + ".jpg"; fs.writeFileSync(a, Buffer.from(await r.arrayBuffer())); arqs.push(a) } catch (e) { console.log("foto fora do vídeo: " + e.message) } }
-  if (arqs.length < 2) throw new Error("menos de 2 fotos baixadas");
+  if (arqs.length === 1) throw new Error("só 1 foto baixada"); // com 1 foto, posta a foto; com nenhuma, faz o vídeo só com os dados
+  SEM_FOTO = !arqs.length; if (SEM_FOTO) console.log("::warning::SEM FOTOS: nenhuma foto de " + (i.codigo || i.id) + " abriu. Vai o vídeo só com os dados do imóvel. Confira o Cloudinary.");
   const w = CFG.whats, saida = dir + "/video.mp4";
   const seg = montar({ etiqueta: i.status === "aluguel" ? "PARA ALUGAR" : i.status === "lancamento" ? "LANÇAMENTO" : "À VENDA", titulo: i.titulo.replace(/\s*[–—-]\s*FC[A-Z]*\d+\s*$/i, ""), onde: onde(i).replace(/(^|\s)(?!(?:d[aeo]s?|e)\s)\p{Ll}/gu, m => m.toUpperCase()).replace(/\s*[–—-]\s*SP$/i, "/SP"), preco: preco(i).replace(/,00(?=$|\/)/, ""), feats: feats(i).split(" · ").filter(Boolean).map(x => x[0].toUpperCase() + x.slice(1)),
     codigo: i.codigo, creci: CFG.creci, nome: CFG.nome, whats: "(" + w.slice(0, 2) + ") " + w.slice(2, 7) + "-" + w.slice(7), logo: "sen_fundo_logo.png", fotos: arqs, estilo }, dir + "/partes", saida);
@@ -172,6 +174,7 @@ async function postar(pg, fotos, fb, ig, video) {
   if (video) { try { const link = await postarReel(pg, video, fb); await storyFb(pg, video); if (pg.insta) await instaReel(pg, video, ig); return link } catch (e) { if (e.jaEnviado) throw e; console.log("::warning::Vídeo não aceito em " + pg.nome + "; vai com fotos. Detalhe: " + String(e.message).replace(/EAA[A-Za-z0-9]+/g, "[chave]").slice(0, 400)) } }
   // Facebook: sobe as fotos sem publicar e depois faz um post único com todas
   const ids = []; for (const u of fotos) { try { ids.push((await api("/" + pg.id + "/photos", { url: u, published: "false" })).id) } catch (e) { console.log("foto pulada: " + e.message) } }
+  if (!ids.length) throw new Error("sem vídeo e sem foto: nada foi postado, para não sair só texto");
   const p = {}; ids.forEach((id, n) => p["attached_media[" + n + "]"] = JSON.stringify({ media_fbid: id }));
   const post = await api("/" + pg.id + "/feed", { message: fb, ...p });
   console.log("✅ Facebook postado: " + post.id); const link = "https://www.facebook.com/" + post.id;
