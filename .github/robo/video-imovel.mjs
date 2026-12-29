@@ -85,6 +85,15 @@ export function montar(dados, pasta, saida) {
     const [fw, fh] = medida(foto), q = Math.round(CENA * FPS), out = path.join(pasta, "c" + k + ".mp4");
     ff(["-i", foto, "-filter_complex", DESENHO[E.desenho](fw, fh, k, q), "-map", "[v]", "-frames:v", String(q), ...X264, out]);
     partes.push([out, CENA]) });
+  // Sem foto (29/12/2026): telas só com os dados do cadastro e a logo, para o robô nunca postar texto pelado.
+  if (!dados.fotos.length) [
+    () => [chip(860), ...varias(quebra(dados.titulo, 24, 4), 980, 84, { tam: 68 }), lugar(1360)],
+    () => [txt("Valor", { tam: 48, y: 900, fino: 1 }), preco(990), lugar(1140)],
+    ...(info.length ? [() => varias(info, 900, 110, { tam: 72 })] : []),
+    () => [txt("Quer ver as fotos?", { tam: 76, y: 920 }), txt("Peça no WhatsApp", { tam: 56, y: 1040, cor: E.cor }), txt(dados.whats, { tam: 72, y: 1160 })]
+  ].forEach((tela, k) => { const out = path.join(pasta, "c" + k + ".mp4");
+    ff(["-f", "lavfi", "-i", liso, "-i", dados.logo, "-filter_complex", "[1:v]scale=380:380:flags=lanczos[l];[0:v][l]overlay=(W-w)/2:380," + tela().join(",") + "[v]", "-map", "[v]", ...X264, out]);
+    partes.push([out, CENA]) });
   // tela final: logo, WhatsApp e CRECI
   const ult = path.join(pasta, "fim.mp4");
   ff(["-f", "lavfi", "-i", "color=c=" + E.fundo + ":s=" + W + "x" + H + ":r=" + FPS + ":d=" + FINAL, "-i", dados.logo, "-filter_complex",

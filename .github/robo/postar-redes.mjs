@@ -81,8 +81,10 @@ async function main() {
   let i = ch ? ch.i : escolhido || comFoto[dia % comFoto.length], fotos = ch ? ch.fotos : await fotosBoas(i.fotos, 5); const v = dia % 5;
   if (!fotos.length && escolhido) throw new Error("Imóvel pedido (" + process.env.IMOVEL + ") não encontrado, vendido ou sem foto. As fotos não abrem agora. Nada foi postado.");
   for (let n = 1; !fotos.length && n < comFoto.length; n++) { console.log("::warning::" + i.codigo + " está com as fotos fora do ar; passo para o próximo imóvel."); i = comFoto[(dia + n) % comFoto.length]; fotos = await fotosBoas(i.fotos, 5) }
-  if (!fotos.length) throw new Error("As fotos de todos os imóveis estão fora do ar. Nada foi postado.");
-  const fb = ch ? ch.fb : textoFb(i, v), ig = ch ? ch.ig : textoIg(i, v);
+  if (!fotos.length) { i = comFoto[dia % comFoto.length]; SEM_FOTO = true; // último recurso: nenhum imóvel tem foto no ar; vai um vídeo só com os dados
+    console.log("::warning::SEM FOTOS: as fotos de todos os imóveis estão fora do ar. Vai o vídeo só com os dados de " + i.codigo + ".");
+    if (process.env.VIDEO !== "sim") throw new Error("As fotos de todos os imóveis estão fora do ar. Nada foi postado.") }
+  const semFotoTxt = t => SEM_FOTO ? t.replace("Fotos e detalhes", "Detalhes") : t, fb = ch ? ch.fb : semFotoTxt(textoFb(i, v)), ig = ch ? ch.ig : semFotoTxt(textoIg(i, v));
   if (!ch) console.log("IMÓVEL DO DIA: " + i.codigo + " · " + i.titulo + "\nFOTOS:\n" + fotos.join("\n") + "\n\n===== FACEBOOK =====\n" + fb + "\n\n===== INSTAGRAM =====\n" + ig + "\n");
   const hoje = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10), fs = await import("node:fs"), ARQ = "divulgar/robo-ultimo-dia.txt";
   if (!TESTE && !process.env.PEDIDO && process.env.GITHUB_EVENT_NAME === "schedule" && fs.existsSync(ARQ) && fs.readFileSync(ARQ, "utf8").trim() === hoje) { console.log("Hoje (" + hoje + ") já foi postado. Nada a fazer."); return }
@@ -124,11 +126,12 @@ function anotaVideo(fs, pg, i, link, hoje) {
     fs.mkdirSync("divulgar", { recursive: true });
     fs.writeFileSync(ARQ_VIDEO, JSON.stringify({ dia: hoje, tipo: link.includes("/reel/") ? "video" : "fotos", post: link, pagina: pg.nome, codigo: i.codigo, titulo: i.titulo, onde: onde(i), preco: preco(i), detalhes: feats(i), status: i.status, foto: cloud(i.fotos[0], 600), link: i.link }, null, 1) + "\n");
   } catch (e) { console.log("::warning::Não guardei o link do vídeo do dia: " + e.message) } }
+let SEM_FOTO = false; // ligado só quando nenhum imóvel tem foto que abre
 async function fazVideo(i, fotos, estilo) { // o estilo muda a cada dia (lista ESTILOS em video-imovel.mjs)
   const { montar } = await import("./video-imovel.mjs"), fs = await import("node:fs"), dir = "/tmp/video-do-dia"; fs.mkdirSync(dir, { recursive: true });
   const arqs = [];
   for (const u of fotos) { try { const r = await fetch(u); if (!r.ok) throw new Error("HTTP " + r.status); const a = dir + "/foto" + arqs.length + ".jpg"; fs.writeFileSync(a, Buffer.from(await r.arrayBuffer())); arqs.push(a) } catch (e) { console.log("foto fora do vídeo: " + e.message) } }
-  if (arqs.length < 2) throw new Error("menos de 2 fotos baixadas");
+  if (arqs.length < 2 && !SEM_FOTO) throw new Error("menos de 2 fotos baixadas");
   const w = CFG.whats, saida = dir + "/video.mp4";
   const seg = montar({ etiqueta: i.status === "aluguel" ? "PARA ALUGAR" : i.status === "lancamento" ? "LANÇAMENTO" : "À VENDA", titulo: i.titulo.replace(/\s*[–—-]\s*FC[A-Z]*\d+\s*$/i, ""), onde: onde(i).replace(/(^|\s)(?!(?:d[aeo]s?|e)\s)\p{Ll}/gu, m => m.toUpperCase()).replace(/\s*[–—-]\s*SP$/i, "/SP"), preco: preco(i).replace(/,00(?=$|\/)/, ""), feats: feats(i).split(" · ").filter(Boolean).map(x => x[0].toUpperCase() + x.slice(1)),
     codigo: i.codigo, creci: CFG.creci, nome: CFG.nome, whats: "(" + w.slice(0, 2) + ") " + w.slice(2, 7) + "-" + w.slice(7), logo: "sen_fundo_logo.png", fotos: arqs, estilo }, dir + "/partes", saida);
