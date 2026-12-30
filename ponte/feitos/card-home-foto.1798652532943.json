@@ -1,0 +1,33 @@
+{
+  "arquivo": "card-home-foto.json",
+  "quando": "2026-12-30T17:42:12.583Z",
+  "status": "ok",
+  "ops": [
+    {
+      "tipo": "atualizar",
+      "caminho": "fcosta_config/home_cards/card_1796341875999",
+      "antes": {
+        "ativo": true,
+        "atualizado": "2026-12-03T23:51:15.999Z",
+        "botao": "",
+        "imagem": "https://res.cloudinary.com/dm0egn0ks/image/upload/v1796341863/fkjapmkltl3dasjzjovh.jpg",
+        "link": "",
+        "ordem": 1,
+        "texto": "Definir o preço de venda apenas pelo valor afetivo ou pelo anúncio do vizinho gera dois grandes riscos: encalhar o imóvel por preço fora da realidade ou perder dinheiro vendendo abaixo do potencial de mercado.\n\nPara negociar com segurança, o ideal é o Parecer Técnico de Avaliação Mercadológica (PTAM), regulamentado pela Resolução COFECI nº 1.066/2007 e emitido por avaliador inscrito no CNAI. Diferente de uma pesquisa informal, o laudo analisa:\n\nLocalização e micromercado: Infraestrutura, mobilidade e valorização da região.\n\nEstado físico: Padrão construtivo, conservação e planta.\n\nComparativo real: Imóveis semelhantes na região com critérios técnicos de homogeneização.\n\nDocumentação: Regularidade da matrícula e aptidão para financiamento.\n\nQuanto custa um Laudo conforme o COFECI?\nSeguindo as diretrizes do COFECI e a Tabela Referencial do CRECI-SP, o documento recebe o Selo Certificador COFECI, garantindo isenção e validade jurídica:\n\nPercentual de referência: Varia entre 0,5% e 1% sobre o valor do imóvel avaliado, respeitando o piso mínimo da tabela do CRECI.\n\nComplexidade: O valor considera o tipo de imóvel (residencial, comercial, galpão ou terreno) e a finalidade — como venda, inventário, partilha, divórcio ou processos judiciais.\n\n(Nota: a estimativa comercial para anunciar um imóvel faz parte da assessoria de venda; já o PTAM é o laudo formal com validade jurídica.)\n\nQuer saber o valor real do seu imóvel ou solicitar um laudo técnico oficial? Fale com FCosta Corretor (CRECI-SP 294791-F | CNAI-52708) pelo WhatsApp (11) 99350-9109 ou acesse fcostacorretor.com.",
+        "titulo": "Quanto vale o seu imóvel? Entenda a Avaliação Técnica (PTAM) e seus valores"
+      },
+      "depois": {
+        "ativo": true,
+        "atualizado": "2026-12-03T23:51:15.999Z",
+        "botao": "",
+        "imagem": "https://fcostacorretor.com/fotos/fcv015/01.jpg",
+        "link": "",
+        "ordem": 1,
+        "texto": "Definir o preço de venda apenas pelo valor afetivo ou pelo anúncio do vizinho gera dois grandes riscos: encalhar o imóvel por preço fora da realidade ou perder dinheiro vendendo abaixo do potencial de mercado.\n\nPara negociar com segurança, o ideal é o Parecer Técnico de Avaliação Mercadológica (PTAM), regulamentado pela Resolução COFECI nº 1.066/2007 e emitido por avaliador inscrito no CNAI. Diferente de uma pesquisa informal, o laudo analisa:\n\nLocalização e micromercado: Infraestrutura, mobilidade e valorização da região.\n\nEstado físico: Padrão construtivo, conservação e planta.\n\nComparativo real: Imóveis semelhantes na região com critérios técnicos de homogeneização.\n\nDocumentação: Regularidade da matrícula e aptidão para financiamento.\n\nQuanto custa um Laudo conforme o COFECI?\nSeguindo as diretrizes do COFECI e a Tabela Referencial do CRECI-SP, o documento recebe o Selo Certificador COFECI, garantindo isenção e validade jurídica:\n\nPercentual de referência: Varia entre 0,5% e 1% sobre o valor do imóvel avaliado, respeitando o piso mínimo da tabela do CRECI.\n\nComplexidade: O valor considera o tipo de imóvel (residencial, comercial, galpão ou terreno) e a finalidade — como venda, inventário, partilha, divórcio ou processos judiciais.\n\n(Nota: a estimativa comercial para anunciar um imóvel faz parte da assessoria de venda; já o PTAM é o laudo formal com validade jurídica.)\n\nQuer saber o valor real do seu imóvel ou solicitar um laudo técnico oficial? Fale com FCosta Corretor (CRECI-SP 294791-F | CNAI-52708) pelo WhatsApp (11) 99350-9109 ou acesse fcostacorretor.com.",
+        "titulo": "Quanto vale o seu imóvel? Entenda a Avaliação Técnica (PTAM) e seus valores"
+      }
+    }
+  ],
+  "descricao": "Foto do cartao da home Quanto vale o seu imovel: sai do Cloudinary, usa foto do proprio site",
+  "teste": false
+}
