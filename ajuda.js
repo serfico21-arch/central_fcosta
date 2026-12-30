@@ -52,6 +52,7 @@
 
     /* ---------- Clientes ---------- */
     'atendimento-fcosta.html': { o: 'Agentes de atendimento: limpam a lista, escrevem o primeiro contato e o follow-up.', p: ['Toque em "Abrir bancada".', 'Escolha o agente e preencha os campos.', 'Copie o texto pronto e mande pelo WhatsApp.'], d: 'Nada é enviado sozinho. Você revisa e envia.' },
+    'proprietarios.html': { o: 'Manda ao dono do imóvel, no WhatsApp dele, os links das postagens, do site e do aplicativo.', p: ['Na primeira vez, escreva o nome e o WhatsApp do dono e toque em Guardar.', 'Toque em Mandar e confira o nome.', 'O WhatsApp abre com o texto pronto. Quem envia é você.'], d: 'O nome e o WhatsApp do dono não aparecem no site, nas postagens nem no link.' },
     'minhas-ferramentas.html': { o: 'Proposta em PDF, chamar o cliente, nota no Google e post de várias fotos.', p: ['Toque no que você quer fazer.', 'Preencha o que a tela pedir.', 'Confira antes de mandar ao cliente.'], d: 'São suas: sem mensalidade e sem data de validade.' },
     'followup-leads.html': { o: 'Controle de clientes, visitas e funil de vendas.', p: ['Toque em "+ Cliente".', 'Preencha e salve.', 'Atualize a etapa de cada cliente.'] },
     'gestor-leads.html': { o: 'Lista antiga de leads.', p: ['Toque em "Adicionar lead".'], d: 'Hoje o Follow-up de Clientes faz isso.' },

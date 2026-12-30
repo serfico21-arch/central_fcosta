@@ -113,12 +113,13 @@ async function main() {
       try { const x = await api("/" + pg.id, { fields: "instagram_business_account{id,username},connected_instagram_account{id,username}" }, "GET"); console.log("🔎 " + pg.nome + ": " + JSON.stringify({ profissional: x.instagram_business_account || null, ligado: x.connected_instagram_account || null })) }
       catch (e) { console.log("🔎 " + pg.nome + ": " + String(e.message).replace(/EAA[A-Za-z0-9]+/g, "[chave]").slice(0, 300)) } }
     return }
+  if (!ch) ATUAL = { chave: i.codigo || i.id, dia: hoje };
   let erros = 0, feitas = 0, enviadas = 0; // enviadas: o vídeo foi, mas a confirmação falhou
   for (const pg of PAGINAS) { if (!chaves[pg.id]) { console.log("::error::Nada postado na Página " + pg.nome + ": nenhuma chave válida para ela."); continue }
     TOKEN = chaves[pg.id];
     // Chamada: no Facebook, só a Página FCosta corretor. O Instagram do Sérgio está ligado à outra Página, por isso ela entra só para ele.
     if (ch && pg.id !== PAGINAS[0].id) { console.log("Página: " + pg.nome + " (só o Instagram)"); await instaReel(pg, video, ig); continue }
-    try { const link = await postar(pg, fotos, fb, ig, video); feitas++; if (!process.env.PEDIDO) anotaVideo(fs, pg, i, link, hoje) } catch (e) { erros++; if (e.jaEnviado) enviadas++; console.error("❌ " + pg.nome + ": " + e.message); console.log("::error::" + pg.nome + ": " + String(e.message).replace(/EAA[A-Za-z0-9]+/g, "[chave]").slice(0, 900)) } }
+    try { const link = await postar(pg, fotos, fb, ig, video); feitas++; if (!process.env.PEDIDO) anotaVideo(fs, pg, i, link, hoje); if (pg.id === PAGINAS[0].id) await anotaPostagem("Facebook", link) } catch (e) { erros++; if (e.jaEnviado) enviadas++; console.error("❌ " + pg.nome + ": " + e.message); console.log("::error::" + pg.nome + ": " + String(e.message).replace(/EAA[A-Za-z0-9]+/g, "[chave]").slice(0, 900)) } }
   if ((feitas || enviadas) && !process.env.PEDIDO) { fs.mkdirSync("divulgar", { recursive: true }); fs.writeFileSync(ARQ, hoje + "\n") } /* pedido do botão "Divulgar em tudo" não conta como o imóvel do dia */
   if (erros || !feitas) process.exit(1);
 }
@@ -131,6 +132,14 @@ function anotaVideo(fs, pg, i, link, hoje) {
     fs.mkdirSync("divulgar", { recursive: true });
     fs.writeFileSync(ARQ_VIDEO, JSON.stringify({ dia: hoje, tipo: link.includes("/reel/") ? "video" : "fotos", post: link, pagina: pg.nome, codigo: i.codigo, titulo: i.titulo, onde: onde(i), preco: preco(i), detalhes: feats(i), status: i.status, foto: cloud(i.fotos[0], 600), link: i.link }, null, 1) + "\n");
   } catch (e) { console.log("::warning::Não guardei o link do vídeo do dia: " + e.message) } }
+// 30/12/2026: histórico por imóvel (só código, data, rede e link). A página do proprietário (meu-imovel.html) lê daqui.
+// NUNCA gravar aqui nome nem telefone do proprietário: este arquivo é público. Os pedidos do botão já ficam em pedidos-status.json.
+const ARQ_POSTAGENS = "divulgar/postagens.json"; let ATUAL = null;
+async function anotaPostagem(rede, link) {
+  try { if (!link || !ATUAL || process.env.PEDIDO) return; const fs = await import("node:fs"); let h = {}; try { h = JSON.parse(fs.readFileSync(ARQ_POSTAGENS, "utf8")) } catch (e) { if (fs.existsSync(ARQ_POSTAGENS)) throw e }
+    const l = h[ATUAL.chave] = h[ATUAL.chave] || []; if (l.some(x => x.u === link)) return;
+    l.push({ d: ATUAL.dia, n: rede, u: link }); fs.writeFileSync(ARQ_POSTAGENS, JSON.stringify(h, null, 1) + "\n");
+  } catch (e) { console.log("::warning::Não guardei a postagem no histórico: " + e.message) } }
 let SEM_FOTO = false; // ligado só quando nenhum imóvel tem foto que abre
 async function fazVideo(i, fotos, estilo) { // o estilo muda a cada dia (lista ESTILOS em video-imovel.mjs)
   const { montar } = await import("./video-imovel.mjs"), fs = await import("node:fs"), dir = "/tmp/video-do-dia"; fs.mkdirSync(dir, { recursive: true });
@@ -183,7 +192,7 @@ async function instaVideo(igId, video, tipo, texto) {
   if (st !== "FINISHED") throw new Error("demorou demais para preparar o vídeo");
   const pub = await api("/" + igId + "/media_publish", { creation_id: c.id }); let link = "";
   try { link = (await api("/" + pub.id, { fields: "permalink" }, "GET")).permalink || "" } catch (e) {}
-  console.log("✅ Instagram " + tipo + " postado: " + pub.id + " " + link) }
+  console.log("✅ Instagram " + tipo + " postado: " + pub.id + " " + link); if (tipo === "REELS") await anotaPostagem("Instagram", link) }
 async function postar(pg, fotos, fb, ig, video) {
   console.log("Página: " + pg.nome);
   if (video) { try { const link = await postarReel(pg, video, fb); await storyFb(pg, video); if (pg.insta) await instaReel(pg, video, ig); return link } catch (e) { if (e.jaEnviado) throw e; console.log("::warning::Vídeo não aceito em " + pg.nome + "; vai com fotos. Detalhe: " + String(e.message).replace(/EAA[A-Za-z0-9]+/g, "[chave]").slice(0, 400)) } }
@@ -205,6 +214,7 @@ async function postar(pg, fotos, fb, ig, video) {
   for (let n = 0; n < 20; n++) { const s = await api("/" + cont, { fields: "status_code" }, "GET"); if (s.status_code === "FINISHED") break; if (s.status_code === "ERROR") throw new Error("Instagram recusou a mídia"); await espera(5000) }
   const pub = await api("/" + igId + "/media_publish", { creation_id: cont });
   console.log("✅ Instagram postado: " + pub.id);
+  try { await anotaPostagem("Instagram", (await api("/" + pub.id, { fields: "permalink" }, "GET")).permalink) } catch (e) {}
   return link;
 }
 main().catch(e => { console.error("❌ " + e.message); console.log("::error::" + String(e.message).replace(/EAA[A-Za-z0-9]+/g, "[chave]").slice(0, 900)); process.exit(1) });

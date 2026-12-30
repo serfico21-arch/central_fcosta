@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<!-- PÁGINA DO DONO DO IMÓVEL (Central v263, 30/12/2026). Link: meu-imovel.html?c=FCV017 , mandado por proprietarios.html.
+     É pública: NUNCA colocar aqui nome nem WhatsApp do proprietário (regra do Sérgio). Sem nuvem-sync e sem ajuda.js de propósito. -->
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Acompanhe o seu imóvel — FCosta Corretor</title>
+<meta property="og:title" content="Acompanhe o seu imóvel">
+<meta property="og:description" content="Veja as postagens no Facebook e no Instagram, a página no site e o aplicativo.">
+<meta property="og:image" content="https://fcostacorretor.com/og-fcosta.jpg?v=3">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#eef1f5;color:#14202c;padding-bottom:32px}
+header{background:#0b1f3a;color:#fff;border-bottom:4px solid #c9a14a;padding:12px 16px}
+header div{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:12px}
+header img{width:60px;height:60px;border-radius:50%;background:#000}
+header b{display:block;font-size:20px;line-height:1.2}header span span{font-size:15px;opacity:.85}
+main{max-width:640px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #d3dae3;border-radius:14px;padding:16px;margin-bottom:14px}
+#foto{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;margin-bottom:12px;background:#d3dae3}
+h1{font-size:24px;line-height:1.25}h2{font-size:20px;margin-bottom:8px}
+.m{color:#45525f;font-size:16px}
+a.l{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;padding:8px 14px;margin-top:8px;border-radius:10px;color:#fff;font-weight:700;text-decoration:none}
+a.l span{font-weight:500;font-size:16px;white-space:nowrap}
+.fb{background:#1666d6}.ig{background:#b02a70}.go{background:#0b1f3a}.zp{background:#0f7a41}
+a.o{background:#fff;color:#14202c;border:2px solid currentColor}a.o.fb{color:#1666d6}a.o.ig{color:#b02a70}
+summary{cursor:pointer;font-weight:700;padding:12px 0 4px}
+a:focus-visible,summary:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+[hidden]{display:none!important}
+footer{text-align:center;font-size:15px;color:#45525f;padding:4px 16px}
+</style>
+</head>
+<body>
+<header><div><img src="sen_fundo_logo.png" alt=""><span><b>FCosta Corretor</b><span>Sérgio Costa · CRECI-SP 294791-F</span></span></div></header>
+<main>
+<section><img id="foto" alt="Foto do imóvel" hidden><h1 id="tit">Buscando o imóvel…</h1><p class="m" id="sub"></p><a class="l go" id="site" href="https://fcostacorretor.com/">Ver no site <span>fcostacorretor.com</span></a></section>
+<section id="q-post"><h2>Postagens do imóvel</h2><p class="m" id="info">Buscando as postagens…</p><div id="posts"></div></section>
+<section><h2>Siga a FCosta</h2><p class="m">As próximas postagens saem aqui.</p>
+<a class="l fb" id="face" target="_blank" rel="noopener">Facebook</a><a class="l ig" id="insta" target="_blank" rel="noopener">Instagram</a><a class="l go" id="google" target="_blank" rel="noopener">Google</a></section>
+<section><h2>Baixe o aplicativo</h2><p class="m">Para celular Android. No iPhone, use o site.</p><a class="l zp" id="app" target="_blank" rel="noopener">Baixar o app FCosta <span>Google Play</span></a></section>
+</main>
+<footer>Esta página se atualiza sozinha. Guarde o link.</footer>
+<script src="divulgar/imovel-postagens.js?v=263"></script>
+<script>
+(function () {
+  function $(i) { return document.getElementById(i); }
+  ['app', 'google', 'face', 'insta'].forEach(function (k) { $(k).href = FCP[k]; });
+  var c = new URLSearchParams(location.search).get('c') || '', im = null;
+  function linha(p, forte) { var a = document.createElement('a'), s = document.createElement('span'); a.className = 'l ' + (p.n === 'Instagram' ? 'ig' : 'fb') + (forte ? '' : ' o'); a.href = p.u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Ver no ' + p.n; s.textContent = FCP.br(p.d); a.appendChild(s); return a; }
+  function posts(im) {
+    return FCP.postagens().then(function (de) {
+      var l = de(im), box = $('posts'); $('info').textContent = l.length ? 'Toque para abrir.' : 'Ainda não há postagem com link. Quando sair, ela aparece aqui.';
+      l.slice(0, 4).forEach(function (p) { box.appendChild(linha(p, true)); });
+      if (l.length > 4) { var d = document.createElement('details'), s = document.createElement('summary'); s.textContent = 'Ver as mais antigas (' + (l.length - 4) + ')'; d.appendChild(s); l.slice(4).forEach(function (p) { d.appendChild(linha(p)); }); box.appendChild(d); }
+    }).catch(function () { $('info').textContent = 'Não consegui buscar as postagens agora. Abra de novo daqui a pouco.'; });
+  }
+  if (!c) { $('tit').textContent = 'Este link está incompleto'; $('sub').textContent = 'Peça o link de novo ao seu corretor.'; $('q-post').hidden = true; return; }
+  FCP.imoveis().then(function (l) {
+    im = l.filter(function (x) { return x.codigo === c || x.id === c; })[0];
+    if (!im) { $('tit').textContent = 'Este imóvel não está mais anunciado'; $('sub').textContent = 'Se tiver dúvida, fale com o seu corretor.'; $('q-post').hidden = true; return; }
+    $('tit').textContent = im.titulo; $('sub').textContent = [im.codigo && 'Código ' + im.codigo, im.onde].filter(Boolean).join(' · '); $('site').href = im.link;
+    if (im.foto) { $('foto').onerror = function () { this.hidden = true; }; $('foto').src = im.foto; $('foto').hidden = false; }
+    return posts(im);
+  }).catch(function () { $('tit').textContent = 'Acompanhe o seu imóvel'; $('sub').textContent = 'Código ' + c; return posts({ codigo: c, id: c }); });
+})();
+</script>
+</body>
+</html>

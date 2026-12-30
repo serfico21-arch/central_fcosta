@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<!--
+  AJUDA — proprietarios.html (Central v263, 30/12/2026)
+  Liga cada imóvel do Painel ADM ao WhatsApp do dono e manda a ele os links: postagens, site e aplicativo.
+  Dados do dono: só em localStorage 'fc_proprietarios' {idDoImóvel:{n:nome,t:whatsapp,g:link do post no Google,e:[links já mandados],q:data}}.
+  Vão para a nuvem trancados (nuvem-sync.js). REGRA DO SÉRGIO: nome e WhatsApp do dono nunca aparecem em postagem, site ou link.
+  Nada é enviado sozinho: o WhatsApp abre com o texto e ele toca em Enviar.
+  Lançamentos (de construtora) ficam fora da lista.
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<script src="copias-seguranca.js"></script>
+<script src="nuvem-sync.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Avisar o Proprietário — FCosta</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#eef3f9;color:#14202c;padding-bottom:110px}
+header{background:#fff;border-bottom:2px solid #128c4a;padding:14px 16px}
+h1{font-size:24px;line-height:1.2}.m{color:#45525f;font-size:16px}
+main{max-width:760px;margin:0 auto;padding:14px}
+.c{background:#fff;border:1.5px solid #cbd6e3;border-radius:16px;padding:14px;margin-bottom:14px}
+.t{display:flex;gap:12px;align-items:center}
+.t img,.t i{width:88px;height:66px;object-fit:cover;border-radius:10px;background:#d3dae3;flex:none}
+.t b{display:block;line-height:1.25}
+.n{display:inline-block;background:#fff1cc;color:#6b4200;border-radius:8px;padding:2px 10px;font-weight:700;font-size:16px;margin-top:8px}
+label{display:block;font-weight:700;margin:12px 0 4px}
+input{width:100%;font:inherit;padding:12px;border:1.5px solid #9fb0c3;border-radius:10px;background:#fff;color:#14202c}
+.a{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+button,a.b{font:inherit;font-weight:700;min-height:50px;padding:10px 16px;border-radius:12px;border:2px solid #0f4f9c;background:#fff;color:#0f4f9c;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button.z{background:#0f7a41;border-color:#0f7a41;color:#fff;flex:1 1 260px;justify-content:center;font-size:19px}
+button.p{background:#0f4f9c;color:#fff}
+:focus-visible{outline:3px solid #ff9f1a;outline-offset:2px}
+#av{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#14202c;color:#fff;padding:11px 18px;border-radius:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60;width:max-content;max-width:92vw;text-align:center}#av.on{opacity:1}
+</style>
+<script src="ajuda.js?v=263" defer></script>
+</head>
+<body>
+<header><h1>Avisar o proprietário</h1><p class="m">O nome e o WhatsApp do dono só você vê. Não aparecem no site, nas postagens nem no link.</p></header>
+<main>
+<p class="m" id="st" role="status" style="margin-bottom:10px">Buscando os imóveis…</p>
+<input id="bus" type="search" placeholder="Procurar imóvel ou dono" aria-label="Procurar imóvel ou dono" style="margin-bottom:14px">
+<div id="lis"></div>
+</main>
+<datalist id="donos"></datalist>
+<div id="av" role="status"></div>
+<script src="divulgar/imovel-postagens.js?v=263"></script>
+<script>
+(function () {
+  var K = 'fc_proprietarios', IM = [], de = null, edita = '', so = new URLSearchParams(location.search).get('id');
+  function $(i) { return document.getElementById(i); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
+  function ler(k, v) { try { return JSON.parse(localStorage.getItem(k)) || v; } catch (e) { return v; } }
+  function gravar(o) { try { localStorage.setItem(K, JSON.stringify(o)); return true; } catch (e) { aviso('Não consegui guardar neste aparelho.'); return false; } }
+  var tt; function aviso(t) { $('av').textContent = t; $('av').classList.add('on'); clearTimeout(tt); tt = setTimeout(function () { $('av').classList.remove('on'); }, 4000); }
+  function fone(t) { var n = String(t || '').replace(/\D/g, '').replace(/^0+/, ''); return n.length === 10 || n.length === 11 ? '55' + n : (n.length === 12 || n.length === 13) && n.slice(0, 2) === '55' ? n : ''; }
+  function bonito(t) { var n = fone(t).slice(2); return '(' + n.slice(0, 2) + ') ' + n.slice(2, -4) + '-' + n.slice(-4); }
+  function ehGoogle(u) { return /^https:\/\/(share\.google|g\.co|g\.page|goo\.gl|maps\.app\.goo\.gl|posts\.gle|([a-z0-9-]+\.)*google\.com(\.br)?)\//i.test(u); }
+  function pagina(i) { return new URL('meu-imovel.html?c=' + encodeURIComponent(FCP.chave(i)), location.href).href; }
+  function lista(i) { return de ? de(i) : []; }
+  function novas(i, o) { var e = (o && o.e) || []; return lista(i).filter(function (p) { return e.indexOf(p.u) < 0; }); }
+
+  /* nomes que ele já guardou na Captação e no Follow-up: ajudam a preencher */
+  var CON = ler('fc_captacao', []); CON = (Array.isArray(CON) ? CON : []).concat((ler('fcosta_followup_v1', {}).c || []).filter(function (c) { return !c.del; })).filter(function (c) { return c && c.nome && fone(c.tel); });
+  $('donos').innerHTML = CON.map(function (c) { return '<option value="' + esc(c.nome) + '"></option>'; }).join('');
+
+  function texto(i, o) {
+    var l = lista(i), f = l.filter(function (p) { return p.n === 'Facebook'; })[0], g = l.filter(function (p) { return p.n === 'Instagram'; })[0];
+    return 'Olá, ' + o.n.split(' ')[0] + '! Aqui é o Sérgio Costa, corretor de imóveis (CRECI-SP 294791-F).\n\nSeu imóvel está sendo divulgado' + (i.codigo ? '. O código é ' + i.codigo : '') + '.\n\n' +
+      '*Acompanhe tudo por este link:*\n' + pagina(i) + '\n\n' + (f ? '*Facebook:*\n' + f.u + '\n\n' : '') + (g ? '*Instagram:*\n' + g.u + '\n\n' : '') + (o.g ? '*Google:*\n' + o.g + '\n\n' : '') +
+      '*No site:*\n' + i.link + '\n\n*Baixe o aplicativo (Android):*\n' + FCP.app + '\n\nQualquer dúvida, é só me chamar.';
+  }
+  function cartao(i, D) {
+    var o = D[i.id], ed = !o || edita === i.id, l = lista(i), nv = novas(i, o), h = '<article class="c" data-i="' + esc(i.id) + '"><div class="t">' + (i.foto ? '<img loading="lazy" src="' + esc(i.foto) + '" alt="">' : '<i></i>') + '<div><b>' + esc((i.codigo ? i.codigo + ' · ' : '') + i.titulo) + '</b><span class="m">' + esc(i.onde) + '</span></div></div>';
+    if (ed) return h + '<label for="n_' + esc(i.id) + '">Nome do dono</label><input id="n_' + esc(i.id) + '" data-k="n" list="donos" autocomplete="off" value="' + esc(o ? o.n : '') + '"><label for="t_' + esc(i.id) + '">WhatsApp do dono, com DDD</label><input id="t_' + esc(i.id) + '" data-k="t" type="tel" autocomplete="off" value="' + esc(o ? bonito(o.t) : '') + '">' +
+      (o ? '<label for="g_' + esc(i.id) + '">Link da postagem no Google (se tiver)</label><input id="g_' + esc(i.id) + '" data-k="g" type="url" autocomplete="off" value="' + esc(o.g || '') + '">' : '') + '<div class="a"><button type="button" class="p" data-a="guardar">Guardar</button>' + (o ? '<button type="button" data-a="fechar">Voltar</button><button type="button" data-a="tirar">Tirar o dono</button>' : '') + '</div></article>';
+    return h + '<p style="margin-top:10px"><b>' + esc(o.n) + '</b> · ' + esc(bonito(o.t)) + '</p>' +
+      (!de ? '' : !o.q ? '<span class="n">Ainda não avisado</span>' : nv.length ? '<span class="n">' + nv.length + (nv.length > 1 ? ' postagens novas' : ' postagem nova') + '</span>' : '') +
+      '<p class="m">' + (de ? (l.length ? l.length + (l.length > 1 ? ' postagens' : ' postagem') + ' com link' : 'Sem postagem com link ainda') : 'Não consegui buscar as postagens') + (o.q ? ' · WhatsApp aberto em ' + new Date(o.q).toLocaleDateString('pt-BR') : '') + '</p>' +
+      '<div class="a"><button type="button" class="z" data-a="mandar">Mandar para ' + esc(o.n.split(' ')[0]) + '</button><button type="button" data-a="editar">Mudar</button><a class="b" href="' + esc(pagina(i)) + '" target="_blank" rel="noopener">Ver a página</a></div></article>';
+  }
+  function pinta() {
+    var D = ler(K, {}), q = $('bus').value.trim().toLowerCase();
+    function peso(i) { var o = D[i.id]; return i.id === so || i.codigo && i.codigo === so ? -1 : !o ? 2 : !o.q || novas(i, o).length ? 0 : 1; }
+    var l = IM.filter(function (i) { return !q || (i.codigo + ' ' + i.titulo + ' ' + i.onde + ' ' + ((D[i.id] || {}).n || '')).toLowerCase().indexOf(q) >= 0; }).map(function (i) { return [peso(i), i]; }).sort(function (a, b) { return a[0] - b[0] || a[1].codigo.localeCompare(b[1].codigo); });
+    $('lis').innerHTML = l.map(function (x) { return cartao(x[1], D); }).join('') || (IM.length ? '<p class="m">Nenhum imóvel encontrado.</p>' : '');
+    if (IM.length) { var n = IM.filter(function (i) { return D[i.id]; }).length; $('st').textContent = n + ' de ' + IM.length + ' imóveis com o dono guardado.'; }
+  }
+  $('bus').addEventListener('input', pinta);
+  $('lis').addEventListener('change', function (e) {
+    var c = e.target.closest('.c'); if (!c || e.target.dataset.k !== 'n') return;
+    var v = e.target.value.trim(), l = CON.filter(function (x) { return x.nome === v; }), t = c.querySelector('[data-k=t]'), nums = l.map(function (x) { return fone(x.tel); });
+    if (l.length && !t.value && nums.every(function (x) { return x === nums[0]; })) t.value = bonito(nums[0]);
+  });
+  $('lis').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-a]'), c = b && b.closest('.c'); if (!b) return;
+    var id = c.dataset.i, i = IM.filter(function (x) { return x.id === id; })[0], D = ler(K, {}), o = D[id];
+    function v(k) { var x = c.querySelector('[data-k=' + k + ']'); return x ? x.value.trim() : ''; }
+    if (b.dataset.a === 'guardar') {
+      var n = v('n').replace(/\s+/g, ' '), t = fone(v('t')), g = v('g');
+      if (!n) { aviso('Falta o nome do dono.'); c.querySelector('[data-k=n]').focus(); return; }
+      if (!t) { aviso('Coloque o WhatsApp com DDD.'); c.querySelector('[data-k=t]').focus(); return; }
+      if (g && !ehGoogle(g)) { aviso('Esse não parece um link do Google.'); return; }
+      var mesmo = o && o.t === t; D[id] = { n: n, t: t, g: g, e: mesmo ? o.e || [] : [], q: mesmo ? o.q || 0 : 0 }; /* dono novo: começa como não avisado */
+      if (gravar(D)) { edita = ''; pinta(); aviso('Guardado.'); }
+    } else if (b.dataset.a === 'mandar') {
+      if (!confirm('Mandar para ' + o.n + ', ' + bonito(o.t) + '?\n\nImóvel: ' + (i.codigo ? i.codigo + ' · ' : '') + i.titulo)) return;
+      window.open('https://wa.me/' + o.t + '?text=' + encodeURIComponent(texto(i, o)), '_blank', 'noopener');
+      o.q = Date.now(); if (de) o.e = lista(i).map(function (p) { return p.u; }); gravar(D); pinta();
+    } else if (b.dataset.a === 'editar') { edita = id; pinta(); }
+    else if (b.dataset.a === 'fechar') { edita = ''; pinta(); }
+    else if (b.dataset.a === 'tirar' && confirm('Tirar ' + o.n + ' deste imóvel?')) { delete D[id]; if (gravar(D)) { edita = ''; pinta(); } }
+  });
+  Promise.all([FCP.imoveis(), FCP.postagens().catch(function () { return null; })]).then(function (r) { IM = r[0].filter(function (i) { return i.status !== 'lancamento'; }); de = r[1]; pinta(); if (!IM.length) $('st').textContent = 'Nenhum imóvel no ar no Painel ADM.'; })
+    .catch(function () { $('st').textContent = 'Não consegui buscar os imóveis. Confira a internet e abra de novo.'; });
+})();
+</script>
+</body>
+</html>
