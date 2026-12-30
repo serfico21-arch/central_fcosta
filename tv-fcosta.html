@@ -654,7 +654,9 @@ function loadLocal(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')||[];
 function saveLocal(a){try{localStorage.setItem(KEY,JSON.stringify(a));}catch(e){toast('Não foi possível salvar neste aparelho.');}}
 /* (15/12/2026, v141) os vídeos v-*.mp4 saíram da Central e ficam na Cloudinary.
    O nome continua o mesmo (links e favoritos antigos seguem valendo); só o endereço muda. */
-function nuvemVideo(u){var m=/^(?:\.\/)?(v-[a-z0-9]+\.mp4)$/i.exec(u);return m?'https://res.cloudinary.com/dm0egn0ks/video/upload/tv-fcosta/'+m[1]:u;}
+/* (30/12/2026) o Cloudinary foi desligado: os 14 vídeos voltaram e ficam no site (fcostacorretor.com/videos/tv-fcosta). Os novos ficam na Central. */
+var TV_SITE='v-t7pir3 v-t7q1kk v-t7q5t3 v-t7q7tf v-t7qgus v-t7qrmm v-t7rucs v-t7rzz9 v-t7scbh v-t7so28 v-t7so66 v-t7t9cs v-t7tuxv v-t8fcv6'.split(' ');
+function nuvemVideo(u){var m=/^(?:\.\/)?(v-[a-z0-9]+)\.mp4$/i.exec(u);return m&&TV_SITE.indexOf(m[1].toLowerCase())>-1?'https://fcostacorretor.com/videos/tv-fcosta/'+m[1]+'.mp4':u;}
 function hash36(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h).toString(36);}
 function parse(u){
   var m;u=(u||'').trim();
@@ -1239,6 +1241,7 @@ function ghSend(tok,files,prog,cb){
 }
 function nuvemEnviar(blob,nome,cb){
   try{
+    return cb(false); /* (30/12/2026) Cloudinary desligado: o vídeo vai direto para o GitHub, como antes da v141 */
     if(!/^v-[a-z0-9]+\.mp4$/i.test(nome))return cb(false);
     toastP('Enviando o vídeo para a nuvem (Cloudinary)…');
     var fd=new FormData();fd.append('upload_preset','fcosta_imoveis');fd.append('public_id','tv-fcosta/'+nome.replace(/\.mp4$/i,''));fd.append('file',blob,nome);
