@@ -269,9 +269,9 @@ $('p_feitas').addEventListener('click', function (e) {
 listarP();
 
 /* ---------- 3) nota no Google ---------- */
-var KN = 'fc_nota_google', N = ler(KN, {}); N.link = N.link || 'https://g.co/kgs/fruxBv3'; N.f = N.f || [];
+var KN = 'fc_nota_google', N = ler(KN, {}); N.link = N.link || 'https://search.google.com/local/writereview?placeid=ChIJy8jpBnFlzpQR3NlugQGxeNk'; N.f = N.f || [];
 var msgMexida = false;
-function msgNota() { var n = $('n_nome').value.trim().split(' ')[0]; return 'Olá' + (n ? ', ' + n : '') + '! Tudo bem?\n\nFoi muito bom atender você. Pode deixar a sua opinião sincera sobre o meu atendimento no Google? Leva 1 minuto e me ajuda muito.\n\n' + N.link + '\n\nObrigado!\n' + EU.nome + ' · ' + EU.marca; }
+function msgNota() { var n = $('n_nome').value.trim().split(' ')[0]; return 'Olá' + (n ? ', ' + n : '') + '! Tudo bem?\n\nFoi muito bom atender você. Pode deixar a sua opinião sincera sobre o meu atendimento no Google? Leva 1 minuto e me ajuda muito.\n\n' + N.link + '\n\nMuito obrigado!\n' + EU.nome + ' · ' + EU.marca; }
 function pintaMsg() { if (!msgMexida) $('n_msg').value = msgNota(); $('n_link').value = N.link; $('n_ver').href = N.link; }
 $('n_nome').addEventListener('input', pintaMsg); $('n_msg').addEventListener('input', function () { msgMexida = true; });
 $('n_salvar').addEventListener('click', function () { var v = $('n_link').value.trim(); if (!/^https:\/\/([a-z0-9-]+\.)*(google\.com(\.br)?|g\.co|g\.page|goo\.gl)\//i.test(v)) { aviso('Esse não parece um link do Google.'); return; } var a = N.link; N.link = v; $('n_msg').value = $('n_msg').value.split(a).join(v); if (gravar(KN, N)) aviso('Link guardado.'); pintaMsg(); });
