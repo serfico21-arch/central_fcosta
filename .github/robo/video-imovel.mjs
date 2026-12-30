@@ -1,22 +1,23 @@
 // VÍDEO DO IMÓVEL DO DIA: junta as fotos do Painel num vídeo em pé (1080x1920) para Reels e Stories.
 // Usa só o ffmpeg (grátis, roda no GitHub). Preço, bairro, quartos e CRECI vêm do cadastro, nunca de I.A.
 // AJUDA: para mudar o tempo de cada foto, mexa em CENA; o tempo da tela final é FINAL (Stories aceita até 60 s no total).
-// AJUDA: cada dia usa um ESTILO da lista abaixo. Para criar outro, copie uma linha e troque cores, desenho, passagem e música.
+// AJUDA: cada dia usa um ESTILO da lista abaixo. Para criar outro, copie uma linha e troque cores, passagem e música.
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-const W = 1080, H = 1920, FPS = 30, CENA = 3.6, FINAL = 5, TROCA = 0.5;
+const W = 1080, H = 1920, FPS = 30, CENA = 3.6, FINAL = 5, TROCA = 0.5, FAIXA = 270;
 const FFMPEG = process.env.FFMPEG || "ffmpeg", FONTES = path.join(path.dirname(fileURLToPath(import.meta.url)), "fontes");
-// desenho: "centro" (foto no meio, fundo desfocado) · "painel" (foto grande andando, faixa de cor embaixo) · "moldura" (fundo liso, foto com borda)
+// 30/12/2026 (pedido do Sérgio): em todos os estilos a foto enche a tela e os dados ficam numa faixa PEQUENA no rodapé. Antes a faixa tomava quase metade.
+// AJUDA: a altura da faixa é FAIXA. "fundo" é a cor da faixa e da tela final.
 export const ESTILOS = [
-  { nome: "Azul e ouro",    desenho: "centro",  fundo: "0x0B1B33", cor: "0xF2C14E", texto: "white",    troca: "fade",       musica: 0, fim: "Gostou deste imóvel?" },
-  { nome: "Verde painel",   desenho: "painel",  fundo: "0x0F3D2E", cor: "0xF6D98B", texto: "white",    troca: "slideleft",  musica: 1, fim: "Quer conhecer de perto?" },
-  { nome: "Claro moldura",  desenho: "moldura", fundo: "0xF5F1E8", cor: "0xB5482A", texto: "0x1B2A41", troca: "wipeleft",   musica: 2, fim: "Vamos agendar uma visita?" },
-  { nome: "Vinho",          desenho: "centro",  fundo: "0x4A1224", cor: "0xFFD27A", texto: "white",    troca: "circleopen", musica: 1, fim: "Ficou interessado?" },
-  { nome: "Azul painel",    desenho: "painel",  fundo: "0x12305C", cor: "0xFFFFFF", texto: "white",    troca: "smoothup",   musica: 2, fim: "Este pode ser o seu!" },
-  { nome: "Preto moldura",  desenho: "moldura", fundo: "0x141414", cor: "0xF2C14E", texto: "white",    troca: "fadeblack",  musica: 0, fim: "Quer saber mais?" },
-  { nome: "Terra painel",   desenho: "painel",  fundo: "0x7A3B1D", cor: "0xFFE3B0", texto: "white",    troca: "slideup",    musica: 0, fim: "Fale com o corretor!" }];
+  { nome: "Azul e ouro",     fundo: "0x0B1B33", cor: "0xF2C14E", texto: "white",    troca: "fade",       musica: 0, fim: "Gostou deste imóvel?" },
+  { nome: "Verde painel",    fundo: "0x0F3D2E", cor: "0xF6D98B", texto: "white",    troca: "slideleft",  musica: 1, fim: "Quer conhecer de perto?" },
+  { nome: "Claro moldura",   fundo: "0xF5F1E8", cor: "0xB5482A", texto: "0x1B2A41", troca: "wipeleft",   musica: 2, fim: "Vamos agendar uma visita?" },
+  { nome: "Vinho",           fundo: "0x4A1224", cor: "0xFFD27A", texto: "white",    troca: "circleopen", musica: 1, fim: "Ficou interessado?" },
+  { nome: "Azul painel",     fundo: "0x12305C", cor: "0xFFFFFF", texto: "white",    troca: "smoothup",   musica: 2, fim: "Este pode ser o seu!" },
+  { nome: "Preto moldura",   fundo: "0x141414", cor: "0xF2C14E", texto: "white",    troca: "fadeblack",  musica: 0, fim: "Quer saber mais?" },
+  { nome: "Terra painel",    fundo: "0x7A3B1D", cor: "0xFFE3B0", texto: "white",    troca: "slideup",    musica: 0, fim: "Fale com o corretor!" }];
 
 const semEmoji = s => String(s || "").replace(/[\p{Extended_Pictographic}\u200d\ufe0f\u{1F1E6}-\u{1F1FF}]/gu, "").replace(/\s+/g, " ").trim();
 // quebra o texto em até "max" linhas; se não couber, termina com "…"
@@ -49,41 +50,42 @@ const rodar = a => { const x = spawnSync(FFMPEG, ["-hide_banner", "-y", ...a], {
 const ff = a => { const x = rodar(["-loglevel", "error", ...a]); if (x.status !== 0) throw new Error("ffmpeg: " + x.stderr.slice(-400)) };
 function medida(foto) { const m = rodar(["-i", foto]).stderr.match(/Video:.*?\s(\d{2,5})x(\d{2,5})/); if (!m) throw new Error("foto ilegível: " + foto); return [+m[1], +m[2]] }
 
-// dados: { etiqueta, titulo, onde, preco, feats:[...], codigo, creci, nome, whats, logo, fotos:[arquivos], estilo: número (muda a cada dia) }
+// dados: { etiqueta, tipo, titulo, onde, preco, feats:[...], codigo, creci, nome, whats, logo, fotos:[arquivos], estilo: número (muda a cada dia) }
 export function montar(dados, pasta, saida) {
   fs.mkdirSync(pasta, { recursive: true });
   const E = ESTILOS[(((dados.estilo || 0) % ESTILOS.length) + ESTILOS.length) % ESTILOS.length]; let nt = 0;
   const claro = E.texto !== "white", sombra = claro ? "" : ":shadowcolor=black@0.7:shadowx=2:shadowy=3";
   const txt = (t, o) => { const arq = path.join(pasta, "t" + (nt++) + ".txt"); fs.writeFileSync(arq, t);
-    return "drawtext=fontfile=" + path.join(FONTES, o.fino ? "Inter-Medium.otf" : "Inter-Bold.otf") + ":textfile=" + arq + ":expansion=none:fontsize=" + o.tam + ":fontcolor=" + (o.cor || E.texto) + ":x=(w-text_w)/2:y=" + o.y
+    return "drawtext=fontfile=" + path.join(FONTES, o.fino ? "Inter-Medium.otf" : "Inter-Bold.otf") + ":textfile=" + arq + ":expansion=none:fontsize=" + o.tam + ":fontcolor=" + (o.cor || E.texto) + ":x=" + (o.x || "(w-text_w)/2") + ":y=" + o.y
       + (o.caixa ? ":box=1:boxcolor=" + o.caixa + ":boxborderw=22" : sombra) };
   const varias = (linhas, y, passo, o) => linhas.map((l, k) => txt(l, { ...o, y: y + k * passo }));
   const chip = y => txt(dados.etiqueta, { tam: 44, y, cor: claro ? "white" : E.fundo, caixa: E.cor });
   const preco = y => txt(dados.preco, { tam: Math.min(84, Math.floor(1500 / dados.preco.length)), y, cor: E.cor });
   const lugar = y => txt(dados.onde, { tam: Math.min(42, Math.floor(1700 / Math.max(1, dados.onde.length))), y, fino: 1 });
-  const info = dados.feats.slice(0, 4), titulo = quebra(dados.titulo, 30, 3), partes = [];
+  const info = dados.feats.slice(0, 4), partes = [];
   const X264 = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-g", String(FPS * 2), "-r", String(FPS)];
-  const recado = (k, y) => [ // o que muda embaixo de cada foto
-    () => [preco(y), lugar(y + 110)],
-    () => varias(quebra(dados.onde, 26, 2), y, 70, { tam: 56 }),
-    () => info.length ? varias(info, y - 15, 62, { tam: 48 }) : [preco(y)],
-    () => [preco(y)],
-    () => [txt("Agende sua visita", { tam: 60, y }), txt("Chame no WhatsApp", { tam: 44, y: y + 90, fino: 1 })]][k % 5]();
-  // cada desenho diz como pôr a foto; devolve o filtro completo até [v]
+  // faixa do rodapé, igual em todas as fotos: preço e WhatsApp, tipo e bairro, detalhes e código. Só o que está no cadastro.
+  const alt = H - FAIXA, larg = (t, max, tam) => Math.min(tam, Math.floor(max / (0.56 * Math.max(1, t.length)))); // diminui a letra para caber
+  const nomeImovel = dados.etiqueta === "LANÇAMENTO" ? quebra(dados.titulo, 30, 1)[0] : semEmoji(dados.tipo);
+  const linha2 = [nomeImovel, dados.onde].filter(Boolean).join(" · ") || quebra(dados.titulo, 40, 1)[0];
+  const base3 = [...info, dados.codigo && "Cód. " + dados.codigo].filter(Boolean).join(" · "); // com muitos detalhes, o CRECI fica só na logo e na tela final, para a letra não encolher
+  const linha3 = base3.length > 36 ? base3 : [base3, dados.creci].filter(Boolean).join(" · ");
+  const faixa = ["drawbox=x=0:y=" + alt + ":w=" + W + ":h=6:color=" + E.cor + ":t=fill",
+    txt(dados.preco, { tam: larg(dados.preco, 520, 62), x: "40", y: alt + 36, cor: E.cor }), txt(dados.whats, { tam: 50, x: "w-text_w-40", y: alt + 42 }),
+    txt(linha2, { tam: larg(linha2, 1000, 40), x: "40", y: alt + 124 }), txt(linha3, { tam: larg(linha3, 1000, 34), x: "40", y: alt + 190, fino: 1 })].join(",");
   const fim = "loop=" + (Math.round(CENA * FPS) - 1) + ":1:0,setpts=N/" + FPS + "/TB";
-  const zoom = (k, w, h, q) => "scale=" + w * 2 + ":" + h * 2 + ",setsar=1,zoompan=z='" + (k % 2 ? "1.10-0.10*on/" : "1+0.10*on/") + q + "':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=" + q + ":fps=" + FPS + ":s=" + w + "x" + h;
-  const cabe = (fw, fh, mw, mh) => { const e = Math.min(mw / fw, mh / fh); return [2 * Math.round(fw * e / 2), 2 * Math.round(fh * e / 2)] }; // a foto aparece inteira, sem cortar
   const liso = "color=c=" + E.fundo + ":s=" + W + "x" + H + ":r=" + FPS + ":d=" + CENA + ",format=yuv420p,setsar=1";
-  const DESENHO = {
-    centro: (fw, fh, k, q) => { const [w, h] = cabe(fw, fh, W, 780);
-      return "[0:v]split[a][b];[a]scale=270:480:force_original_aspect_ratio=increase,crop=270:480,gblur=sigma=10,eq=brightness=-0.25,scale=" + W + ":" + H + ",setsar=1," + [chip(262), ...varias(titulo, 350, 66, { tam: 54 }), ...recado(k, 1400)].join(",") + "," + fim + "[bg];[b]" + zoom(k, w, h, q) + "[ft];[bg][ft]overlay=(W-w)/2:" + Math.round(570 + (780 - h) / 2) + "[v]" },
-    painel: (fw, fh, k, q) => { const alt = 1120, e = Math.max(W * 1.06 / fw, alt / fh), w = 2 * Math.round(fw * e / 2), h = 2 * Math.round(fh * e / 2), p = "n/" + (q - 1); // a foto anda de um lado para o outro
-      return liso + "," + [...varias(titulo, 1180, 62, { tam: 50 }), ...recado(k, 1400)].join(",") + "[bg];[0:v]scale=" + w + ":" + h + ",setsar=1," + fim + ",crop=" + W + ":" + alt + ":x='(iw-ow)*" + (k % 2 ? "(1-" + p + ")" : p) + "':y='(ih-oh)/2'," + chip(262) + "[ft];[bg][ft]overlay=0:0:shortest=1[v]" },
-    moldura: (fw, fh, k, q) => { const [w, h] = cabe(fw, fh, 980, 760);
-      return liso + "," + [chip(262), ...varias(titulo, 350, 66, { tam: 54 }), ...recado(k, 1420)].join(",") + "[bg];[0:v]" + zoom(k, w, h, q) + ",pad=iw+28:ih+28:14:14:" + (claro ? "white" : E.cor) + "[ft];[bg][ft]overlay=(W-w)/2:" + Math.round(575 + (788 - h - 28) / 2) + ":shortest=1[v]" } };
+  // Cada formato de foto entra de um jeito. As fotos já trazem a logo FCosta no canto de baixo, à direita: ela nunca pode sair cortada.
+  const inteira = "[0:v]split[a][b];[a]scale=270:480:force_original_aspect_ratio=increase,crop=270:480,gblur=sigma=10,eq=brightness=-0.2,scale=" + W + ":" + H + ",setsar=1[bg];[b]scale=" + W + ":" + alt + ":force_original_aspect_ratio=decrease,setsar=1[ft];[bg][ft]overlay=(W-w)/2:(" + alt + "-h)/2,";
+  const encher = (fw, fh, k, q) => {
+    if (fw / fh > 2 || dados.etiqueta === "LANÇAMENTO") return inteira + fim + "[f]"; // panorâmica e arte de construtora (tem texto): inteira, com fundo desfocado
+    const e = Math.max(W / fw, alt / fh), w = 2 * Math.ceil(fw * e / 2), h = 2 * Math.ceil(fh * e / 2);
+    if (fw <= fh) return "[0:v]scale=" + w * 2 + ":" + h * 2 + ",crop=" + W * 2 + ":" + alt * 2 + ":iw-ow:ih-oh,setsar=1,zoompan=z='" + (k % 2 ? "1.08-0.08*on/" : "1+0.08*on/") + q + "':x='iw-iw/zoom':y='ih-ih/zoom':d=" + q + ":fps=" + FPS + ":s=" + W + "x" + alt + "[f]"; // em pé: aproxima, presa no canto da logo
+    const anda = Math.max(0, Math.floor(w * 0.765 - W)), p = "n/" + (q - 1); // deitada: anda para o lado e para antes da logo da foto; a logo entra inteira por cima
+    return "[1:v]scale=250:250:flags=lanczos[l];[0:v]scale=" + w + ":" + h + ",setsar=1," + fim + ",crop=" + W + ":" + alt + ":x='" + anda + "*" + (k % 2 ? "(1-" + p + ")" : p) + "':y=ih-oh[an];[an][l]overlay=W-w-24:H-h-24[f]" };
   dados.fotos.forEach((foto, k) => {
     const [fw, fh] = medida(foto), q = Math.round(CENA * FPS), out = path.join(pasta, "c" + k + ".mp4");
-    ff(["-i", foto, "-filter_complex", DESENHO[E.desenho](fw, fh, k, q), "-map", "[v]", "-frames:v", String(q), ...X264, out]);
+    ff(["-i", foto, "-i", dados.logo, "-filter_complex", encher(fw, fh, k, q) + ";[f]crop=" + W + ":" + alt + ":0:0,pad=" + W + ":" + H + ":0:0:" + E.fundo + "," + chip(262) + "," + faixa + "[v]", "-map", "[v]", "-frames:v", String(q), ...X264, out]);
     partes.push([out, CENA]) });
   // Sem foto (29/12/2026): telas só com os dados do cadastro e a logo, para o robô nunca postar texto pelado.
   if (!dados.fotos.length) [
