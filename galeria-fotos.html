@@ -32,8 +32,8 @@ button,a.btn{font:inherit;cursor:pointer}
 .abas .btn{flex:1 1 150px}
 .btn[aria-pressed=true]{outline:3px solid var(--ouro);outline-offset:1px}
 .conta{margin:12px 0;color:var(--mut)}
-.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px}
-.foto{position:relative;display:block;width:100%;aspect-ratio:4/3;padding:0;border:1px solid var(--line);border-radius:8px;background:#fff;overflow:hidden;cursor:pointer}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:10px}
+.foto{position:relative;display:block;width:100%;aspect-ratio:9/16;padding:0;border:1px solid var(--line);border-radius:8px;background:#fff;overflow:hidden;cursor:pointer}
 .foto img{width:100%;height:100%;object-fit:contain;display:block}
 .foto.sim{outline:4px solid #1f9d50}
 .foto.sim::after{content:"✓";position:absolute;top:6px;right:6px;width:32px;height:32px;border-radius:50%;background:#1f9d50;color:#fff;font-weight:700;font-size:20px;line-height:32px;text-align:center}
@@ -80,13 +80,13 @@ body.vendo #fca-flut{display:none!important}
 <script>
 (function(){
   var ALBUNS=[
-    {n:'Guaianazes',p:'guaianazes',q:24,d:'1_Wlu54FtTeKD_9lzqAm756X0EbDxw45p'},
-    {n:'São Miguel Paulista',p:'sao-miguel-paulista',q:29,d:'14W_Hm_pMPaxCOWaY5qZHZScEzxD7ClvD'},
-    {n:'Vila Carrão',p:'vila-carrao',q:32,d:'1NBGA-af1b0bn6KuVnZCp23wuYyn1QC25'}
+    {n:'Guaianazes',p:'guaianazes',q:24,d:'1qqnCDLmLKSgH01gzWzgU-JxZFj4Upprd'},
+    {n:'São Miguel Paulista',p:'sao-miguel-paulista',q:29,d:'168x767vsH9l23S8fOA4kgMLS0Di5MXOM'},
+    {n:'Vila Carrão',p:'vila-carrao',q:32,d:'1DMBxSwBvmi2GVPeLglp8ZaY2CFV7GvGx'}
   ];
   var LIMITE=10,$=function(i){return document.getElementById(i)},alb=ALBUNS[0],atual=1,varias=false,sel=[],tAviso;
   function nome(i){return alb.p+'-'+('0'+i).slice(-2)}
-  function url(i){return 'galeria/'+alb.p+'/'+nome(i)+'.jpg'}
+  function url(i){return 'galeria/'+alb.p+'/'+nome(i)+'.jpg?v=2'}
   function aviso(t){$('aviso').textContent=t;$('aviso').hidden=false;clearTimeout(tAviso);tAviso=setTimeout(function(){$('aviso').hidden=true},3500)}
   function pe(){$('pe').hidden=!sel.length;$('qtd').textContent=sel.length+(sel.length===1?' foto escolhida':' fotos escolhidas')}
   function modo(v){varias=v;sel=[];$('varias').setAttribute('aria-pressed',v);$('varias').textContent=v?'Cancelar escolha':'Escolher várias';
@@ -98,7 +98,7 @@ body.vendo #fca-flut{display:none!important}
     var g=$('grade');g.textContent='';
     for(var i=1;i<=a.q;i++)(function(i){
       var b=document.createElement('button'),m=new Image();b.type='button';b.className='foto';b.setAttribute('aria-label',a.n+', foto '+i);
-      m.loading='lazy';m.alt='';m.src='galeria/'+a.p+'/mini/'+nome(i)+'.webp';b.appendChild(m);
+      m.loading='lazy';m.alt='';m.src='galeria/'+a.p+'/mini/'+nome(i)+'.webp?v=2';b.appendChild(m);
       b.addEventListener('click',function(){
         if(!varias)return ver(i);
         var k=sel.indexOf(i);
