@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<!--
+  ============================================================
+  AJUDA — minhas-ferramentas.html  (Central v260, 30/12/2026)
+  O Sérgio pediu ferramentas próprias, sem data de validade. Feitas do zero para a FCosta:
+   1) PROPOSTA EM PDF      — textos na lista MODELOS; propostas guardadas em 'fc_propostas'
+   2) CHAMAR O CLIENTE     — já existia: abre followup-leads.html (dados 'fcosta_followup_v1')
+   3) NOTA NO GOOGLE       — link e pedidos feitos em 'fc_nota_google'. O WhatsApp abre com o texto; quem envia é ele.
+                             Pede a todos igual e sem prêmio (o Google proíbe escolher só quem vai elogiar).
+   4) POST DE VÁRIAS FOTOS — lê os imóveis do Painel ADM (só leitura) e monta imagens 1080x1350 neste aparelho.
+  Nada aqui é pago nem depende de outro site de assinatura.
+  ============================================================
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<script src="copias-seguranca.js"></script>
+<script src="nuvem-sync.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Minhas Ferramentas — FCosta</title>
+<link rel="stylesheet" href="icones-fcosta.css?v=1" /><script src="icones-fcosta.js?v=1" defer></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --cor: #0f4f9c; --ink: #14202c; --muted: #45525f; --borda: rgba(15,79,156,.3); }
+body { font-family: system-ui, sans-serif; background: #eef3f9; color: var(--ink); min-height: 100vh; padding-bottom: 100px; font-size: 18px; line-height: 1.5; }
+header { background: #fff; border-bottom: 2px solid var(--cor); padding: 1rem 1.2rem; }
+h1 { font-size: 1.45rem; line-height: 1.2; }
+header p, .nota { color: var(--muted); }
+main { max-width: 860px; margin: 0 auto; padding: 1rem; }
+[hidden] { display: none !important; }
+section { background: #fff; border: 1.5px solid var(--borda); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+h2 { font-size: 1.3rem; line-height: 1.25; margin-bottom: 4px; }
+h3 { font-size: 1.1rem; margin: 16px 0 6px; }
+.menu { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 14px; }
+.menu a { display: flex; gap: 14px; align-items: center; background: #fff; border: 2px solid var(--cor); border-radius: 16px; padding: 16px; text-decoration: none; color: var(--ink); }
+.menu .ti { font-size: 2.3rem; color: var(--cor); flex-shrink: 0; }
+.menu b { display: block; font-size: 1.15rem; line-height: 1.25; }
+.menu span span { color: var(--muted); font-size: 1rem; }
+label { display: block; font-weight: 700; margin: 12px 0 4px; }
+input, select, textarea { width: 100%; font: inherit; padding: 11px 12px; border-radius: 10px; border: 1.5px solid var(--borda); background: #fff; color: var(--ink); }
+.dois { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0 14px; }
+.acoes { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 4px; }
+button, a.bt { font: inherit; font-weight: 700; padding: 12px 18px; border-radius: 12px; border: 2px solid var(--cor); background: #fff; color: var(--cor); cursor: pointer; display: inline-flex; gap: 8px; align-items: center; text-decoration: none; }
+button.pri { background: var(--cor); color: #fff; }
+button:disabled { opacity: .55; cursor: default; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #ff9f1a; outline-offset: 2px; }
+.linha { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; border-top: 1.5px solid var(--borda); padding: 10px 0; }
+.linha button { padding: 8px 13px; }
+details { border-top: 1.5px solid var(--borda); padding-top: 8px; margin-top: 14px; }
+summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
+#fotos { display: flex; gap: 12px; overflow-x: auto; padding: 12px 0; }
+#fotos img { height: 300px; border-radius: 10px; border: 1px solid var(--borda); flex: none; }
+.toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); background: #14202c; color: #fff; padding: 11px 18px; border-radius: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 60; max-width: 92vw; text-align: center; }
+.toast.on { opacity: 1; }
+#papel { display: none; }
+@page { size: A4; margin: 16mm; }
+@media print {
+  html, body { background: #fff !important; padding: 0 !important; margin: 0 !important; min-height: 0 !important; }
+  body::before, body::after { display: none !important; }
+  body > *:not(#papel) { display: none !important; }
+  #papel { display: block !important; color: #111; font: 12pt/1.5 Georgia, 'Times New Roman', serif; }
+  #papel .cab { display: flex; gap: 14px; align-items: center; border-bottom: 2pt solid #0f4f9c; padding-bottom: 10px; margin-bottom: 18px; }
+  #papel .cab img { width: 74px; height: 74px; border-radius: 50%; background: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #papel .cab b { font-size: 15pt; display: block; }
+  #papel h1 { font-size: 19pt; margin-bottom: 10px; }
+  #papel h2 { font-size: 13pt; margin: 16px 0 4px; color: #0f4f9c; break-after: avoid; }
+  #papel ul { padding-left: 1.3em; }
+  #papel .valor { border: 1.5pt solid #0f4f9c; padding: 10px 14px; margin-top: 16px; break-inside: avoid; }
+  #papel .valor b { font-size: 15pt; }
+  #papel .ass { display: flex; gap: 40px; margin-top: 56px; break-inside: avoid; }
+  #papel .ass div { flex: 1; border-top: 1pt solid #111; padding-top: 5px; text-align: center; font-size: 10.5pt; }
+}
+</style>
+<script src="ajuda.js?v=260" defer></script>
+</head>
+<body>
+<header><h1>Minhas Ferramentas</h1><p>São suas. Sem mensalidade e sem data de validade.</p></header>
+<main>
+  <nav class="menu" id="t-menu" aria-label="Ferramentas">
+    <a href="#proposta"><i class="ti ti-file-text"></i><span><b>Fazer proposta em PDF</b><span>Avaliar, vender ou administrar</span></span></a>
+    <a href="followup-leads.html"><i class="ti ti-users"></i><span><b>Chamar o cliente de novo</b><span>Quem falta retornar hoje</span></span></a>
+    <a href="#nota"><i class="ti ti-star"></i><span><b>Pedir nota no Google</b><span>Mensagem pronta no WhatsApp</span></span></a>
+    <a href="#post"><i class="ti ti-photo"></i><span><b>Post de várias fotos</b><span>Pronto para o Instagram</span></span></a>
+  </nav>
+
+  <div id="t-proposta" hidden>
+    <div class="acoes" style="margin:0 0 14px"><a class="bt" href="#"><i class="ti ti-arrow-left"></i>Voltar</a></div>
+    <section>
+      <h2>Proposta em PDF</h2>
+      <p class="nota">Preencha e toque em Salvar em PDF.</p>
+      <label for="p_tipo">O que você vai oferecer?</label><select id="p_tipo"></select>
+      <div class="dois">
+        <div><label for="p_nome">Nome do cliente</label><input id="p_nome" autocomplete="off" list="clientes" /></div>
+        <div><label for="p_tel">WhatsApp do cliente</label><input id="p_tel" type="tel" autocomplete="off" /></div>
+      </div>
+      <label for="p_end">Endereço do imóvel</label><input id="p_end" autocomplete="off" />
+      <div class="dois">
+        <div><label for="p_valor" id="p_rot">Valor</label><input id="p_valor" autocomplete="off" /><p class="nota" id="p_dica"></p></div>
+        <div><label for="p_prazo">Prazo</label><input id="p_prazo" autocomplete="off" /></div>
+      </div>
+      <div class="dois">
+        <div><label for="p_pag">Pagamento</label><input id="p_pag" autocomplete="off" /></div>
+        <div><label for="p_val">Proposta vale por quantos dias?</label><input id="p_val" type="number" min="1" value="10" /></div>
+      </div>
+      <details><summary>Mudar o texto (se quiser)</summary>
+        <label for="p_txt">Apresentação</label><textarea id="p_txt" rows="4"></textarea>
+        <label for="p_itens">O que está incluído (um por linha)</label><textarea id="p_itens" rows="6"></textarea>
+      </details>
+      <div class="acoes">
+        <button type="button" class="pri" id="p_pdf"><i class="ti ti-printer"></i>Salvar em PDF</button>
+        <button type="button" id="p_zap"><i class="ti ti-brand-whatsapp"></i>Mandar o texto no WhatsApp</button>
+        <button type="button" id="p_lembrar"><i class="ti ti-calendar"></i>Me lembrar em 3 dias</button>
+      </div>
+      <p class="nota">Na janela que abrir, em Destino, escolha <b>Salvar como PDF</b>.</p>
+    </section>
+    <section id="p_feitas_q" hidden><h2>Propostas guardadas</h2><div id="p_feitas"></div></section>
+  </div>
+
+  <div id="t-nota" hidden>
+    <div class="acoes" style="margin:0 0 14px"><a class="bt" href="#"><i class="ti ti-arrow-left"></i>Voltar</a></div>
+    <section>
+      <h2>Pedir nota no Google</h2>
+      <p class="nota">Peça depois de fechar o negócio. Um cliente por vez.</p>
+      <div class="dois">
+        <div><label for="n_nome">Nome do cliente</label><input id="n_nome" autocomplete="off" list="clientes" /></div>
+        <div><label for="n_tel">WhatsApp do cliente</label><input id="n_tel" type="tel" autocomplete="off" /></div>
+      </div>
+      <label for="n_msg">Mensagem</label><textarea id="n_msg" rows="7"></textarea>
+      <div class="acoes"><button type="button" class="pri" id="n_zap"><i class="ti ti-brand-whatsapp"></i>Abrir no WhatsApp</button></div>
+      <p class="nota">O WhatsApp abre com o texto pronto. Quem envia é você.</p>
+      <details><summary>Trocar o link do Google</summary>
+        <label for="n_link">Link do seu perfil no Google</label><input id="n_link" type="url" autocomplete="off" />
+        <div class="acoes"><button type="button" id="n_salvar"><i class="ti ti-check"></i>Guardar o link</button><a class="bt" id="n_ver" target="_blank" rel="noopener"><i class="ti ti-external-link"></i>Ver se abre</a></div>
+      </details>
+    </section>
+    <section id="n_feitas_q" hidden><h2>Pedidos feitos</h2><div id="n_feitas"></div></section>
+  </div>
+
+  <div id="t-post" hidden>
+    <div class="acoes" style="margin:0 0 14px"><a class="bt" href="#"><i class="ti ti-arrow-left"></i>Voltar</a></div>
+    <section>
+      <h2>Post de várias fotos</h2>
+      <p class="nota">Escolha o imóvel. As imagens e o texto saem prontos.</p>
+      <label for="i_sel">Imóvel do seu site</label><select id="i_sel"><option value="">Buscando os imóveis…</option></select>
+      <label for="i_qtd">Quantas fotos do imóvel?</label><select id="i_qtd"><option>4</option><option selected>6</option><option>8</option></select>
+      <div class="acoes"><button type="button" class="pri" id="i_fazer"><i class="ti ti-sparkles"></i>Montar o post</button></div>
+      <p id="i_st" role="status"></p>
+      <div id="i_ok" hidden>
+        <div id="fotos"></div>
+        <label for="i_leg">Texto do post</label><textarea id="i_leg" rows="9"></textarea>
+        <div class="acoes">
+          <button type="button" class="pri" id="i_env" hidden><i class="ti ti-share"></i>Mandar para o Instagram</button>
+          <button type="button" id="i_baixar"><i class="ti ti-download"></i>Baixar as imagens</button>
+          <button type="button" id="i_copiar"><i class="ti ti-copy"></i>Copiar o texto</button>
+        </div>
+        <p class="nota">Primeiro copie o texto. Depois mande as imagens e cole o texto no Instagram.</p>
+      </div>
+    </section>
+  </div>
+</main>
+<datalist id="clientes"></datalist>
+<div class="toast" id="toast" role="status"></div>
+<article id="papel"></article>
+<script>
+var EU = { nome: 'Sérgio Costa', marca: 'FCosta Corretor', tel: '(11) 99350-9109', creci: 'CRECI-SP 294791-F', cnai: 'CNAI 52708', site: 'fcostacorretor.com', insta: '@f.costa_corretor' };
+function $(i) { return document.getElementById(i); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
+function ler(k, v) { try { return JSON.parse(localStorage.getItem(k)) || v; } catch (e) { return v; } }
+function gravar(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { aviso('Não consegui guardar neste aparelho.'); return false; } }
+var tt;
+function aviso(t) { var e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(tt); tt = setTimeout(function () { e.classList.remove('on'); }, 4000); }
+function fone(t) { var n = String(t || '').replace(/\D/g, ''); return n.length === 10 || n.length === 11 ? '55' + n : n.length >= 12 ? n : ''; }
+function zap(t, txt) { window.open('https://wa.me/' + t + '?text=' + encodeURIComponent(txt), '_blank', 'noopener'); }
+function dia(d) { return d.toLocaleDateString('pt-BR'); }
+
+/* ---------- telas ---------- */
+function tela() {
+  var a = location.hash.slice(1), T = ['proposta', 'nota', 'post'];
+  if (T.indexOf(a) < 0) a = 'menu';
+  T.concat('menu').forEach(function (x) { $('t-' + x).hidden = x !== a; });
+  window.scrollTo(0, 0);
+  if (a === 'post' && !IM.length) carregarImoveis();
+}
+
+/* ---------- clientes do Follow-up ---------- */
+var KF = 'fcosta_followup_v1';
+function clientes() { return (ler(KF, { c: [] }).c || []).filter(function (c) { return !c.del; }); }
+$('clientes').innerHTML = clientes().map(function (c) { return '<option value="' + esc(c.nome) + '"></option>'; }).join('');
+[['p_nome', 'p_tel'], ['n_nome', 'n_tel']].forEach(function (p) {
+  $(p[0]).addEventListener('change', function () {
+    var v = this.value.trim(), l = clientes().filter(function (c) { return c.nome === v && c.tel; });
+    if (l.length === 1 && !$(p[1]).value) $(p[1]).value = l[0].tel;
+  });
+});
+
+/* ---------- 1) proposta ---------- */
+var MODELOS = {
+  avaliar: { n: 'Avaliar o imóvel', t: 'Proposta de Avaliação de Imóvel', rot: 'Valor do serviço (R$)', dica: 'Na sua tabela, o parecer por escrito começa em R$ 650,00.', prazo: '7 dias úteis após a visita', pag: 'Metade na contratação e metade na entrega',
+    x: 'Vou calcular quanto o seu imóvel vale hoje, comparando com imóveis parecidos da mesma região. Assim, você decide com segurança.',
+    i: ['Visita ao imóvel, com fotos', 'Pesquisa de imóveis parecidos na região', 'Cálculo do valor de mercado', 'Relatório por escrito, assinado por corretor avaliador', 'Conversa para explicar o resultado'] },
+  vender: { n: 'Vender o imóvel', t: 'Proposta para Venda de Imóvel', rot: 'Comissão', dica: 'Na sua tabela, a venda de imóvel urbano vai de 6% a 8%.', prazo: '90 dias', pag: 'Somente quando a venda for fechada',
+    x: 'Quero cuidar da venda do seu imóvel, do anúncio até a assinatura, para você ter tranquilidade em cada passo.',
+    i: ['Opinião de valor para acertar o preço', 'Fotos e vídeo do imóvel', 'Anúncio no site e nas redes sociais', 'Atendimento e visitas acompanhadas', 'Conferência dos documentos', 'Acompanhamento até a assinatura'] },
+  administrar: { n: 'Administrar o aluguel', t: 'Proposta de Administração de Aluguel', rot: 'Taxa por mês', dica: 'Na sua tabela, a administração vai de 8% a 10% do aluguel.', prazo: '12 meses', pag: 'Descontado do aluguel, todo mês',
+    x: 'Cuido do aluguel do seu imóvel para você não precisar se preocupar com cobrança, contrato e papelada.',
+    i: ['Análise do cadastro do inquilino', 'Contrato de locação', 'Vistoria de entrada e de saída, com fotos', 'Cobrança do aluguel e recibo todo mês', 'Contato com o inquilino no dia a dia'] }
+};
+var KP = 'fc_propostas', CAMPOS = ['tipo', 'nome', 'tel', 'end', 'valor', 'prazo', 'pag', 'val', 'txt', 'itens'], atual = null;
+$('p_tipo').innerHTML = Object.keys(MODELOS).map(function (k) { return '<option value="' + k + '">' + MODELOS[k].n + '</option>'; }).join('');
+function rotulos() { var m = MODELOS[$('p_tipo').value]; $('p_rot').textContent = m.rot; $('p_dica').textContent = m.dica; }
+function modelo() { var m = MODELOS[$('p_tipo').value]; rotulos(); $('p_valor').value = ''; $('p_prazo').value = m.prazo; $('p_pag').value = m.pag; $('p_txt').value = m.x; $('p_itens').value = m.i.join('\n'); }
+$('p_tipo').addEventListener('change', modelo); modelo();
+function valorBonito(v) { v = v.trim(); if (/%/.test(v) || /R\$/.test(v)) return v; if ($('p_tipo').value !== 'avaliar') return /^\d+([.,]\d+)?$/.test(v) ? v + '%' : v;
+  var s = v; if (/,\d{1,2}$/.test(s)) s = s.replace(/\./g, '').replace(',', '.'); else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+  return /^\d+(\.\d+)?$/.test(s) ? Number(s).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : v; }
+function pegar() {
+  var falta = [['p_nome', 'o nome do cliente'], ['p_valor', 'o valor']].filter(function (f) { return !$(f[0]).value.trim(); })[0];
+  if (falta) { aviso('Falta ' + falta[1] + '.'); $(falta[0]).focus(); return null; }
+  $('p_valor').value = valorBonito($('p_valor').value);
+  var o = {}; CAMPOS.forEach(function (c) { o[c] = $('p_' + c).value.trim(); });
+  o.val = Math.max(1, parseInt(o.val, 10) || 10);
+  var l = ler(KP, []), velho = l.filter(function (x) { return x.id === atual; })[0];
+  /* cliente diferente = proposta nova; a antiga continua guardada */
+  if (velho && velho.nome !== o.nome) velho = null;
+  o.id = velho ? velho.id : 'p' + Date.now().toString(36); o.d = Date.now(); atual = o.id;
+  if (!gravar(KP, [o].concat(l.filter(function (x) { return x.id !== o.id; })))) return null;
+  listarP(); return o;
+}
+function itens(o) { return o.itens.split('\n').map(function (x) { return x.trim(); }).filter(Boolean); }
+function validade(o) { var d = new Date(o.d); d.setDate(d.getDate() + o.val); return dia(d); }
+$('p_pdf').addEventListener('click', function () {
+  var o = pegar(); if (!o) return; var m = MODELOS[o.tipo];
+  $('papel').innerHTML = '<div class="cab"><img src="sen_fundo_logo.png" alt=""><div><b>' + EU.marca + '</b>' + EU.nome + ' · Corretor de imóveis e avaliador<br>' + EU.creci + ' · ' + EU.cnai + '<br>WhatsApp ' + EU.tel + ' · ' + EU.site + '</div></div>' +
+    '<h1>' + m.t + '</h1><p><b>Para:</b> ' + esc(o.nome) + (o.end ? '<br><b>Imóvel:</b> ' + esc(o.end) : '') + '<br><b>Data:</b> ' + dia(new Date(o.d)) + '</p>' +
+    (o.txt ? '<h2>Apresentação</h2><p>' + esc(o.txt).replace(/\n/g, '<br>') + '</p>' : '') +
+    (itens(o).length ? '<h2>O que está incluído</h2><ul>' + itens(o).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
+    '<div class="valor">' + m.rot.replace(' (R$)', '') + ': <b>' + esc(o.valor) + '</b>' + (o.prazo ? '<br>Prazo: ' + esc(o.prazo) : '') + (o.pag ? '<br>Pagamento: ' + esc(o.pag) : '') + '<br>Proposta válida até ' + validade(o) + '.</div>' +
+    '<div class="ass"><div>' + EU.nome + '<br>' + EU.creci + '</div><div>' + esc(o.nome) + '<br>De acordo</div></div>';
+  var t = document.title, img = $('papel').querySelector('img');
+  function vai() { document.title = 'Proposta - ' + o.nome.replace(/[\\/:*?"<>|]/g, ''); window.print(); setTimeout(function () { document.title = t; }, 1500); }
+  if (img.decode) img.decode().then(vai, vai); else vai();
+});
+$('p_zap').addEventListener('click', function () {
+  if (!fone($('p_tel').value)) { aviso('Coloque o WhatsApp do cliente, com DDD.'); $('p_tel').focus(); return; }
+  var o = pegar(); if (!o) return; var m = MODELOS[o.tipo];
+  zap(fone(o.tel), 'Olá, ' + o.nome.split(' ')[0] + '! Segue a minha proposta.\n\n*' + m.t + '*' + (o.end ? '\nImóvel: ' + o.end : '') + '\n\n' + (o.txt ? o.txt + '\n\n' : '') + (itens(o).length ? '*Está incluído:*\n' + itens(o).map(function (x) { return '• ' + x; }).join('\n') + '\n\n' : '') +
+    m.rot.replace(' (R$)', '') + ': *' + o.valor + '*' + (o.prazo ? '\nPrazo: ' + o.prazo : '') + (o.pag ? '\nPagamento: ' + o.pag : '') + '\nVálida até ' + validade(o) + '\n\n' + EU.nome + ' · Corretor de imóveis\n' + EU.creci);
+});
+/* põe o retorno no Follow-up de Clientes, que já existe. Só acrescenta; não apaga nada de lá. */
+$('p_lembrar').addEventListener('click', function () {
+  var o = pegar(); if (!o) return; var D = ler(KF, null);
+  if (!D || !D.c || !D.cfg) { aviso('Abra uma vez “Chamar o cliente de novo” e depois volte aqui.'); return; }
+  var r = new Date(); r.setDate(r.getDate() + 3); var tel = fone(o.tel);
+  var c = D.c.filter(function (x) { return !x.del && (tel ? fone(x.tel) === tel : x.nome === o.nome); })[0];
+  if (!c) { c = { id: 'c' + Date.now().toString(36), nome: o.nome, tel: o.tel, email: '', quer: { avaliar: 'Avaliar imóvel', vender: 'Vender', administrar: 'Alugar' }[o.tipo], bairro: '', valor: '', etapa: 'Proposta', ret: '', visita: '', vlocal: '', obs: '', h: [] }; D.c.push(c); }
+  if (['Fechado', 'Desistiu'].indexOf(c.etapa) >= 0) c.etapa = 'Proposta'; /* negócio novo com cliente antigo: senão não aparece em Hoje */
+  c.ret = r.toLocaleDateString('sv'); c.h = c.h || []; c.h.push({ d: new Date().toLocaleString('pt-BR').slice(0, 16), t: MODELOS[o.tipo].t + ': ' + o.valor });
+  if (gravar(KF, D)) aviso('Pronto. ' + o.nome.split(' ')[0] + ' aparece para retornar em ' + dia(r) + '.');
+});
+function listarP() {
+  var l = ler(KP, []); $('p_feitas_q').hidden = !l.length;
+  $('p_feitas').innerHTML = l.map(function (o) { return '<div class="linha"><span><b>' + esc(o.nome) + '</b><br><span class="nota">' + esc((MODELOS[o.tipo] || {}).n) + ' · ' + esc(o.valor) + ' · ' + dia(new Date(o.d)) + '</span></span><span class="acoes" style="margin:0"><button type="button" data-ab="' + esc(o.id) + '">Abrir</button><button type="button" data-ap="' + esc(o.id) + '" aria-label="Apagar a proposta de ' + esc(o.nome) + '"><i class="ti ti-trash"></i></button></span></div>'; }).join('');
+}
+$('p_feitas').addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b) return; var l = ler(KP, []), id = b.dataset.ab || b.dataset.ap, o = l.filter(function (x) { return x.id === id; })[0]; if (!o) return;
+  if (b.dataset.ap) { if (!confirm('Apagar a proposta de ' + o.nome + '?')) return; if (atual === id) atual = null; gravar(KP, l.filter(function (x) { return x.id !== id; })); listarP(); return; }
+  CAMPOS.forEach(function (c) { $('p_' + c).value = o[c] == null ? '' : o[c]; }); rotulos(); atual = id; window.scrollTo(0, 0); aviso('Proposta aberta.');
+});
+listarP();
+
+/* ---------- 3) nota no Google ---------- */
+var KN = 'fc_nota_google', N = ler(KN, {}); N.link = N.link || 'https://g.co/kgs/fruxBv3'; N.f = N.f || [];
+var msgMexida = false;
+function msgNota() { var n = $('n_nome').value.trim().split(' ')[0]; return 'Olá' + (n ? ', ' + n : '') + '! Tudo bem?\n\nFoi muito bom atender você. Pode deixar a sua opinião sincera sobre o meu atendimento no Google? Leva 1 minuto e me ajuda muito.\n\n' + N.link + '\n\nObrigado!\n' + EU.nome + ' · ' + EU.marca; }
+function pintaMsg() { if (!msgMexida) $('n_msg').value = msgNota(); $('n_link').value = N.link; $('n_ver').href = N.link; }
+$('n_nome').addEventListener('input', pintaMsg); $('n_msg').addEventListener('input', function () { msgMexida = true; });
+$('n_salvar').addEventListener('click', function () { var v = $('n_link').value.trim(); if (!/^https:\/\/([a-z0-9-]+\.)*(google\.com(\.br)?|g\.co|g\.page|goo\.gl)\//i.test(v)) { aviso('Esse não parece um link do Google.'); return; } var a = N.link; N.link = v; $('n_msg').value = $('n_msg').value.split(a).join(v); if (gravar(KN, N)) aviso('Link guardado.'); pintaMsg(); });
+$('n_zap').addEventListener('click', function () {
+  var t = fone($('n_tel').value), n = $('n_nome').value.trim();
+  if (!n) { aviso('Falta o nome do cliente.'); $('n_nome').focus(); return; }
+  if (!t) { aviso('Coloque o WhatsApp do cliente, com DDD.'); $('n_tel').focus(); return; }
+  var ja = N.f.filter(function (x) { return x.t === t; })[0];
+  if (ja && !confirm('Você já pediu para ' + ja.n + ' em ' + dia(new Date(ja.d)) + '. Pedir de novo?')) return;
+  zap(t, $('n_msg').value); N.f = [{ n: n, t: t, d: Date.now() }].concat(N.f.filter(function (x) { return x.t !== t; })); gravar(KN, N); listarN();
+  $('n_nome').value = $('n_tel').value = ''; msgMexida = false; pintaMsg();
+});
+function listarN() { $('n_feitas_q').hidden = !N.f.length; $('n_feitas').innerHTML = N.f.map(function (x) { return '<div class="linha"><b>' + esc(x.n) + '</b><span class="nota">' + dia(new Date(x.d)) + '</span></div>'; }).join(''); }
+pintaMsg(); listarN();
+
+/* ---------- 4) post de várias fotos ---------- */
+var IM = [], ARQ = [], URLS = [], W = 1080, H = 1350, vez = 0;
+function arr(v) { return Array.isArray(v) ? v : Object.keys(v || {}).map(function (k) { return v[k]; }); }
+function fotosDe(d) { var o = []; function add(u) { if (typeof u === 'string' && /^https?:\/\/\S+$/.test(u) && !/\.(mp4|mov|webm|pdf)(\?|$)/i.test(u) && o.indexOf(u) < 0) o.push(u); } add(d.fotoDestaque); arr(d.fotos).forEach(function (f) { add(f && typeof f === 'object' ? f.url || f.src : f); }); ['foto', 'imagem', 'capa'].forEach(function (k) { add(d[k]); }); return o; }
+function carregarImoveis() {
+  fetch('https://fcosta2026-847c3-default-rtdb.firebaseio.com/fcosta_imoveis.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
+    IM = Object.keys(d || {}).map(function (k) { var x = d[k]; if (x && typeof x === 'object') { x = Object.assign({}, x); x.id = k; x.fs = fotosDe(x); } return x; }).filter(function (x) { return x && x.fs && x.fs.length && x.publicado !== false && !x._del && !x._excluido && x.status !== 'vendido' && x.status !== 'panfleto'; });
+    IM.sort(function (a, b) { return String(b.atualizado || '').localeCompare(String(a.atualizado || '')); });
+    $('i_sel').innerHTML = '<option value="">Escolha…</option>' + IM.map(function (x) { return '<option value="' + esc(x.id) + '">' + esc((x.codigo ? x.codigo + ' · ' : '') + (x.titulo || 'Imóvel')) + '</option>'; }).join('');
+  }).catch(function () { $('i_sel').innerHTML = '<option value="">Não consegui buscar os imóveis</option>'; $('i_st').textContent = 'Confira a internet e abra esta tela de novo.'; });
+}
+function preco(x) { var p = x.preco; if (p === '' || p == null) return 'Consulte o valor'; if (/^\d+(\.\d+)?$/.test(String(p).trim())) p = Number(p).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }); else if (!/R\$|[a-z]/i.test(p)) p = 'R$ ' + p; return p + (x.status === 'aluguel' && !/m[eê]s/i.test(p) ? ' por mês' : ''); }
+function onde(x) { return [x.bairro, x.cidade].filter(Boolean).join(', '); }
+function plural(n, a) { n = +n || 0; return n ? n + ' ' + a + (n > 1 ? 's' : '') : ''; }
+function tem(x) { return [plural(x.quartos, 'quarto'), plural(x.banheiros, 'banheiro'), plural(x.vagas, 'vaga'), x.area ? x.area + (/m/i.test(x.area) ? '' : ' m²') : ''].filter(Boolean); }
+function selo(x) { return x.status === 'aluguel' ? 'PARA ALUGAR' : x.status === 'lancamento' ? 'LANÇAMENTO' : 'À VENDA'; }
+function linkDe(x) { var s = String(x.slug || '').replace(/^\/+|\/+$/g, ''); return 'https://fcostacorretor.com/' + (/^[a-z0-9-]+$/i.test(s) ? s + '/' : 'imovel?id=' + encodeURIComponent(x.id)); }
+function quebra(g, t, larg, max) { var l = [], a = ''; String(t).split(/\s+/).forEach(function (p) { var b = a ? a + ' ' + p : p; if (g.measureText(b).width > larg && a) { l.push(a); a = p; } else a = b; }); if (a) l.push(a); if (l.length > max) { l = l.slice(0, max); l[max - 1] = l[max - 1].replace(/\s?\S*$/, '') + '…'; } return l; }
+function cobre(g, im, x, y, w, h) { var s = Math.max(w / im.width, h / im.height), a = w / s, b = h / s; g.drawImage(im, (im.width - a) / 2, (im.height - b) / 2, a, b, x, y, w, h); }
+function novo() { var c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d'); g.fillStyle = '#0b1f3a'; g.fillRect(0, 0, W, H); g.textBaseline = 'alphabetic'; return [c, g]; }
+var F = 'system-ui, "Segoe UI", Roboto, Arial, sans-serif';
+function rodape(g, n, tot) { g.fillStyle = '#0b1f3a'; g.fillRect(0, H - 96, W, 96); g.fillStyle = '#f2c14e'; g.fillRect(0, H - 100, W, 4); g.fillStyle = '#fff'; g.font = '600 29px ' + F; g.textAlign = 'left'; g.fillText(EU.marca + ' de imóveis · ' + EU.creci, 48, H - 38); g.textAlign = 'right'; g.fillText(n + '/' + tot, W - 48, H - 38); g.textAlign = 'left'; }
+function capa(x, im, tot) {
+  var a = novo(), g = a[1]; cobre(g, im, 0, 0, W, H - 100);
+  g.font = '800 66px ' + F; var l = quebra(g, x.titulo || 'Imóvel', W - 112, 3), y = H - 330 - (l.length - 1) * 76;
+  var d = g.createLinearGradient(0, y - 260, 0, H - 100); d.addColorStop(0, 'rgba(11,31,58,0)'); d.addColorStop(.4, 'rgba(11,31,58,.82)'); d.addColorStop(1, 'rgba(11,31,58,.96)'); g.fillStyle = d; g.fillRect(0, y - 260, W, H - 100 - y + 260);
+  g.font = '800 34px ' + F; var s = selo(x), sw = g.measureText(s).width + 48; g.fillStyle = '#f2c14e'; g.fillRect(56, y - 142, sw, 58); g.fillStyle = '#0b1f3a'; g.fillText(s, 80, y - 101);
+  g.fillStyle = '#fff'; g.font = '800 66px ' + F; l.forEach(function (t, k) { g.fillText(t, 56, y + k * 76); });
+  g.font = '500 36px ' + F; g.fillText(quebra(g, onde(x), W - 112, 1)[0] || '', 56, H - 252);
+  g.fillStyle = '#f2c14e'; g.font = '800 58px ' + F; g.fillText(preco(x), 56, H - 168); rodape(g, 1, tot); return a[0];
+}
+function meio(im, n, tot) {
+  var a = novo(), g = a[1], h = H - 100, s = Math.min(W / im.width, h / im.height);
+  if (g.filter !== undefined) { g.save(); g.filter = 'blur(28px) brightness(.55)'; cobre(g, im, -60, -60, W + 120, h + 120); g.restore(); }
+  /* foto em pé preenche; foto deitada aparece inteira */
+  if (im.height >= im.width) cobre(g, im, 0, 0, W, h); else g.drawImage(im, (W - im.width * s) / 2, (h - im.height * s) / 2, im.width * s, im.height * s);
+  rodape(g, n, tot); return a[0];
+}
+function fim(x, logo, tot) {
+  var a = novo(), g = a[1]; g.textAlign = 'center'; if (logo) g.drawImage(logo, W / 2 - 150, 110, 300, 300);
+  g.fillStyle = '#fff'; g.font = '800 82px ' + F; g.fillText('Quer visitar?', W / 2, 530); g.font = '500 42px ' + F; var y = 620;
+  tem(x).forEach(function (t) { g.fillText(t, W / 2, y); y += 60; });
+  g.fillStyle = '#f2c14e'; g.font = '800 50px ' + F; g.fillText('Me chame no WhatsApp', W / 2, 985); g.font = '800 78px ' + F; g.fillText(EU.tel, W / 2, 1080);
+  g.fillStyle = '#fff'; g.font = '500 36px ' + F; g.fillText(EU.nome + ' · ' + EU.site, W / 2, 1165); rodape(g, tot, tot); return a[0];
+}
+function img(u) { return fetch(u).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { return createImageBitmap(b); }).catch(function () { return null; }); }
+function legenda(x) { return selo(x) + ': ' + (x.titulo || 'Imóvel') + '\n\n📍 ' + onde(x) + '\n💰 ' + preco(x) + (tem(x).length ? '\n🏠 ' + tem(x).join(' · ') : '') + '\n\nArraste para ver as fotos. Quer visitar? Me chame no WhatsApp ' + EU.tel + '.\n\nMais detalhes: ' + linkDe(x) + '\n\n' + EU.nome + ' · Corretor de imóveis · ' + EU.creci + '\n\n#corretordeimoveis #imoveis #zonalestesp #altotiete'; }
+$('i_sel').addEventListener('change', function () { vez++; $('i_ok').hidden = true; $('i_st').textContent = ''; $('i_fazer').disabled = false; });
+$('i_fazer').addEventListener('click', async function () {
+  var x = IM.filter(function (i) { return i.id === $('i_sel').value; })[0]; if (!x) { aviso('Escolha o imóvel.'); return; }
+  var eu = ++vez, q = +$('i_qtd').value, bt = this; bt.disabled = true; $('i_ok').hidden = true; $('i_st').textContent = 'Montando as imagens…';
+  try {
+    var fs = [], k; for (k = 0; k < x.fs.length && fs.length < q; k++) { var f = await img(x.fs[k]); if (eu !== vez) return; if (f) fs.push(f); }
+    if (!fs.length) throw new Error('Não consegui abrir as fotos deste imóvel.');
+    var logo = await img('sen_fundo_logo.png'), tot = fs.length + 1;
+    var cs = fs.map(function (f, n) { return n ? meio(f, n + 1, tot) : capa(x, f, tot); }).concat([fim(x, logo, tot)]);
+    var bs = await Promise.all(cs.map(function (c) { return new Promise(function (ok, no) { c.toBlob(function (b) { b ? ok(b) : no(new Error('Não consegui montar as imagens.')); }, 'image/jpeg', .9); }); }));
+    if (eu !== vez) return;
+    URLS.forEach(function (u) { URL.revokeObjectURL(u); });
+    ARQ = bs.map(function (b, n) { return new File([b], (x.codigo || 'imovel') + '-' + (n + 1) + '.jpg', { type: 'image/jpeg' }); }); URLS = ARQ.map(function (a) { return URL.createObjectURL(a); });
+    $('fotos').innerHTML = URLS.map(function (u, n) { return '<img src="' + u + '" alt="Imagem ' + (n + 1) + ' do post">'; }).join(''); $('i_leg').value = legenda(x);
+    $('i_env').hidden = !(/Android|iPhone|iPad/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: ARQ }));
+    $('i_ok').hidden = false; $('i_st').textContent = 'Pronto: ' + ARQ.length + ' imagens. Confira o preço antes de postar.';
+  } catch (e) { if (eu === vez) $('i_st').textContent = (e && e.message) || 'Não deu certo. Tente de novo.'; }
+  finally { if (eu === vez) bt.disabled = false; }
+});
+function copiar(t) { function velho() { var a = $('i_leg'); a.focus(); a.select(); return document.execCommand('copy'); } if (navigator.clipboard) return navigator.clipboard.writeText(t).catch(function () { if (!velho()) throw 0; }); return velho() ? Promise.resolve() : Promise.reject(); }
+$('i_copiar').addEventListener('click', function () { copiar($('i_leg').value).then(function () { aviso('Texto copiado.'); }, function () { aviso('Não copiou. Segure o dedo no texto e escolha Copiar.'); }); });
+$('i_env').addEventListener('click', function () { navigator.share({ files: ARQ }).catch(function (e) { if (e && e.name !== 'AbortError') aviso('Não abriu. Use Baixar as imagens.'); }); });
+$('i_baixar').addEventListener('click', function () { ARQ.forEach(function (a, n) { setTimeout(function () { var l = document.createElement('a'); l.href = URLS[n]; l.download = a.name; document.body.appendChild(l); l.click(); l.remove(); }, n * 400); }); aviso('Baixando ' + ARQ.length + ' imagens. Se o navegador perguntar, toque em Permitir.'); });
+
+window.addEventListener('hashchange', tela); tela();
+</script>
+</body>
+</html>
