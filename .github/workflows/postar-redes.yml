@@ -80,4 +80,5 @@ jobs:
           git config user.name "robo-fcosta"
           git config user.email "robo-fcosta@users.noreply.github.com"
           git add divulgar/video-do-dia.json 2>/dev/null || true
-          git diff --cached --quiet -- divulgar/video-do-dia.json || (git commit -m "Robô: link do vídeo do dia" -- divulgar/video-do-dia.json && git pull --rebase --autostash origin main && git push)
+          git add divulgar/postagens.json 2>/dev/null || true # histórico por imóvel, para meu-imovel.html
+          git diff --cached --quiet -- divulgar || (git commit -m "Robô: link do vídeo do dia" -- divulgar/video-do-dia.json divulgar/postagens.json && git pull --rebase --autostash origin main && git push)
