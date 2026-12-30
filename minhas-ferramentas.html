@@ -291,9 +291,11 @@ pintaMsg(); listarN();
 var IM = [], ARQ = [], URLS = [], W = 1080, H = 1350, vez = 0;
 function arr(v) { return Array.isArray(v) ? v : Object.keys(v || {}).map(function (k) { return v[k]; }); }
 function fotosDe(d) { var o = []; function add(u) { if (typeof u === 'string' && /^https?:\/\/\S+$/.test(u) && !/\.(mp4|mov|webm|pdf)(\?|$)/i.test(u) && o.indexOf(u) < 0) o.push(u); } add(d.fotoDestaque); arr(d.fotos).forEach(function (f) { add(f && typeof f === 'object' ? f.url || f.src : f); }); ['foto', 'imagem', 'capa'].forEach(function (k) { add(d[k]); }); return o; }
+/* tira do título o que não fica bem no post: asteriscos e "Ref: FCV000" */
+function tituloLimpo(t) { return String(t || 'Imóvel').replace(/[*_]{1,}/g, '').replace(/[\s–—|(-]*\bRef\.?:?\s*FC[A-Z]\d+\)?/i, '').trim() || 'Imóvel'; }
 function carregarImoveis() {
   fetch('https://fcosta2026-847c3-default-rtdb.firebaseio.com/fcosta_imoveis.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
-    IM = Object.keys(d || {}).map(function (k) { var x = d[k]; if (x && typeof x === 'object') { x = Object.assign({}, x); x.id = k; x.fs = fotosDe(x); } return x; }).filter(function (x) { return x && x.fs && x.fs.length && x.publicado !== false && !x._del && !x._excluido && x.status !== 'vendido' && x.status !== 'panfleto'; });
+    IM = Object.keys(d || {}).map(function (k) { var x = d[k]; if (x && typeof x === 'object') { x = Object.assign({}, x); x.id = k; x.fs = fotosDe(x); x.titulo = tituloLimpo(x.titulo); } return x; }).filter(function (x) { return x && x.fs && x.fs.length && x.publicado !== false && !x._del && !x._excluido && x.status !== 'vendido' && x.status !== 'panfleto'; });
     IM.sort(function (a, b) { return String(b.atualizado || '').localeCompare(String(a.atualizado || '')); });
     $('i_sel').innerHTML = '<option value="">Escolha…</option>' + IM.map(function (x) { return '<option value="' + esc(x.id) + '">' + esc((x.codigo ? x.codigo + ' · ' : '') + (x.titulo || 'Imóvel')) + '</option>'; }).join('');
   }).catch(function () { $('i_sel').innerHTML = '<option value="">Não consegui buscar os imóveis</option>'; $('i_st').textContent = 'Confira a internet e abra esta tela de novo.'; });
