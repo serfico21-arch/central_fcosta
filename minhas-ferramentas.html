@@ -143,6 +143,7 @@ summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
       <p class="nota">Escolha o imóvel. As imagens e o texto saem prontos.</p>
       <label for="i_sel">Imóvel do seu site</label><select id="i_sel"><option value="">Buscando os imóveis…</option></select>
       <label for="i_qtd">Quantas fotos do imóvel?</label><select id="i_qtd"><option>4</option><option selected>6</option><option>8</option></select>
+      <div id="i_con" hidden style="margin-top:12px"><p class="nota" id="i_ct" style="margin:0 0 6px"></p><img id="i_cl" alt="Logo da construtora" style="max-width:200px;max-height:80px;background:#fff;padding:6px;border-radius:8px;display:block" /><div class="acoes"><button type="button" id="i_cb">Trocar a logo</button></div><input type="file" id="i_cf" accept="image/*" hidden /></div>
       <div class="acoes"><button type="button" class="pri" id="i_fazer"><i class="ti ti-sparkles"></i>Montar o post</button></div>
       <p id="i_st" role="status"></p>
       <div id="i_ok" hidden>
@@ -307,44 +308,92 @@ function tem(x) { return [plural(x.quartos, 'quarto'), plural(x.banheiros, 'banh
 function selo(x) { return x.status === 'aluguel' ? 'PARA ALUGAR' : x.status === 'lancamento' ? 'LANÇAMENTO' : 'À VENDA'; }
 function linkDe(x) { var s = String(x.slug || '').replace(/^\/+|\/+$/g, ''); return 'https://fcostacorretor.com/' + (/^[a-z0-9-]+$/i.test(s) ? s + '/' : 'imovel?id=' + encodeURIComponent(x.id)); }
 function quebra(g, t, larg, max) { var l = [], a = ''; String(t).split(/\s+/).forEach(function (p) { var b = a ? a + ' ' + p : p; if (g.measureText(b).width > larg && a) { l.push(a); a = p; } else a = b; }); if (a) l.push(a); if (l.length > max) { l = l.slice(0, max); l[max - 1] = l[max - 1].replace(/\s?\S*$/, '') + '…'; } return l; }
-function cobre(g, im, x, y, w, h) { var s = Math.max(w / im.width, h / im.height), a = w / s, b = h / s; g.drawImage(im, (im.width - a) / 2, (im.height - b) / 2, a, b, x, y, w, h); }
+/* v: que parte da altura fica quando a foto é cortada (0 = de cima, .5 = meio, 1 = de baixo) */
+function cobre(g, im, x, y, w, h, v) { var s = Math.max(w / im.width, h / im.height), a = w / s, b = h / s; g.drawImage(im, (im.width - a) / 2, (im.height - b) * (v == null ? .5 : v), a, b, x, y, w, h); }
 function novo() { var c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d'); g.fillStyle = '#0b1f3a'; g.fillRect(0, 0, W, H); g.textBaseline = 'alphabetic'; return [c, g]; }
 var F = 'system-ui, "Segoe UI", Roboto, Arial, sans-serif';
-function rodape(g, n, tot) { g.fillStyle = '#0b1f3a'; g.fillRect(0, H - 96, W, 96); g.fillStyle = '#f2c14e'; g.fillRect(0, H - 100, W, 4); g.fillStyle = '#fff'; g.font = '600 29px ' + F; g.textAlign = 'left'; g.fillText(EU.marca + ' de imóveis · ' + EU.creci, 48, H - 38); g.textAlign = 'right'; g.fillText(n + '/' + tot, W - 48, H - 38); g.textAlign = 'left'; }
-function capa(x, im, tot) {
-  var a = novo(), g = a[1]; cobre(g, im, 0, 0, W, H - 100);
-  g.font = '800 66px ' + F; var l = quebra(g, x.titulo || 'Imóvel', W - 112, 3), y = H - 330 - (l.length - 1) * 76;
-  var d = g.createLinearGradient(0, y - 260, 0, H - 100); d.addColorStop(0, 'rgba(11,31,58,0)'); d.addColorStop(.4, 'rgba(11,31,58,.82)'); d.addColorStop(1, 'rgba(11,31,58,.96)'); g.fillStyle = d; g.fillRect(0, y - 260, W, H - 100 - y + 260);
+/* faixa branca de baixo, em toda imagem: logo, contato e CRECI do Sérgio */
+var BAIXO = 154, TOPO = 124;
+function rodape(g, n, tot, logo) {
+  var y = H - BAIXO, x = logo ? 188 : 48; g.fillStyle = '#fff'; g.fillRect(0, y, W, BAIXO); g.fillStyle = '#c9a14a'; g.fillRect(0, y, W, 4);
+  if (logo) g.drawImage(logo, 36, y + 12, 134, 134);
+  g.textAlign = 'left'; g.fillStyle = '#0b1f3a'; g.font = '600 28px ' + F; g.fillText(EU.marca + ' de imóveis · ' + EU.creci, x, y + 54);
+  g.fillStyle = '#128c4b'; g.font = '800 34px ' + F; g.fillText('WhatsApp', x, y + 118); var w = g.measureText('WhatsApp ').width;
+  g.fillStyle = '#0b1f3a'; g.font = '800 56px ' + F; g.fillText(EU.tel, x + w + 6, y + 121);
+  g.textAlign = 'right'; g.font = '600 28px ' + F; g.fillText(n + '/' + tot, W - 44, y + 118); g.textAlign = 'left';
+}
+/* faixa branca de cima, só em imóvel de construtora: logo dela, ou o nome se não tiver logo */
+function faixa(g, c) {
+  if (!c) return; g.fillStyle = '#fff'; g.fillRect(0, 0, W, TOPO); g.fillStyle = '#c9a14a'; g.fillRect(0, TOPO - 4, W, 4);
+  if (c.im) { var s = Math.min(420 / c.im.width, 100 / c.im.height), w = c.im.width * s, h = c.im.height * s; g.drawImage(c.im, (W - w) / 2, (TOPO - 4 - h) / 2, w, h); }
+  else { g.fillStyle = '#0b1f3a'; g.textAlign = 'center'; g.font = '800 48px ' + F; g.fillText(quebra(g, c.nome, W - 100, 1)[0], W / 2, 78); g.textAlign = 'left'; }
+}
+function capa(x, im, tot, logo, c) {
+  var a = novo(), g = a[1], t0 = c ? TOPO : 0, b = H - BAIXO; cobre(g, im, 0, t0, W, b - t0, 0);
+  g.font = '800 66px ' + F; var l = quebra(g, x.titulo || 'Imóvel', W - 112, 3), y = b - 230 - (l.length - 1) * 76;
+  var d = g.createLinearGradient(0, y - 260, 0, b); d.addColorStop(0, 'rgba(11,31,58,0)'); d.addColorStop(.4, 'rgba(11,31,58,.82)'); d.addColorStop(1, 'rgba(11,31,58,.96)'); g.fillStyle = d; g.fillRect(0, y - 260, W, b - y + 260);
   g.font = '800 34px ' + F; var s = selo(x), sw = g.measureText(s).width + 48; g.fillStyle = '#f2c14e'; g.fillRect(56, y - 142, sw, 58); g.fillStyle = '#0b1f3a'; g.fillText(s, 80, y - 101);
   g.fillStyle = '#fff'; g.font = '800 66px ' + F; l.forEach(function (t, k) { g.fillText(t, 56, y + k * 76); });
-  g.font = '500 36px ' + F; g.fillText(quebra(g, onde(x), W - 112, 1)[0] || '', 56, H - 252);
-  g.fillStyle = '#f2c14e'; g.font = '800 58px ' + F; g.fillText(preco(x), 56, H - 168); rodape(g, 1, tot); return a[0];
+  g.font = '500 36px ' + F; g.fillText(quebra(g, onde(x), W - 112, 1)[0] || '', 56, b - 142);
+  g.fillStyle = '#f2c14e'; g.font = '800 58px ' + F; g.fillText(preco(x), 56, b - 56); faixa(g, c); rodape(g, 1, tot, logo); return a[0];
 }
-function meio(im, n, tot) {
-  var a = novo(), g = a[1], h = H - 100, s = Math.min(W / im.width, h / im.height);
-  if (g.filter !== undefined) { g.save(); g.filter = 'blur(28px) brightness(.55)'; cobre(g, im, -60, -60, W + 120, h + 120); g.restore(); }
+function meio(im, n, tot, logo, c, v) {
+  var a = novo(), g = a[1], t0 = c ? TOPO : 0, h = H - BAIXO - t0, s = Math.min(W / im.width, h / im.height);
+  if (g.filter !== undefined) { g.save(); g.filter = 'blur(28px) brightness(.55)'; cobre(g, im, -60, t0 - 60, W + 120, h + 120); g.restore(); }
   /* foto em pé preenche; foto deitada aparece inteira */
-  if (im.height >= im.width) cobre(g, im, 0, 0, W, h); else g.drawImage(im, (W - im.width * s) / 2, (h - im.height * s) / 2, im.width * s, im.height * s);
-  rodape(g, n, tot); return a[0];
+  if (im.height >= im.width) cobre(g, im, 0, t0, W, h, v); else g.drawImage(im, (W - im.width * s) / 2, t0 + (h - im.height * s) / 2, im.width * s, im.height * s);
+  faixa(g, c); rodape(g, n, tot, logo); return a[0];
 }
-function fim(x, logo, tot) {
-  var a = novo(), g = a[1]; g.textAlign = 'center'; if (logo) g.drawImage(logo, W / 2 - 150, 110, 300, 300);
-  g.fillStyle = '#fff'; g.font = '800 82px ' + F; g.fillText('Quer visitar?', W / 2, 530); g.font = '500 42px ' + F; var y = 620;
-  tem(x).forEach(function (t) { g.fillText(t, W / 2, y); y += 60; });
-  g.fillStyle = '#f2c14e'; g.font = '800 50px ' + F; g.fillText('Me chame no WhatsApp', W / 2, 985); g.font = '800 78px ' + F; g.fillText(EU.tel, W / 2, 1080);
-  g.fillStyle = '#fff'; g.font = '500 36px ' + F; g.fillText(EU.nome + ' · ' + EU.site, W / 2, 1165); rodape(g, tot, tot); return a[0];
+function fim(x, logo, tot, c) {
+  var a = novo(), g = a[1], t0 = c ? 90 : 0; g.textAlign = 'center'; if (logo) { g.fillStyle = '#fff'; g.beginPath(); g.arc(W / 2, 220 + t0, 156, 0, 7); g.fill(); g.drawImage(logo, W / 2 - 150, 70 + t0, 300, 300); }
+  g.fillStyle = '#fff'; g.font = '800 82px ' + F; g.fillText('Quer visitar?', W / 2, 490 + t0); g.font = '500 42px ' + F; var y = 570 + t0;
+  tem(x).forEach(function (t) { g.fillText(t, W / 2, y); y += 58; });
+  g.fillStyle = '#f2c14e'; g.font = '800 50px ' + F; g.fillText('Me chame no WhatsApp', W / 2, 965); g.font = '800 78px ' + F; g.fillText(EU.tel, W / 2, 1060);
+  g.fillStyle = '#fff'; g.font = '500 36px ' + F; g.fillText(EU.nome + ' · ' + EU.site, W / 2, 1135); g.textAlign = 'left'; faixa(g, c); rodape(g, tot, tot, logo); return a[0];
 }
+/* fotos de lançamento que já vieram com a moldura (logo-01.jpg, capa-logo.jpg): tira a moldura para a logo não sair 2 vezes */
+function semMoldura(im, u) {
+  if (!im) return im; var p = im.height / im.width;
+  if (/\/logo-\d+\.jpg/i.test(u) && Math.abs(p - 16 / 9) < .02) return createImageBitmap(im, 0, Math.round(im.height * .099), im.width, Math.round(im.height * .759));
+  if (/\/capa-logo\.jpg/i.test(u) && Math.abs(p - .75) < .02) return createImageBitmap(im, 0, 0, im.width, Math.round(im.height * .7));
+  return im;
+}
+/* construtora do imóvel e a logo dela. Logo escolhida por ele > logo da tela Construtoras > logo que já vem aqui */
+var KL = 'fc_logos_construtoras', LOGOS = { metrocasa: 'logo-metrocasa.jpg' };
+function chave(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+function construtora(x) {
+  var n = String(x.lancConstrutora || '').trim(); if (!n && x.status !== 'lancamento') return null;
+  if (!n && /metrocasa/.test(chave(x.titulo + ' ' + (x.lancNome || '')))) n = 'Metrôcasa';
+  var k = chave(n) || 'imovel' + chave(x.id), t = ler('tabelao_perfis', {}), p = Object.keys(LOGOS).filter(function (q) { return k.indexOf(q) >= 0; })[0];
+  return { nome: n, k: k, u: ler(KL, {})[k] || LOGOS[p] || (t[k] || {}).logo || '' };
+}
+function pintaConstrutora() {
+  var x = IM.filter(function (i) { return i.id === $('i_sel').value; })[0], c = x && construtora(x); $('i_con').hidden = !c; if (!c) return;
+  $('i_cl').hidden = !c.u; if (c.u) $('i_cl').src = c.u;
+  $('i_ct').textContent = c.u ? 'Logo da construtora' + (c.nome ? ' (' + c.nome + ')' : '') : 'Este lançamento está sem a logo da construtora' + (c.nome ? ' (' + c.nome + ')' : '') + '.';
+  $('i_cb').textContent = c.u ? 'Trocar a logo' : 'Colocar a logo';
+}
+$('i_cb').addEventListener('click', function () { $('i_cf').click(); });
+$('i_cf').addEventListener('change', async function () {
+  var f = this.files[0], x = IM.filter(function (i) { return i.id === $('i_sel').value; })[0]; this.value = ''; if (!f || !x) return;
+  try {
+    var m = await createImageBitmap(f), s = Math.min(1, 500 / Math.max(m.width, m.height)), c = document.createElement('canvas'); c.width = Math.round(m.width * s); c.height = Math.round(m.height * s); c.getContext('2d').drawImage(m, 0, 0, c.width, c.height);
+    var o = ler(KL, {}); o[construtora(x).k] = c.toDataURL('image/png'); if (gravar(KL, o)) aviso('Logo guardada. Agora toque em Montar o post.');
+    vez++; $('i_ok').hidden = true; $('i_st').textContent = ''; $('i_fazer').disabled = false; pintaConstrutora();
+  } catch (e) { aviso('Não consegui abrir essa imagem. Escolha uma foto JPG ou PNG.'); }
+});
 function img(u) { return fetch(u).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { return createImageBitmap(b); }).catch(function () { return null; }); }
 function legenda(x) { return selo(x) + ': ' + (x.titulo || 'Imóvel') + '\n\n📍 ' + onde(x) + '\n💰 ' + preco(x) + (tem(x).length ? '\n🏠 ' + tem(x).join(' · ') : '') + '\n\nArraste para ver as fotos. Quer visitar? Me chame no WhatsApp ' + EU.tel + '.\n\nMais detalhes: ' + linkDe(x) + '\n\n' + EU.nome + ' · Corretor de imóveis · ' + EU.creci + '\n\n#corretordeimoveis #imoveis #zonalestesp #altotiete'; }
-$('i_sel').addEventListener('change', function () { vez++; $('i_ok').hidden = true; $('i_st').textContent = ''; $('i_fazer').disabled = false; });
+$('i_sel').addEventListener('change', function () { vez++; $('i_ok').hidden = true; $('i_st').textContent = ''; $('i_fazer').disabled = false; pintaConstrutora(); });
 $('i_fazer').addEventListener('click', async function () {
   var x = IM.filter(function (i) { return i.id === $('i_sel').value; })[0]; if (!x) { aviso('Escolha o imóvel.'); return; }
   var eu = ++vez, q = +$('i_qtd').value, bt = this; bt.disabled = true; $('i_ok').hidden = true; $('i_st').textContent = 'Montando as imagens…';
   try {
-    var fs = [], k; for (k = 0; k < x.fs.length && fs.length < q; k++) { var f = await img(x.fs[k]); if (eu !== vez) return; if (f) fs.push(f); }
+    var fs = [], k, us = x.fs.filter(function (u) { return !/\/capa-logo\.jpg/i.test(u); }); if (!us.length) us = x.fs; /* capa-logo repete a primeira foto */
+    for (k = 0; k < us.length && fs.length < q; k++) { var f = await semMoldura(await img(us[k]), us[k]); if (eu !== vez) return; if (f) fs.push(f); }
     if (!fs.length) throw new Error('Não consegui abrir as fotos deste imóvel.');
-    var logo = await img('sen_fundo_logo.png'), tot = fs.length + 1;
-    var cs = fs.map(function (f, n) { return n ? meio(f, n + 1, tot) : capa(x, f, tot); }).concat([fim(x, logo, tot)]);
+    var logo = await img('sen_fundo_logo.png'), tot = fs.length + 1, c = construtora(x); if (c) { c.im = c.u ? await img(c.u) : null; if (!c.im && !c.nome) c = null; }
+    var cs = fs.map(function (f, n) { return n ? meio(f, n + 1, tot, logo, c, c ? .5 : 1 /* a logo que já está na foto fica embaixo: não cortar */) : capa(x, f, tot, logo, c); }).concat([fim(x, logo, tot, c)]);
     var bs = await Promise.all(cs.map(function (c) { return new Promise(function (ok, no) { c.toBlob(function (b) { b ? ok(b) : no(new Error('Não consegui montar as imagens.')); }, 'image/jpeg', .9); }); }));
     if (eu !== vez) return;
     URLS.forEach(function (u) { URL.revokeObjectURL(u); });
