@@ -11,6 +11,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
+<script src="sobe-site.js"></script>
 <script>/* FCOSTA STORIES: logo da construtora, sem duplicados, publicar/editar no site */
 (()=>{let B=new Image();const get=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}};if(get('fc_bld'))B.src=get('fc_bld');
 window.fcBld=(g,W,H)=>{if(!B.naturalWidth)return;const k=Math.min(110/B.width,60/B.height)*W/720,w=B.width*k,h=B.height*k;g.drawImage(B,12,H-h-18,w,h)};
@@ -31,7 +32,7 @@ if(tour){const b=document.querySelector('[data-mode="bld"]');b.addEventListener(
  const on=id=>{const c=document.getElementById(id);c.checked=true;c.dispatchEvent(new Event('change'))};on('fit');on('blur');
  if(!get('fc_base1')){Object.assign(IT.mine,{x:.82,y:.955,s:.6});Object.assign(IT.bld,{x:.18,y:.955,s:.6});Object.assign(IT.zap,{y:.875,s:.8});IT.title.y=.69;IT.price.y=.75;IT.facts.y=.80;save();redraw();try{localStorage.setItem('fc_base1','1')}catch(e){}}}
 q('fcS').onclick=async()=>{const m=q('fcM'),s=new Set(),fs=[...q('fcF').files].filter(f=>!s.has(f.size+f.type)&&s.add(f.size+f.type));if(!fs.length&&!q('fcCod').value)return m.textContent='Escolha o vídeo ou as fotos.';q('fcS').disabled=true;
- try{const fotos=[];let video='';for(let n=0;n<fs.length;n++){m.textContent='Enviando '+(n+1)+' de '+fs.length+'…';const v=fs[n].type.startsWith('video'),d=new FormData();d.append('file',fs[n]);d.append('upload_preset','fcosta_imoveis');const j=await(await fetch('https://api.cloudinary.com/v1_1/dm0egn0ks/'+(v?'video':'image')+'/upload',{method:'POST',body:d})).json();if(!j.secure_url)throw Error(j.error?.message||'falha no envio');v?video=j.secure_url.replace(/\.webm$/i,'.mp4'):fotos.push(j.secure_url)}
+ try{const fotos=[];let video='';for(let n=0;n<fs.length;n++){m.textContent='Enviando '+(n+1)+' de '+fs.length+'…';const v=fs[n].type.startsWith('video');const u=await fcSobe(fs[n],fs[n].name);v?video=u:fotos.push(u)}
  const c=q('fcCod').value.trim(),p=new URLSearchParams(c?{editar:c}:{novo:'1'});if(q('fcT').value)p.set('titulo',q('fcT').value);if(q('fcP').value)p.set('preco',q('fcP').value);if(video)p.set('video',video);if(fotos.length)p.set('fotos',fotos.join('|'));
  m.innerHTML='✅ Pronto. <a style="color:#7CFC9A;font-size:20px" target="_blank" rel="noopener">Abrir o Painel ADM</a>';m.querySelector('a').href='https://fcostacorretor.com/painel_adm?'+p}catch(e){m.textContent='❌ '+e.message}q('fcS').disabled=false}})})();</script>
 <script>/* MARCA FCOSTA */
