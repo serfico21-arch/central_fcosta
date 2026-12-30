@@ -164,6 +164,7 @@ Por isso os arquivos continuam na raiz, e a organização é feita por este guia
 | [`descricao-imovel.html`](https://serfico21-arch.github.io/central_fcosta/descricao-imovel.html) | Cria descrições de imóveis para anúncios. |
 | [`banner-imovel.html`](https://serfico21-arch.github.io/central_fcosta/banner-imovel.html) | Cria banner (arte) de imóvel. |
 | [`foto-editor.html`](https://serfico21-arch.github.io/central_fcosta/foto-editor.html) | Fotos e Book: edita fotos e coloca logo. |
+| [`galeria-fotos.html`](https://serfico21-arch.github.io/central_fcosta/galeria-fotos.html) | Galeria de Fotos: fotos dos empreendimentos já com logo, para enviar ou baixar. |
 | [`tour-imoveis.html`](https://serfico21-arch.github.io/central_fcosta/tour-imoveis.html) | Cria vídeo-tour do imóvel a partir de fotos. |
 | [`gravador-teleprompter.html`](https://serfico21-arch.github.io/central_fcosta/gravador-teleprompter.html) | Estúdio: grava vídeo com teleprompter. |
 | [`modelo-i-a.html`](https://serfico21-arch.github.io/central_fcosta/modelo-i-a.html) | Modelo IA: cria imagem e voz de apresentadora virtual. |
