@@ -63,6 +63,11 @@ async function fotosBoas(lista, max) { const boas = [];
   for (const o of lista) { if (boas.length >= max) break; const u = cloud(o, 1080), c = copiaSite(o);
     if (await abre(u)) boas.push(u); else if (c && await abre(c)) { console.log("foto trocada pela cópia do site: " + c); boas.push(c) } else console.log("foto fora do ar, não usada: " + o) }
   return boas }
+// 30/12/2026: fotos do site com logo e celular (/logo-NN.jpg em pé e /capa-logo.jpg deitada).
+// No vídeo, que já leva logo e celular, entra a foto limpa da mesma pasta. No Instagram o carrossel não garante foto 9:16: vai só a capa.
+const comLogo = u => /\/fotos\/[a-z0-9]+\/logo-\d+\.jpg$/.test(u);
+const fotoLimpa = u => u.replace(/\/(?:capa-logo|logo-40)\.jpg$/, "/01.jpg").replace(/\/logo-(\d+)\.jpg$/, "/$1.jpg");
+const paraInsta = l => { if (!l.some(comLogo)) return l; const s = l.filter(u => !comLogo(u)); return s.length ? s : l };
 const IG_FEITO = new Set(); // cada Instagram recebe o imóvel uma vez só
 const espera = ms => new Promise(r => setTimeout(r, ms));
 
@@ -130,7 +135,7 @@ let SEM_FOTO = false; // ligado só quando nenhum imóvel tem foto que abre
 async function fazVideo(i, fotos, estilo) { // o estilo muda a cada dia (lista ESTILOS em video-imovel.mjs)
   const { montar } = await import("./video-imovel.mjs"), fs = await import("node:fs"), dir = "/tmp/video-do-dia"; fs.mkdirSync(dir, { recursive: true });
   const arqs = [];
-  for (const u of fotos) { try { const r = await fetch(u); if (!r.ok) throw new Error("HTTP " + r.status); const a = dir + "/foto" + arqs.length + ".jpg"; fs.writeFileSync(a, Buffer.from(await r.arrayBuffer())); arqs.push(a) } catch (e) { console.log("foto fora do vídeo: " + e.message) } }
+  for (const u of fotos.filter((x, n) => fotos.findIndex(y => fotoLimpa(y) === fotoLimpa(x)) === n)) { try { let r = await fetch(fotoLimpa(u)); if (!r.ok) r = await fetch(u); if (!r.ok) throw new Error("HTTP " + r.status); const a = dir + "/foto" + arqs.length + ".jpg"; fs.writeFileSync(a, Buffer.from(await r.arrayBuffer())); arqs.push(a) } catch (e) { console.log("foto fora do vídeo: " + e.message) } }
   if (arqs.length < 2 && !SEM_FOTO) throw new Error("menos de 2 fotos baixadas");
   const w = CFG.whats, saida = dir + "/video.mp4";
   const seg = montar({ etiqueta: i.status === "aluguel" ? "PARA ALUGAR" : i.status === "lancamento" ? "LANÇAMENTO" : "À VENDA", titulo: i.titulo.replace(/\s*[–—-]\s*FC[A-Z]*\d+\s*$/i, ""), onde: onde(i).replace(/(^|\s)(?!(?:d[aeo]s?|e)\s)\p{Ll}/gu, m => m.toUpperCase()).replace(/\s*[–—-]\s*SP$/i, "/SP"), preco: preco(i).replace(/,00(?=$|\/)/, ""), feats: feats(i).split(" · ").filter(Boolean).map(x => x[0].toUpperCase() + x.slice(1)),
@@ -193,7 +198,7 @@ async function postar(pg, fotos, fb, ig, video) {
   // Instagram: carrossel (ou foto única)
   if (!igId || IG_FEITO.has(igId)) { if (!igId) console.log("Esta Página não tem Instagram ligado: só o Facebook."); return link }
     IG_FEITO.add(igId);
-  let cont;
+  fotos = paraInsta(fotos); let cont;
   if (fotos.length > 1) { const filhos = []; for (const u of fotos) filhos.push((await api("/" + igId + "/media", { image_url: u, is_carousel_item: "true" })).id);
     cont = (await api("/" + igId + "/media", { media_type: "CAROUSEL", children: filhos.join(","), caption: ig })).id }
   else cont = (await api("/" + igId + "/media", { image_url: fotos[0], caption: ig })).id;
