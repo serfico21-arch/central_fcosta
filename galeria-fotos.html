@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<!--
+  ============================================================
+  AJUDA — galeria-fotos.html
+  Seção: Fotos e vídeos
+  O que faz: Galeria das fotos já com a logo da construtora, a logo FCosta e o celular.
+  Endereço: https://serfico21-arch.github.io/central_fcosta/galeria-fotos.html
+
+  As fotos ficam na pasta galeria/ (uma pasta por empreendimento; as pequenas em mini/).
+  Para pôr outro empreendimento: crie a pasta com as fotos NOME-01.jpg, NOME-02.jpg...
+  e as pequenas mini/NOME-01.webp, e acrescente uma linha na lista ALBUNS (no fim).
+  ============================================================
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="robots" content="noindex" />
+<title>Galeria de Fotos — Painel do Corretor</title>
+<style>
+:root{--bg:#f2f5fa;--card:#fff;--line:rgba(30,41,59,.16);--tx:#1e293b;--mut:#4b5a70;--ouro:#c9a24a}
+*{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
+body{font:17px/1.45 'Barlow Semi Condensed','DM Sans',Arial,sans-serif;color:var(--tx);background:var(--bg);min-height:100vh}
+button,a.btn{font:inherit;cursor:pointer}
+.wrap{max-width:1100px;margin:0 auto;padding:16px 14px 120px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.back{padding:12px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);text-decoration:none;font-weight:700}
+.top h1{font-size:24px;line-height:1.15}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.abas,.acoes{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:#eef1f6;color:var(--tx);font-weight:700;text-decoration:none}
+.abas .btn{flex:1 1 150px}
+.btn[aria-pressed=true]{outline:3px solid var(--ouro);outline-offset:1px}
+.conta{margin:12px 0;color:var(--mut)}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px}
+.foto{position:relative;display:block;width:100%;aspect-ratio:4/3;padding:0;border:1px solid var(--line);border-radius:8px;background:#fff;overflow:hidden;cursor:pointer}
+.foto img{width:100%;height:100%;object-fit:contain;display:block}
+.foto.sim{outline:4px solid #1f9d50}
+.foto.sim::after{content:"✓";position:absolute;top:6px;right:6px;width:32px;height:32px;border-radius:50%;background:#1f9d50;color:#fff;font-weight:700;font-size:20px;line-height:32px;text-align:center}
+.pe{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:3px solid var(--ouro);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.verde{background:#1c8a47;color:#fff;border-color:#14703a}
+.ver{position:fixed;inset:0;z-index:99990;background:#111;display:flex;flex-direction:column}
+.ver .q{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px}
+.ver .q img{max-width:100%;max-height:100%;object-fit:contain}
+.ver .b{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:#fff}
+@media(min-width:700px){.ver .b{grid-template-columns:repeat(5,1fr)}}
+.aviso{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:99999;background:#1e293b;color:#fff;padding:12px 18px;border-radius:10px;max-width:92vw;text-align:center}
+body.vendo #fca-flut{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="index.html">Voltar</a><h1>Galeria de Fotos</h1></div>
+  <div class="card">
+    <div class="abas" id="abas"></div>
+    <p class="conta" id="conta"></p>
+    <div class="acoes">
+      <button class="btn" id="varias" type="button" aria-pressed="false">Escolher várias</button>
+      <a class="btn" id="drive" target="_blank" rel="noopener">Abrir no Google Drive</a>
+    </div>
+  </div>
+  <div class="card"><div class="grade" id="grade"></div></div>
+</div>
+<div class="pe" id="pe" hidden>
+  <b id="qtd"></b>
+  <button class="btn verde" id="peEnviar" type="button">Enviar</button>
+  <button class="btn" id="peBaixar" type="button">Baixar</button>
+</div>
+<div class="ver" id="ver" role="dialog" aria-label="Foto grande" hidden>
+  <div class="q"><img id="grande" alt="" /></div>
+  <div class="b">
+    <button class="btn" id="ant" type="button">Anterior</button>
+    <button class="btn" id="prox" type="button">Próxima</button>
+    <button class="btn verde" id="enviar" type="button">Enviar</button>
+    <button class="btn" id="baixar" type="button">Baixar</button>
+    <button class="btn" id="fechar" type="button">Fechar</button>
+  </div>
+</div>
+<div class="aviso" id="aviso" role="status" hidden></div>
+<script>
+(function(){
+  var ALBUNS=[
+    {n:'Guaianazes',p:'guaianazes',q:25,d:'1_Wlu54FtTeKD_9lzqAm756X0EbDxw45p'},
+    {n:'São Miguel Paulista',p:'sao-miguel-paulista',q:29,d:'14W_Hm_pMPaxCOWaY5qZHZScEzxD7ClvD'},
+    {n:'Vila Carrão',p:'vila-carrao',q:32,d:'1NBGA-af1b0bn6KuVnZCp23wuYyn1QC25'}
+  ];
+  var LIMITE=10,$=function(i){return document.getElementById(i)},alb=ALBUNS[0],atual=1,varias=false,sel=[],tAviso;
+  function nome(i){return alb.p+'-'+('0'+i).slice(-2)}
+  function url(i){return 'galeria/'+alb.p+'/'+nome(i)+'.jpg'}
+  function aviso(t){$('aviso').textContent=t;$('aviso').hidden=false;clearTimeout(tAviso);tAviso=setTimeout(function(){$('aviso').hidden=true},3500)}
+  function pe(){$('pe').hidden=!sel.length;$('qtd').textContent=sel.length+(sel.length===1?' foto escolhida':' fotos escolhidas')}
+  function modo(v){varias=v;sel=[];$('varias').setAttribute('aria-pressed',v);$('varias').textContent=v?'Cancelar escolha':'Escolher várias';
+    [].forEach.call(document.querySelectorAll('.foto.sim'),function(e){e.classList.remove('sim')});pe()}
+  function abrir(a){alb=a;modo(false);
+    [].forEach.call($('abas').children,function(b,i){b.setAttribute('aria-pressed',ALBUNS[i]===a)});
+    $('conta').textContent='Metrocasa '+a.n+': '+a.q+' fotos. Toque na foto para ver grande, enviar ou baixar.';
+    $('drive').href='https://drive.google.com/drive/folders/'+a.d;
+    var g=$('grade');g.textContent='';
+    for(var i=1;i<=a.q;i++)(function(i){
+      var b=document.createElement('button'),m=new Image();b.type='button';b.className='foto';b.setAttribute('aria-label',a.n+', foto '+i);
+      m.loading='lazy';m.alt='';m.src='galeria/'+a.p+'/mini/'+nome(i)+'.webp';b.appendChild(m);
+      b.addEventListener('click',function(){
+        if(!varias)return ver(i);
+        var k=sel.indexOf(i);
+        if(k>-1)sel.splice(k,1);else if(sel.length>=LIMITE)return aviso('Escolha até '+LIMITE+' fotos por vez.');else sel.push(i);
+        b.classList.toggle('sim',k<0);pe()});
+      g.appendChild(b)})(i)}
+  function ver(i){atual=(i-1+alb.q)%alb.q+1;$('grande').src=url(atual);$('grande').alt=alb.n+', foto '+atual;$('ver').hidden=false;document.body.style.overflow='hidden';document.body.classList.add('vendo')}
+  function fechar(){$('ver').hidden=true;document.body.style.overflow='';document.body.classList.remove('vendo')}
+  function baixar(l){l.forEach(function(i,k){setTimeout(function(){var a=document.createElement('a');a.href=url(i);a.download=nome(i)+'.jpg';document.body.appendChild(a);a.click();a.remove()},k*350)});
+    aviso(l.length===1?'Foto baixando.':'Fotos baixando.')}
+  function enviar(l){
+    if(!navigator.share||!navigator.canShare){baixar(l);return aviso('Neste aparelho a foto é baixada. Depois é só anexar na conversa.')}
+    aviso('Preparando…');
+    Promise.all(l.map(function(i){return fetch(url(i)).then(function(r){if(!r.ok)throw Error('foto');return r.blob()}).then(function(b){return new File([b],nome(i)+'.jpg',{type:'image/jpeg'})})}))
+      .then(function(f){if(!navigator.canShare({files:f})){baixar(l);return}$('aviso').hidden=true;return navigator.share({files:f})})
+      .catch(function(e){if(e&&e.name==='AbortError')return;if(e&&e.name==='NotAllowedError')return aviso('Toque em Enviar mais uma vez.');aviso('Não consegui enviar. Use o botão Baixar.')})}
+  ALBUNS.forEach(function(a){var b=document.createElement('button');b.type='button';b.className='btn';b.textContent=a.n;b.addEventListener('click',function(){abrir(a)});$('abas').appendChild(b)});
+  $('varias').addEventListener('click',function(){modo(!varias)});
+  $('peEnviar').addEventListener('click',function(){enviar(sel.slice())});
+  $('peBaixar').addEventListener('click',function(){baixar(sel.slice())});
+  $('ant').addEventListener('click',function(){ver(atual-1)});
+  $('prox').addEventListener('click',function(){ver(atual+1)});
+  $('enviar').addEventListener('click',function(){enviar([atual])});
+  $('baixar').addEventListener('click',function(){baixar([atual])});
+  $('fechar').addEventListener('click',fechar);
+  document.addEventListener('keydown',function(e){if($('ver').hidden)return;if(e.key==='Escape')fechar();if(e.key==='ArrowLeft')ver(atual-1);if(e.key==='ArrowRight')ver(atual+1)});
+  abrir(ALBUNS[0]);
+})();
+</script>
+<script src="ajuda.js?v=257" defer></script>
+</body>
+</html>

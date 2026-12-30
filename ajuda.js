@@ -26,6 +26,7 @@
 
     /* ---------- Fotos e vídeos ---------- */
     'foto-editor.html': { o: 'Põe a sua logo nas fotos, monta o book 9:16 e baixa tudo.', p: ['Escolha as fotos.', 'Toque em "Usar a logo oficial FCosta".', 'Toque em "Baixar todas" ou "Enviar ao imóvel".'] },
+    'galeria-fotos.html': { o: 'Fotos dos empreendimentos já com as logos e o seu celular.', p: ['Escolha o empreendimento.', 'Toque na foto para ver grande.', 'Toque em "Enviar" ou "Baixar".'] },
     'banner-imovel.html': { o: 'Cria um banner com foto e preço do imóvel.', p: ['Preencha os dados e escolha a foto.', 'Toque em "Gerar banner".', 'Toque em "Baixar imagem".'] },
     'tour-aereo.html': { o: 'Faz um vídeo que desce do céu até o telhado do imóvel.', p: ['Digite o endereço e toque em "Achar no mapa".', 'Escreva os textos e escolha a fachada e as fotos.', 'Gere o vídeo e baixe.'] },
     'voo-globo.html': { o: 'Vídeo voando do planeta até o endereço do imóvel.', p: ['Digite o endereço.', 'Escreva os textos do vídeo.', 'Toque em "Ver o voo" e depois em "Gravar o voo em vídeo".'] },
