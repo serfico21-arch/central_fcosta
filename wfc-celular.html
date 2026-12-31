@@ -193,6 +193,7 @@ nav button.on svg{stroke:#032414}
 <nav id="nav"></nav>
 <div id="janela" role="dialog" aria-modal="true"><div class="jn" id="jn"></div></div>
 <div id="aviso" role="status"></div>
+<script src="nome-robo.js"></script>
 <script>
 (function(){
 'use strict';
@@ -233,6 +234,7 @@ function carregar(){
  if(!d.contatos||typeof d.contatos!=='object')d.contatos={};
  if(!d.usos||typeof d.usos!=='object')d.usos={};
  if(!d.config||typeof d.config!=='object')d.config={conteudoVersao:0};
+ var a=nomeRoboLista(d.respostas),b=nomeRoboLista(d.fluxos);if(a||b)salvar();
 }
 function salvar(){try{localStorage.setItem(K,JSON.stringify(d))}catch(e){aviso('Não consegui salvar. O celular está sem espaço?')}}
 function $(i){return document.getElementById(i)}
