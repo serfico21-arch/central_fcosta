@@ -445,3 +445,38 @@ html body .ck .ck-main .ck-p .ck-abre{min-height:48px;font-size:16px}
  html body .ck .ck-main .ck-p>.ck-bt{gap:12px 11px;padding:0 10px}
  html body .ck .ck-main .ck-p .ck-a.ck-a{min-height:50px;font-size:16px}
 }
+
+/* ═══ CATEGORIAS QUE ABREM COM UM CLIQUE (31/12/2026, v272), pedido do Sérgio: todas fechadas, como botões normais;
+   o clique acende a luz e abre os botões da categoria na largura toda. Busca e "Editar botões" mostram tudo aberto. ═══ */
+html body .ck .ck-main{columns:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));grid-auto-flow:dense;gap:16px;align-items:stretch;padding-bottom:16px}
+html body .ck .ck-main .ck-p{margin:0;padding:0;scroll-margin:84px 0}
+html body .ck .ck-main .ck-p>.ck-bt{display:none}
+html body .ck .ck-main .ck-p>h2.ck-cat{height:100%;min-height:58px;margin:0;font-size:19px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;transition:filter .12s}
+html body .ck .ck-main .ck-p>h2.ck-cat:active{filter:brightness(.9)}
+html body .ck .ck-main .ck-p>h2.ck-cat:focus-visible{outline:3px solid #fff;outline-offset:-5px}
+@media(hover:hover){html body .ck .ck-main .ck-p>h2.ck-cat:hover{filter:brightness(1.05)}}
+/* luz da categoria: apagada e acesa */
+html body .ck .ck-main .ck-p>h2.ck-cat::after{content:"";order:9;flex:none;align-self:center;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7d878f,#3b444b 60%,#23292e);box-shadow:0 0 0 3px #10151a}
+html body .ck .ck-main .ck-aberta>h2.ck-cat::after{background:radial-gradient(circle at 40% 35%,#fff,#eaffd9 35%,#5dff57 75%);box-shadow:0 0 0 3px #10151a,0 0 14px 6px #7dff6e}
+html body .ck .ck-main .ck-aberta>h2.ck-cat{height:auto;background:radial-gradient(120% 160% at 50% 30%,#fff,var(--cap1) 70%);font-size:21px}
+html body .ck:not(.ck-buscando) .ck-main .ck-aberta{box-shadow:0 0 22px 3px var(--cap2)}
+/* aberta, buscando ou editando: ocupa a linha toda e mostra os botões */
+html body .ck .ck-main .ck-aberta,html body .ck.ck-buscando .ck-main .ck-p,html body .ck .ck-main .ck-sempre{grid-column:1/-1}
+html body .ck .ck-main .ck-aberta>.ck-bt,html body .ck.ck-buscando .ck-main .ck-p>.ck-bt,html body .ck .ck-main .ck-sempre>.ck-bt{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));padding:16px 14px 18px}
+html body .ck .ck-main .ck-p .ck-a:last-child:nth-child(odd){grid-column:auto}
+html body .ck.ck-buscando .ck-main .ck-p>h2.ck-cat{height:auto;cursor:default}
+html body .ck.ck-buscando .ck-main .ck-p>h2.ck-cat::after{display:none}
+/* recibos, aluguéis e financeiro: sempre à vista */
+html body .ck .ck-main .ck-sempre>.ck-bt{grid-template-columns:repeat(3,minmax(0,1fr))}
+html body .ck.ck-buscando .ck-main .ck-sempre{display:none}
+@media(max-width:640px){
+ html body .ck .ck-main{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}
+ html body .ck .ck-main .ck-p>h2.ck-cat{min-height:64px;font-size:16px;gap:6px;padding-right:8px;text-transform:none;letter-spacing:0}
+ html body .ck .ck-main .ck-p>h2.ck-cat>i.ti{width:34px;font-size:22px}
+ html body .ck .ck-main .ck-p:not(.ck-aberta)>h2.ck-cat .qt{display:none}
+ html body .ck .ck-main .ck-p>h2.ck-cat::after{width:12px;height:12px}
+ html body .ck .ck-main .ck-aberta>h2.ck-cat,html body .ck.ck-buscando .ck-main .ck-p>h2.ck-cat{font-size:20px}
+ html body .ck .ck-main .ck-aberta>.ck-bt,html body .ck.ck-buscando .ck-main .ck-p>.ck-bt{grid-template-columns:repeat(2,minmax(0,1fr));padding:14px 10px 16px}
+ html body .ck .ck-main .ck-sempre>.ck-bt{padding:12px 8px 14px;gap:10px}
+ html body .ck .ck-main .ck-sempre .ck-a.ck-a{font-size:14px}
+}
