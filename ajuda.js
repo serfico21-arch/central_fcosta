@@ -109,7 +109,7 @@
     'carne-parcelamento.html': { o: 'Termo de parcelamento e carnê com recibo.', p: ['Preencha os dados.', 'Escolha "Termo" ou "Carnê".', 'Toque em "Imprimir / PDF".'] },
 
     /* ---------- Finanças e metas ---------- */
-    'controle_fin.html': { o: 'Receitas e despesas.', p: ['Lance cada entrada e saída.', 'Use "Salvar PC" para guardar uma cópia.'] },
+    'controle_fin.html': { o: 'Receitas e despesas.', p: ['Lance cada entrada e saída.', 'Use "Salvar PC" para guardar uma cópia.','No fim do mês: veja o relatório ou baixe a imagem para o WhatsApp.','No relatório, toque em "✏️ Editar" para mudar nomes, valores e títulos.','No alto: "Relatório do ano".'] },
     'metas.html': { o: 'Metas do mês: leads, visitas e fechamentos.', p: ['Digite as metas.', 'Atualize ao longo do mês.', '"Zerar mês" começa de novo.'] },
     'comissoes-receber.html': { o: 'Comissões que você ainda vai receber.', p: ['Preencha o negócio e a data.', 'Toque em "Salvar".'] },
     'contas-a-pagar.html': { o: 'Contas da casa e do escritório.', p: ['Preencha a conta e o vencimento.', 'Toque em "Salvar".'] },
