@@ -52,7 +52,7 @@
 <script src="aniversarios-igreja.js"></script>
 <script>try{document.documentElement.setAttribute('data-theme',JSON.parse(localStorage.getItem('painel_tema2'))||'light')}catch(e){}</script>
 <script>/* VERSÃO DA CENTRAL: a cada atualização do arquivo, aumente SÓ este número (ex.: 10 → 11). Ele aparece grande na tela inicial e também dispara a limpeza de cache nos aparelhos. */
-window.VERSAO_CENTRAL={n:268,d:'31/12/2026'};</script>
+window.VERSAO_CENTRAL={n:269,d:'31/12/2026'};</script>
 <style>
 :root{--bg:#1f2a3d;--card:#283550;--card2:#2e3c5b;--line:rgba(255,255,255,.13);--tx:#eef2fa;--texto-muted:#b3bfd6;--tx2:#d3dcef;--in:#1d283b;--inb:rgba(255,255,255,.2);--okbg:rgba(111,216,174,.12);--brand:#8ab4ff;--onbrand:#10203f;--cy:#6fd6e8;--em:#6fd8ae;--am:#f4cd7a;--vi:#bba8f5;--ro:#f5949f;--sk:#86b8f7;--or:#f6aa6c;--ac:var(--brand);--dock:92px;--hh:64px}
 [data-theme=light]{--bg:#f2f5fa;--card:#fff;--card2:#fff;--line:rgba(30,41,59,.1);--tx:#1e293b;--texto-muted:#64748b;--tx2:#334155;--in:#f3f6fb;--inb:rgba(30,41,59,.16);--okbg:#ecf8f2;--brand:#4c7ef3;--onbrand:#fff;--cy:#2aa6bd;--em:#2fa37a;--am:#d99a1c;--vi:#8b6fe0;--ro:#e0607a;--sk:#4c8df0;--or:#e8863a}
@@ -1794,7 +1794,7 @@ var FERRAMENTAS = [
         var l = itens.filter(function (i) { return i._g === g; });
         if (!l.length) return;
         l.sort(porNome);
-        out.push({ a: m, k: g.mo + '|' + g.id, ren: g.n !== g.on, n: g.n, i: g.i, c: ckCor(g.c), s: g.s, items: l.map(function (it) {
+        out.push({ a: m, k: g.mo + '|' + g.id, n: g.n, i: g.i, c: ckCor(g.c), s: g.s, items: l.map(function (it) {
           return { key: it._orig, t: it.t, s: it.s, i: it.i, h: it.h, k: it.k, b: it.b, img: it.img, sel: it.sel, oculto: !!(it.oculto || g.oculta), rd: it.rede, extra: it._extra !== undefined, gn: g.n + ' ' + (MUNDOS[m] ? MUNDOS[m].n : '') };
         }) });
       });
@@ -1816,7 +1816,7 @@ var FERRAMENTAS = [
       { key: 'at|chaves', t: 'Chaves Google', i: 'ti-key', h: 'chaves-google.html' },
       { key: 'at|creci', t: 'CRECI-SP', i: 'ti-certificate', h: 'https://www.crecisp.gov.br' }
     ] });
-    out.push({ a: 'painel', n: 'Painel e Edição', i: 'ti-adjustments-horizontal', c: '#a9bccb', s: 'Controle, favoritos, sumário, mapa e edição de botões', items: [
+    out.push({ a: 'painel', n: 'Painel da Central', i: 'ti-adjustments-horizontal', c: '#a9bccb', s: 'Controle, favoritos, sumário, mapa e edição de botões', items: [
       { t: 'Buscar em tudo', i: 'ti-search', act: 'data-open="busca"' },
       { t: 'Favoritos', i: 'ti-star', act: 'data-go="favoritos"' },
       { t: 'Controle', i: 'ti-adjustments-horizontal', act: 'data-go="controle"' },
@@ -1842,14 +1842,19 @@ var FERRAMENTAS = [
   var CK_JUNTA = [
     ['', 'corretor|links-fcosta', ['redes-fcosta-corretor', 'sites-no-ar', 'outras-redes']],
     ['', 'pastor|igreja', ['redes-igreja-obpc-sao-fernando']],
-    ['Financiamento', 'corretor|correspondente', ['financiamentos', 'financiamento']],
+    /* v269, pedido do Sérgio: Locação, Vendas e Edição, cada uma com tudo do assunto */
+    ['Locação', 'corretor|locacao', ['contratos|residencial', 'contratos|comercial', 'contratos|temporada', 'contratos|garagem', 'contratos|apoio', 'corretor|consulta']],
+    ['Vendas', 'corretor|contratos', ['corretor|cdhu', 'corretor|correspondente', 'financiamentos', 'financiamento', 'corretor|calculos']],
+    ['Edição', 'corretor|fotos', ['imagens', 'corretor|videos', 'corretor|textos', 'geradores-senha-qr-assinatura']],
     ['', 'corretor|financas', ['financas-metas']],
-    ['', 'corretor|fotos', ['imagens']],
-    ['Contratos de Locação', 'contratos|apoio', ['contratos|residencial', 'contratos|comercial', 'contratos|temporada', 'contratos|garagem']],
-    ['Textos, QR Code, Assinatura e Senhas', 'corretor|textos', ['geradores-senha-qr-assinatura']],
     ['', 'corretor|ia-cursos', ['kit-corretor', 'estudos']],
     ['Utilidades', 'corretor|utilidades', ['atalhos-uteis']],
     ['', 'corretor|site-fcosta', ['meus-sites']]
+  ];
+  /* botões que mudam sozinhos de categoria na Início: [arquivo ou link, categoria] */
+  var CK_MUDA = [
+    ['contratos-editor.html', 'corretor|contratos'], ['https://www.crecisp.gov.br/arearestrita/modelodedocumentos', 'corretor|contratos'],
+    ['reforma-virtual.html', 'corretor|fotos'], ['gerador-senhas.html', 'corretor|utilidades']
   ];
   function ckMesmo(h) { /* endereço "limpo", para comparar para onde o botão leva */
     h = String(h || '').trim(); if (!h) return '';
@@ -1888,12 +1893,22 @@ var FERRAMENTAS = [
       if (visto[u]) sai.push(b); else visto[u] = 1;
     });
     out.forEach(function (p) { p.items = p.items.filter(function (b) { return sai.indexOf(b) < 0; }); });
+    CK_MUDA.forEach(function (m) {
+      var d = out.filter(function (p) { return p.k === m[1]; })[0]; if (!d) return;
+      out.forEach(function (p) { if (p !== d) p.items = p.items.filter(function (b) { if (b.h !== m[0]) return true; d.items.push(b); return false; }); });
+    });
     /* categorias parecidas */
     CK_JUNTA.forEach(function (j) {
       function acha(q) { return out.filter(function (p) { return q.indexOf('|') > -1 ? p.k === q : slug(p.n) === q; })[0]; }
       var pr = acha(j[1]); if (!pr) return;
       j[2].forEach(function (q) { var o = acha(q); if (!o || o === pr) return; pr.items = pr.items.concat(o.items); o.items = []; });
-      if (j[0] && !pr.ren) pr.n = j[0];
+      if (j[0]) { pr.n = j[0]; pr.s = ''; }
+    });
+    /* Vendas e Edição ficam logo depois de Locação */
+    var lo = out.filter(function (p) { return p.k === 'corretor|locacao'; })[0];
+    if (lo) ['corretor|fotos', 'corretor|contratos'].forEach(function (k) {
+      var x = out.filter(function (p) { return p.k === k; })[0]; if (!x) return;
+      out.splice(out.indexOf(x), 1); out.splice(out.indexOf(lo) + 1, 0, x);
     });
     return out.filter(function (p) { return p.items.length; });
   }
