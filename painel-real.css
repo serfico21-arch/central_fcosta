@@ -425,3 +425,23 @@ html body .ck .ck-main .ck-p>.ck-bt{padding:0 14px}
  html body .ck .ck-main .ck-p>h2{min-height:50px;font-size:21px}
  html body .ck .ck-main .ck-p>h2>i.ti{width:50px;font-size:28px}
 }
+
+/* ═══ INÍCIO ENXUTA (31/12/2026, v271), pedido do Sérgio: com menos categorias e botões, usar o espaço que sobrou.
+   Letra e botões maiores, colunas mais largas, sem buraco no fim da categoria e sem a bolinha "Novo" em cima do nome.
+   Para voltar ao anterior, apague daqui até o fim. ═══ */
+html body .ck .ck-main{columns:300px;column-gap:16px}
+html body .ck .ck-main .ck-p{margin-bottom:20px;padding-bottom:16px}
+html body .ck .ck-main .ck-p>h2{min-height:50px;font-size:21px}
+html body .ck .ck-main .ck-p>h2>i.ti{width:50px;font-size:28px}
+html body .ck .ck-main .ck-p>.ck-bt{gap:13px 13px;padding:0 13px}
+html body .ck .ck-main .ck-p .ck-a.ck-a{min-height:44px;padding:5px 6px;font-size:15px;line-height:1.12}
+html body .ck .ck-main .ck-p .ck-a.com-logo{gap:7px;padding:5px 6px}
+html body .ck .ck-main .ck-p .ck-logo{width:28px;height:28px}
+html body .ck .ck-main .ck-p .ck-a:last-child:nth-child(odd){grid-column:1/-1}
+html body .ck .ck-main .ck-p .ck-a>em:not(.al){display:none}
+html body .ck .ck-main .ck-p .ck-abre{min-height:48px;font-size:16px}
+@media(max-width:640px){
+ html body .ck .ck-main{columns:1}
+ html body .ck .ck-main .ck-p>.ck-bt{gap:12px 11px;padding:0 10px}
+ html body .ck .ck-main .ck-p .ck-a.ck-a{min-height:50px;font-size:16px}
+}
