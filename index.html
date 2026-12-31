@@ -52,7 +52,7 @@
 <script src="aniversarios-igreja.js"></script>
 <script>try{document.documentElement.setAttribute('data-theme',JSON.parse(localStorage.getItem('painel_tema2'))||'light')}catch(e){}</script>
 <script>/* VERSÃO DA CENTRAL: a cada atualização do arquivo, aumente SÓ este número (ex.: 10 → 11). Ele aparece grande na tela inicial e também dispara a limpeza de cache nos aparelhos. */
-window.VERSAO_CENTRAL={n:263,d:'30/12/2026'};</script>
+window.VERSAO_CENTRAL={n:264,d:'31/12/2026'};</script>
 <style>
 :root{--bg:#1f2a3d;--card:#283550;--card2:#2e3c5b;--line:rgba(255,255,255,.13);--tx:#eef2fa;--texto-muted:#b3bfd6;--tx2:#d3dcef;--in:#1d283b;--inb:rgba(255,255,255,.2);--okbg:rgba(111,216,174,.12);--brand:#8ab4ff;--onbrand:#10203f;--cy:#6fd6e8;--em:#6fd8ae;--am:#f4cd7a;--vi:#bba8f5;--ro:#f5949f;--sk:#86b8f7;--or:#f6aa6c;--ac:var(--brand);--dock:92px;--hh:64px}
 [data-theme=light]{--bg:#f2f5fa;--card:#fff;--card2:#fff;--line:rgba(30,41,59,.1);--tx:#1e293b;--texto-muted:#64748b;--tx2:#334155;--in:#f3f6fb;--inb:rgba(30,41,59,.16);--okbg:#ecf8f2;--brand:#4c7ef3;--onbrand:#fff;--cy:#2aa6bd;--em:#2fa37a;--am:#d99a1c;--vi:#8b6fe0;--ro:#e0607a;--sk:#4c8df0;--or:#e8863a}
@@ -1927,7 +1927,7 @@ var FERRAMENTAS = [
     var sw = areas.map(function (a) { return '<button type="button" data-ka="' + esc(a[0]) + '" aria-pressed="' + (a[0] === ckArea) + '">' + esc(a[1]) + '</button>'; }).join('') +
       '<button type="button" id="ck-ed" aria-pressed="' + ckEdit + '" style="margin-left:auto">Editar botões</button>';
     var main = paineis.map(function (p) {
-      return '<section class="ck-p" data-a="' + esc(p.a) + '" data-f="' + ckFam(p.a) + '" style="--c:' + p.c + '"><h2><i class="ti ' + esc(p.i) + '"></i>' + esc(p.n) + '</h2>' + (p.s ? '<p>' + esc(p.s) + '</p>' : '') + '<div class="ck-bt">' + p.items.map(function (b) { b.cat = p.n; return ckBtn(b); }).join('') + '</div></section>';
+      return '<section class="ck-p" data-a="' + esc(p.a) + '" data-f="' + ckFam(p.a) + '" style="--c:' + p.c + '"><h2><i class="ti ' + esc(p.i) + '"></i><span class="nm">' + esc(p.n) + '</span></h2>' + (p.s ? '<p>' + esc(p.s) + '</p>' : '') + '<div class="ck-bt">' + p.items.map(function (b) { b.cat = p.n; return ckBtn(b); }).join('') + '</div></section>';
     }).join('');
     var h = '<div class="ck' + (ckPrimeira ? ' ck-boot' : '') + (ckEdit ? ' ck-editando' : '') + '" id="ck">' +
       '<header class="ck-pn ck-hd"><svg class="ck-clock" viewBox="0 0 100 100" aria-label="Relógio"><circle cx="50" cy="50" r="47" fill="#070a0d" stroke="#46535d" stroke-width="3"/><g stroke="#9fb2bf">' + tk + '</g>' +
@@ -4658,7 +4658,7 @@ html body .item-link.item-link.item-link.item-link.item-link.led{transform:trans
 @media(prefers-reduced-motion:reduce){.ck .ck-main .ck-p .ck-a.led,html body .item-link.led{animation:none!important}}
 </style>
 <!-- PAINEL REALISTA (v212): fica por último de propósito -->
-<link rel="stylesheet" href="painel-real.css?v=247">
+<link rel="stylesheet" href="painel-real.css?v=264">
 <script>/* tela pronta: tira a abertura (v244) */if(window.__fimAbertura)window.__fimAbertura();</script>
 </body>
 </html>
