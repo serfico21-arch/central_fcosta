@@ -37,16 +37,16 @@ footer{text-align:center;font-size:15px;color:#45525f;padding:4px 16px}
 <main>
 <section><img id="foto" alt="Foto do imóvel" hidden><h1 id="tit">Buscando o imóvel…</h1><p class="m" id="sub"></p><a class="l go" id="site" href="https://fcostacorretor.com/">Ver no site <span>fcostacorretor.com</span></a></section>
 <section id="q-post"><h2>Postagens do imóvel</h2><p class="m" id="info">Buscando as postagens…</p><div id="posts"></div></section>
-<section><h2>Siga a FCosta</h2><p class="m">As próximas postagens saem aqui.</p>
-<a class="l fb" id="face" target="_blank" rel="noopener">Facebook</a><a class="l ig" id="insta" target="_blank" rel="noopener">Instagram</a><a class="l go" id="google" target="_blank" rel="noopener">Google</a></section>
+<section><h2>Siga a FCosta</h2><p class="m">As próximas postagens saem na Página FCosta e no Instagram.</p>
+<a class="l fb" id="perfil" target="_blank" rel="noopener">Me siga no Facebook <span>Sérgio Costa</span></a><a class="l fb o" id="face" target="_blank" rel="noopener">Página FCosta</a><a class="l ig" id="insta" target="_blank" rel="noopener">Instagram</a><a class="l go" id="google" target="_blank" rel="noopener">Google</a></section>
 <section><h2>Baixe o aplicativo</h2><p class="m">Para celular Android. No iPhone, use o site.</p><a class="l zp" id="app" target="_blank" rel="noopener">Baixar o app FCosta <span>Google Play</span></a></section>
 </main>
 <footer>Esta página se atualiza sozinha. Guarde o link.</footer>
-<script src="divulgar/imovel-postagens.js?v=263"></script>
+<script src="divulgar/imovel-postagens.js?v=265"></script>
 <script>
 (function () {
   function $(i) { return document.getElementById(i); }
-  ['app', 'google', 'face', 'insta'].forEach(function (k) { $(k).href = FCP[k]; });
+  ['app', 'google', 'perfil', 'face', 'insta'].forEach(function (k) { $(k).href = FCP[k]; });
   var c = new URLSearchParams(location.search).get('c') || '', im = null;
   function linha(p, forte) { var a = document.createElement('a'), s = document.createElement('span'); a.className = 'l ' + (p.n === 'Instagram' ? 'ig' : 'fb') + (forte ? '' : ' o'); a.href = p.u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Ver no ' + p.n; s.textContent = FCP.br(p.d); a.appendChild(s); return a; }
   function posts(im) {

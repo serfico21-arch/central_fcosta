@@ -46,7 +46,7 @@ button.p{background:#0f4f9c;color:#fff}
 </main>
 <datalist id="donos"></datalist>
 <div id="av" role="status"></div>
-<script src="divulgar/imovel-postagens.js?v=263"></script>
+<script src="divulgar/imovel-postagens.js?v=265"></script>
 <script>
 (function () {
   var K = 'fc_proprietarios', IM = [], de = null, edita = '', so = new URLSearchParams(location.search).get('id');
@@ -68,9 +68,10 @@ button.p{background:#0f4f9c;color:#fff}
 
   function texto(i, o) {
     var l = lista(i), f = l.filter(function (p) { return p.n === 'Facebook'; })[0], g = l.filter(function (p) { return p.n === 'Instagram'; })[0];
-    return 'Olá, ' + o.n.split(' ')[0] + '! Aqui é o Sérgio Costa, corretor de imóveis (CRECI-SP 294791-F).\n\nSeu imóvel está sendo divulgado' + (i.codigo ? '. O código é ' + i.codigo : '') + '.\n\n' +
+    var nome = o.n.split(' ')[0]; if (nome === nome.toUpperCase()) nome = nome.charAt(0) + nome.slice(1).toLowerCase(); /* SERGIO -> Sergio */
+    return 'Olá, ' + nome + '! Aqui é o Sérgio Costa, corretor de imóveis (CRECI-SP 294791-F).\n\nSeu imóvel está sendo divulgado' + (i.codigo ? '. O código é ' + i.codigo : '') + '.\n\n' +
       '*Acompanhe tudo por este link:*\n' + pagina(i) + '\n\n' + (f ? '*Facebook:*\n' + f.u + '\n\n' : '') + (g ? '*Instagram:*\n' + g.u + '\n\n' : '') + (o.g ? '*Google:*\n' + o.g + '\n\n' : '') +
-      '*No site:*\n' + i.link + '\n\n*Baixe o aplicativo (Android):*\n' + FCP.app + '\n\nQualquer dúvida, é só me chamar.';
+      '*No site:*\n' + i.link + '\n\n*Baixe o aplicativo (Android):*\n' + FCP.app + '\n\n*Me siga no Facebook:*\n' + FCP.perfil + '\nVou ficar feliz em ter você por lá!\n\nQualquer dúvida, é só me chamar.';
   }
   function cartao(i, D) {
     var o = D[i.id], ed = !o || edita === i.id, l = lista(i), nv = novas(i, o), h = '<article class="c" data-i="' + esc(i.id) + '"><div class="t">' + (i.foto ? '<img loading="lazy" src="' + esc(i.foto) + '" alt="">' : '<i></i>') + '<div><b>' + esc((i.codigo ? i.codigo + ' · ' : '') + i.titulo) + '</b><span class="m">' + esc(i.onde) + '</span></div></div>';

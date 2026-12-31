@@ -35,5 +35,5 @@ var FCP = (function () {
     });
   }
   return { imoveis: imoveis, postagens: postagens, chave: function (i) { return i.codigo || i.id; }, br: function (d) { return d.split('-').reverse().join('/'); },
-    app: 'https://play.google.com/store/apps/details?id=meu.fcosta.app2026', google: 'https://g.co/kgs/fruxBv3', face: 'https://www.facebook.com/510205592173482', insta: 'https://www.instagram.com/f.costa_corretor/' };
+    app: 'https://play.google.com/store/apps/details?id=meu.fcosta.app2026', google: 'https://g.co/kgs/fruxBv3', face: 'https://www.facebook.com/510205592173482', perfil: 'https://www.facebook.com/SergioCostaRCM', /* perfil pessoal: o robô NÃO posta nele; só convidar para seguir */ insta: 'https://www.instagram.com/f.costa_corretor/' };
 })();
