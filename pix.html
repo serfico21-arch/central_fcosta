@@ -435,7 +435,7 @@ button.anx-zona{width:100%;min-height:44px;font:600 .92rem 'DM Sans',sans-serif;
 
 <div id="tab-arquivo" class="tab">
   <div class="box">
-    <div class="bh"><h2>Todos os meses</h2></div>
+    <div class="bh"><h2>Todos os meses</h2><div class="acoes"><button class="btn bou" onclick="imprimirTodos()">Imprimir todos</button></div></div>
     <div class="bb" id="arquivo-body"><div class="vazio">Nenhum mês ainda.</div></div>
   </div>
 </div>
@@ -588,6 +588,9 @@ function gerarKey(n){return n.toLowerCase().replace(/[^a-z0-9]/g,'_').substring(
 function ehMes(k){var m=dados[k];return !k.startsWith('_')&&!!m&&typeof m==='object'&&!!(m._inicio||m._nome||/^\d{4}-\d{2}$/.test(k));}
 // ordem pelo NOME do mês ("Agosto/2026"); se o nome for outro, pela data de início (Agosto/2026 estava com datas de setembro)
 function ordem(k){var m=/^\s*([^\s\/]+)\s*\/\s*(\d{4})\s*$/.exec(periodoLabel(k)),i=m?MESES.map(function(x){return x.toLowerCase();}).indexOf(m[1].toLowerCase()):-1;return i>=0?m[2]+'-'+String(i+1).padStart(2,'0')+'-01':(dados[k]._inicio||'');}
+// (31/12/2026) decisão do Sérgio: a conta com a sede vale de agosto/2026 para cá. Os meses antigos ficam guardados, só não aparecem.
+var INICIO='2026-08-01',verAntigos=false;
+function aparece(k){return ehMes(k)&&(verAntigos||ordem(k)>=INICIO||k===mes);}
 function maisNovo(a,b){return ordem(b).localeCompare(ordem(a));}
 function garantir(k){if(!dados[k])dados[k]={saldoAnterior:0,lancamentos:[],despesas:[],fechado:false};if(!dados[k].lancamentos)dados[k].lancamentos=[];if(!dados[k].despesas)dados[k].despesas=[];}
 function catBadge(cat){var map={'Dízimo':'cat-dizimo','Oferta':'cat-oferta','Oferta Especial':'cat-oferta-esp','Missões':'cat-missoes','Dízimo e Oferta':'cat-dizimo','Campanha':'cat-oferta-esp','Devolução':'cat-devolucao','Outros':'cat-outros'};var cls=map[cat]||'cat-outros';return cat?'<span class="cat-badge '+cls+'">'+cat+'</span>':'<span style="color:var(--cinza2);font-size:.7rem">—</span>';}
@@ -848,7 +851,7 @@ window.excluirAnexoSalvo=excluirAnexoSalvo;
 
 // OS QUATRO NÚMEROS
 function vazioMes(k){var r=calcSaldos(k);return !r.rows.length&&!r.ant;}
-function mesAnterior(ref,menos){return Object.keys(dados).filter(function(k){return ehMes(k)&&k!==menos&&ordem(k)<ref&&!vazioMes(k);}).sort(maisNovo)[0]||'';}
+function mesAnterior(ref,menos){return Object.keys(dados).filter(function(k){return ehMes(k)&&k!==menos&&ordem(k)<ref&&!vazioMes(k)&&(ordem(k)>=INICIO||ref<=INICIO&&verAntigos);}).sort(maisNovo)[0]||'';}
 function renderCards(){
   var av=el('aviso-ant');av.style.display='none';
   if(!mes||!dados[mes]){['cv-ant','cv-ent','cv-sai','cv-sal'].forEach(function(id){el(id).textContent='R$ 0,00';});return;}
@@ -947,11 +950,9 @@ function baixarPDFPeriodo(){
 }
 window.baixarPDFPeriodo=baixarPDFPeriodo;
 
-function gerarHTMLRelatorio(){
-  var fc=document.getElementById('fc-body'),clone=fc.cloneNode(true);
-  clone.querySelectorAll('.ass-del-btn,.ass-resize-handle').forEach(function(el){el.remove();});
-  var logo=localStorage.getItem(LS_LOGO)||LOGO_PADRAO_PIX;
-  return '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Relatório OBPC '+periodoLabel(mes)+'</title>'
+function gerarHTMLRelatorio(){return folha('Relatório OBPC '+periodoLabel(mes),el('fc-body').innerHTML);}
+function folha(titulo,corpo){
+  return '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>'+esc(titulo)+'</title>'
     +'<style>*{box-sizing:border-box;margin:0;padding:0;}body{font-family:Arial,sans-serif;font-size:11pt;color:#111;background:#fff;padding:24px 32px;}'
     +'.fc-section-header{display:flex;align-items:center;gap:8px;font-size:10pt;font-weight:700;text-transform:uppercase;color:#0d2a4a;margin:16px 0 8px;padding:6px 10px;background:#e8f0fa;border-radius:4px;}'
     +'.sec-num{background:#0d2a4a;color:#fff;border-radius:50%;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;font-size:.6rem;}'
@@ -978,9 +979,9 @@ function gerarHTMLRelatorio(){
     +'.fc-assinatura{display:flex;justify-content:space-between;margin-top:28px;padding-top:18px;border-top:1px solid #dde3ea;flex-wrap:wrap;gap:18px;}'
     +'.fc-ass-bloco{text-align:center;}.fc-ass-zona{border:none!important;background:transparent!important;position:relative;min-height:90px;width:260px;}'
     +'.ass-placed{position:absolute!important;}.ass-placed .ass-del-btn,.ass-placed .ass-resize-handle{display:none!important;}'
-    +'@media print{body{padding:12px 16px;}.comp-card{page-break-inside:avoid;}}'
+    +'.mes-doc{page-break-inside:avoid;}@media print{body{padding:12px 16px;}.comp-card{page-break-inside:avoid;}}'
     +'</style></head><body>'
-    +clone.innerHTML+'</body></html>';
+    +corpo+'</body></html>';
 }
 
 function exportarCSV(){
@@ -1001,16 +1002,38 @@ window.confirmarReabertura=confirmarReabertura;
 
 function renderArquivo(){
   // todos os meses, um embaixo do outro: confere se cada mês começa com o saldo em que o anterior terminou
-  var ks=Object.keys(dados).filter(ehMes).sort(maisNovo);
+  var ks=Object.keys(dados).filter(aparece).sort(maisNovo);
   if(!ks.length){el('arquivo-body').innerHTML='<div class="vazio">Nenhum mês ainda.</div>';return;}
   el('arquivo-body').innerHTML='<div class="arq-grid">'+ks.map(function(k){
     var r=calcSaldos(k),p=mesAnterior(ordem(k),k),f=p?calcSaldos(p).sal:null,dif=p?Math.round((r.ant-f)*100)/100:0,a="'"+esc(k)+"'";
     return '<div class="arq-card"><div class="arq-info"><div class="arq-mes">'+esc(periodoLabel(k))+(dados[k].fechado?' (fechado)':'')+'</div>'
       +'<div class="arq-det">Começou com '+fmt(r.ant)+'<br>+ Pix '+fmt(r.ent)+' · − Contas '+fmt(r.sai)+'</div>'
-      +(dif?'<div class="det falta">Não bate: '+esc(periodoLabel(p))+' terminou com '+fmt(f)+'. Diferença de '+fmt(Math.abs(dif))+'.</div>':(p?'<div class="arq-det">Confere com o mês anterior.</div>':''))+'</div>'
+      +(dif?'<div class="det falta">Não bate: '+esc(periodoLabel(p))+' terminou com '+fmt(f)+'. Diferença de '+fmt(Math.abs(dif))+'.</div>':(p?'<div class="arq-det">Confere com o mês anterior.</div>':(ordem(k)===INICIO?'<div class="arq-det">Saldo de abertura da conta.</div>':'')))+'</div>'
       +'<div class="arq-saldo">'+fmt(r.sal)+'</div><div class="arq-btns"><button class="btn baz" onclick="abrirMes('+a+')">Abrir</button></div></div>';
-  }).join('')+'</div>';
+  }).join('')+'</div>'+(Object.keys(dados).some(function(k){return ehMes(k)&&ordem(k)<INICIO;})?'<div style="margin-top:12px"><button class="btn bcz" onclick="trocarAntigos()">'+(verAntigos?'Esconder':'Mostrar')+' meses antes de agosto/2026</button></div>':'');
 }
+function trocarAntigos(){verAntigos=!verAntigos;popularSelect();if(mes)el('sel-mes').value=mes;renderArquivo();}
+window.trocarAntigos=trocarAntigos;
+// um documento só, com todos os meses que aparecem na lista
+function htmlTodos(){
+  var ks=Object.keys(dados).filter(aparece).sort(maisNovo).reverse(),R=ks.map(calcSaldos),n=ks.length;if(!n)return '';
+  var ent=0,sai=0;R.forEach(function(r){ent+=Math.round(r.ent*100);sai+=Math.round(r.sai*100);});
+  var v=function(x){return '<td style="text-align:right;white-space:nowrap">'+fmt(x)+'</td>';},ass=localStorage.getItem(LS_ASS)||'',logo=localStorage.getItem(LS_LOGO)||LOGO_PADRAO_PIX;
+  return '<div style="text-align:center;margin-bottom:14px"><img src="'+esc(logo)+'" alt="" style="height:56px;margin:0 auto 6px;display:block"><div style="font-size:1.15rem;font-weight:700">OBPC Jardim São Fernando</div><div>Conta com a sede: '+esc(periodoLabel(ks[0]))+' a '+esc(periodoLabel(ks[n-1]))+'</div></div>'
+    +'<table class="tbl-balancete"><thead><tr><th>Mês</th><th style="text-align:right">Saldo anterior</th><th style="text-align:right">+ Pix</th><th style="text-align:right">− Contas</th><th style="text-align:right">= Saldo final</th></tr></thead><tbody>'
+    +ks.map(function(k,i){return '<tr><td><strong>'+esc(periodoLabel(k))+'</strong></td>'+v(R[i].ant)+v(R[i].ent)+v(R[i].sai)+v(R[i].sal)+'</tr>';}).join('')
+    +'</tbody><tfoot><tr><td>Total</td>'+v(R[0].ant)+v(ent/100)+v(sai/100)+v(R[n-1].sal)+'</tr></tfoot></table>'
+    +ks.map(function(k,i){return '<div class="mes-doc"><div class="fc-section-header">'+esc(periodoLabel(k))+'</div><table class="tbl-balancete"><thead><tr><th>Dia</th><th>O que foi</th><th style="text-align:right">Entrou</th><th style="text-align:right">Saiu</th><th style="text-align:right">Saldo</th></tr></thead><tbody><tr><td></td><td>Saldo anterior</td><td></td><td></td>'+v(R[i].ant)+'</tr>'
+      +R[i].rows.map(function(r){var e=r.tipo==='entrada',d=detalhe(r);return '<tr><td>'+esc(r.dia)+'</td><td>'+esc(r.nome)+(d?' <small>('+esc(d)+')</small>':'')+'</td>'+(e?v(r.valor)+'<td></td>':'<td></td>'+v(r.valor))+v(r.sc)+'</tr>';}).join('')
+      +'</tbody></table></div>';}).join('')
+    +'<div class="fc-assinatura"><div class="fc-ass-bloco">'+(ass?'<img src="'+esc(ass)+'" alt="" style="max-height:80px;max-width:220px">':'<div style="height:60px"></div>')+'<div style="border-top:1.5px solid #333;width:240px;margin:6px 0"></div><strong>Sérgio Costa</strong><br><small>Dirigente Local, OBPC Jardim São Fernando</small></div><div style="align-self:flex-end"><small>Emitido em '+hoje()+'</small></div></div>';
+}
+function imprimirTodos(){
+  var h=htmlTodos();if(!h){notif('Nenhum mês para imprimir.');return;}
+  var w=window.open('','_blank');if(!w){notif('O navegador bloqueou a janela. Permita pop-ups.',5000);return;}
+  w.document.write(folha('Conta com a sede',h));w.document.close();w.focus();setTimeout(function(){w.print();},400);
+}
+window.imprimirTodos=imprimirTodos;
 function abrirMes(k){carregarMes(k);irTab('lanc',document.querySelector('.tb'));}
 window.abrirMes=abrirMes;
 function pedirExcluirArquivo(k){mesParaExcluir=k;document.getElementById('del-arq-label').textContent='"'+periodoLabel(k)+'"';document.getElementById('modal-del-arq').classList.add('on');}
@@ -1092,7 +1115,7 @@ window.mesclarPeriodos=mesclarPeriodos;
 // SELEÇÃO PERÍODO
 function popularSelect(){
   var sel=document.getElementById('sel-mes');
-  var ch=Object.keys(dados).filter(ehMes).sort(maisNovo);
+  var ch=Object.keys(dados).filter(aparece).sort(maisNovo);
   sel.innerHTML=ch.map(function(k){return '<option value="'+k+'" '+(k===mes?'selected':'')+'>'+periodoLabel(k)+(dados[k]&&dados[k].fechado?' 🔒':'')+'</option>';}).join('');
   if(!mes&&ch.length){mes=ch[0];sel.value=mes;}
 }
