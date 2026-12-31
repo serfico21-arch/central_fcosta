@@ -2,8 +2,10 @@
 <!--
   AJUDA — proprietarios.html (Central v263, 30/12/2026)
   Liga cada imóvel do Painel ADM ao WhatsApp do dono e manda a ele os links: postagens, site e aplicativo.
-  Dados do dono: só em localStorage 'fc_proprietarios' {idDoImóvel:{n:nome,t:whatsapp,g:link do post no Google,e:[links já mandados],q:data}}.
+  Dados do dono: só em localStorage 'fc_proprietarios' {idDoImóvel:{n:nome,t:whatsapp,g/m/x:links do Google, Marketplace e OLX, l:{lugar:{v:vai no aviso?,t:quando ele marcou}},e:[links já mandados],q:data}}.
   Vão para a nuvem trancados (nuvem-sync.js). REGRA DO SÉRGIO: nome e WhatsApp do dono nunca aparecem em postagem, site ou link.
+  Lugares postados à mão: vêm marcados de 'tudo_feito' e 'mkt_fcosta' (Divulgar em Tudo marca ao ABRIR). Por isso a tela e o
+  confirm mostram a lista antes de mandar: não dizer ao dono que saiu num lugar que não saiu.
   Nada é enviado sozinho: o WhatsApp abre com o texto e ele toca em Enviar.
   Lançamentos (de construtora) ficam fora da lista.
 -->
@@ -25,6 +27,8 @@ main{max-width:760px;margin:0 auto;padding:14px}
 .t{display:flex;gap:12px;align-items:center}
 .t img,.t i{width:88px;height:66px;object-fit:cover;border-radius:10px;background:#d3dae3;flex:none}
 .t b{display:block;line-height:1.25}
+.lg{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.lg label{display:inline-flex;align-items:center;gap:8px;margin:0;min-height:46px;padding:6px 12px;border:1.5px solid #9fb0c3;border-radius:10px;font-weight:600;font-size:16px;cursor:pointer}.lg input{width:22px;height:22px;flex:none}
+details{margin-top:10px}summary{cursor:pointer;padding:6px 0}
 .n{display:inline-block;background:#fff1cc;color:#6b4200;border-radius:8px;padding:2px 10px;font-weight:700;font-size:16px;margin-top:8px}
 label{display:block;font-weight:700;margin:12px 0 4px}
 input{width:100%;font:inherit;padding:12px;border:1.5px solid #9fb0c3;border-radius:10px;background:#fff;color:#14202c}
@@ -46,10 +50,10 @@ button.p{background:#0f4f9c;color:#fff}
 </main>
 <datalist id="donos"></datalist>
 <div id="av" role="status"></div>
-<script src="divulgar/imovel-postagens.js?v=263"></script>
+<script src="divulgar/imovel-postagens.js?v=265"></script>
 <script>
 (function () {
-  var K = 'fc_proprietarios', IM = [], de = null, edita = '', so = new URLSearchParams(location.search).get('id');
+  var K = 'fc_proprietarios', IM = [], de = null, edita = '', abertoLg = '', so = new URLSearchParams(location.search).get('id');
   function $(i) { return document.getElementById(i); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
   function ler(k, v) { try { return JSON.parse(localStorage.getItem(k)) || v; } catch (e) { return v; } }
@@ -58,27 +62,37 @@ button.p{background:#0f4f9c;color:#fff}
   function fone(t) { var n = String(t || '').replace(/\D/g, '').replace(/^0+/, ''); return n.length === 10 || n.length === 11 ? '55' + n : (n.length === 12 || n.length === 13) && n.slice(0, 2) === '55' ? n : ''; }
   function bonito(t) { var n = fone(t).slice(2); return '(' + n.slice(0, 2) + ') ' + n.slice(2, -4) + '-' + n.slice(-4); }
   function ehGoogle(u) { return /^https:\/\/(share\.google|g\.co|g\.page|goo\.gl|maps\.app\.goo\.gl|posts\.gle|([a-z0-9-]+\.)*google\.com(\.br)?)\//i.test(u); }
+  var LINKS = { g: ['do Google', ehGoogle, 'gmn'], m: ['do anúncio no Marketplace', function (u) { return /^https:\/\/(([a-z0-9-]+\.)*facebook\.com|fb\.me)\//i.test(u); }, 'mkt'], x: ['do anúncio na OLX', function (u) { return /^https:\/\/([a-z0-9-]+\.)*olx\.com\.br\//i.test(u); }, 'olx'] };
+  var MES = 30 * 864e5;
+  /* quando ele abriu cada lugar para este imóvel (0 = não abriu nos últimos 30 dias) */
+  function aberto(i, k) { var t = +((ler('tudo_feito', {})[i.id + '|' + k] || {}).t) || 0; if (k === 'mkt') t = Math.max(t, +ler('mkt_fcosta', {})[i.id] || 0); return Date.now() - t < MES ? t : 0; }
+  function vai(i, o, k) { var t = aberto(i, k), m = (o.l || {})[k]; return m && m.t >= t ? !!m.v : !!t || Object.keys(LINKS).some(function (c) { return LINKS[c][2] === k && o[c]; }); }
+  function lugares(i, o) { return FCP.lugares.filter(function (r) { return vai(i, o, r.k); }); }
+  function curto(r) { return r.c || r.n; }
+  function linkDo(o, r) { var c = Object.keys(LINKS).filter(function (c) { return LINKS[c][2] === r.k; })[0]; return (c && o[c]) || r.u || ''; }
   function pagina(i) { return new URL('meu-imovel.html?c=' + encodeURIComponent(FCP.chave(i)), location.href).href; }
   function lista(i) { return de ? de(i) : []; }
-  function novas(i, o) { var e = (o && o.e) || []; return lista(i).filter(function (p) { return e.indexOf(p.u) < 0; }); }
+  function novas(i, o) { var e = (o && o.e) || []; return lista(i).filter(function (p) { return e.indexOf(p.u) < 0; }).concat(o ? lugares(i, o).filter(function (r) { return Math.max(aberto(i, r.k), ((o.l || {})[r.k] || {}).t || 0) > (o.q || 0); }) : []); }
 
   /* nomes que ele já guardou na Captação e no Follow-up: ajudam a preencher */
   var CON = ler('fc_captacao', []); CON = (Array.isArray(CON) ? CON : []).concat((ler('fcosta_followup_v1', {}).c || []).filter(function (c) { return !c.del; })).filter(function (c) { return c && c.nome && fone(c.tel); });
   $('donos').innerHTML = CON.map(function (c) { return '<option value="' + esc(c.nome) + '"></option>'; }).join('');
 
   function texto(i, o) {
-    var l = lista(i), f = l.filter(function (p) { return p.n === 'Facebook'; })[0], g = l.filter(function (p) { return p.n === 'Instagram'; })[0];
-    return 'Olá, ' + o.n.split(' ')[0] + '! Aqui é o Sérgio Costa, corretor de imóveis (CRECI-SP 294791-F).\n\nSeu imóvel está sendo divulgado' + (i.codigo ? '. O código é ' + i.codigo : '') + '.\n\n' +
-      '*Acompanhe tudo por este link:*\n' + pagina(i) + '\n\n' + (f ? '*Facebook:*\n' + f.u + '\n\n' : '') + (g ? '*Instagram:*\n' + g.u + '\n\n' : '') + (o.g ? '*Google:*\n' + o.g + '\n\n' : '') +
-      '*No site:*\n' + i.link + '\n\n*Baixe o aplicativo (Android):*\n' + FCP.app + '\n\nQualquer dúvida, é só me chamar.';
+    var lg = lugares(i, o), l = lista(i), f = l.filter(function (p) { return p.n === 'Facebook'; })[0], g = l.filter(function (p) { return p.n === 'Instagram'; })[0];
+    var nome = o.n.split(' ')[0]; if (nome === nome.toUpperCase()) nome = nome.charAt(0) + nome.slice(1).toLowerCase(); /* SERGIO -> Sergio */
+    return 'Olá, ' + nome + '! Aqui é o Sérgio Costa, corretor de imóveis (CRECI-SP 294791-F).\n\nSeu imóvel está sendo divulgado' + (i.codigo ? '. O código é ' + i.codigo : '') + '.\n\n' +
+      '*Acompanhe tudo por este link:*\n' + pagina(i) + '\n\n' + (f ? '*Facebook:*\n' + f.u + '\n\n' : '') + (g ? '*Instagram:*\n' + g.u + '\n\n' : '') + (lg.length ? '*Também divulguei em:*\n' + lg.map(function (r) { var u = linkDo(o, r); return '• ' + r.n + (u ? ': ' + u : ''); }).join('\n') + '\n\n' : '') +
+      '*No site:*\n' + i.link + '\n\n*Baixe o aplicativo (Android):*\n' + FCP.app + '\n\n*Me siga no Facebook:*\n' + FCP.perfil + '\nVou ficar feliz em ter você por lá!\n\nQualquer dúvida, é só me chamar.';
   }
   function cartao(i, D) {
     var o = D[i.id], ed = !o || edita === i.id, l = lista(i), nv = novas(i, o), h = '<article class="c" data-i="' + esc(i.id) + '"><div class="t">' + (i.foto ? '<img loading="lazy" src="' + esc(i.foto) + '" alt="">' : '<i></i>') + '<div><b>' + esc((i.codigo ? i.codigo + ' · ' : '') + i.titulo) + '</b><span class="m">' + esc(i.onde) + '</span></div></div>';
     if (ed) return h + '<label for="n_' + esc(i.id) + '">Nome do dono</label><input id="n_' + esc(i.id) + '" data-k="n" list="donos" autocomplete="off" value="' + esc(o ? o.n : '') + '"><label for="t_' + esc(i.id) + '">WhatsApp do dono, com DDD</label><input id="t_' + esc(i.id) + '" data-k="t" type="tel" autocomplete="off" value="' + esc(o ? bonito(o.t) : '') + '">' +
-      (o ? '<label for="g_' + esc(i.id) + '">Link da postagem no Google (se tiver)</label><input id="g_' + esc(i.id) + '" data-k="g" type="url" autocomplete="off" value="' + esc(o.g || '') + '">' : '') + '<div class="a"><button type="button" class="p" data-a="guardar">Guardar</button>' + (o ? '<button type="button" data-a="fechar">Voltar</button><button type="button" data-a="tirar">Tirar o dono</button>' : '') + '</div></article>';
+      (o ? Object.keys(LINKS).map(function (k) { return '<label for="' + k + '_' + esc(i.id) + '">Link ' + LINKS[k][0] + ' (se tiver)</label><input id="' + k + '_' + esc(i.id) + '" data-k="' + k + '" type="url" autocomplete="off" value="' + esc(o[k] || '') + '">'; }).join('') : '') + '<div class="a"><button type="button" class="p" data-a="guardar">Guardar</button>' + (o ? '<button type="button" data-a="fechar">Voltar</button><button type="button" data-a="tirar">Tirar o dono</button>' : '') + '</div></article>';
     return h + '<p style="margin-top:10px"><b>' + esc(o.n) + '</b> · ' + esc(bonito(o.t)) + '</p>' +
-      (!de ? '' : !o.q ? '<span class="n">Ainda não avisado</span>' : nv.length ? '<span class="n">' + nv.length + (nv.length > 1 ? ' postagens novas' : ' postagem nova') + '</span>' : '') +
+      (!de ? '' : !o.q ? '<span class="n">Ainda não avisado</span>' : nv.length ? '<span class="n">' + nv.length + (nv.length > 1 ? ' novidades para avisar' : ' novidade para avisar') + '</span>' : '') +
       '<p class="m">' + (de ? (l.length ? l.length + (l.length > 1 ? ' postagens' : ' postagem') + ' com link' : 'Sem postagem com link ainda') : 'Não consegui buscar as postagens') + (o.q ? ' · WhatsApp aberto em ' + new Date(o.q).toLocaleDateString('pt-BR') : '') + '</p>' +
+      '<details' + (abertoLg === i.id ? ' open' : '') + '><summary><b>Vai no aviso:</b> ' + esc(['Facebook', 'Instagram'].filter(function (n) { return l.some(function (p) { return p.n === n; }); }).concat(lugares(i, o).map(curto), 'site e aplicativo').join(', ')) + '. <u>Mudar lugares</u></summary><div class="lg">' + FCP.lugares.map(function (r) { return '<label><input type="checkbox" data-l="' + r.k + '"' + (vai(i, o, r.k) ? ' checked' : '') + '>' + esc(curto(r)) + '</label>'; }).join('') + '</div></details>' +
       '<div class="a"><button type="button" class="z" data-a="mandar">Mandar para ' + esc(o.n.split(' ')[0]) + '</button><button type="button" data-a="editar">Mudar</button><a class="b" href="' + esc(pagina(i)) + '" target="_blank" rel="noopener">Ver a página</a></div></article>';
   }
   function pinta() {
@@ -86,11 +100,13 @@ button.p{background:#0f4f9c;color:#fff}
     function peso(i) { var o = D[i.id]; return i.id === so || i.codigo && i.codigo === so ? -1 : !o ? 2 : !o.q || novas(i, o).length ? 0 : 1; }
     var l = IM.filter(function (i) { return !q || (i.codigo + ' ' + i.titulo + ' ' + i.onde + ' ' + ((D[i.id] || {}).n || '')).toLowerCase().indexOf(q) >= 0; }).map(function (i) { return [peso(i), i]; }).sort(function (a, b) { return a[0] - b[0] || a[1].codigo.localeCompare(b[1].codigo); });
     $('lis').innerHTML = l.map(function (x) { return cartao(x[1], D); }).join('') || (IM.length ? '<p class="m">Nenhum imóvel encontrado.</p>' : '');
-    if (IM.length) { var n = IM.filter(function (i) { return D[i.id]; }).length; $('st').textContent = n + ' de ' + IM.length + ' imóveis com o dono guardado.'; }
+    if (IM.length) { var n = IM.filter(function (i) { return D[i.id]; }).length, pend = IM.filter(function (i) { return D[i.id] && (!D[i.id].q || novas(i, D[i.id]).length); }).length; $('st').textContent = n + ' de ' + IM.length + ' imóveis com o dono guardado.' + (pend ? ' Para avisar: ' + pend + '.' : ''); }
   }
   $('bus').addEventListener('input', pinta);
   $('lis').addEventListener('change', function (e) {
-    var c = e.target.closest('.c'); if (!c || e.target.dataset.k !== 'n') return;
+    var c = e.target.closest('.c'); if (!c) return;
+    if (e.target.dataset.l) { var D = ler(K, {}), o = D[c.dataset.i]; if (!o) return; o.l = o.l || {}; o.l[e.target.dataset.l] = { v: e.target.checked ? 1 : 0, t: Date.now() }; abertoLg = c.dataset.i; gravar(D); pinta(); var f = $('lis').querySelector('[data-i="' + CSS.escape(abertoLg) + '"] [data-l="' + e.target.dataset.l + '"]'); if (f) f.focus(); return; }
+    if (e.target.dataset.k !== 'n') return;
     var v = e.target.value.trim(), l = CON.filter(function (x) { return x.nome === v; }), t = c.querySelector('[data-k=t]'), nums = l.map(function (x) { return fone(x.tel); });
     if (l.length && !t.value && nums.every(function (x) { return x === nums[0]; })) t.value = bonito(nums[0]);
   });
@@ -99,14 +115,14 @@ button.p{background:#0f4f9c;color:#fff}
     var id = c.dataset.i, i = IM.filter(function (x) { return x.id === id; })[0], D = ler(K, {}), o = D[id];
     function v(k) { var x = c.querySelector('[data-k=' + k + ']'); return x ? x.value.trim() : ''; }
     if (b.dataset.a === 'guardar') {
-      var n = v('n').replace(/\s+/g, ' '), t = fone(v('t')), g = v('g');
+      var n = v('n').replace(/\s+/g, ' '), t = fone(v('t')), lk = {}, ruim = Object.keys(LINKS).filter(function (k) { lk[k] = v(k); return lk[k] && !LINKS[k][1](lk[k]); })[0];
       if (!n) { aviso('Falta o nome do dono.'); c.querySelector('[data-k=n]').focus(); return; }
       if (!t) { aviso('Coloque o WhatsApp com DDD.'); c.querySelector('[data-k=t]').focus(); return; }
-      if (g && !ehGoogle(g)) { aviso('Esse não parece um link do Google.'); return; }
-      var mesmo = o && o.t === t; D[id] = { n: n, t: t, g: g, e: mesmo ? o.e || [] : [], q: mesmo ? o.q || 0 : 0 }; /* dono novo: começa como não avisado */
+      if (ruim) { aviso('Confira: esse não parece o link ' + LINKS[ruim][0] + '.'); c.querySelector('[data-k=' + ruim + ']').focus(); return; }
+      var mesmo = o && o.t === t; D[id] = { n: n, t: t, g: lk.g, m: lk.m, x: lk.x, l: (o && o.l) || {}, e: mesmo ? o.e || [] : [], q: mesmo ? o.q || 0 : 0 }; /* dono novo: começa como não avisado */
       if (gravar(D)) { edita = ''; pinta(); aviso('Guardado.'); }
     } else if (b.dataset.a === 'mandar') {
-      if (!confirm('Mandar para ' + o.n + ', ' + bonito(o.t) + '?\n\nImóvel: ' + (i.codigo ? i.codigo + ' · ' : '') + i.titulo)) return;
+      if (!confirm('Mandar para ' + o.n + ', ' + bonito(o.t) + '?\n\nImóvel: ' + (i.codigo ? i.codigo + ' · ' : '') + i.titulo + (lugares(i, o).length ? '\n\nO aviso diz que você também divulgou em: ' + lugares(i, o).map(curto).join(', ') + '. Está certo?' : ''))) return;
       window.open('https://wa.me/' + o.t + '?text=' + encodeURIComponent(texto(i, o)), '_blank', 'noopener');
       o.q = Date.now(); if (de) o.e = lista(i).map(function (p) { return p.u; }); gravar(D); pinta();
     } else if (b.dataset.a === 'editar') { edita = id; pinta(); }

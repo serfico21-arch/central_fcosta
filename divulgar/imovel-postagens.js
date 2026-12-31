@@ -34,6 +34,19 @@ var FCP = (function () {
       };
     });
   }
-  return { imoveis: imoveis, postagens: postagens, chave: function (i) { return i.codigo || i.id; }, br: function (d) { return d.split('-').reverse().join('/'); },
-    app: 'https://play.google.com/store/apps/details?id=meu.fcosta.app2026', google: 'https://g.co/kgs/fruxBv3', face: 'https://www.facebook.com/510205592173482', insta: 'https://www.instagram.com/f.costa_corretor/' };
+  /* 31/12/2026, "em todos os locais de divulgação": lugares que ele posta à mão no Divulgar em Tudo (k = LUGARES de divulgar-tudo.html).
+     u = endereço fixo da conta. Sem u: o lugar não dá link sozinho (grupo de WhatsApp, Status, Messenger, Marketplace, OLX). */
+  var LUGARES = [
+    { k: 'mkt', n: 'Marketplace' }, { k: 'olx', n: 'OLX' },
+    { k: 'gmn', n: 'Google', u: 'https://g.co/kgs/fruxBv3' },
+    { k: 'grfb', n: 'Grupos do Facebook (conheça o meu)', c: 'Grupos do Facebook', u: 'https://www.facebook.com/groups/1630461899124443/' },
+    { k: 'fbperfil', n: 'Meu perfil do Facebook' },
+    { k: 'tiktok', n: 'TikTok', u: 'https://www.tiktok.com/@fcosta.corretor' },
+    { k: 'youtube', n: 'YouTube', u: 'https://www.youtube.com/@fcostacorretor' },
+    { k: 'x', n: 'X (Twitter)', u: 'https://x.com/fcosta_s87688' },
+    { k: 'threads', n: 'Threads', u: 'https://www.threads.com/@f.costa_corretor' },
+    { k: 'linkedin', n: 'LinkedIn', u: 'https://www.linkedin.com/in/sergio-costa-corretor-b6a984371/' },
+    { k: 'wagr', n: 'Grupos do WhatsApp' }, { k: 'wast', n: 'Status do WhatsApp' }, { k: 'msgr', n: 'Messenger' }];
+  return { lugares: LUGARES, imoveis: imoveis, postagens: postagens, chave: function (i) { return i.codigo || i.id; }, br: function (d) { return d.split('-').reverse().join('/'); },
+    app: 'https://play.google.com/store/apps/details?id=meu.fcosta.app2026', google: 'https://g.co/kgs/fruxBv3', face: 'https://www.facebook.com/510205592173482', perfil: 'https://www.facebook.com/SergioCostaRCM', /* perfil pessoal: o robô NÃO posta nele; só convidar para seguir */ insta: 'https://www.instagram.com/f.costa_corretor/' };
 })();
