@@ -904,6 +904,16 @@ function tabelaFC(rows,titNome,total){
     +rows.map(function(r){var d=detalhe(r);return '<tr><td>'+esc(r.dia)+'</td><td><strong>'+esc(r.nome)+'</strong>'+(d?'<br><small>'+esc(d)+'</small>':'')+'</td><td>'+((r.anexos||[]).length?'Sim':'Não')+'</td><td class="mono" style="text-align:right;white-space:nowrap">'+fmt(r.valor)+'</td></tr>';}).join('')
     +'</tbody><tfoot><tr><td colspan="3">Total</td><td class="mono" style="text-align:right;white-space:nowrap">'+fmt(total)+'</td></tr></tfoot></table></div>';
 }
+function comprovantesHTML(rows,titulo){
+  var q=titulo?' style="page-break-before:always"':'';
+  var fotos='',pdfs=[];
+  rows.forEach(function(r){(r.anexos||[]).forEach(function(a){
+    if(a.tipo&&a.tipo.indexOf('image/')===0)fotos+='<div class="comp-card"><div class="comp-card-body"><strong>'+esc(r.nome)+'</strong><br>'+(r.tipo==='entrada'?'Entrou':'Saiu')+(r.dia?' no dia '+esc(r.dia):'')+' · '+fmt(r.valor)+'<img src="'+esc(a.b64)+'" alt="Comprovante" style="width:100%;max-height:420px;object-fit:contain;margin-top:6px"></div></div>';
+    else pdfs.push(esc(r.nome)+' ('+esc(a.nome)+')');
+  });});
+  if(fotos||pdfs.length)return '<div class="fc-section-header"'+q+'>Comprovantes'+(titulo?' de '+esc(titulo):'')+'</div>'+(fotos?'<div class="galeria-comprovantes">'+fotos+'</div>':'')+(pdfs.length?'<p style="padding:8px 12px">Em PDF, enviar junto: '+pdfs.join('; ')+'</p>':'');
+  return '';
+}
 function renderFC(){
   if(!mes||!dados[mes]){el('fc-body').innerHTML='<div class="vazio">Escolha um mês.</div>';return;}
   var res=calcSaldos(mes),pix=res.rows.filter(function(r){return r.tipo==='entrada';}),contas=res.rows.filter(function(r){return r.tipo!=='entrada';});
@@ -914,12 +924,7 @@ function renderFC(){
     +'<div class="balancete-resumo-box">'+caixa('ant',res.ant,'Veio do mês anterior')+caixa('ent',res.ent,'+ Pix dos membros')+caixa('sai',res.sai,'− Contas da igreja local')+caixa('sal',res.sal,'= Saldo da igreja local na sede')+'</div>'
     +'<div class="fc-section-header">Pix dos membros na conta da sede</div>'+(pix.length?tabelaFC(pix,'Membro',res.ent):nada)
     +'<div class="fc-section-header">Contas da igreja local enviadas para a sede pagar</div>'+(contas.length?tabelaFC(contas,'Conta',res.sai):nada);
-  var fotos='',pdfs=[];
-  res.rows.forEach(function(r){(r.anexos||[]).forEach(function(a){
-    if(a.tipo&&a.tipo.indexOf('image/')===0)fotos+='<div class="comp-card"><div class="comp-card-body"><strong>'+esc(r.nome)+'</strong><br>Dia '+esc(r.dia)+' · '+fmt(r.valor)+'<img src="'+esc(a.b64)+'" alt="Comprovante" style="width:100%;max-height:320px;object-fit:contain;margin-top:6px"></div></div>';
-    else pdfs.push(esc(r.nome)+' ('+esc(a.nome)+')');
-  });});
-  if(fotos||pdfs.length)html+='<div class="fc-section-header">Comprovantes</div>'+(fotos?'<div class="galeria-comprovantes">'+fotos+'</div>':'')+(pdfs.length?'<p style="padding:8px 12px">Em PDF, enviar junto: '+pdfs.join('; ')+'</p>':'');
+  html+=comprovantesHTML(res.rows);
   html+='<div class="fc-assinatura"><div class="fc-ass-bloco"><div style="height:80px;width:240px;display:flex;align-items:center;justify-content:center">'+(ass?'<img src="'+esc(ass)+'" alt="Assinatura" style="max-height:80px;max-width:220px;object-fit:contain">':'')+'</div><div style="border-top:1.5px solid #333;width:240px;margin:6px 0"></div><strong>Sérgio Costa</strong><br><small>Dirigente Local, OBPC Jardim São Fernando</small></div><div style="align-self:flex-end"><small>Emitido em '+hoje()+'</small></div></div>';
   el('fc-body').innerHTML=html;el('fc-tit').textContent='Relatório de '+periodoLabel(mes);
   el('btn-fc').style.display=dados[mes].fechado?'none':'';el('btn-reab-fc').style.display=dados[mes].fechado?'':'none';
@@ -984,7 +989,7 @@ function folha(titulo,corpo){
     +'.fc-assinatura{display:flex;justify-content:space-between;margin-top:28px;padding-top:18px;border-top:1px solid #dde3ea;flex-wrap:wrap;gap:18px;}'
     +'.fc-ass-bloco{text-align:center;}.fc-ass-zona{border:none!important;background:transparent!important;position:relative;min-height:90px;width:260px;}'
     +'.ass-placed{position:absolute!important;}.ass-placed .ass-del-btn,.ass-placed .ass-resize-handle{display:none!important;}'
-    +'.mes-doc{page-break-inside:avoid;}@media print{body{padding:12px 16px;}.comp-card{page-break-inside:avoid;}}'
+    +'.mes-doc{page-break-inside:avoid;}@media print{.galeria-comprovantes{display:block!important;page-break-inside:auto!important;font-size:0;}.comp-card{display:inline-block;vertical-align:top;width:48.5%;margin:0 .7% 12px;font-size:10pt;}.comp-card-body img{max-height:400px!important;}body{padding:12px 16px;}.comp-card{page-break-inside:avoid;}}'
     +'</style></head><body>'
     +corpo+'</body></html>';
 }
@@ -1031,7 +1036,8 @@ function htmlTodos(){
     +ks.map(function(k,i){return '<div class="mes-doc"><div class="fc-section-header">'+esc(periodoLabel(k))+'</div><table class="tbl-balancete"><thead><tr><th>Dia</th><th>O que foi</th><th style="text-align:right">Entrou</th><th style="text-align:right">Saiu</th><th style="text-align:right">Saldo</th></tr></thead><tbody><tr><td></td><td>Saldo anterior</td><td></td><td></td>'+v(R[i].ant)+'</tr>'
       +R[i].rows.map(function(r){var e=r.tipo==='entrada',d=detalhe(r);return '<tr><td>'+esc(r.dia)+'</td><td>'+esc(r.nome)+(d?' <small>('+esc(d)+')</small>':'')+'</td>'+(e?v(r.valor)+'<td></td>':'<td></td>'+v(r.valor))+v(r.sc)+'</tr>';}).join('')
       +'</tbody></table></div>';}).join('')
-    +'<div class="fc-assinatura"><div class="fc-ass-bloco">'+(ass?'<img src="'+esc(ass)+'" alt="" style="max-height:80px;max-width:220px">':'<div style="height:60px"></div>')+'<div style="border-top:1.5px solid #333;width:240px;margin:6px 0"></div><strong>Sérgio Costa</strong><br><small>Dirigente Local, OBPC Jardim São Fernando</small></div><div style="align-self:flex-end"><small>Emitido em '+hoje()+'</small></div></div>';
+    +'<div class="fc-assinatura"><div class="fc-ass-bloco">'+(ass?'<img src="'+esc(ass)+'" alt="" style="max-height:80px;max-width:220px">':'<div style="height:60px"></div>')+'<div style="border-top:1.5px solid #333;width:240px;margin:6px 0"></div><strong>Sérgio Costa</strong><br><small>Dirigente Local, OBPC Jardim São Fernando</small></div><div style="align-self:flex-end"><small>Emitido em '+hoje()+'</small></div></div>'
+    +ks.map(function(k,i){return comprovantesHTML(R[i].rows,periodoLabel(k));}).join('');
 }
 function imprimirTodos(){
   var h=htmlTodos();if(!h){notif('Nenhum mês para imprimir.');return;}
