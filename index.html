@@ -52,7 +52,7 @@
 <script src="aniversarios-igreja.js"></script>
 <script>try{document.documentElement.setAttribute('data-theme',JSON.parse(localStorage.getItem('painel_tema2'))||'light')}catch(e){}</script>
 <script>/* VERSÃO DA CENTRAL: a cada atualização do arquivo, aumente SÓ este número (ex.: 10 → 11). Ele aparece grande na tela inicial e também dispara a limpeza de cache nos aparelhos. */
-window.VERSAO_CENTRAL={n:271,d:'31/12/2026'};</script>
+window.VERSAO_CENTRAL={n:272,d:'31/12/2026'};</script>
 <style>
 :root{--bg:#1f2a3d;--card:#283550;--card2:#2e3c5b;--line:rgba(255,255,255,.13);--tx:#eef2fa;--texto-muted:#b3bfd6;--tx2:#d3dcef;--in:#1d283b;--inb:rgba(255,255,255,.2);--okbg:rgba(111,216,174,.12);--brand:#8ab4ff;--onbrand:#10203f;--cy:#6fd6e8;--em:#6fd8ae;--am:#f4cd7a;--vi:#bba8f5;--ro:#f5949f;--sk:#86b8f7;--or:#f6aa6c;--ac:var(--brand);--dock:92px;--hh:64px}
 [data-theme=light]{--bg:#f2f5fa;--card:#fff;--card2:#fff;--line:rgba(30,41,59,.1);--tx:#1e293b;--texto-muted:#64748b;--tx2:#334155;--in:#f3f6fb;--inb:rgba(30,41,59,.16);--okbg:#ecf8f2;--brand:#4c7ef3;--onbrand:#fff;--cy:#2aa6bd;--em:#2fa37a;--am:#d99a1c;--vi:#8b6fe0;--ro:#e0607a;--sk:#4c8df0;--or:#e8863a}
@@ -1859,9 +1859,24 @@ var FERRAMENTAS = [
     ['Painel e Utilidades', 'corretor|utilidades', ['atalhos-uteis', 'painel-da-central']],
     ['', 'corretor|site-fcosta', ['meus-sites']]
   ];
-  /* categorias grandes de uso raro: começam fechadas na Início, com um botão para abrir (lembra a escolha neste aparelho) */
-  var CK_FECHA = ['corretor|hospedagem', 'corretor|site-fcosta'];
-  function ckAbertas() { var l = lerStorage('painel_ck_abertas', []); return Array.isArray(l) ? l : []; }
+  /* (31/12/2026, v272) pedido do Sérgio: as categorias ficam fechadas, como botões. Um clique acende a luz e abre os botões dela;
+     abrir outra fecha a anterior. ckCatAberta = a que está aberta agora (ao abrir a Central, todas começam fechadas).
+     Os 3 botões de CK_SEMPRE ficam também numa faixa que não fecha. */
+  var ckCatAberta = '';
+  function ckAbreCat(k) {
+    ckCatAberta = k;
+    [].forEach.call(document.querySelectorAll('#ck .ck-main .ck-p[data-cat]'), function (s) {
+      var ab = s.getAttribute('data-cat') === k;
+      s.classList.toggle('ck-aberta', ab); s.querySelector('h2').setAttribute('aria-expanded', ab);
+    });
+  }
+  function ckTocaCat(h) {
+    var s = h.closest('.ck-p'), k = s.getAttribute('data-cat');
+    ckAbreCat(k === ckCatAberta ? '' : k);
+    /* a tela muda de tamanho: leva até a categoria se ela saiu de vista ou se os botões ficaram abaixo da tela */
+    var c = s.getBoundingClientRect(), alto = window.innerHeight;
+    if (c.top < 70 || (ckCatAberta && c.bottom > alto - 70)) s.scrollIntoView({ block: c.height > alto - 160 || c.top < 70 ? 'start' : 'center', behavior: 'smooth' });
+  }
   /* botões que mudam sozinhos de categoria na Início: [arquivo ou link, categoria] */
   var CK_MUDA = [
     ['contratos-editor.html', 'corretor|contratos'], ['https://www.crecisp.gov.br/arearestrita/modelodedocumentos', 'corretor|contratos'],
@@ -2023,9 +2038,11 @@ var FERRAMENTAS = [
     var sw = areas.map(function (a) { return '<button type="button" data-ka="' + esc(a[0]) + '" aria-pressed="' + (a[0] === ckArea) + '">' + esc(a[1]) + '</button>'; }).join('') +
       '<button type="button" id="ck-ed" aria-pressed="' + ckEdit + '" style="margin-left:auto">Editar botões</button>';
     var main = paineis.map(function (p) {
-      var fe = CK_ARRUMAR && CK_FECHA.indexOf(p.k) > -1, ab = fe && ckAbertas().indexOf(p.k) > -1;
-      return '<section class="ck-p' + (fe && !ab ? ' ck-fechada' : '') + '" data-a="' + esc(p.a) + '" data-f="' + ckFam(p.a) + '" style="--c:' + p.c + '"><h2><i class="ti ' + esc(p.i) + '"></i><span class="nm">' + esc(p.n) + '</span></h2>' + (p.s ? '<p>' + esc(p.s) + '</p>' : '') + (fe ? '<button type="button" class="ck-abre" data-ck-abre="' + esc(p.k) + '" data-q="' + p.items.length + '" aria-expanded="' + ab + '">' + (ab ? 'Fechar ▴' : 'Abrir os ' + p.items.length + ' botões ▾') + '</button>' : '') + '<div class="ck-bt">' + p.items.map(function (b) { b.cat = p.n; return ckBtn(b); }).join('') + '</div></section>';
+      var k = p.k || slug(p.n), ab = k === ckCatAberta;
+      return '<section class="ck-p' + (ab ? ' ck-aberta' : '') + '" data-cat="' + esc(k) + '" data-a="' + esc(p.a) + '" data-f="' + ckFam(p.a) + '" style="--c:' + p.c + '"><h2 class="ck-cat" role="button" tabindex="0" aria-expanded="' + ab + '"><i class="ti ' + esc(p.i) + '"></i><span class="nm">' + esc(p.n) + '</span></h2><div class="ck-bt">' + p.items.map(function (b) { b.cat = p.n; return ckBtn(b); }).join('') + '</div></section>';
     }).join('');
+    var fixos = CK_SEMPRE.map(function (u) { var a = null; paineis.forEach(function (p) { p.items.forEach(function (b) { if (!a && b.h === u) a = b; }); }); return a ? ckBtn(a) : ''; }).join('');
+    if (fixos) main = '<section class="ck-p ck-sempre tc6" aria-label="Sempre à mão"><div class="ck-bt">' + fixos + '</div></section>' + main;
     var h = '<div class="ck' + (ckPrimeira ? ' ck-boot' : '') + (ckEdit ? ' ck-editando' : '') + '" id="ck">' +
       '<header class="ck-pn ck-hd"><svg class="ck-clock" viewBox="0 0 100 100" aria-label="Relógio"><circle cx="50" cy="50" r="47" fill="#070a0d" stroke="#46535d" stroke-width="3"/><g stroke="#9fb2bf">' + tk + '</g>' +
       '<line id="ck-h" x1="50" y1="50" x2="50" y2="28" stroke="#e9f0f5" stroke-width="4" stroke-linecap="round"/><line id="ck-m" x1="50" y1="50" x2="50" y2="17" stroke="#e9f0f5" stroke-width="2.5" stroke-linecap="round"/><line id="ck-s" x1="50" y1="56" x2="50" y2="14" stroke="#ff9d3c" stroke-width="1.5"/><circle cx="50" cy="50" r="3" fill="#ff9d3c"/></svg>' +
@@ -2048,7 +2065,7 @@ var FERRAMENTAS = [
     var raiz = document.getElementById('ck'); if (!raiz) return;
     var q = norm(ckQ.trim()), n = 0, tot = 0;
     raiz.classList.toggle('ck-buscando', !!q || ckEdit);
-    [].forEach.call(raiz.querySelectorAll('.ck-p'), function (s) {
+    [].forEach.call(raiz.querySelectorAll('.ck-p[data-cat]'), function (s) {
       var h = 0, okA = ckArea === 'todas' || s.getAttribute('data-a') === ckArea;
       [].forEach.call(s.querySelectorAll('.ck-a'), function (a) { var ok = okA && (!q || (a.getAttribute('data-t') || '').indexOf(q) > -1); a.hidden = !ok; if (ok) h++; tot++; });
       s.hidden = !h; n += h;
@@ -2067,13 +2084,9 @@ var FERRAMENTAS = [
   function ckSalvarOV(o) { return gravarStorage('cockpitOV2', o); }
   document.addEventListener('click', function (e) {
     var t = e.target; if (!t || !t.closest) return;
-    var af = t.closest('[data-ck-abre]');
-    if (af) {
-      var fk = af.getAttribute('data-ck-abre'), la = ckAbertas(), fi = la.indexOf(fk), abrir = fi < 0;
-      if (abrir) la.push(fk); else la.splice(fi, 1);
-      gravarStorage('painel_ck_abertas', la); af.closest('.ck-p').classList.toggle('ck-fechada', !abrir);
-      af.setAttribute('aria-expanded', abrir); af.textContent = abrir ? 'Fechar ▴' : 'Abrir os ' + af.getAttribute('data-q') + ' botões ▾'; return;
-    }
+    var ct = t.closest('#ck .ck-cat');
+    if (ct) { if (!document.querySelector('#ck.ck-buscando')) ckTocaCat(ct); return; }
+    if (t.closest('#tc-apagar')) ckAbreCat('');
     var ka = t.closest('.ck-sw [data-ka]');
     if (ka) { ckArea = ka.getAttribute('data-ka'); [].forEach.call(document.querySelectorAll('.ck-sw [data-ka]'), function (x) { x.setAttribute('aria-pressed', x === ka); }); ckAplicar(); return; }
     var sk = t.closest('[data-ck-skin]');
@@ -2090,6 +2103,9 @@ var FERRAMENTAS = [
     if (a && ckEdit && a.hasAttribute('data-ck')) { e.preventDefault(); e.stopImmediatePropagation(); ckAbrirDlg(a.getAttribute('data-ck')); return; }
     if (a && !ckEdit && a.tagName === 'A') { try { registrar(a); } catch (err) { } }
   }, true);
+  document.addEventListener('keydown', function (e) {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('ck-cat')) { e.preventDefault(); e.target.click(); }
+  });
   document.addEventListener('input', function (e) { if (e.target && e.target.id === 'ck-q') { ckQ = e.target.value; ckAplicar(); } });
   setInterval(function () {
     var s = document.getElementById('ck-s'); if (!s) return;
@@ -4707,7 +4723,7 @@ html body .item-link.item-link.item-link.item-link.item-link.led{transform:trans
     } catch (e) {}
   }
   function pintar() {
-    [].forEach.call(document.querySelectorAll(".ck-main .ck-p"), function (s, i) {
+    [].forEach.call(document.querySelectorAll(".ck-main .ck-p[data-cat]"), function (s, i) {
       var h = s.querySelector("h2");
       if (!h || h.querySelector(".qt")) return;
       var nome = h.textContent.trim();
@@ -4728,7 +4744,7 @@ html body .item-link.item-link.item-link.item-link.item-link.led{transform:trans
     if (t.closest("#tc-apagar")) { acender(null); return; }
     var s = t.closest("#tc-som");
     if (s) { som = !som; gravar(SOM, som ? "1" : "0"); s.textContent = som ? "Som ligado" : "Som desligado"; if (som && window.fcSomForte) window.fcSomForte.tocar("som"); return; }
-    var b = t.closest(".ck-a,.item-link");
+    var b = t.closest(".ck-a,.item-link,.ck-cat");
     if (!b || document.querySelector(".ck-editando")) return;
     clique(b);
   });
@@ -4763,12 +4779,7 @@ html body .item-link.item-link.item-link.item-link.item-link.led{transform:trans
 @media(prefers-reduced-motion:reduce){.ck .ck-main .ck-p .ck-a.led,html body .item-link.led{animation:none!important}}
 </style>
 <!-- PAINEL REALISTA (v212): fica por último de propósito -->
-<link rel="stylesheet" href="painel-real.css?v=271">
-<style>/* v270: categorias grandes que abrem e fecham na Início */
-html body .ck .ck-main .ck-abre{display:block;width:calc(100% - 28px);margin:0 14px;min-height:44px;border:1px solid var(--cap2);border-radius:10px;background:#10151a;color:#fff;font:700 15px/1.2 system-ui,Segoe UI,Arial,sans-serif;cursor:pointer}
-html body .ck .ck-main .ck-abre+.ck-bt{margin-top:12px}
-html body .ck:not(.ck-buscando) .ck-main .ck-fechada>.ck-bt{display:none}
-html body .ck.ck-buscando .ck-main .ck-abre{display:none}</style>
+<link rel="stylesheet" href="painel-real.css?v=272">
 <script>/* tela pronta: tira a abertura (v244) */if(window.__fimAbertura)window.__fimAbertura();</script>
 </body>
 </html>
