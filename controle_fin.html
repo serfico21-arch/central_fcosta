@@ -153,7 +153,7 @@ details.arq{order:-2;width:100%}
 .modal-sel{width:100%;padding:11px;border:1.5px solid var(--line);border-radius:10px;font-family:inherit;font-size:.95rem;margin-bottom:12px}
 .modal-btns{display:flex;gap:8px;margin-top:8px}
 .mbtn{flex:1;padding:12px;border:none;border-radius:12px;font-family:inherit;font-weight:800;font-size:.9rem;cursor:pointer}
-.mbtn.save{background:var(--ok);color:#fff}.mbtn.cancel{background:#E9EDF2;color:var(--muted)}.mbtn.print-a{background:var(--accent);color:#fff}
+.mbtn.save{background:var(--ok);color:#fff}.mbtn.cancel{background:#E9EDF2;color:var(--muted)}.mbtn.edit{background:#F6C453;color:#14213D}.mbtn.print-a{background:var(--accent);color:#fff}
 #print-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:9998;align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:16px}
 #print-modal.on{display:flex}
 #print-frame{background:#1E293B;border-radius:12px;padding:16px;width:100%;max-width:860px;max-height:78vh;overflow:auto}
@@ -319,6 +319,7 @@ details.arq{order:-2;width:100%}
 <div id="print-modal">
   <div id="print-frame"></div>
   <div class="pmod-btns">
+    <button class="mbtn edit" id="btn-editar" onclick="alternarEdicao()">✏️ Editar</button>
     <button class="mbtn print-a" onclick="doPrint()">🖨️ Imprimir/PDF</button>
     <button class="mbtn save" onclick="baixarImagem()">📷 Baixar imagem</button>
     <button class="mbtn print-a" id="btn-meses-det" onclick="imprimirMesesDetalhados()" style="display:none">📅 Imprimir os 12 meses</button>
@@ -553,7 +554,7 @@ function criarCampo(mIdx,col,gridEl){
   const isFixed=['luz','agua','net','amil','smig','das','dasl','cser','ckat','cart','merc','diz'].includes(col.id);
   if(isFixed){
     const lbl=document.createElement('div');
-    lbl.className='campo-lbl'; lbl.textContent=col.label;
+    lbl.className='campo-lbl'; lbl.dataset.nome=col.id; lbl.textContent=nomeBase(col);
     wrap.appendChild(lbl);
   } else {
     // label editável (Outros ou campo extra)
@@ -583,14 +584,9 @@ function criarCampo(mIdx,col,gridEl){
   wrap.appendChild(inp);
 
   // Lembrete CNPJ MEI
-  if(col.id==='das'){
-    const cnpj=document.createElement('div'); cnpj.className='campo-cnpj';
-    cnpj.textContent='15.323.633/0001-08';
-    wrap.appendChild(cnpj);
-  }
-  if(col.id==='dasl'){
-    const cnpj=document.createElement('div'); cnpj.className='campo-cnpj';
-    cnpj.textContent='43.046.728/0001-67';
+  if(MEI_NUM[col.id]){
+    const cnpj=document.createElement('div'); cnpj.className='campo-cnpj'; cnpj.dataset.num=col.id;
+    cnpj.textContent=numMei(col.id);
     wrap.appendChild(cnpj);
   }
 
@@ -867,7 +863,7 @@ function coletarTodosDados(){
 
 /* ── SALVAR ARQUIVO NO PC ── */
 function salvarArquivo(){
-  const dados=coletarTodosDados();
+  const dados=coletarTodosDados(); dados.textosRelatorio=lerTextos();
   const nome=(document.getElementById('nome-arq').value.trim()||'Financeiro_FCosta').replace(/[^a-zA-Z0-9À-ú_\-\s]/g,'');
   const blob=new Blob([JSON.stringify(dados,null,2)],{type:'application/json'});
   const url=URL.createObjectURL(blob);
@@ -908,6 +904,7 @@ function carregarArquivo(event){
 }
 
 function aplicarDados(dados,nomeArq){
+  if(dados.textosRelatorio){try{localStorage.setItem(CHAVE_TXT,JSON.stringify(Object.assign(lerTextos(),dados.textosRelatorio)));}catch(e){}delete dados.textosRelatorio;}
   FIXOS=dados.fixos||{};
   DESFIXADOS=dados.desfixados||{}; HERDOU=dados.herdou||{};
   // Restaurar extras primeiro
@@ -1054,9 +1051,29 @@ function loadLegacyLS(){
    Só LÊ o que está na tela. Não grava e não apaga nada. */
 function getCampLabel(mIdx,col){
   const el=document.getElementById(`lbl-${mIdx}-${col.id}`);
-  return el?el.value:col.label;
+  return el?el.value:nomeBase(col);
 }
 function escRel(t){return String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+/* Textos do relatório que o Sérgio mudou (botão ✏️ Editar). Só textos: os valores continuam nas contas. */
+const CHAVE_TXT='fcosta_fin_rel_textos';
+function lerTextos(){try{return JSON.parse(localStorage.getItem(CHAVE_TXT)||'{}')||{};}catch(e){return{};}}
+function gravarTexto(k,v,padrao){
+  const t=lerTextos(); if(v===''||v===padrao) delete t[k]; else t[k]=v;
+  try{localStorage.setItem(CHAVE_TXT,JSON.stringify(t));}catch(e){toast('⚠️ Não foi possível salvar: a memória do navegador está cheia.','err');}
+}
+const MEI_NUM={das:'15.323.633/0001-08',dasl:'43.046.728/0001-67'}; // número do MEI de cada conta (dá para mudar no relatório)
+function numMei(id){return lerTextos()['num.'+id]||MEI_NUM[id]||'';}
+function nomeBase(col){return lerTextos()['nome.'+col.id]||col.label;}
+let relEd=false; // true = desenhando o relatório com os campos de editar
+const PO='contenteditable="plaintext-only" spellcheck="false"';
+/* texto que pode ser mudado: tag, chave, texto padrão, atributos */
+function tx(tag,k,padrao,at){
+  const v=lerTextos()[k]||padrao;
+  return `<${tag} ${at||''} data-k="t:${k}"${relEd?` ${PO} data-padrao="${escRel(padrao)}"`:''}>${escRel(v)}</${tag}>`;
+}
+/* número calculado (se atualiza sozinho) e número que pode ser mudado */
+function nr(tag,k,v,at){return `<${tag} ${at||''} data-k="n:${k}">${v}</${tag}>`;}
+function vl(id,meio,v){return `<span data-k="${meio?'m':'v'}:${id}"${relEd?` ${PO} inputmode="decimal"`:''}>${v||relEd?fmt(meio?v/2:v):'—'}</span>`;}
 function fmtR(n){return fmt(Math.abs(n)<0.005?0:n);}
 function nomeMes(i){const m=MESES[i];return m.charAt(0)+m.slice(1).toLowerCase();}
 const REL_CSS=`
@@ -1104,6 +1121,17 @@ tfoot td{border-bottom:none;border-top:2px solid #14213D;font-weight:800;font-si
 .eixo{display:flex;gap:10px;margin-top:5px}.eixo span{flex:1;text-align:center;font-size:13px;font-weight:700;color:#5A6577}
 .hb td{border:none;padding:5px 8px}.hb td:first-child{padding-left:2px}.hb td:first-child{width:32%}.hb .tr{width:46%;padding-right:0}
 .hb .tr i{display:block;height:14px;border-radius:0 4px 4px 0;background:#46587C}
+.obs{margin-top:20px;border:1px solid #DDE3EC;border-radius:12px;padding:12px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.duas{display:flex;gap:24px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid #E6EAF0;font-size:15px}.duas b{white-space:nowrap}
+.dica{background:#FFF7DF;border:1px solid #E9C46A;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:15px;font-weight:700;color:#5B4300}
+[contenteditable]{outline:2px dashed #7C93C4;outline-offset:3px;border-radius:4px;cursor:text;min-width:20px}
+[contenteditable]:focus{outline:3px solid #F59E0B;background:#FFFBEB;color:#14213D}
+.obs[contenteditable]:empty::before{content:'Toque aqui para escrever uma observação';color:#5A6577}
+span[contenteditable]{display:inline-block}
+.num{display:block;font-size:13px;font-weight:700;color:#5A6577;margin-top:2px;white-space:nowrap}
+.num:not(:empty)::before{content:'MEI nº '}.num[contenteditable]:empty::before{content:'Número do MEI'}
+[data-acao]{cursor:pointer;outline:2px dashed #7C93C4;outline-offset:2px}
+button.mais{font:800 15px 'Nunito',sans-serif;color:#14213D;background:#EEF2F9;border:0;border-radius:10px;padding:10px 16px;margin-top:10px}
 .rod{margin-top:20px;padding-top:10px;border-top:1px solid #E6EAF0;font-size:13px;color:#5A6577;display:flex;justify-content:space-between;gap:12px}
 @media screen and (max-width:560px){
   body{font-size:15px}.rel{padding:12px}
@@ -1117,99 +1145,114 @@ tfoot td{border-bottom:none;border-top:2px solid #14213D;font-weight:800;font-si
   .rel{max-width:none;padding:0}body{font-size:14px}
   .cab,.res{padding:14px 20px}.sec{margin-top:16px}td{padding:6px 8px}
 }`;
-function relRodape(t){
-  return `<div class="rod"><span>${t}</span><span>Feito em ${new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'})}</span></div>`;
+const DICA=t=>relEd?`<div class="dica">✏️ ${t}</div>`:'';
+function relObs(k){const v=lerTextos()[k]||'';return v||relEd?tx('div',k,'','class="obs"'):'';}
+function relRodape(k,t){
+  return `<div class="rod">${tx('span',k,t)}<span>Feito em ${new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'})}</span></div>`;
 }
 /* quadro do alto: quanto falta, total, já pago e a barra */
-function relResumo(tot,pago,txtTotal){
+function relResumo(kTot,tot,pago,txtTotal,extra){
   const falta=Math.max(0,tot-pago), quite=tot>0&&falta<0.005;
   const pct=tot>0?(quite?100:Math.min(99,Math.floor(pago/tot*100))):0;
-  if(!(tot>0)) return `<div class="res"><div class="nums"><div class="gr"><span>${txtTotal}</span><b>${fmt(0)}</b></div></div><div class="pct">Nenhum valor lançado.</div></div>`;
+  if(!(tot>0)) return `<div class="res"><div class="nums"><div class="gr">${tx('span',kTot,txtTotal)}<b>${fmt(0)}</b></div></div><div class="pct">Nenhum valor lançado.</div></div>`;
   return `<div class="res"><div class="nums">
-      <div class="gr ${quite?'quite':'falta'}"><span>${quite?'Situação':'Falta pagar'}</span><b>${quite?'Tudo pago ✓':fmtR(falta)}</b></div>
-      <div><span>${txtTotal}</span><b>${fmtR(tot)}</b></div>
-      <div><span>Já pago</span><b>${fmtR(pago)}</b></div>
+      <div class="gr ${quite?'quite':'falta'}">${quite?tx('span','res.situacao','Situação'):tx('span','res.falta','Falta pagar')}${nr('b','falta',quite?'Tudo pago ✓':fmtR(falta))}</div>
+      <div>${tx('span',kTot,txtTotal)}${nr('b','total',fmtR(tot))}</div>
+      <div>${tx('span','res.pago','Já pago')}${nr('b','pago',fmtR(pago))}</div>
     </div>
-    <div class="barra"><i style="width:${pct}%"></i></div><div class="pct">${pct}% pago</div></div>`;
+    ${nr('div','barra',`<i style="width:${pct}%"></i>`,'class="barra"')}${nr('div','pct',pct+'% pago','class="pct"')}${extra||''}</div>`;
 }
-function buildReport(mIdx,pessoa){
-  const isRod=pessoa==='rodrigo', nome=isRod?'Rodrigo':'Sérgio';
+function buildReport(mIdx,pessoa,ed){
+  relEd=!!ed; try{return montarMes(mIdx,pessoa);}finally{relEd=false;}
+}
+function montarMes(mIdx,pessoa){
+  const isRod=pessoa==='rodrigo', nome=isRod?'Rodrigo':'Sérgio', outro=isRod?'Sérgio':'Rodrigo', P=pessoa+'.', M=P+ANO+'.'+mIdx+'.';
   const dyn=allColsDynamic(mIdx);
-  const ler=c=>({l:getCampLabel(mIdx,c),v:parseVal(`in-${mIdx}-${c.id}`),p:isPaid(mIdx,c.id),
+  const ler=c=>({id:c.id,l:getCampLabel(mIdx,c),v:parseVal(`in-${mIdx}-${c.id}`),p:isPaid(mIdx,c.id),
     f:!!document.getElementById(`td-${mIdx}-${c.id}`)?.classList.contains('net-faltou')});
   const sh=dyn.filter(c=>c.isShared).map(ler);
   const pro=dyn.filter(c=>c.cls===(isRod?'ro':'se')&&!c.isShared).map(ler);
   const soma=(a,so)=>a.reduce((t,x)=>t+(so&&!x.p?0:x.v),0);
   const tSh=soma(sh)/2,pSh=soma(sh,1)/2,tPro=soma(pro),pPro=soma(pro,1);
-  const st=x=>x.v>0?(x.p?'<span class="st ok">✓ Pago</span>':'<span class="st no">A pagar</span>'):'—';
-  const conta=x=>`<td>${escRel(x.l)||'Sem nome'}${x.f?'<span class="tag">Faltou</span>':''}</td>`;
-  const vis=a=>a.filter(x=>x.v!==0||x.f);
-  const sem=a=>{const z=a.filter(x=>x.v===0&&!x.f).map(x=>escRel(x.l)||'Sem nome');return z.length?`<p class="sem">Sem valor neste mês: ${z.join(', ')}.</p>`:'';};
-  const pe=(cols,t,p)=>`<tfoot><tr><td${cols>1?` colspan="${cols}"`:''}>Soma</td><td>${fmtR(t)}</td><td style="font-size:14px">${t>0?(t-p<0.005?'Tudo pago':'Falta '+fmtR(t-p)):''}</td></tr></tfoot>`;
+  const st=x=>{if(!(x.v>0)) return nr('span','s'+x.id,'—');
+    const at=`class="st ${x.p?'ok':'no'}"${relEd?` role="button" tabindex="0" data-acao="pagar:${x.id}"`:''}`;return nr('span','s'+x.id,x.p?'✓ Pago':'A pagar',at);};
+  const conta=x=>`<td><span data-k="l:${x.id}"${relEd?' '+PO:''}>${escRel(x.l)||'Sem nome'}</span>${num(x)}${x.f?`<span class="tag"${relEd?` role="button" tabindex="0" data-acao="faltou:${x.id}"`:''}>Faltou</span>`:''}</td>`;
+  /* número do MEI embaixo do nome (as contas com MEI no nome podem ter um) */
+  const num=x=>{const k='num.'+(MEI_NUM[x.id]?x.id:x.l.trim().toLowerCase()), v=numMei(k.slice(4));
+    return /\bmei\b/i.test(x.l)||MEI_NUM[x.id]?(v||relEd?tx('small',k,MEI_NUM[x.id]||'','class="num"'):''):'';};
+  const vis=a=>relEd?a:a.filter(x=>x.v!==0||x.f);
+  const sem=a=>{const z=relEd?[]:a.filter(x=>x.v===0&&!x.f).map(x=>escRel(x.l)||'Sem nome');return z.length?`<p class="sem">Sem valor neste mês: ${z.join(', ')}.</p>`:'';};
+  const pe=(k,cols,t,p)=>`<tfoot><tr>${tx('td','tab.soma','Soma',cols>1?`colspan="${cols}"`:'')}${nr('td',k+'t',fmtR(t))}${nr('td',k+'f',t>0?(t-p<0.005?'Tudo pago':'Falta '+fmtR(t-p)):'','style="font-size:14px"')}</tr></tfoot>`;
+  const mais=t=>relEd?`<button class="mais" data-acao="mais:${t}">＋ Pôr outra conta</button>`:'';
   const vSh=vis(sh),vPro=vis(pro);
-  return `<div class="rel">
-  <div class="cab"><div><h1>Contas de ${nome}</h1><p>Relatório individual, só com as contas de ${nome}</p></div><div class="per">${nomeMes(mIdx)} ${ANO}</div></div>
-  ${relResumo(tSh+tPro,pSh+pPro,'Total do mês')}
-  <div class="sec"><h2>Contas divididas</h2><p class="exp">Metade para cada um</p>
-    ${vSh.length?`<table><thead><tr><th>Conta</th><th>Conta inteira</th><th>Sua parte</th><th>Situação</th></tr></thead><tbody>
-    ${vSh.map(x=>`<tr>${conta(x)}<td class="leve">${x.v?fmt(x.v):'—'}</td><td class="forte">${x.v?fmt(x.v/2):'—'}</td><td>${st(x)}</td></tr>`).join('')}
-    </tbody>${pe(2,tSh,pSh)}</table>`:''}${sem(sh)}</div>
-  <div class="sec"><h2>Contas só de ${nome}</h2>
-    ${vPro.length?`<table><thead><tr><th>Conta</th><th>Valor</th><th>Situação</th></tr></thead><tbody>
-    ${vPro.map(x=>`<tr>${conta(x)}<td class="forte">${x.v?fmt(x.v):'—'}</td><td>${st(x)}</td></tr>`).join('')}
-    </tbody>${pe(1,tPro,pPro)}</table>`:''}${sem(pro)}</div>
-  ${relRodape('FCosta · Confidencial de '+nome)}</div>`;
+  return `<div class="rel">${DICA('Toque no que quiser mudar e escreva. Em “A pagar” ou “Pago”, é só tocar. As somas se fazem sozinhas e tudo fica salvo.')}
+  <div class="cab"><div>${tx('h1',P+'titulo','Contas de '+nome)}${tx('p',P+'sub','Contas compartilhadas com '+outro+' e contas só de '+nome)}</div>${tx('div',M+'periodo',nomeMes(mIdx)+' '+ANO,'class="per"')}</div>
+  ${relResumo('res.mes',tSh+tPro,pSh+pPro,'Total do mês',`<div class="duas"><span>${tx('span',P+'duas.sh','Compartilhadas, a sua metade:')} ${nr('b','dsh',fmtR(tSh))}</span><span>${tx('span',P+'duas.pro','Só de '+nome+':')} ${nr('b','dpro',fmtR(tPro))}</span></div>`)}
+  <div class="sec">${tx('h2','sh.titulo','🤝 Contas compartilhadas')}${tx('p','sh.exp','Sérgio e Rodrigo pagam juntos, metade cada um','class="exp"')}
+    ${vSh.length?`<table><thead><tr>${tx('th','tab.conta','Conta')}${tx('th','tab.inteira','Conta inteira')}${tx('th',P+'tab.parte','Parte de '+nome)}${tx('th','tab.sit','Situação')}</tr></thead><tbody>
+    ${vSh.map(x=>`<tr>${conta(x)}<td class="leve">${vl(x.id,0,x.v)}</td><td class="forte">${vl(x.id,1,x.v)}</td><td>${st(x)}</td></tr>`).join('')}
+    </tbody>${pe('sh',2,tSh,pSh)}</table>`:''}${sem(sh)}${mais('sh')}</div>
+  <div class="sec">${tx('h2',P+'pro.titulo','👤 Contas só de '+nome)}
+    ${vPro.length?`<table><thead><tr>${tx('th','tab.conta','Conta')}${tx('th','tab.valor','Valor')}${tx('th','tab.sit','Situação')}</tr></thead><tbody>
+    ${vPro.map(x=>`<tr>${conta(x)}<td class="forte">${vl(x.id,0,x.v)}</td><td>${st(x)}</td></tr>`).join('')}
+    </tbody>${pe('pro',1,tPro,pPro)}</table>`:''}${sem(pro)}${mais(isRod?'ro':'se')}</div>
+  ${relObs(M+'obs')}${relRodape(P+'rodape','FCosta · Confidencial de '+nome)}</div>`;
 }
 /* ── RELATÓRIO DO ANO ── */
-function buildReportAno(){
+function buildReportAno(ed){
+  relEd=!!ed; try{return montarAno();}finally{relEd=false;}
+}
+function montarAno(){
   const porConta={};
   const ms=MESES.map((_,i)=>{
-    const r={ro:0,se:0,pago:0};
+    const r={ro:0,se:0,pago:0,sh:0};
     allColsDynamic(i).forEach(c=>{
       const v=parseVal(`in-${i}-${c.id}`); if(!v) return;
-      if(c.isShared){r.ro+=v/2;r.se+=v/2;} else r[c.cls]+=v;
+      if(c.isShared){r.ro+=v/2;r.se+=v/2;r.sh+=v;} else r[c.cls]+=v;
       if(isPaid(i,c.id)) r.pago+=v;
-      const l=(getCampLabel(i,c)||'Sem nome').trim(), k=l.toLowerCase();
-      (porConta[k]=porConta[k]||{l,v:0}).v+=v;
+      const l=(getCampLabel(i,c)||'Sem nome').trim(), k=(c.isShared?'s:':'')+l.toLowerCase();
+      (porConta[k]=porConta[k]||{l,v:0,sh:c.isShared}).v+=v;
     });
     r.t=r.ro+r.se; return r;
   });
   const S=k=>ms.reduce((t,m)=>t+m[k],0), tot=S('t'), pago=S('pago');
-  const mx=Math.max(1,...ms.map(m=>m.t)), H=140;
+  const mx=Math.max(1,...ms.map(m=>m.t)), H=140, A='ano.'+ANO+'.';
   const curto=n=>n>=1000?(n/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mil':Math.round(n).toLocaleString('pt-BR');
   const cts=Object.values(porConta).sort((a,b)=>b.v-a.v), top=cts.slice(0,8), resto=cts.slice(8).reduce((t,c)=>t+c.v,0);
   if(resto>0) top.push({l:`Outras ${cts.length-8} contas`,v:resto});
   const mc=Math.max(1,...top.map(c=>c.v));
   const cel=v=>v?fmtR(v):'—';
-  return `<div class="rel">
-  <div class="cab"><div><h1>Relatório do ano</h1><p>Rodrigo e Sérgio, todas as contas</p></div><div class="per">${ANO}</div></div>
-  ${relResumo(tot,pago,'Total do ano')}
-  ${tot>0?`<div class="sec"><h2>Gasto de cada mês</h2>
+  return `<div class="rel">${DICA('Toque nos títulos para mudar. Os valores vêm dos meses: para mudar um valor, edite o relatório do mês.')}
+  <div class="cab"><div>${tx('h1','ano.titulo','Relatório do ano')}${tx('p','ano.sub','Contas compartilhadas e individuais de Sérgio e Rodrigo')}</div>${tx('div',A+'periodo',String(ANO),'class="per"')}</div>
+  ${relResumo('res.ano',tot,pago,'Total do ano',`<div class="duas"><span>${tx('span','ano.duas.sh','Compartilhadas no ano:')} <b>${fmtR(S('sh'))}</b></span><span>${tx('span','ano.duas.meia','Metade de cada um:')} <b>${fmtR(S('sh')/2)}</b></span></div>`)}
+  ${tot>0?`<div class="sec">${tx('h2','ano.graf','Gasto de cada mês')}
     <div class="leg"><span><i class="se"></i>Sérgio</span><span><i class="ro"></i>Rodrigo</span></div>
     <div class="graf">${ms.map(m=>`<div>${m.t?`<em>${curto(m.t)}</em>`:''}${m.se?`<i class="se topo" style="height:${Math.round(m.se/mx*H)}px"></i>`:''}${m.ro?`<i class="ro ${m.se?'baixo':'topo'}" style="height:${Math.round(m.ro/mx*H)}px"></i>`:''}</div>`).join('')}</div>
     <div class="eixo">${MESES.map(m=>`<span>${m.charAt(0)+m.slice(1,3).toLowerCase()}</span>`).join('')}</div></div>`:''}
-  ${top.length?`<div class="sec"><h2>Maiores contas do ano</h2><p class="exp">Valor inteiro, sem dividir</p><table class="hb"><tbody>
-    ${top.map(c=>`<tr><td>${escRel(c.l)}</td><td class="tr"><i style="width:${Math.max(1,c.v/mc*100).toFixed(1)}%"></i></td><td>${fmtR(c.v)}</td></tr>`).join('')}</tbody></table></div>`:''}
-  <div class="sec"><h2>Mês a mês</h2><div class="larga"><table><thead><tr><th>Mês</th><th>Sérgio</th><th>Rodrigo</th><th>Total</th><th>Já pago</th><th>Falta</th></tr></thead><tbody>
+  ${top.length?`<div class="sec">${tx('h2','ano.maiores','Maiores contas do ano')}${tx('p','ano.maiores.exp','Valor inteiro. 🤝 é conta compartilhada','class="exp"')}<table class="hb"><tbody>
+    ${top.map(c=>`<tr><td>${escRel(c.l)}${c.sh?' 🤝':''}</td><td class="tr"><i style="width:${Math.max(1,c.v/mc*100).toFixed(1)}%"></i></td><td>${fmtR(c.v)}</td></tr>`).join('')}</tbody></table></div>`:''}
+  <div class="sec">${tx('h2','ano.meses','Mês a mês')}${tx('p','ano.meses.exp','A metade das compartilhadas já está em Sérgio e em Rodrigo','class="exp"')}<div class="larga"><table><thead><tr><th>Mês</th><th>Sérgio</th><th>Rodrigo</th><th>Total</th><th>Já pago</th><th>Falta</th></tr></thead><tbody>
     ${ms.map((m,i)=>`<tr><td>${nomeMes(i)}</td><td>${cel(m.se)}</td><td>${cel(m.ro)}</td><td class="forte">${cel(m.t)}</td><td>${cel(m.pago)}</td><td>${m.t?(m.t-m.pago<0.005?'<span class="st ok" style="min-width:0">✓ Pago</span>':fmtR(m.t-m.pago)):'—'}</td></tr>`).join('')}
     </tbody><tfoot><tr style="font-size:15px"><td>Ano</td><td>${fmtR(S('se'))}</td><td>${fmtR(S('ro'))}</td><td>${fmtR(tot)}</td><td>${fmtR(pago)}</td><td>${fmtR(tot-pago)}</td></tr></tfoot></table></div></div>
-  ${relRodape('FCosta · Confidencial')}</div>`;
+  ${relObs(A+'obs')}${relRodape('ano.rodape','FCosta · Confidencial')}</div>`;
 }
 /* ── MOSTRAR, IMPRIMIR E BAIXAR IMAGEM ── */
-let relAtual=null; // {html,nome}
+let relAtual=null; // {fazer(editando),nome,mIdx} — desenha de novo a cada uso, sempre com os dados de agora
+let relEditando=false;
 function relDoc(html,titulo){
   return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escRel(titulo)}</title>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Poppins:wght@700&display=swap" rel="stylesheet"><style>${REL_CSS}</style></head><body>${html}</body></html>`;
 }
-function relMes(mIdx,pessoa){return{html:buildReport(mIdx,pessoa),nome:`Financeiro_${MESES[mIdx]}_${ANO}_${pessoa==='rodrigo'?'Rodrigo':'Sergio'}`};}
+function relMes(mIdx,pessoa){return{mIdx,fazer:ed=>buildReport(mIdx,pessoa,ed),nome:`Financeiro_${MESES[mIdx]}_${ANO}_${pessoa==='rodrigo'?'Rodrigo':'Sergio'}`};}
 function mostrarRel(r,ano){
   relAtual=r;
-  const f=document.createElement('iframe'); f.title='Relatório'; f.srcdoc=relDoc(r.html,r.nome);
+  relEditando=false; document.getElementById('btn-editar').textContent='✏️ Editar';
+  const f=document.createElement('iframe'); f.title='Relatório'; f.onload=()=>ligarEdicao(f.contentDocument); f.srcdoc=relDoc(r.fazer(),r.nome);
   const q=document.getElementById('print-frame'); q.innerHTML=''; q.appendChild(f);
   document.getElementById('btn-meses-det').style.display=ano?'':'none';
   document.getElementById('print-modal').classList.add('on');
 }
-function verRelAno(){mostrarRel({html:buildReportAno(),nome:`Financeiro_${ANO}_Ano`},true);}
+function verRelAno(){mostrarRel({fazer:ed=>buildReportAno(ed),nome:`Financeiro_${ANO}_Ano`},true);}
 function exportPDF(mIdx,pessoa){curPrintMes=mIdx;curPrintPessoa=pessoa;mostrarRel(relMes(mIdx,pessoa),false);}
 function exportJPG(mIdx,pessoa){baixarImagem(relMes(mIdx,pessoa));}
 function baixarImagem(r){
@@ -1229,17 +1272,86 @@ function baixarImagem(r){
     }catch(e){console.warn(e);toast('❌ Não deu para fazer a imagem. Use Imprimir/PDF.','err');}
     f.remove();
   };
-  f.srcdoc=relDoc(r.html,r.nome); document.body.appendChild(f);
+  f.srcdoc=relDoc(r.fazer(),r.nome); document.body.appendChild(f);
 }
 function doPrint(){
   if(!relAtual) return;
+  if(relEditando) alternarEdicao();
   const w=window.open('','_blank','width=900,height=700');
   if(!w){const f=document.querySelector('#print-frame iframe');if(f){f.contentWindow.focus();f.contentWindow.print();}return;}
-  w.document.write(relDoc(relAtual.html,relAtual.nome).replace('</body>','<script>window.onload=()=>{const p=()=>window.print();document.fonts&&document.fonts.ready?document.fonts.ready.then(p):p();}<\/script></body>'));
+  w.document.write(relDoc(relAtual.fazer(),relAtual.nome).replace('</body>','<script>window.onload=()=>{const p=()=>window.print();document.fonts&&document.fonts.ready?document.fonts.ready.then(p):p();}<\/script></body>'));
   w.document.close();
 }
+/* ── EDITAR O RELATÓRIO (31/12/2026) ──
+   Valor, nome e "pago" mudam a própria conta do mês (o mesmo campo da tela). Os outros textos ficam em fcosta_fin_rel_textos. */
+function relQuadro(){const f=document.querySelector('#print-frame iframe');return f&&f.contentDocument;}
+function alternarEdicao(){
+  const d=relQuadro(); if(!d||!relAtual) return;
+  if(d.activeElement&&d.activeElement.isContentEditable) d.activeElement.blur();
+  relEditando=!relEditando;
+  document.getElementById('btn-editar').textContent=relEditando?'✅ Pronto':'✏️ Editar';
+  redesenhar(true);
+  if(!relEditando) toast('✅ Mudanças salvas');
+}
+/* mexe só no que mudou, para não fechar o teclado do celular; se as linhas mudaram, desenha tudo */
+function redesenhar(tudo,foco){
+  const d=relQuadro(); if(!d) return;
+  const novo=new DOMParser().parseFromString(relAtual.fazer(relEditando),'text/html');
+  const a=[...d.querySelectorAll('[data-k]')], b=[...novo.querySelectorAll('[data-k]')], ativo=d.activeElement;
+  if(!tudo&&a.length===b.length&&a.every((x,i)=>x.dataset.k===b[i].dataset.k)&&!foco){
+    a.forEach((x,i)=>{if(x===ativo) return; if(x.innerHTML!==b[i].innerHTML) x.innerHTML=b[i].innerHTML; if(x.className!==b[i].className) x.className=b[i].className;});
+    return;
+  }
+  const y=d.scrollingElement.scrollTop, k=foco||(ativo&&ativo.dataset&&ativo.dataset.k);
+  d.body.innerHTML=novo.body.innerHTML; d.scrollingElement.scrollTop=y;
+  if(relEditando&&k){const e=[...d.querySelectorAll('[data-k]')].find(x=>x.dataset.k===k);if(e&&e.isContentEditable){e.focus();if(foco) e.scrollIntoView({block:'center'});}}
+}
+/* aceita 1.234,56 · 1234,56 · 1234.56 · R$ 50 ; devolve null se não for número */
+function lerDinheiro(t){
+  t=t.replace(/[R$\s\u00a0]/g,''); if(t===''||t==='—') return 0;
+  if(!/^[\d.,]+$/.test(t)) return null;
+  if(t.includes(',')) t=t.replace(/\./g,'').replace(',','.'); else if(!/^\d+\.\d{1,2}$/.test(t)) t=t.replace(/\./g,'');
+  const n=Number(t); return isFinite(n)?n:null;
+}
+function porNoCampo(id,v){const e=document.getElementById(id);if(!e) return false;e.value=v;e.dispatchEvent(new Event('input'));return true;}
+function guardarEdicao(el){
+  const k=el.dataset.k, t=(el.innerText||'').replace(/\u00a0/g,' ').trim(), m=relAtual.mIdx, id=k.slice(2);
+  if(el.dataset.antes===t) return;
+  if(k.startsWith('t:')){gravarTexto(id,t,el.dataset.padrao); if(id.startsWith('num.')) document.querySelectorAll('.campo-cnpj').forEach(x=>{x.textContent=numMei(x.dataset.num);});}
+  else if(k.startsWith('l:')){
+    if(t===''){toast('⚠️ A conta precisa de um nome.','warn');}
+    else if(!porNoCampo(`lbl-${m}-${id}`,t)){
+      const c=allCols.find(x=>x.id===id); gravarTexto('nome.'+id,t,c&&c.label);
+      document.querySelectorAll(`.campo-lbl[data-nome="${id}"]`).forEach(x=>{x.textContent=nomeBase(c);});
+    }
+  }else{
+    let n=lerDinheiro(t); if(n===null) toast('⚠️ Escreva só o número. Exemplo: 150,00','warn');
+    else{if(k[0]==='m') n*=2; porNoCampo(`in-${m}-${id}`,n?n.toFixed(2).replace('.',','):'');}
+  }
+  el.dataset.antes=t;
+  el.innerHTML=''; // obriga a mostrar o que ficou guardado
+}
+function ligarEdicao(d){
+  if(d.__ed) return; d.__ed=1;
+  d.addEventListener('focusin',e=>{const el=e.target; if(!el.isContentEditable) return;
+    el.dataset.antes=(el.innerText||'').replace(/\u00a0/g,' ').trim();
+    if(/^[vm]:/.test(el.dataset.k)) setTimeout(()=>{if(d.activeElement===el) d.getSelection().selectAllChildren(el);},0);});
+  d.addEventListener('focusout',e=>{const el=e.target; if(!relEditando||!el.isConnected||!el.dataset||!el.dataset.k||!el.isContentEditable) return;
+    guardarEdicao(el); setTimeout(()=>{if(relEditando) redesenhar();},0);});
+  d.addEventListener('keydown',e=>{const el=e.target;
+    if(e.key==='Enter'&&el.isContentEditable&&!el.classList.contains('obs')){e.preventDefault();el.blur();}
+    if((e.key==='Enter'||e.key===' ')&&el.dataset&&el.dataset.acao&&el.tagName!=='BUTTON'){e.preventDefault();el.click();}});
+  d.addEventListener('click',e=>{const el=e.target.closest('[data-acao]'); if(!el||!relEditando) return;
+    const [ac,id]=el.dataset.acao.split(':'), m=relAtual.mIdx;
+    if(ac==='pagar'){togglePago(m,id);redesenhar(true);}
+    if(ac==='faltou'){toggleNetFaltou(m,id);redesenhar(true);}
+    if(ac==='mais'){
+      const g=document.getElementById(`card-${m}`).querySelectorAll('.campos-grid')[{sh:0,ro:1,se:2}[id]];
+      adicionarExtraCampo(m,id,g); const x=getExtras(id,m); redesenhar(true,'l:'+x[x.length-1].id);
+    }});
+}
 function imprimirMesesDetalhados(){fecharPrintModal();setTimeout(()=>window.print(),150);}
-function fecharPrintModal(){ document.getElementById('print-modal').classList.remove('on'); curPrintPessoa=null; }
+function fecharPrintModal(){ const d=relQuadro(); if(relEditando&&d&&d.activeElement&&d.activeElement.isContentEditable) d.activeElement.blur(); relEditando=false; document.getElementById('print-modal').classList.remove('on'); curPrintPessoa=null; }
 
 // Fechar modais clicando fora
 document.querySelectorAll('.modal-ov').forEach(ov=>{
