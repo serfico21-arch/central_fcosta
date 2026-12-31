@@ -1824,7 +1824,9 @@ var FERRAMENTAS = [
       { t: 'Mapa dos botões', i: 'ti-sitemap', act: 'data-go="mapa"' },
       { t: 'Edição: novo botão e backup', i: 'ti-pencil', act: 'data-open="novo"' },
       { t: 'Calculadora de comissão', i: 'ti-calculator', igual: 'calculadora-comissao.html', act: 'data-open="comissao"' },
-      { t: 'Mandar captação ao cliente', i: 'ti-home-plus', act: 'data-open="compartilhar" data-sh-pg="0"' },
+      { id: 'captacao-cliente', t: 'Mandar captação ao cliente', i: 'ti-home-plus', act: 'data-open="compartilhar" data-sh-pg="0"' },
+      { key: 'dv|tudo', t: 'Divulgar em Tudo', i: 'ti-rocket', h: 'divulgar-tudo.html' },
+      { key: 'dv|glossario', t: 'Glossário de Marketing', i: 'ti-book-2', h: 'glossario-marketing.html' },
       { key: 'pn2|copias', t: 'Desfazer e cópias', i: 'ti-lifebuoy', h: 'copias.html' },
       { key: 'pn2|agenda', t: 'Agenda FCosta', i: 'ti-calendar-event', h: 'agenda-fcosta.html' },
       { key: 'pn2|maprepo', t: 'Mapa dos repositórios', i: 'ti-map-2', h: 'mapa-repositorios.html' },
@@ -1842,9 +1844,11 @@ var FERRAMENTAS = [
   var CK_JUNTA = [
     ['', 'corretor|links-fcosta', ['redes-fcosta-corretor', 'sites-no-ar', 'outras-redes']],
     ['', 'pastor|igreja', ['redes-igreja-obpc-sao-fernando']],
-    /* v269, pedido do Sérgio: Locação, Vendas e Edição, cada uma com tudo do assunto */
+    /* v269, pedido do Sérgio: Locação, Vendas, Avaliação, Divulgação e Edição, cada uma com tudo do assunto */
     ['Locação', 'corretor|locacao', ['contratos|residencial', 'contratos|comercial', 'contratos|temporada', 'contratos|garagem', 'contratos|apoio', 'corretor|consulta']],
     ['Vendas', 'corretor|contratos', ['corretor|cdhu', 'corretor|correspondente', 'financiamentos', 'financiamento', 'corretor|calculos']],
+    ['Avaliação', 'corretor|avaliacao', []],
+    ['Divulgação', 'corretor|anuncios', ['corretor|redes']],
     ['Edição', 'corretor|fotos', ['imagens', 'corretor|videos', 'corretor|textos', 'geradores-senha-qr-assinatura']],
     ['', 'corretor|financas', ['financas-metas']],
     ['', 'corretor|ia-cursos', ['kit-corretor', 'estudos']],
@@ -1854,7 +1858,11 @@ var FERRAMENTAS = [
   /* botões que mudam sozinhos de categoria na Início: [arquivo ou link, categoria] */
   var CK_MUDA = [
     ['contratos-editor.html', 'corretor|contratos'], ['https://www.crecisp.gov.br/arearestrita/modelodedocumentos', 'corretor|contratos'],
-    ['reforma-virtual.html', 'corretor|fotos'], ['gerador-senhas.html', 'corretor|utilidades']
+    ['reforma-virtual.html', 'corretor|fotos'], ['gerador-senhas.html', 'corretor|utilidades'],
+    ['opiniao-valor-ovm.html', 'corretor|avaliacao'], ['https://serfico21-arch.github.io/PTAM_FCOSTA/', 'corretor|avaliacao'],
+    ['https://fcostacorretor.com/ptam', 'corretor|avaliacao'], ['https://fcostacorretor.com/avaliacao-fcosta', 'corretor|avaliacao'],
+    ['https://fcostacorretor.com/laudo-ia.html', 'corretor|avaliacao'], ['https://fcostacorretor.com/judicial', 'corretor|avaliacao'],
+    ['divulgar-tudo.html', 'corretor|anuncios'], ['glossario-marketing.html', 'corretor|anuncios'], ['tv-fcosta.html', 'corretor|anuncios'], ['captacao-cliente', 'corretor|anuncios']
   ];
   function ckMesmo(h) { /* endereço "limpo", para comparar para onde o botão leva */
     h = String(h || '').trim(); if (!h) return '';
@@ -1895,8 +1903,9 @@ var FERRAMENTAS = [
     out.forEach(function (p) { p.items = p.items.filter(function (b) { return sai.indexOf(b) < 0; }); });
     CK_MUDA.forEach(function (m) {
       var d = out.filter(function (p) { return p.k === m[1]; })[0]; if (!d) return;
-      out.forEach(function (p) { if (p !== d) p.items = p.items.filter(function (b) { if (b.h !== m[0]) return true; d.items.push(b); return false; }); });
+      out.forEach(function (p) { if (p !== d) p.items = p.items.filter(function (b) { if ((b.h || b.id) !== m[0]) return true; d.items.push(b); return false; }); });
     });
+    out.forEach(function (p) { if (p.k === 'corretor|anuncios') p.items.sort(function (x, y) { return (y.key === 'dv|tudo') - (x.key === 'dv|tudo'); }); });
     /* categorias parecidas */
     CK_JUNTA.forEach(function (j) {
       function acha(q) { return out.filter(function (p) { return q.indexOf('|') > -1 ? p.k === q : slug(p.n) === q; })[0]; }
@@ -1904,9 +1913,9 @@ var FERRAMENTAS = [
       j[2].forEach(function (q) { var o = acha(q); if (!o || o === pr) return; pr.items = pr.items.concat(o.items); o.items = []; });
       if (j[0]) { pr.n = j[0]; pr.s = ''; }
     });
-    /* Vendas e Edição ficam logo depois de Locação */
+    /* Vendas, Avaliação, Divulgação e Edição ficam logo depois de Locação */
     var lo = out.filter(function (p) { return p.k === 'corretor|locacao'; })[0];
-    if (lo) ['corretor|fotos', 'corretor|contratos'].forEach(function (k) {
+    if (lo) ['corretor|fotos', 'corretor|anuncios', 'corretor|avaliacao', 'corretor|contratos'].forEach(function (k) {
       var x = out.filter(function (p) { return p.k === k; })[0]; if (!x) return;
       out.splice(out.indexOf(x), 1); out.splice(out.indexOf(lo) + 1, 0, x);
     });
