@@ -1927,7 +1927,7 @@ var FERRAMENTAS = [
     var sw = areas.map(function (a) { return '<button type="button" data-ka="' + esc(a[0]) + '" aria-pressed="' + (a[0] === ckArea) + '">' + esc(a[1]) + '</button>'; }).join('') +
       '<button type="button" id="ck-ed" aria-pressed="' + ckEdit + '" style="margin-left:auto">Editar botões</button>';
     var main = paineis.map(function (p) {
-      return '<section class="ck-p" data-a="' + esc(p.a) + '" data-f="' + ckFam(p.a) + '" style="--c:' + p.c + '"><h2><i class="ti ' + esc(p.i) + '"></i>' + esc(p.n) + '</h2>' + (p.s ? '<p>' + esc(p.s) + '</p>' : '') + '<div class="ck-bt">' + p.items.map(function (b) { b.cat = p.n; return ckBtn(b); }).join('') + '</div></section>';
+      return '<section class="ck-p" data-a="' + esc(p.a) + '" data-f="' + ckFam(p.a) + '" style="--c:' + p.c + '"><h2><i class="ti ' + esc(p.i) + '"></i><span class="nm">' + esc(p.n) + '</span></h2>' + (p.s ? '<p>' + esc(p.s) + '</p>' : '') + '<div class="ck-bt">' + p.items.map(function (b) { b.cat = p.n; return ckBtn(b); }).join('') + '</div></section>';
     }).join('');
     var h = '<div class="ck' + (ckPrimeira ? ' ck-boot' : '') + (ckEdit ? ' ck-editando' : '') + '" id="ck">' +
       '<header class="ck-pn ck-hd"><svg class="ck-clock" viewBox="0 0 100 100" aria-label="Relógio"><circle cx="50" cy="50" r="47" fill="#070a0d" stroke="#46535d" stroke-width="3"/><g stroke="#9fb2bf">' + tk + '</g>' +
@@ -4658,7 +4658,7 @@ html body .item-link.item-link.item-link.item-link.item-link.led{transform:trans
 @media(prefers-reduced-motion:reduce){.ck .ck-main .ck-p .ck-a.led,html body .item-link.led{animation:none!important}}
 </style>
 <!-- PAINEL REALISTA (v212): fica por último de propósito -->
-<link rel="stylesheet" href="painel-real.css?v=247">
+<link rel="stylesheet" href="painel-real.css?v=264">
 <script>/* tela pronta: tira a abertura (v244) */if(window.__fimAbertura)window.__fimAbertura();</script>
 </body>
 </html>
