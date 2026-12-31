@@ -139,6 +139,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 </dialog>
 <div id="toast"></div>
 
+<script src="nome-robo.js"></script>
 <script>
 (function(){
 var FONE='5511993509109', FONE_F='(11) 99350-9109', CRECI='CRECI-SP 294791-F', SITE='https://fcostacorretor.com/';
@@ -164,7 +165,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 function toast(m){var t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(function(){t.style.display='none';},2200);}
 function ler(){try{var v=JSON.parse(localStorage.getItem(K)||'null');if(Array.isArray(v)&&v.length)return v;}catch(e){}return PADRAO.slice();}
 function gravar(l){try{localStorage.setItem(K,JSON.stringify(l));}catch(e){toast('Não consegui salvar');}}
-var R=ler();
+var R=ler();if(nomeRoboLista(R)&&localStorage.getItem(K))gravar(R);
 var celular=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
 function numero(){var n=$('num').value.replace(/\D/g,'');if(!n)return '';if(n.length<=11)n='55'+n;return n;}
