@@ -202,7 +202,24 @@ details.arq{order:-2;width:100%}
 .resumo{margin-bottom:6px}
 .res-card{border-radius:14px}
 @media(max-width:380px){.mes-pill{font-size:.74rem}}
-@media print{.mes-nav{display:none!important}.mes-head{background:#fff!important;color:#000!important}.mes-head-nome{color:#000!important}}
+/* ===== v273: relatório novo e linhas mais limpas ===== */
+#print-frame{background:#fff;padding:0;height:78vh;overflow:hidden}
+#print-frame iframe{display:block;width:100%;height:100%;border:0;background:#fff}
+#print-modal{z-index:2147483600}#toast{z-index:2147483601}
+.pmod-btns{flex-wrap:wrap;justify-content:center;width:100%;max-width:860px}
+.pmod-btns .mbtn{flex:1 1 150px}
+.pay-btn .p-sim,.campo-wrap.is-paid .pay-btn .p-nao{display:none}
+.campo-wrap.is-paid .pay-btn .p-sim{display:inline}
+.campo-cnpj{order:5;flex:1 1 100%;font-size:.8rem;color:var(--muted)}
+.res-lbl,.tot-card-lbl{font-size:.74rem;text-transform:none;letter-spacing:0}
+.res-val{font-size:1rem}.res-sub,.tot-card-sub,.tot-card-pago,.campo-hint,.exp-grupo-lbl{font-size:.8rem;text-transform:none}
+.exp-grupo{flex:1 1 220px}.exp-btns-row .ebtn{flex:1}
+@media(max-width:520px){
+  .resumo{grid-template-columns:1fr 1fr}.res-val{font-size:1.05rem}.res-card{padding:10px 6px}
+  .tot-card-val{font-size:.9rem}
+  .campo-wrap .campo-net{order:5}.campo-wrap .campo-hint{order:6;flex:1 1 0}
+}
+@media print{#print-modal,#toast,.ano-bar{display:none!important}.mes-nav{display:none!important}.mes-head{background:#fff!important;color:#000!important}.mes-head-nome{color:#000!important}}
 </style>
 <script src="fcosta-padrao.js" defer></script>
 <script src="ajuda.js?v=146" defer></script>
@@ -216,7 +233,7 @@ details.arq{order:-2;width:100%}
     <div class="topo-sub">FCosta · Contas Compartilhadas e Individuais</div>
   </div>
   <div class="topo-acoes">
-    <button class="btn btn-pr btn-sm" onclick="window.print()">🖨️ PDF</button>
+    <button class="btn btn-pr btn-sm" onclick="verRelAno()">📊 Relatório do ano</button>
   </div>
 </div>
 
@@ -303,6 +320,8 @@ details.arq{order:-2;width:100%}
   <div id="print-frame"></div>
   <div class="pmod-btns">
     <button class="mbtn print-a" onclick="doPrint()">🖨️ Imprimir/PDF</button>
+    <button class="mbtn save" onclick="baixarImagem()">📷 Baixar imagem</button>
+    <button class="mbtn print-a" id="btn-meses-det" onclick="imprimirMesesDetalhados()" style="display:none">📅 Imprimir os 12 meses</button>
     <button class="mbtn cancel" onclick="fecharPrintModal()">✕ Fechar</button>
   </div>
 </div>
@@ -565,14 +584,12 @@ function criarCampo(mIdx,col,gridEl){
 
   // Lembrete CNPJ MEI
   if(col.id==='das'){
-    const cnpj=document.createElement('div');
-    cnpj.style.cssText='font-size:.5rem;color:#94a3b8;text-align:center;margin-top:2px;letter-spacing:.3px;';
+    const cnpj=document.createElement('div'); cnpj.className='campo-cnpj';
     cnpj.textContent='15.323.633/0001-08';
     wrap.appendChild(cnpj);
   }
   if(col.id==='dasl'){
-    const cnpj=document.createElement('div');
-    cnpj.style.cssText='font-size:.5rem;color:#94a3b8;text-align:center;margin-top:2px;letter-spacing:.3px;';
+    const cnpj=document.createElement('div'); cnpj.className='campo-cnpj';
     cnpj.textContent='43.046.728/0001-67';
     wrap.appendChild(cnpj);
   }
@@ -586,7 +603,7 @@ function criarCampo(mIdx,col,gridEl){
   // Botão "Faltou" para Internet
   if(col.hasNet){
     const netDiv=document.createElement('div');
-    netDiv.className='campo-pagar';
+    netDiv.className='campo-pagar campo-net';
     const netBtn=document.createElement('button');
     netBtn.className='net-btn';
     netBtn.textContent='📵 Faltou';
@@ -599,7 +616,7 @@ function criarCampo(mIdx,col,gridEl){
   const pagar=document.createElement('div');
   pagar.className='campo-pagar';
   const btn=document.createElement('button');
-  btn.className='pay-btn'; btn.textContent='✓ Pagar';
+  btn.className='pay-btn'; btn.innerHTML='<span class="p-nao">Pagar</span><span class="p-sim">✓ Pago</span>';
   btn.onclick=()=>togglePago(mIdx,col.id);
   const pin=document.createElement('button');
   pin.className='pin-btn'; pin.textContent='📌';
@@ -752,17 +769,17 @@ function criarCardMes(mIdx){
   expWrap.className='mes-exports';
   expWrap.innerHTML=`
     <div class="exp-grupo">
-      <div class="exp-grupo-lbl">📷 JPG Individual</div>
+      <div class="exp-grupo-lbl">📄 Ver relatório do mês</div>
       <div class="exp-btns-row">
-        <button class="ebtn jr" onclick="exportJPG(${mIdx},'rodrigo')">Rod.</button>
-        <button class="ebtn js" onclick="exportJPG(${mIdx},'sergio')">Sér.</button>
+        <button class="ebtn ps" onclick="exportPDF(${mIdx},'sergio')">Sérgio</button>
+        <button class="ebtn pr" onclick="exportPDF(${mIdx},'rodrigo')">Rodrigo</button>
       </div>
     </div>
     <div class="exp-grupo">
-      <div class="exp-grupo-lbl">📄 PDF Relatório</div>
+      <div class="exp-grupo-lbl">📷 Baixar imagem (WhatsApp)</div>
       <div class="exp-btns-row">
-        <button class="ebtn pr" onclick="exportPDF(${mIdx},'rodrigo')">Rod.</button>
-        <button class="ebtn ps" onclick="exportPDF(${mIdx},'sergio')">Sér.</button>
+        <button class="ebtn js" onclick="exportJPG(${mIdx},'sergio')">Sérgio</button>
+        <button class="ebtn jr" onclick="exportJPG(${mIdx},'rodrigo')">Rodrigo</button>
       </div>
     </div>
   `;
@@ -924,10 +941,10 @@ function aplicarDados(dados,nomeArq){
   });
   atualizarPins();
   const nomeSemExt=nomeArq.replace(/\.json$/i,'');
-  document.getElementById('nome-arq').value=nomeSemExt;
+  const interno=nomeArq==='(localStorage)'; // abriu a página: não é um arquivo, não precisa avisar
+  if(!interno) document.getElementById('nome-arq').value=nomeSemExt;
   localStorage.setItem(CHAVE_FIN,JSON.stringify(dados));
-  toast('✅ Carregado: '+nomeArq);
-  mostrarStatus('✅ Carregado: '+nomeArq,false);
+  if(!interno){toast('✅ Carregado: '+nomeArq);mostrarStatus('✅ Carregado: '+nomeArq,false);}
 }
 
 /* ── SALVAR MÊS ESPECÍFICO ── */
@@ -1032,130 +1049,196 @@ function loadLegacyLS(){
   });
 }
 
-/* ── BUILD REPORT ── */
+/* ── RELATÓRIOS (31/12/2026, v273): folha branca nova, do mês e do ano ──
+   A folha abre dentro de um quadro separado (iframe): assim o visual de metal da Central não mexe nela.
+   Só LÊ o que está na tela. Não grava e não apaga nada. */
 function getCampLabel(mIdx,col){
   const el=document.getElementById(`lbl-${mIdx}-${col.id}`);
   return el?el.value:col.label;
 }
+function escRel(t){return String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function fmtR(n){return fmt(Math.abs(n)<0.005?0:n);}
+function nomeMes(i){const m=MESES[i];return m.charAt(0)+m.slice(1).toLowerCase();}
+const REL_CSS=`
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Nunito',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#fff;color:#14213D;font-size:16px;line-height:1.35;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rel{max-width:800px;margin:0 auto;padding:26px}
+.cab{background:#14213D;color:#fff;border-radius:16px;padding:20px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.cab h1{font-family:'Poppins',sans-serif;font-size:25px;font-weight:700;line-height:1.2}
+.cab p{font-size:14px;color:#C9D2E3;margin-top:3px}
+.cab .per{font-family:'Poppins',sans-serif;font-size:20px;font-weight:700;color:#F6C453;text-align:right;white-space:nowrap}
+.res{border:1px solid #DDE3EC;border-radius:16px;padding:20px 24px;margin-top:14px}
+.nums{display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
+.nums span{display:block;font-size:14px;font-weight:700;color:#5A6577}
+.nums b{display:block;font-family:'Poppins',sans-serif;font-size:21px;font-weight:700;margin-top:2px;white-space:nowrap}
+.nums .gr b{font-size:36px;font-weight:700;line-height:1.15}
+.nums .falta b{color:#B42318}.nums .quite b{color:#15803D}
+.barra{height:12px;border-radius:6px;background:#E8ECF2;margin-top:16px;overflow:hidden}
+.barra i{display:block;height:12px;border-radius:6px;background:#15803D}
+.pct{font-size:14px;color:#5A6577;font-weight:700;margin-top:6px}
+.sec{margin-top:22px;break-inside:avoid}
+.sec h2{font-family:'Poppins',sans-serif;font-size:18px;font-weight:700}
+.sec .exp{font-size:14px;color:#5A6577;margin-bottom:6px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:13px;font-weight:700;color:#5A6577;text-align:right;padding:7px 8px;border-bottom:2px solid #14213D}
+td{padding:8px;border-bottom:1px solid #E6EAF0;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal;padding-left:2px}
+td:first-child{font-weight:700;overflow-wrap:break-word}
+td.leve{color:#5A6577}td.forte{font-weight:800}
+tr{break-inside:avoid}
+tfoot td{border-bottom:none;border-top:2px solid #14213D;font-weight:800;font-size:17px;padding-top:10px}
+.st{display:inline-block;min-width:82px;text-align:center;font-size:14px;font-weight:800;border-radius:8px;padding:3px 9px}
+.st.ok{background:#E3F4E9;color:#116530}.st.no{background:#FFF0D6;color:#8A4B00}
+.tag{display:inline-block;font-size:13px;font-weight:800;color:#9A3412;border:1px solid #EA580C;border-radius:6px;padding:0 6px;margin-left:6px}
+.sem{font-size:14px;color:#5A6577;margin-top:8px}
+.leg{display:flex;gap:18px;font-size:14px;font-weight:700;margin:6px 0 10px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px}
+.ro{background:#2563EB}.se{background:#15803D}
+.graf{display:flex;align-items:flex-end;gap:10px;height:170px;border-bottom:1px solid #9AA4B2}
+.graf div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.graf i{display:block;width:100%;max-width:24px}
+.graf i.topo{border-radius:4px 4px 0 0}
+.graf i.ro.baixo{margin-top:2px}
+.graf em{font-style:normal;font-size:12px;font-weight:700;color:#14213D;margin-bottom:4px;white-space:nowrap}
+.eixo{display:flex;gap:10px;margin-top:5px}.eixo span{flex:1;text-align:center;font-size:13px;font-weight:700;color:#5A6577}
+.hb td{border:none;padding:5px 8px}.hb td:first-child{padding-left:2px}.hb td:first-child{width:32%}.hb .tr{width:46%;padding-right:0}
+.hb .tr i{display:block;height:14px;border-radius:0 4px 4px 0;background:#46587C}
+.rod{margin-top:20px;padding-top:10px;border-top:1px solid #E6EAF0;font-size:13px;color:#5A6577;display:flex;justify-content:space-between;gap:12px}
+@media screen and (max-width:560px){
+  body{font-size:15px}.rel{padding:12px}
+  .cab{padding:16px;display:block}.cab h1{font-size:21px}.cab .per{text-align:left;font-size:18px;margin-top:8px}
+  .res{padding:16px}.nums{flex-wrap:wrap;gap:12px 24px}.nums .gr{flex:1 1 100%}.nums .gr b{font-size:32px}.nums b{font-size:19px}
+  tfoot td:last-child{white-space:normal}.larga td{white-space:nowrap!important}.tag{display:table;margin-left:0}.larga{overflow-x:auto}th,td{padding:8px 5px}.st{min-width:0;padding:3px 7px;font-size:13px}
+  .graf,.eixo{gap:4px}.graf em{display:none}.eixo span{font-size:12px}
+  .rod{display:block}
+}
+@media print{@page{size:A4 portrait;margin:10mm}
+  .rel{max-width:none;padding:0}body{font-size:14px}
+  .cab,.res{padding:14px 20px}.sec{margin-top:16px}td{padding:6px 8px}
+}`;
+function relRodape(t){
+  return `<div class="rod"><span>${t}</span><span>Feito em ${new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'})}</span></div>`;
+}
+/* quadro do alto: quanto falta, total, já pago e a barra */
+function relResumo(tot,pago,txtTotal){
+  const falta=Math.max(0,tot-pago), quite=tot>0&&falta<0.005;
+  const pct=tot>0?(quite?100:Math.min(99,Math.floor(pago/tot*100))):0;
+  if(!(tot>0)) return `<div class="res"><div class="nums"><div class="gr"><span>${txtTotal}</span><b>${fmt(0)}</b></div></div><div class="pct">Nenhum valor lançado.</div></div>`;
+  return `<div class="res"><div class="nums">
+      <div class="gr ${quite?'quite':'falta'}"><span>${quite?'Situação':'Falta pagar'}</span><b>${quite?'Tudo pago ✓':fmtR(falta)}</b></div>
+      <div><span>${txtTotal}</span><b>${fmtR(tot)}</b></div>
+      <div><span>Já pago</span><b>${fmtR(pago)}</b></div>
+    </div>
+    <div class="barra"><i style="width:${pct}%"></i></div><div class="pct">${pct}% pago</div></div>`;
+}
 function buildReport(mIdx,pessoa){
-  const isRod=pessoa==='rodrigo';
-  const mn=MESES[mIdx];
-  const dynCols=allColsDynamic(mIdx);
-  const dynShared=dynCols.filter(c=>c.isShared);
-  const dynProBase=isRod?rodrigoCols:sergioCols;
-  const dynProExtra=dynCols.filter(c=>c.cls===(isRod?'ro':'se')&&!c.isShared&&c.isExtra);
-  const proCols=[...dynProBase,...dynProExtra];
-  let totSh=0,paidSh=0;
-  dynShared.forEach(c=>{const v=parseVal(`in-${mIdx}-${c.id}`);totSh+=v;if(isPaid(mIdx,c.id))paidSh+=v;});
-  const each=totSh/2,eachPaid=paidSh/2,eachPend=each-eachPaid;
-  let totPro=0,paidPro=0;
-  proCols.forEach(c=>{const v=parseVal(`in-${mIdx}-${c.id}`);totPro+=v;if(isPaid(mIdx,c.id))paidPro+=v;});
-  const totG=each+totPro,paidG=eachPaid+paidPro,pendG=totG-paidG;
-  const pc=isRod?'#1D4ED8':'#15803D',pb=isRod?'#3B82F6':'#22C55E',pbg=isRod?'#EFF6FF':'#F0FDF4';
-  const pLabel=isRod?'RODRIGO':'SÉRGIO';
-  const shRows=dynShared.map(c=>{
-    const v=parseVal(`in-${mIdx}-${c.id}`),paid=isPaid(mIdx,c.id);
-    const netFalt=document.getElementById(`td-${mIdx}-${c.id}`)?.classList.contains('net-faltou');
-    const lbl=getCampLabel(mIdx,c);
-    const netTag=netFalt?'<span style="color:#EA580C;font-size:.6rem;font-weight:900;margin-left:4px;border:1px solid #EA580C;border-radius:3px;padding:1px 4px">FALTOU</span>':'';
-    return`<tr><td style="padding:9px 13px;font-weight:700;border-bottom:1px solid #E2EDF5">${lbl}${netTag}</td>
-      <td style="padding:9px 13px;text-align:center;color:#64748b;border-bottom:1px solid #E2EDF5">${v>0?fmt(v):'—'}</td>
-      <td style="padding:9px 13px;text-align:center;font-weight:900;color:#B8860B;border-bottom:1px solid #E2EDF5">${v>0?fmt(v/2):'—'}</td>
-      <td style="padding:9px 13px;text-align:center;border-bottom:1px solid #E2EDF5">${paid?'<span style="color:#EF4444;font-weight:900;font-size:.7rem;border:1.5px solid #EF4444;border-radius:4px;padding:1px 7px;display:inline-block">PAGO</span>':'<span style="color:#94a3b8;font-size:.75rem">Pendente</span>'}</td></tr>`;
-  }).join('');
-  const proRows=proCols.map(c=>{
-    const v=parseVal(`in-${mIdx}-${c.id}`),paid=isPaid(mIdx,c.id);
-    const lbl=getCampLabel(mIdx,c);
-    return`<tr><td style="padding:9px 13px;font-weight:700;border-bottom:1px solid #E2EDF5">${lbl}</td>
-      <td colspan="2" style="padding:9px 13px;text-align:center;font-weight:900;color:${pc};border-bottom:1px solid #E2EDF5">${v>0?fmt(v):'—'}</td>
-      <td style="padding:9px 13px;text-align:center;border-bottom:1px solid #E2EDF5">${paid?'<span style="color:#EF4444;font-weight:900;font-size:.7rem;border:1.5px solid #EF4444;border-radius:4px;padding:1px 7px;display:inline-block">PAGO</span>':'<span style="color:#94a3b8;font-size:.75rem">Pendente</span>'}</td></tr>`;
-  }).join('');
-  return`<style>
-    @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&family=Poppins:wght@600;700;800&display=swap');
-    *{box-sizing:border-box;margin:0;padding:0}body{font-family:'Nunito',sans-serif;background:#fff;color:#0F172A;padding:28px;font-size:14px}
-    .rh{border-bottom:3px solid ${pb};padding-bottom:14px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:8px}
-    .rt{font-family:'Poppins',sans-serif;font-size:1.35rem;font-weight:800;color:${pc}}
-    .rs{font-size:.72rem;color:#64748b;margin-top:3px;font-weight:600}
-    .rm{font-size:1.1rem;font-weight:900;color:${pc};font-family:'Poppins',sans-serif}
-    .sec{margin-bottom:18px;border-radius:10px;overflow:hidden;border:1.5px solid #E2EDF5}
-    .sh2{padding:10px 14px;font-weight:800;font-size:.7rem;text-transform:uppercase;letter-spacing:.8px}
-    table{width:100%;border-collapse:collapse}
-    th{padding:8px 13px;font-size:.6rem;text-transform:uppercase;letter-spacing:.7px;font-weight:800;text-align:center;border-bottom:2px solid #E2EDF5;background:#1E3A5F;color:#cbd5e1}
-    th:first-child{text-align:left}
-    .sbox{background:${pbg};border:2px solid ${pb};border-radius:12px;padding:18px 22px;margin-top:20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px}
-    .si{text-align:center}.sl{font-size:.62rem;text-transform:uppercase;letter-spacing:1px;color:#64748b;display:block;margin-bottom:4px;font-weight:700}
-    .sv{font-size:1.3rem;font-weight:900;font-family:'Poppins',sans-serif;color:${pc}}
-    .sv.red{color:#EF4444}.sv.grn{color:#15803D}
-    .note{background:#FFF1F2;border:1px solid rgba(239,68,68,.3);border-radius:8px;padding:9px 14px;font-size:.68rem;color:#EF4444;text-align:center;margin-bottom:18px;font-weight:700}
-    .foot{margin-top:18px;font-size:.6rem;color:#94a3b8;text-align:right}
-    @media print{@page{size:A4 portrait;margin:10mm}body{padding:14px;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
-  </style>
-  <div class="note">🔒 Relatório individual — apenas contas de <strong>${pLabel}</strong></div>
-  <div class="rh">
-    <div><div class="rt">👤 Relatório Financeiro — ${pLabel}</div>
-    <div class="rs">FCosta · Gestão Compartilhada · Divisão 50/50 nas contas conjuntas</div></div>
-    <div class="rm">${mn} ${new Date().getFullYear()}</div>
-  </div>
-  <div class="sec">
-    <div class="sh2" style="background:#FFF8E1;color:#B8860B">🤝 Contas Divididas — sua parte (50%)</div>
-    <table><thead><tr><th style="text-align:left">Conta</th><th>Valor Total</th><th>Sua Parte (½)</th><th>Situação</th></tr></thead>
-    <tbody>${shRows}</tbody>
-    <tfoot><tr>
-      <td colspan="2" style="padding:10px 13px;font-weight:900;color:#B8860B;border-top:2px solid #D4A843">SUBTOTAL sua parte</td>
-      <td style="padding:10px 13px;text-align:center;font-weight:900;font-size:1rem;color:#B8860B;border-top:2px solid #D4A843">${fmt(each)}</td>
-      <td style="padding:10px 13px;text-align:center;font-size:.75rem;border-top:2px solid #D4A843">
-        ${eachPaid>0?`<span style="color:#15803D;font-weight:700">✓ Pago: ${fmt(eachPaid)}</span><br>`:''}
-        ${eachPend>0?`<span style="color:#EF4444;font-weight:700">Falta: ${fmt(eachPend)}</span>`:''}
-      </td>
-    </tr></tfoot></table>
-  </div>
-  <div class="sec">
-    <div class="sh2" style="background:${pbg};color:${pc}">👤 Suas contas exclusivas</div>
-    <table><thead><tr><th style="text-align:left">Conta</th><th colspan="2">Valor</th><th>Situação</th></tr></thead>
-    <tbody>${proRows}</tbody>
-    <tfoot><tr>
-      <td colspan="2" style="padding:10px 13px;font-weight:900;color:${pc};border-top:2px solid ${pb}">SUBTOTAL exclusivas</td>
-      <td style="padding:10px 13px;text-align:center;font-weight:900;font-size:1rem;color:${pc};border-top:2px solid ${pb}">${fmt(totPro)}</td>
-      <td style="padding:10px 13px;text-align:center;font-size:.75rem;border-top:2px solid ${pb}">
-        ${paidPro>0?`<span style="color:#15803D;font-weight:700">✓ Pago: ${fmt(paidPro)}</span><br>`:''}
-        ${(totPro-paidPro)>0?`<span style="color:#EF4444;font-weight:700">Falta: ${fmt(totPro-paidPro)}</span>`:''}
-      </td>
-    </tr></tfoot></table>
-  </div>
-  <div class="sbox">
-    <div class="si"><span class="sl">Total do Mês</span><span class="sv">${fmt(totG)}</span></div>
-    <div class="si"><span class="sl">✓ Já Pago</span><span class="sv grn">${fmt(paidG)}</span></div>
-    <div class="si"><span class="sl">⚠ Ainda Deve</span><span class="sv red">${fmt(pendG)}</span></div>
-  </div>
-  <div class="foot">Gerado em ${new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'})} · FCosta Gestão Financeira · Confidencial: ${pLabel}</div>`;
+  const isRod=pessoa==='rodrigo', nome=isRod?'Rodrigo':'Sérgio';
+  const dyn=allColsDynamic(mIdx);
+  const ler=c=>({l:getCampLabel(mIdx,c),v:parseVal(`in-${mIdx}-${c.id}`),p:isPaid(mIdx,c.id),
+    f:!!document.getElementById(`td-${mIdx}-${c.id}`)?.classList.contains('net-faltou')});
+  const sh=dyn.filter(c=>c.isShared).map(ler);
+  const pro=dyn.filter(c=>c.cls===(isRod?'ro':'se')&&!c.isShared).map(ler);
+  const soma=(a,so)=>a.reduce((t,x)=>t+(so&&!x.p?0:x.v),0);
+  const tSh=soma(sh)/2,pSh=soma(sh,1)/2,tPro=soma(pro),pPro=soma(pro,1);
+  const st=x=>x.v>0?(x.p?'<span class="st ok">✓ Pago</span>':'<span class="st no">A pagar</span>'):'—';
+  const conta=x=>`<td>${escRel(x.l)||'Sem nome'}${x.f?'<span class="tag">Faltou</span>':''}</td>`;
+  const vis=a=>a.filter(x=>x.v!==0||x.f);
+  const sem=a=>{const z=a.filter(x=>x.v===0&&!x.f).map(x=>escRel(x.l)||'Sem nome');return z.length?`<p class="sem">Sem valor neste mês: ${z.join(', ')}.</p>`:'';};
+  const pe=(cols,t,p)=>`<tfoot><tr><td${cols>1?` colspan="${cols}"`:''}>Soma</td><td>${fmtR(t)}</td><td style="font-size:14px">${t>0?(t-p<0.005?'Tudo pago':'Falta '+fmtR(t-p)):''}</td></tr></tfoot>`;
+  const vSh=vis(sh),vPro=vis(pro);
+  return `<div class="rel">
+  <div class="cab"><div><h1>Contas de ${nome}</h1><p>Relatório individual, só com as contas de ${nome}</p></div><div class="per">${nomeMes(mIdx)} ${ANO}</div></div>
+  ${relResumo(tSh+tPro,pSh+pPro,'Total do mês')}
+  <div class="sec"><h2>Contas divididas</h2><p class="exp">Metade para cada um</p>
+    ${vSh.length?`<table><thead><tr><th>Conta</th><th>Conta inteira</th><th>Sua parte</th><th>Situação</th></tr></thead><tbody>
+    ${vSh.map(x=>`<tr>${conta(x)}<td class="leve">${x.v?fmt(x.v):'—'}</td><td class="forte">${x.v?fmt(x.v/2):'—'}</td><td>${st(x)}</td></tr>`).join('')}
+    </tbody>${pe(2,tSh,pSh)}</table>`:''}${sem(sh)}</div>
+  <div class="sec"><h2>Contas só de ${nome}</h2>
+    ${vPro.length?`<table><thead><tr><th>Conta</th><th>Valor</th><th>Situação</th></tr></thead><tbody>
+    ${vPro.map(x=>`<tr>${conta(x)}<td class="forte">${x.v?fmt(x.v):'—'}</td><td>${st(x)}</td></tr>`).join('')}
+    </tbody>${pe(1,tPro,pPro)}</table>`:''}${sem(pro)}</div>
+  ${relRodape('FCosta · Confidencial de '+nome)}</div>`;
 }
-
-function exportJPG(mIdx,pessoa){
-  const wrap=document.createElement('div');
-  wrap.style.cssText='position:fixed;top:-9999px;left:0;background:#fff;padding:20px;width:820px;font-family:Nunito,sans-serif';
-  wrap.innerHTML=buildReport(mIdx,pessoa);
-  document.body.appendChild(wrap);
-  html2canvas(wrap,{scale:3,backgroundColor:'#fff',useCORS:true,logging:false}).then(canvas=>{
-    document.body.removeChild(wrap);
-    const a=document.createElement('a');
-    a.download=`Financeiro_${MESES[mIdx]}_${pessoa==='rodrigo'?'Rodrigo':'Sergio'}.jpg`;
-    a.href=canvas.toDataURL('image/jpeg',.95); a.click();
-    toast('✅ JPG gerado!');
+/* ── RELATÓRIO DO ANO ── */
+function buildReportAno(){
+  const porConta={};
+  const ms=MESES.map((_,i)=>{
+    const r={ro:0,se:0,pago:0};
+    allColsDynamic(i).forEach(c=>{
+      const v=parseVal(`in-${i}-${c.id}`); if(!v) return;
+      if(c.isShared){r.ro+=v/2;r.se+=v/2;} else r[c.cls]+=v;
+      if(isPaid(i,c.id)) r.pago+=v;
+      const l=(getCampLabel(i,c)||'Sem nome').trim(), k=l.toLowerCase();
+      (porConta[k]=porConta[k]||{l,v:0}).v+=v;
+    });
+    r.t=r.ro+r.se; return r;
   });
+  const S=k=>ms.reduce((t,m)=>t+m[k],0), tot=S('t'), pago=S('pago');
+  const mx=Math.max(1,...ms.map(m=>m.t)), H=140;
+  const curto=n=>n>=1000?(n/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mil':Math.round(n).toLocaleString('pt-BR');
+  const cts=Object.values(porConta).sort((a,b)=>b.v-a.v), top=cts.slice(0,8), resto=cts.slice(8).reduce((t,c)=>t+c.v,0);
+  if(resto>0) top.push({l:`Outras ${cts.length-8} contas`,v:resto});
+  const mc=Math.max(1,...top.map(c=>c.v));
+  const cel=v=>v?fmtR(v):'—';
+  return `<div class="rel">
+  <div class="cab"><div><h1>Relatório do ano</h1><p>Rodrigo e Sérgio, todas as contas</p></div><div class="per">${ANO}</div></div>
+  ${relResumo(tot,pago,'Total do ano')}
+  ${tot>0?`<div class="sec"><h2>Gasto de cada mês</h2>
+    <div class="leg"><span><i class="se"></i>Sérgio</span><span><i class="ro"></i>Rodrigo</span></div>
+    <div class="graf">${ms.map(m=>`<div>${m.t?`<em>${curto(m.t)}</em>`:''}${m.se?`<i class="se topo" style="height:${Math.round(m.se/mx*H)}px"></i>`:''}${m.ro?`<i class="ro ${m.se?'baixo':'topo'}" style="height:${Math.round(m.ro/mx*H)}px"></i>`:''}</div>`).join('')}</div>
+    <div class="eixo">${MESES.map(m=>`<span>${m.charAt(0)+m.slice(1,3).toLowerCase()}</span>`).join('')}</div></div>`:''}
+  ${top.length?`<div class="sec"><h2>Maiores contas do ano</h2><p class="exp">Valor inteiro, sem dividir</p><table class="hb"><tbody>
+    ${top.map(c=>`<tr><td>${escRel(c.l)}</td><td class="tr"><i style="width:${Math.max(1,c.v/mc*100).toFixed(1)}%"></i></td><td>${fmtR(c.v)}</td></tr>`).join('')}</tbody></table></div>`:''}
+  <div class="sec"><h2>Mês a mês</h2><div class="larga"><table><thead><tr><th>Mês</th><th>Sérgio</th><th>Rodrigo</th><th>Total</th><th>Já pago</th><th>Falta</th></tr></thead><tbody>
+    ${ms.map((m,i)=>`<tr><td>${nomeMes(i)}</td><td>${cel(m.se)}</td><td>${cel(m.ro)}</td><td class="forte">${cel(m.t)}</td><td>${cel(m.pago)}</td><td>${m.t?(m.t-m.pago<0.005?'<span class="st ok" style="min-width:0">✓ Pago</span>':fmtR(m.t-m.pago)):'—'}</td></tr>`).join('')}
+    </tbody><tfoot><tr style="font-size:15px"><td>Ano</td><td>${fmtR(S('se'))}</td><td>${fmtR(S('ro'))}</td><td>${fmtR(tot)}</td><td>${fmtR(pago)}</td><td>${fmtR(tot-pago)}</td></tr></tfoot></table></div></div>
+  ${relRodape('FCosta · Confidencial')}</div>`;
 }
-function exportPDF(mIdx,pessoa){
-  curPrintMes=mIdx; curPrintPessoa=pessoa;
-  document.getElementById('print-frame').innerHTML=buildReport(mIdx,pessoa);
+/* ── MOSTRAR, IMPRIMIR E BAIXAR IMAGEM ── */
+let relAtual=null; // {html,nome}
+function relDoc(html,titulo){
+  return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escRel(titulo)}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Poppins:wght@700&display=swap" rel="stylesheet"><style>${REL_CSS}</style></head><body>${html}</body></html>`;
+}
+function relMes(mIdx,pessoa){return{html:buildReport(mIdx,pessoa),nome:`Financeiro_${MESES[mIdx]}_${ANO}_${pessoa==='rodrigo'?'Rodrigo':'Sergio'}`};}
+function mostrarRel(r,ano){
+  relAtual=r;
+  const f=document.createElement('iframe'); f.title='Relatório'; f.srcdoc=relDoc(r.html,r.nome);
+  const q=document.getElementById('print-frame'); q.innerHTML=''; q.appendChild(f);
+  document.getElementById('btn-meses-det').style.display=ano?'':'none';
   document.getElementById('print-modal').classList.add('on');
 }
+function verRelAno(){mostrarRel({html:buildReportAno(),nome:`Financeiro_${ANO}_Ano`},true);}
+function exportPDF(mIdx,pessoa){curPrintMes=mIdx;curPrintPessoa=pessoa;mostrarRel(relMes(mIdx,pessoa),false);}
+function exportJPG(mIdx,pessoa){baixarImagem(relMes(mIdx,pessoa));}
+function baixarImagem(r){
+  r=r||relAtual; if(!r) return;
+  if(typeof html2canvas!=='function'){toast('⚠️ Sem internet para fazer a imagem. Tente de novo.','err');return;}
+  toast('⏳ Fazendo a imagem...');
+  const f=document.createElement('iframe');
+  f.style.cssText='position:fixed;top:0;left:-9999px;width:760px;height:1200px;border:0;background:#fff';
+  f.onload=async()=>{
+    try{
+      const d=f.contentDocument; f.style.height=d.documentElement.scrollHeight+'px';
+      try{await Promise.race([Promise.all(['400 16px Nunito','700 16px Nunito','800 16px Nunito','700 20px Poppins'].map(x=>d.fonts.load(x))),new Promise(k=>setTimeout(k,4000))]);}catch(e){}
+      const canvas=await html2canvas(d.querySelector('.rel'),{scale:2.5,backgroundColor:'#fff',useCORS:true,logging:false,windowWidth:760});
+      const a=document.createElement('a'); a.download=r.nome+'.jpg'; a.href=canvas.toDataURL('image/jpeg',.95);
+      document.body.appendChild(a); a.click(); a.remove();
+      toast('✅ Imagem pronta! Veja em Downloads.');
+    }catch(e){console.warn(e);toast('❌ Não deu para fazer a imagem. Use Imprimir/PDF.','err');}
+    f.remove();
+  };
+  f.srcdoc=relDoc(r.html,r.nome); document.body.appendChild(f);
+}
 function doPrint(){
-  const html=document.getElementById('print-frame').innerHTML;
-  const mn=curPrintMes!==null?MESES[curPrintMes]:'';
-  const pl=curPrintPessoa==='rodrigo'?'Rodrigo':'Sergio';
+  if(!relAtual) return;
   const w=window.open('','_blank','width=900,height=700');
-  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Financeiro ${mn} ${pl}</title></head><body>${html}<script>window.onload=()=>window.print();<\/script></body></html>`);
+  if(!w){const f=document.querySelector('#print-frame iframe');if(f){f.contentWindow.focus();f.contentWindow.print();}return;}
+  w.document.write(relDoc(relAtual.html,relAtual.nome).replace('</body>','<script>window.onload=()=>{const p=()=>window.print();document.fonts&&document.fonts.ready?document.fonts.ready.then(p):p();}<\/script></body>'));
   w.document.close();
 }
+function imprimirMesesDetalhados(){fecharPrintModal();setTimeout(()=>window.print(),150);}
 function fecharPrintModal(){ document.getElementById('print-modal').classList.remove('on'); curPrintPessoa=null; }
 
 // Fechar modais clicando fora
