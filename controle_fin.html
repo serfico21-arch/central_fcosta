@@ -210,7 +210,8 @@ details.arq{order:-2;width:100%}
 .pmod-btns .mbtn{flex:1 1 150px}
 .pay-btn .p-sim,.campo-wrap.is-paid .pay-btn .p-nao{display:none}
 .campo-wrap.is-paid .pay-btn .p-sim{display:inline}
-.campo-cnpj{order:5;flex:1 1 100%;font-size:.8rem;color:var(--muted)}
+.campo-cnpj{order:5;flex:1 1 100%;font-size:1rem;font-weight:700;color:var(--ink)}
+.campo-cnpj::before{content:'MEI nº '}
 .res-lbl,.tot-card-lbl{font-size:.74rem;text-transform:none;letter-spacing:0}
 .res-val{font-size:1rem}.res-sub,.tot-card-sub,.tot-card-pago,.campo-hint,.exp-grupo-lbl{font-size:.8rem;text-transform:none}
 .exp-grupo{flex:1 1 220px}.exp-btns-row .ebtn{flex:1}
@@ -1128,8 +1129,8 @@ tfoot td{border-bottom:none;border-top:2px solid #14213D;font-weight:800;font-si
 [contenteditable]:focus{outline:3px solid #F59E0B;background:#FFFBEB;color:#14213D}
 .obs[contenteditable]:empty::before{content:'Toque aqui para escrever uma observação';color:#5A6577}
 span[contenteditable]{display:inline-block}
-.num{display:block;font-size:13px;font-weight:700;color:#5A6577;margin-top:2px;white-space:nowrap}
-.num:not(:empty)::before{content:'MEI nº '}.num[contenteditable]:empty::before{content:'Número do MEI'}
+.num{display:block;font-size:16px;font-weight:700;color:#14213D;margin-top:2px;white-space:nowrap}
+.num:not(:empty)::before{content:'Nº '}.num[contenteditable]:empty::before{content:'Número do MEI'}
 [data-acao]{cursor:pointer;outline:2px dashed #7C93C4;outline-offset:2px}
 button.mais{font:800 15px 'Nunito',sans-serif;color:#14213D;background:#EEF2F9;border:0;border-radius:10px;padding:10px 16px;margin-top:10px}
 .rod{margin-top:20px;padding-top:10px;border-top:1px solid #E6EAF0;font-size:13px;color:#5A6577;display:flex;justify-content:space-between;gap:12px}
@@ -1139,7 +1140,7 @@ button.mais{font:800 15px 'Nunito',sans-serif;color:#14213D;background:#EEF2F9;b
   .res{padding:16px}.nums{flex-wrap:wrap;gap:12px 24px}.nums .gr{flex:1 1 100%}.nums .gr b{font-size:32px}.nums b{font-size:19px}
   tfoot td:last-child{white-space:normal}.larga td{white-space:nowrap!important}.tag{display:table;margin-left:0}.larga{overflow-x:auto}th,td{padding:8px 5px}.st{min-width:0;padding:3px 7px;font-size:13px}
   .graf,.eixo{gap:4px}.graf em{display:none}.eixo span{font-size:12px}
-  .rod{display:block}
+  .num{font-size:15px;letter-spacing:-.2px}.rod span{display:block}.rod{display:block}
 }
 @media print{@page{size:A4 portrait;margin:10mm}
   .rel{max-width:none;padding:0}body{font-size:14px}
