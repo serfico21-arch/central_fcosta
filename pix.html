@@ -893,7 +893,7 @@ function abrirRecibo(ctx,id){
   document.getElementById('modal-recibo').classList.add('on');
 }
 window.abrirRecibo=abrirRecibo;
-function imprimirRecibo(){if(!reciboAtual)return;var w=window.open('','_blank','width=520,height=680');w.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Recibo</title><style>body{font-family:Arial;font-size:12pt;padding:20px;}</style></head><body><h2>Recibo OBPC São Fernando</h2><p>Dia: '+reciboAtual.dia+' — '+periodoLabel(mes)+'</p><p>'+(reciboAtual.tipo==='entrada'?'Origem':'Destino')+': '+reciboAtual.nome+'</p><p>Valor: '+fmt(reciboAtual.valor)+'</p><p>Saldo após: '+fmt(reciboAtual.sc)+'</p></body></html>');w.document.close();w.focus();setTimeout(function(){w.print();},400);}
+function imprimirRecibo(){if(!reciboAtual)return;var w=window.open('','_blank','width=520,height=680');w.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Recibo</title><style>body{font-family:Arial;font-size:12pt;padding:20px;}</style></head><body><h2>Recibo OBPC São Fernando</h2><p>Dia: '+reciboAtual.dia+' — '+periodoLabel(mes)+'</p><p>'+(reciboAtual.tipo==='entrada'?'Origem':'Destino')+': '+reciboAtual.nome+'</p><p>Valor: '+fmt(reciboAtual.valor)+'</p><p>Saldo após: '+fmt(reciboAtual.sc)+'</p></body></html>');w.document.close();imprimirJanela(w);}
 window.imprimirRecibo=imprimirRecibo;
 function copiarRecibo(){if(!reciboAtual)return;var r=reciboAtual;navigator.clipboard.writeText('🧾 RECIBO OBPC São Fernando\nDia '+r.dia+' — '+periodoLabel(mes)+'\n'+(r.tipo==='entrada'?'⬆ DEPÓSITO':'⬇ SAÍDA')+': '+fmt(r.valor)+'\n'+(r.tipo==='entrada'?'Origem':'Destino')+': '+r.nome+'\nSaldo após: '+fmt(r.sc)).then(function(){notif('📋 Copiado!',2500);});}
 window.copiarRecibo=copiarRecibo;
@@ -945,12 +945,17 @@ function baixarPDFPeriodo(){
   if(!w){notif('⚠️ O navegador bloqueou a janela. Permita pop-ups pra baixar o PDF.',5000);return;}
   w.document.write(html);
   w.document.close();
-  w.focus();
-  setTimeout(function(){w.print();},400);
+  imprimirJanela(w);
 }
 window.baixarPDFPeriodo=baixarPDFPeriodo;
 
 function gerarHTMLRelatorio(){return folha('Relatório OBPC '+periodoLabel(mes),el('fc-body').innerHTML);}
+// espera o logotipo e os comprovantes carregarem (no máximo 6 s) antes de abrir a impressão
+function imprimirJanela(w){
+  var feito=false,vai=function(){if(feito)return;feito=true;w.focus();w.print();};
+  Promise.all(Array.from(w.document.images).map(function(i){return i.complete?0:new Promise(function(r){i.onload=i.onerror=r;});})).then(function(){setTimeout(vai,200);});
+  setTimeout(vai,6000);
+}
 function folha(titulo,corpo){
   return '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>'+esc(titulo)+'</title>'
     +'<style>*{box-sizing:border-box;margin:0;padding:0;}body{font-family:Arial,sans-serif;font-size:11pt;color:#111;background:#fff;padding:24px 32px;}'
@@ -1031,7 +1036,7 @@ function htmlTodos(){
 function imprimirTodos(){
   var h=htmlTodos();if(!h){notif('Nenhum mês para imprimir.');return;}
   var w=window.open('','_blank');if(!w){notif('O navegador bloqueou a janela. Permita pop-ups.',5000);return;}
-  w.document.write(folha('Conta com a sede',h));w.document.close();w.focus();setTimeout(function(){w.print();},400);
+  w.document.write(folha('Conta com a sede',h));w.document.close();imprimirJanela(w);
 }
 window.imprimirTodos=imprimirTodos;
 function abrirMes(k){carregarMes(k);irTab('lanc',document.querySelector('.tb'));}
