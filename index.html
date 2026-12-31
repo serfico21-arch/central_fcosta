@@ -1086,7 +1086,7 @@ var FERRAMENTAS = [
   {m:"corretor", g:"cdhu", t:"Recibos e Termos de Cessão", s:"Quitação, entrega de posse, corretagem e entrega de documentos", i:"ti-receipt", h:"recibos-cessao-francisco-veloso-19.html", k:"cdhu recibo quitação entrega de posse corretagem documentos termo francisco veloso 19", b:"Novo"},
   {m:"corretor", g:"cdhu", t:"Termo de Parcelamento e Carnê", s:"Confissão de dívida, cronograma e carnê com recibo e a sua logo", i:"ti-receipt", h:"carne-parcelamento.html", k:"carnê parcelamento termo confissão de dívida parcelas recibo quitação cdhu outros imóveis cessão compra e venda cronograma logo", b:"Novo"},
   {m:"corretor", g:"documentos", t:"Meus Documentos (Google Docs)", s:"Abrir meus arquivos no Google Docs", i:"ti-brand-google-drive", h:"https://docs.google.com/document/u/1/", k:"google docs meus documentos contratos drive"},
-  {m:"corretor", g:"financas", t:"Controle Financeiro", s:"Receitas e despesas", i:"ti-report-money", h:"controle_fin.html", k:"controle financeiro receitas despesas", d:1, b:"Principal"},
+  {m:"corretor", g:"financas", t:"Controle Financeiro", nt:"Financeiro Pessoal" /* nome que aparece (v270); o t antigo fica, pois é a chave do favorito e dos ajustes */, s:"Receitas e despesas", i:"ti-report-money", h:"controle_fin.html", k:"controle financeiro pessoal receitas despesas", d:1, b:"Principal"},
   {m:"corretor", g:"clientes", t:"WFC no celular", s:"Respostas rápidas, contatos com etiquetas, funil, lembretes e fluxos no celular. Abre o WhatsApp ou WhatsApp Business com o texto pronto", i:"ti-device-mobile", h:"wfc-celular.html", k:"wfc celular telefone whatsapp business respostas rapidas contatos etiquetas funil lembrete fluxo follow up", b:"Novo"},
   {m:"corretor", g:"clientes", t:"FCosta Zap (WhatsApp Web)", s:"WFC: respostas rápidas, fluxos, etiquetas, funil, agenda e cadastro de imóvel no WhatsApp Web e Business, no lugar do WaSeller", i:"ti-brand-whatsapp", h:"fcosta-zap.html", k:"wfc fcosta zap waseller weseller extensao chrome whatsapp web business etiquetas funil respostas rapidas crm follow up lembrete agendar agendamento contatos backup robo imovel cadastro link", b:"Novo"},
   {m:"corretor", g:"clientes", t:"WhatsApp — Respostas prontas", s:"Toque e o WhatsApp abre com o texto já escrito; textos do WhatsApp Business", i:"ti-brand-whatsapp", h:"whatsapp-respostas.html", k:"whatsapp respostas prontas rapidas mensagem pronta atendimento cliente saudacao ausencia catalogo business imovel atalho", d:1, b:"Novo"},
@@ -1256,6 +1256,7 @@ var FERRAMENTAS = [
       if (c.rede && rd[c.rede]) c.h = rd[c.rede];
       var a = aj[c._orig];
       if (a) { for (var k2 in a) c[k2] = a[k2]; c._edit = 1; }
+      if (x.nt && c.t === x.t) { c.ch = x.t; c.t = x.nt; } /* nome novo na tela, chave antiga guardada */
       return c;
     });
     lerExtras().forEach(function (x, n) {
@@ -1571,7 +1572,7 @@ var FERRAMENTAS = [
       'pastor|Financeiro OBPC (Pix)'];
     gravarStorage('painel_favs', favs);
   }
-  function chave(it) { return (it._mo || it.m) + '|' + it.t; }
+  function chave(it) { return (it._mo || it.m) + '|' + (it.ch || it.t); }
   /* nov/2026: itens repetidos saíram; o favorito passa para o item igual que ficou */
   (function () {
     var MIG = { 'contratos|Recibos e Inquilinos': 'corretor|Recibos e Inquilinos', 'contratos|Valor por Extenso': 'corretor|Valor por Extenso', 'pastor|Gravador com Teleprompter': 'corretor|Gravador com Teleprompter', 'pastor|Aniversariantes': 'pessoal|Aniversariantes', 'corretor|Site OBPC (no ar)': 'pastor|Site OBPC', 'corretor|Chaves Google (Cloud)': 'corretor|Cofre de Chaves Google', 'corretor|Contrato de Cessão — Francisco Veloso, 19': 'corretor|Modelo de Cessão de Direitos CDHU', 'corretor|Recibos e Termos — Francisco Veloso, 19': 'corretor|Recibos e Termos de Cessão',
@@ -1658,7 +1659,7 @@ var FERRAMENTAS = [
     "Recibos e Termos de Cessão": ["Recibos e termos em branco para cessão de direitos: quitação, posse, corretagem e entrega de documentos.", ["Escolha o termo.", "Confira os valores e datas.", "Gere e colha as assinaturas."]],
     "Termo de Parcelamento e Carnê": ["Faz o termo de parcelamento, o cronograma e o carnê com recibo.", ["Informe o valor, o número de parcelas e as datas.", "Confira o cronograma.", "Gere o termo e o carnê."]],
     "Meus Documentos (Google Docs)": ["Abre os seus arquivos no Google Docs.", ["Toque para abrir.", "Entre na sua conta Google, se pedir.", "Escolha o documento."]],
-    "Controle Financeiro": ["Anota o que entra e o que sai de dinheiro.", ["Lance cada receita e cada despesa.", "Veja o saldo.", "Revise no fim do mês."]],
+    "Financeiro Pessoal": ["Anota o que entra e o que sai de dinheiro.", ["Lance cada receita e cada despesa.", "Veja o saldo.", "Revise no fim do mês."]],
     "Follow-up de Clientes": ["Controle de clientes: cadastro, etapa do negócio, retornos, visitas, WhatsApp, e-mail e Google Agenda.", ["Cadastre o cliente ou busque nos contatos.", "Toque em Já falei ✓ e escolha quando retornar.", "Marque a visita e abra no Google Agenda."]],
     "Metas do Mês": ["Acompanha as metas de leads, visitas e fechamentos.", ["Defina quanto quer alcançar.", "Atualize os números ao longo do mês.", "Veja quanto falta."]],
     "Controle de Aluguéis": ["Controla os locatários, os recibos e os vencimentos.", ["Cadastre o aluguel.", "Gere o recibo no mês.", "Envie por WhatsApp para o locatário."]],
@@ -2134,7 +2135,7 @@ var FERRAMENTAS = [
       ['ti-calendar-event', 'Agenda FCosta', 'Compromissos e lembretes', '--sk', 'link', 'agenda-fcosta.html'],
       ['ti-receipt', 'Recibos e Locação', 'Recibos, inquilinos e aluguéis', '--em', 'link', 'recibos.html'],
       ['ti-home-dollar', 'Controle de Aluguéis', 'Locatários e vencimentos', '--em', 'link', 'alugueis.html'],
-      ['ti-report-money', 'Controle Financeiro', 'Receitas e despesas', '--or', 'link', 'controle_fin.html'],
+      ['ti-report-money', 'Financeiro Pessoal', 'Receitas e despesas', '--or', 'link', 'controle_fin.html'],
       ['ti-file-certificate', 'Contratos', 'Locação, venda e autorizações', '--vi', 'go', 'contratos'],
       ['ti-home-plus', 'Captar imóvel', 'Mandar o link para o cliente', '--or', 'open', 'compartilhar'],
       ['ti-speakerphone', 'Publicar imóveis', 'Anunciar nas redes e grupos', '--am', 'link', 'divulgar-tudo.html'],

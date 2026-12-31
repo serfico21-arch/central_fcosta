@@ -100,7 +100,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:#f1f5f9;border-radius:
   function nomePag(p) { return String(p || '').replace(/\.html$/, '').replace(/[-_]/g, ' '); }
   /* (11/12/2026, v105) NOME SIMPLES DE CADA LUGAR (Recibos, Contatos, Financeiro...) em vez do nome técnico */
   var NOMES = [
-    [/^fcosta_fin_v2$/, '💰 Controle Financeiro (pessoal)'], [/^fcosta_fin_v2_(\d+)$/, '💰 Controle Financeiro $1'],
+    [/^fcosta_fin_v2$/, '💰 Financeiro Pessoal'], [/^fcosta_fin_v2_(\d+)$/, '💰 Financeiro Pessoal $1'],
     [/^obpc_v6$/, '⛪ Financeiro OBPC (Pix)'], [/^church_rapido/, '⛪ Church Rápido'],
     [/^fcosta_recibos/, '🧾 Recibos'], [/^alugueis/, '🏠 Controle de Aluguéis'],
     [/cofre/, '🔐 Cofre de senhas'], [/^fc_aniv/, '🎂 Aniversários'],
