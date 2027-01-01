@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<!--
+  ============================================================
+  AJUDA — apostilas.html   (01/01/2027, Central v276, pedido do Sérgio)
+  O que faz: mostra todas as apostilas e deixa colocar apostilas novas,
+  pelo celular ou pelo computador.
+  Endereço: https://serfico21-arch.github.io/central_fcosta/apostilas.html
+
+  - Apostilas FIXAS: ficam na lista FIXAS, no começo do <script>.
+  - Apostilas que o Sérgio coloca: ficam na nuvem da Central (a mesma do
+    nuvem-sync.js, com e-mail e senha), e só ele vê. Aparecem no PC e no celular.
+    Não usa a nuvem do "Meus Arquivos" porque ela não deixa abrir PDF.
+    Na nuvem: central_sync/<uid>/apostilas_i/<id> = {n: nome, x: tipo, s: tamanho, t: data, p: partes}
+              central_sync/<uid>/apostilas_d/<id>/<parte> = pedaço do arquivo (base64)
+  ============================================================
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<script src="nuvem-sync.js"></script>
+<title>Minhas Apostilas — Central FCosta</title>
+<link rel="stylesheet" href="icones-fcosta.css?v=1" /><script src="icones-fcosta.js?v=1" defer></script>
+<script>try{document.documentElement.setAttribute('data-theme',JSON.parse(localStorage.getItem('painel_tema2'))||'light')}catch(e){}</script>
+<style>
+:root{--bg:#1f2a3d;--card:#283550;--line:rgba(255,255,255,.2);--tx:#eef2fa;--mut:#c3cde0;--in:#1d283b;--brand:#8ab4ff;--onbrand:#10203f;--ro:#ff9aa5}
+[data-theme=light]{--bg:#f2f5fa;--card:#fff;--line:rgba(30,41,59,.2);--tx:#1e293b;--mut:#52607a;--in:#f3f6fb;--brand:#2456c8;--onbrand:#fff;--ro:#b3263e}
+*{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
+body{font:18px/1.45 system-ui,'Segoe UI',Arial,sans-serif;color:var(--tx);background:var(--bg);min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:16px 16px 90px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.back{width:48px;height:48px;display:grid;place-items:center;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:22px;color:var(--tx);text-decoration:none;flex:none}
+h1{font-size:25px;line-height:1.2}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:10px 20px;border-radius:12px;border:1px solid var(--line);background:var(--in);font-weight:700;text-decoration:none;color:var(--tx)}
+.btn.p{background:var(--brand);color:var(--onbrand);border-color:transparent}
+.btn:disabled{opacity:.55;cursor:default}
+#novo{width:100%;font-size:20px;min-height:60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+#ficha{margin-top:12px}#ficha label{display:block;font-weight:700;margin-bottom:6px}
+#ficha input{width:100%;min-height:52px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--in)}
+.linha{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.peq{font-size:16px;color:var(--mut)}
+#st{margin-top:12px;font-weight:700}#st:empty{display:none}#st.erro{color:var(--ro)}
+#lista{display:flex;flex-direction:column;gap:12px;margin-top:20px}
+.ap b{display:block;font-size:20px;line-height:1.25;overflow-wrap:anywhere}
+.ap .del{color:var(--ro)}
+</style>
+<script src="ajuda.js?v=276" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="back" href="index.html" aria-label="Voltar à Central"><i class="ti ti-arrow-left"></i></a>
+    <h1>Minhas Apostilas</h1>
+  </div>
+
+  <button class="btn p" id="novo" type="button"><i class="ti ti-plus"></i>Colocar apostila nova</button>
+  <input type="file" id="arq" accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,image/*" hidden />
+  <form class="card" id="ficha" hidden>
+    <label for="nome">Nome da apostila</label>
+    <input id="nome" type="text" maxlength="90" autocomplete="off" />
+    <p class="peq" id="qual"></p>
+    <div class="linha">
+      <button class="btn p" id="guardar" type="submit"><i class="ti ti-cloud-upload"></i>Guardar</button>
+      <button class="btn" id="cancelar" type="button">Cancelar</button>
+    </div>
+  </form>
+  <p id="st" role="status"></p>
+
+  <div id="lista"></div>
+  <p class="peq" id="aviso" style="margin-top:16px"></p>
+</div>
+
+<script>
+(function () {
+  /* ====== APOSTILAS FIXAS: [nome, explicação curta, arquivo] ====== */
+  var FIXAS = [
+    ['Claude em 15 Lições', 'PDF, 8 páginas', 'apostilas/claude-em-15-licoes.pdf'],
+    ['Apostila Claude completa', '4 aulas e 17 módulos com pedidos prontos', 'Apostila_Claude_na_Pratica.html']
+  ];
+  var MAX = 10 * 1048576, PARTE = 786432; /* até 10 MB; sobe em pedaços (múltiplo de 3, para o base64 emendar) */
+
+  var raiz = null, nuvem = [], escolhido = null, enviando = false;
+  var $ = function (i) { return document.getElementById(i); };
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function tam(n) { return n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1048576).toFixed(1).replace('.', ',') + ' MB'; }
+  function st(t, erro) { $('st').textContent = t || ''; $('st').className = erro ? 'erro' : ''; }
+  function ext(n) { var m = /\.([a-z0-9]{1,5})$/i.exec(n); return m ? m[1].toLowerCase() : ''; }
+  function semExt(n) { return String(n).replace(/\.[a-z0-9]{1,5}$/i, ''); }
+  var TIPOS = { pdf: 'application/pdf', txt: 'text/plain;charset=utf-8', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif' };
+  function lerParte(b) {
+    return new Promise(function (ok, erro) {
+      var r = new FileReader(); r.onerror = erro;
+      r.onload = function () { ok(String(r.result).split(',')[1] || ''); }; r.readAsDataURL(b);
+    });
+  }
+
+  function desenhar() {
+    var h = FIXAS.map(function (f) { return cartao(f[0], f[1], f[2], ''); }).join('');
+    h += nuvem.map(function (f) { return cartao(f.n, (f.x ? String(f.x).toUpperCase() : 'Arquivo') + ', ' + tam(+f.s || 0), '', f.id); }).join('');
+    $('lista').innerHTML = h;
+  }
+  function cartao(nome, sub, url, id) {
+    return '<div class="card ap"><b>' + esc(nome) + '</b><span class="peq">' + esc(sub) + '</span><div class="linha">' +
+      (id ? '<button class="btn p" type="button" data-abrir="' + esc(id) + '"><i class="ti ti-book-2"></i>Abrir</button><button class="btn" type="button" data-baixar="' + esc(id) + '"><i class="ti ti-download"></i>Baixar</button>'
+        : '<a class="btn p" href="' + esc(url) + '" target="_blank" rel="noopener"><i class="ti ti-book-2"></i>Abrir</a>') +
+      (id ? '<button class="btn del" type="button" data-del="' + esc(id) + '" aria-label="Apagar ' + esc(nome) + '"><i class="ti ti-trash"></i>Apagar</button>' : '') + '</div></div>';
+  }
+  function carregar() {
+    return raiz.child('apostilas_i').once('value').then(function (sn) {
+      var o = sn.val() || {};
+      nuvem = Object.keys(o).map(function (k) { var x = o[k] || {}; x.id = k; return x; }).filter(function (x) { return x.n && x.p; })
+        .sort(function (a, b) { return String(a.n).localeCompare(String(b.n), 'pt'); });
+      $('aviso').textContent = ''; desenhar();
+    }).catch(function () { $('aviso').textContent = 'Não consegui ler as apostilas da nuvem agora. Confira a internet e abra de novo.'; });
+  }
+  /* espera o nuvem-sync.js ligar a nuvem (ele cuida do e-mail e da senha) */
+  var SEM = 'Para guardar e ver as suas apostilas, toque em "Entrar na nuvem" na Central.', voltas = 0;
+  function ligar() {
+    if (!(window.firebase && firebase.apps && firebase.apps.length && firebase.auth && firebase.database)) {
+      if (++voltas === 40) $('aviso').textContent = 'Sem internet agora. As suas apostilas aparecem quando ela voltar.';
+      setTimeout(ligar, voltas < 40 ? 250 : 2000); return;
+    }
+    firebase.auth().onAuthStateChanged(function (u) {
+      raiz = u ? firebase.database().ref('central_sync/' + u.uid) : null;
+      if (raiz) carregar(); else { nuvem = []; desenhar(); $('aviso').textContent = SEM; }
+    });
+  }
+
+  /* ---------- colocar apostila nova ---------- */
+  $('novo').onclick = function () { if (raiz) { st(''); $('arq').click(); } else st($('aviso').textContent || 'Ligando a nuvem… Toque de novo em alguns segundos.', true); };
+  $('arq').onchange = function (e) {
+    var f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    if (f.size > MAX) { st('Este arquivo tem ' + tam(f.size) + '. O limite é 10 MB. Peça ao Claude para diminuir.', true); return; }
+    escolhido = f; st('');
+    $('nome').value = semExt(f.name).replace(/[_-]+/g, ' ').trim();
+    $('qual').textContent = f.name + ', ' + tam(f.size);
+    $('ficha').hidden = false; $('nome').focus();
+  };
+  function fechar() { escolhido = null; $('ficha').hidden = true; }
+  $('cancelar').onclick = function () { fechar(); st(''); };
+  function trava(on) { enviando = on; ['novo', 'guardar', 'cancelar', 'nome'].forEach(function (i) { $(i).disabled = on; }); }
+  $('ficha').onsubmit = function (e) {
+    e.preventDefault(); if (!escolhido || enviando) return;
+    var f = escolhido, nome = $('nome').value.replace(/[\/\\]+/g, ' ').trim();
+    if (!nome) { st('Escreva o nome da apostila.', true); return; }
+    if (nuvem.some(function (n) { return String(n.n).toLowerCase() === nome.toLowerCase(); })) { st('Já existe uma apostila com esse nome. Escolha outro nome.', true); return; }
+    if (!raiz) { st(SEM, true); return; }
+    trava(true); st('Guardando… 0%');
+    var base = raiz, id = base.child('apostilas_i').push().key, partes = Math.max(1, Math.ceil(f.size / PARTE)), i = 0;
+    (function prox() {
+      if (i < partes) return lerParte(f.slice(i * PARTE, (i + 1) * PARTE)).then(function (t) {
+        return base.child('apostilas_d/' + id + '/' + i).set(t);
+      }).then(function () { i++; st('Guardando… ' + Math.round(i / partes * 100) + '%'); return prox(); });
+      /* só entra na lista depois que o arquivo inteiro subiu */
+      return base.child('apostilas_i/' + id).set({ n: nome, x: ext(f.name), s: f.size, t: Date.now(), p: partes });
+    })().then(function () { trava(false); fechar(); st('Pronto! Apostila guardada.'); return carregar(); }, function () {
+      base.child('apostilas_d/' + id).remove().catch(function () {});
+      trava(false); st('Não consegui guardar. Confira a internet e toque em Guardar de novo.', true);
+    });
+  };
+
+  /* ---------- abrir e baixar ---------- */
+  function buscar(f) {
+    return raiz.child('apostilas_d/' + f.id).once('value').then(function (sn) {
+      var v = sn.val() || {}, l = [];
+      for (var i = 0; i < f.p; i++) {
+        if (typeof v[i] !== 'string') throw new Error('faltou pedaço');
+        var b = atob(v[i]), u = new Uint8Array(b.length); for (var j = 0; j < b.length; j++) u[j] = b.charCodeAt(j); l.push(u);
+      }
+      return URL.createObjectURL(new Blob(l, { type: TIPOS[f.x] || 'application/octet-stream' }));
+    });
+  }
+  function baixar(f, url) { var a = document.createElement('a'); a.href = url; a.download = f.n + (f.x ? '.' + f.x : ''); document.body.appendChild(a); a.click(); a.remove(); }
+  function pegar(f, abrir) {
+    /* a aba nova precisa nascer no toque; Word e outros tipos o navegador não mostra: baixa */
+    var aba = abrir && TIPOS[f.x] ? window.open('', '_blank') : null;
+    if (aba) try { aba.document.write('<p style="font:22px Arial;padding:30px">Abrindo a apostila… Se ela não aparecer, volte e toque em Baixar.</p>'); } catch (e) {}
+    st('Abrindo…');
+    buscar(f).then(function (url) {
+      st(''); if (aba && !aba.closed) aba.location.replace(url); else baixar(f, url);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 600000);
+    }).catch(function () { if (aba) aba.close(); st('Não consegui abrir. Confira a internet e tente de novo.', true); });
+  }
+
+  /* ---------- apagar ---------- */
+  $('lista').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-del],[data-abrir],[data-baixar]'); if (!b) return;
+    var d = b.dataset, id = d.del || d.abrir || d.baixar, f = nuvem.filter(function (n) { return n.id === id; })[0];
+    if (!f || !raiz) return;
+    if (!d.del) { pegar(f, !!d.abrir); return; }
+    if (!confirm('Apagar a apostila "' + f.n + '"? Não dá para desfazer.')) return;
+    var up = {}; up['apostilas_i/' + id] = null; up['apostilas_d/' + id] = null;
+    raiz.update(up).then(function () { st('Apostila apagada.'); return carregar(); }, function () { st('Não consegui apagar. Tente de novo.', true); });
+  });
+
+  desenhar(); ligar();
+})();
+</script>
+</body>
+</html>
