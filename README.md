@@ -74,6 +74,7 @@ Por isso os arquivos continuam na raiz, e a organização é feita por este guia
 | [`texto-em-voz.html`](https://serfico21-arch.github.io/central_fcosta/texto-em-voz.html) | Narração: transforma texto em voz. |
 | [`conversor-area.html`](https://serfico21-arch.github.io/central_fcosta/conversor-area.html) | Converte medidas de área (m², alqueire, hectare etc.). |
 | [`guia-ias-gratuitas.html`](https://serfico21-arch.github.io/central_fcosta/guia-ias-gratuitas.html) | Guia de inteligências artificiais gratuitas. |
+| [`apostilas.html`](https://serfico21-arch.github.io/central_fcosta/apostilas.html) | Minhas Apostilas: ver todas e colocar apostila nova (até 10 MB). |
 | [`Apostila_Claude_na_Pratica.html`](https://serfico21-arch.github.io/central_fcosta/Apostila_Claude_na_Pratica.html) | Apostila: como usar o Claude na prática. |
 | [`assinatura-profissional.html`](https://serfico21-arch.github.io/central_fcosta/assinatura-profissional.html) | Cria assinatura profissional de e-mail/WhatsApp. |
 
