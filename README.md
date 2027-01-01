@@ -55,7 +55,7 @@ Por isso os arquivos continuam na raiz, e a organização é feita por este guia
 |---|---|
 | [`index.html`](https://serfico21-arch.github.io/central_fcosta/index.html) | Painel do Corretor: a página inicial com botões para todas as ferramentas. |
 | [`central-fcosta.html`](https://serfico21-arch.github.io/central_fcosta/central-fcosta.html) | Central do dia: rotina de hoje, meta de comissão do mês e atalhos. |
-| [`meus-arquivos.html`](https://serfico21-arch.github.io/central_fcosta/meus-arquivos.html) | Lista de arquivos e links úteis guardados no painel. |
+| [`meus-arquivos.html`](https://serfico21-arch.github.io/central_fcosta/meus-arquivos.html) | Pastas e arquivos do PC na nuvem, com a senha da Central. |
 | [`repositorios-github.html`](https://serfico21-arch.github.io/central_fcosta/repositorios-github.html) | Atalho para os repositórios do GitHub. |
 | [`notas.html`](https://serfico21-arch.github.io/central_fcosta/notas.html) | Bloco de notas simples. |
 | [`metas.html`](https://serfico21-arch.github.io/central_fcosta/metas.html) | Metas do mês (vendas, captações, visitas). |
