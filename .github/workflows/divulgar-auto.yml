@@ -45,6 +45,7 @@ jobs:
         env:
           META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
           META_PAGE_TOKEN_2: ${{ secrets.META_PAGE_TOKEN_2 }}
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }} # TikTok, Threads e Google
         run: node .github/robo/pedidos-tudo.mjs
       - name: Salvar resultado
         if: ${{ always() }}

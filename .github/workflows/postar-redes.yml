@@ -50,6 +50,7 @@ jobs:
         env:
           META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
           META_PAGE_TOKEN_2: ${{ secrets.META_PAGE_TOKEN_2 }}
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }} # TikTok, Threads e Google
           SO_PREVIA: ${{ github.event.inputs.so_conferir == 'sim' && 'nao' || github.event.inputs.so_previa || 'nao' }}
           SO_CONFERIR: ${{ github.event.inputs.so_conferir || 'nao' }}
           IMOVEL: ${{ github.event.inputs.imovel || '' }}
