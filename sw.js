@@ -30,6 +30,9 @@ self.addEventListener('notificationclick', (e) => {
   }));
 });
 
+// Página e código: pergunta sempre ao GitHub se mudou. Sem isto, o navegador mostrava a versão antiga por até 10 minutos.
+const sempreNova = (req) => req.mode === 'navigate' || req.destination === 'script' || req.destination === 'style';
+
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
@@ -41,7 +44,7 @@ self.addEventListener('fetch', (e) => {
   // vídeos e arquivos grandes: o navegador busca direto, sem guardar cópia
   if (req.headers.has('range') || req.destination === 'video' || req.destination === 'audio' || NAO_GUARDAR.test(url.pathname)) return;
   e.respondWith(
-    fetch(req)
+    fetch(req, sempreNova(req) ? { cache: 'no-cache' } : undefined)
       .then((res) => {
         const tam = +(res.headers.get('content-length') || 0);
         if (res && res.ok && res.type === 'basic' && tam < 3000000) {

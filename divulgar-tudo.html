@@ -22,6 +22,7 @@ main{max-width:860px;margin:0 auto;padding:12px 16px}
 .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(134px,1fr));grid-auto-flow:dense;gap:10px}
 .qd{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:104px;padding:10px 8px;border:2px solid var(--l);border-radius:14px;background:var(--bg);color:var(--tx);font:700 17px/1.25 system-ui,sans-serif;text-align:center;text-decoration:none;cursor:pointer}
 .qd i{font-style:normal;font-size:30px;line-height:1.1}.qd small{font-weight:400;font-size:14px;color:var(--m)}
+.qd i img{display:block;height:84px;width:auto}
 .qd.feito{background:var(--okbg);border-color:var(--ok)}
 .cx{display:flex;flex-direction:column}.cx .qd{border-radius:14px 14px 0 0;border-bottom:0;flex:1}.ja{min-height:52px;padding:8px 14px;border:2px solid var(--fb);border-radius:14px;background:var(--fb);color:#fff;font:700 17px system-ui,sans-serif;cursor:pointer}.cx .ja{border-radius:0 0 14px 14px}.ja.f{background:var(--okbg);border-color:var(--ok);color:var(--tx)}
 .li{display:flex;gap:8px;align-items:stretch;margin-bottom:8px}.li .imv{margin:0;flex:1;min-width:0}.li .ja{flex:none}
@@ -206,10 +207,10 @@ var COLAR=CEL?"segure o dedo › Colar":"aperte Ctrl+V";
 var LUGARES=[
  {k:"wast",ic:"⭕",n:"Status do WhatsApp",s:CEL?"":"pelo celular",dica:!CEL?"Mandei para o celular. Abra a Central no celular e toque no aviso verde.":"Toque em WhatsApp › Meu status › Enviar. Na legenda: segure o dedo › Colar."},
  {k:"wagr",ic:"🟢",n:"Grupos do WhatsApp",dica:"Escolha os grupos ou pessoas e toque em Enviar."},
- {k:"grfb",ic:"👥",n:"Grupos do Facebook",s:"até 3 grupos",dica:"Escolha até 3 grupos. Em cada um: Escreva algo › "+COLAR+" › Publicar."},
+ {k:"grfb",ic:"👥",n:"Grupos do Facebook",s:"até 3 grupos",dica:"No grupo: Escreva algo › "+COLAR+" › Publicar. Depois volte aqui e toque em outro grupo."},
  {k:"mkt",ic:"🛒",n:"Marketplace",dica:"1. Em Fotos, escolha as que baixaram agora"+(CEL?"":" (pasta Downloads)")+". 2. Na Descrição, cole. 3. Avançar › Publicar."},
  {k:"fbperfil",ic:"👤",n:"Seu perfil do Facebook",dica:CEL?"Escolha Facebook › Feed. No texto: segure o dedo › Colar. Toque em Publicar.":"No texto, aperte Ctrl+V. Depois clique em Publicar."},
- {k:"msgr",ic:"💬",n:"Messenger",dica:"Marque os contatos e toque em Enviar."},
+ {k:"msgr",ic:"💬",n:"Messenger",dica:CEL?"Marque os contatos e toque em Enviar.":"Escolha a pessoa, aperte Ctrl+V na conversa e envie."},
  {k:"gmn",ic:"📍",n:"Google Meu Negócio",dica:"No Google: Posts › Descrição › "+COLAR+" › Selecionar imagens (em Downloads) › Postagem."},
  {k:"olx",ic:"🟣",n:"OLX",dica:"Na OLX: Anunciar › Imóveis. Na descrição: "+COLAR+"."},
  {k:"mbs",ic:"♾️",n:"Meta Business Suite",dica:"Criar publicação › Adicionar foto › no texto: "+COLAR+" › Publicar."},
@@ -249,6 +250,18 @@ function noCelular(){var url=location.href.replace(/divulgar-tudo\.html.*$/,"");
  document.body.appendChild(m);m.querySelector("button").onclick=function(){m.remove()};
  function desenha(){try{new QRCode(document.getElementById("qrc"),{text:url,width:200,height:200})}catch(e){$("qrc").textContent=url}}
  if(window.QRCode)desenha();else{var sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";sc.onload=desenha;sc.onerror=function(){$("qrc").textContent=url};document.head.appendChild(sc)}}
+/* ===== Grupos do Facebook (01/01/2027): no celular o aplicativo do Facebook toma a lista "groups/joins" e pode dar erro.
+   Por isso abre direto o grupo dele (o mesmo de grupo-facebook.html) e mostra os outros grupos já cadastrados. ===== */
+var TODOSGR="https://www.facebook.com/groups/joins/";
+function linkGrupo(t){var m=String(t||"").match(/(?:https?:\/\/)?(?:(?:www|m|web|mbasic|pt-br)\.)?facebook\.com\/(groups\/[^\s\/?#]+|share\/g\/[^\s\/?#]+)/i);
+ return m&&!/^groups\/(joins|feed|discover|create)$/i.test(m[1])?"https://www.facebook.com/"+m[1]+"/":""}
+function grupos(){var out=[],g=lerJ("grupo_fb_fcosta"),l;function add(n,u){u=linkGrupo(u);if(u&&!out.some(function(x){return x.u===u}))out.push({n:String(n||"").trim()||"Grupo "+(out.length+1),u:u})}
+ add(g.n||"Meu grupo",g.u||"https://www.facebook.com/share/g/1FHYHNUeoC/");if(!out.length)add("Meu grupo","https://www.facebook.com/share/g/1FHYHNUeoC/");
+ l=(lerJ("pub2_fcosta").listas||{}).fb;if(Array.isArray(l))l.forEach(function(x){if(x)add(x.nome,x.url)});
+ l=lerJ("painel_corretor_v1").grupos;if(Array.isArray(l))l.forEach(function(x){if(x)add(x.nome,x.url)});
+ l=lerJ("pubfc").g;if(Array.isArray(l))l.forEach(function(x){if(x)add(x.n,x.l)});
+ l=lerJ("fcosta_grupos_idx");if(Array.isArray(l))l.forEach(function(x){if(x)add(x.n||x.nome,x.l||x.url)});
+ return out.slice(0,12)}
 /* ===== Marketplace em 1 clique (os mesmos cuidados de marketplace.html) =====
    No Android, o app do Facebook "rouba" o link e cai numa busca vazia: por isso abre no Chrome (intent). */
 var FORM="https://www.facebook.com/marketplace/create/rental";
@@ -271,7 +284,7 @@ function fazer(k){var i=cur,L=todos().filter(function(x){return x.k===k})[0]||{}
   fetch(DB+"/fcosta_publicacoes.json",{method:"POST",body:JSON.stringify({pedido:"tudo",imovelId:i.id,codigo:i.codigo,titulo:i.titulo,capa:i.fotos[0]||"",link:i.link,canal:"Facebook (robô)",ferramenta:"divulgar-tudo",criado:new Date().toISOString()})})
   .then(function(r){if(!r.ok)throw 0;ROBOMSG="";ROBOOK=false;FD[chave(k)]={d:hoje(),t:Date.now()};try{localStorage.setItem(KDT,JSON.stringify(FD))}catch(e){}render();chamaRobo()})
   .catch(function(){toast("⚠️ Sem internet. Tente de novo.")});return}
- if(k==="grfb"){copiar(txtUnico(i));window.open("https://www.facebook.com/groups/joins/","_blank","noopener");toast(L.dica);abri(k);return}
+ if(k==="grfb"){copiar(txtUnico(i));window.open(CEL?grupos()[0].u:TODOSGR,"_blank","noopener");toast("Texto copiado. No grupo: Escreva algo › "+COLAR+" › Publicar.");abri(k);return}
  if(k==="mkt"){if(mktData()){location.href="marketplace.html?id="+encodeURIComponent(i.id);return} /* já anunciado: lá mostra como renovar */
   copiar(txtUnico(i));baixarUma();abrirForm();toast("Depois volte aqui: falta tocar em Já postei.");abri(k);return}
  if(k==="wast"&&!CEL){mandarCel();abri(k);return}
@@ -281,16 +294,16 @@ function fazer(k){var i=cur,L=todos().filter(function(x){return x.k===k})[0]||{}
  if(k==="tiktok"||k==="youtube"){if(!i.video){toast("Primeiro toque em ⚡ Fazer o vídeo deste imóvel e salve o vídeo. Depois poste aqui.")}
   copiar(txtUnico(i));
   if(CEL&&podeVideo()&&navigator.share)navigator.share({files:[VID]}).catch(function(){});
-  else{if(i.video)baixarVideo();window.open(k==="tiktok"?"https://www.tiktok.com/upload":"https://www.youtube.com/upload","_blank","noopener")}
+  else{if(i.video)baixarVideo();window.open(k==="tiktok"?"https://www.tiktok.com/tiktokstudio/upload":"https://www.youtube.com/upload","_blank","noopener")}
   if(i.video)toast(L.dica);abri(k);return}
  if(k==="linkedin"){copiar(txtUnico(i));window.open("https://www.linkedin.com/sharing/share-offsite/?url="+encodeURIComponent(i.link),"_blank","noopener");toast(L.dica);abri(k);return}
- if(k==="threads"){window.open("https://www.threads.net/intent/post?text="+encodeURIComponent(txtUnico(i)),"_blank","noopener");abri(k);return}
+ if(k==="threads"){window.open("https://www.threads.com/intent/post?text="+encodeURIComponent(txtUnico(i)),"_blank","noopener");abri(k);return}
  if(k==="x"){window.open("https://x.com/intent/post?text="+encodeURIComponent(txtUnico(i)),"_blank","noopener");abri(k);return}
  if(k==="olx"){copiar(txtUnico(i));baixarUma();window.open("https://www.olx.com.br/anuncio/novo","_blank","noopener");toast(L.dica);abri(k);return}
  if(k==="wast"){var tv=txtUnico(i);if(i.video&&VIDST==="carregando"){copiar(tv);toast("⏳ O vídeo ainda está carregando. Espere uns segundos e toque de novo.");return}
   if(i.video&&VIDST==="pronto")compartilharVideo(tv,true);else compartilhar1(tv,true);toast((VIDP.length>1?"O vídeo vai em "+VIDP.length+" partes seguidas, para não cortar. Mande todas. ":"")+L.dica);abri(k);return}
  var t=txtUnico(i);
- if(k==="msgr"&&!CEL){copiar(t);window.open("https://www.facebook.com/dialog/send?link="+encodeURIComponent(i.link)+"&app_id=966242223397117&redirect_uri="+encodeURIComponent(i.link),"_blank","noopener");abri(k);return}
+ if(k==="msgr"&&!CEL){copiar(t);window.open("https://www.facebook.com/messages/new","_blank","noopener");toast("Texto copiado. Escolha a pessoa e aperte Ctrl+V.");abri(k);return}
  if(k==="wagr"&&(!CEL||!podeArquivo())){copiar(t);window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank","noopener");abri(k);return}
  compartilhar(t,false);toast(L.dica||"Texto copiado");abri(k)}
 
@@ -342,7 +355,7 @@ function lista(){var t=busca.toLowerCase(),l=IM.filter(function(i){return!t||(i.
  return l.map(function(i){var f=i.fotos[0];return'<div class="li"><button class="imv" data-im="'+esc(i.id)+'">'+(f?'<img loading="lazy" src="'+esc(cloud(f,200))+'" alt="">':'<div class="ph"></div>')+'<div><b>'+esc(i.titulo)+'</b><span>'+esc([i.codigo,onde(i)].filter(Boolean).join(" · "))+'<br>'+esc(preco(i))+'</span></div></button>'+botaoJa(i)+'</div>'}).join("")||'<p class="mut">'+(CARREGOU?"Nenhum imóvel encontrado.":"⏳ Carregando os imóveis…")+'</p>'}
 function escolhe(i){cur=i;ROBOMSG="";ROBOOK=false;ROBORES=null;try{history.replaceState(null,"","?id="+encodeURIComponent(i.id))}catch(e){}prepFotos(i);prepVideo(i);render();window.scrollTo(0,0);lerRobo()}
 function render(){var h="";
- if(!cur){h+='<div class="card"><h2>📣 Chamadas</h2><div class="grade">'+CH.map(function(c){return'<div class="cx"><button class="qd" type="button" data-im="'+c.id+'"><i>'+c.ic+'</i>'+esc(c.id==="ch-costinha"?"Costinha, o mascote":c.id==="ch-heranca"?"Herdou um imóvel?":c.id==="ch-site"?"Site FCosta":c.id==="ch-app"?"Baixar o aplicativo":c.id==="ch-vender"?"Captação: quer vender?":c.titulo)+'</button>'+botaoJa(c)+'</div>'}).join("")+'</div></div><div class="card"><h2>🏡 Ou escolha um imóvel</h2><input id="bus" type="search" placeholder="🔎 Procurar (nome, código, bairro)" value="'+esc(busca)+'" aria-label="Procurar imóvel"></div><a class="btn" href="grupo-facebook.html" style="margin-bottom:14px">🎬 Vídeo do dia no meu grupo</a><div id="lis">'+lista()+'</div>';
+ if(!cur){h+='<div class="card"><h2>📣 Chamadas</h2><div class="grade">'+CH.map(function(c){return'<div class="cx"><button class="qd" type="button" data-im="'+c.id+'"><i>'+(c.id==="ch-costinha"?'<img src="costinha.webp?v=1" width="549" height="640" alt="">':c.ic)+'</i>'+esc(c.id==="ch-costinha"?"Costinha, o mascote":c.id==="ch-heranca"?"Herdou um imóvel?":c.id==="ch-site"?"Site FCosta":c.id==="ch-app"?"Baixar o aplicativo":c.id==="ch-vender"?"Captação: quer vender?":c.titulo)+'</button>'+botaoJa(c)+'</div>'}).join("")+'</div></div><div class="card"><h2>🏡 Ou escolha um imóvel</h2><input id="bus" type="search" placeholder="🔎 Procurar (nome, código, bairro)" value="'+esc(busca)+'" aria-label="Procurar imóvel"></div><a class="btn" href="grupo-facebook.html" style="margin-bottom:14px">🎬 Vídeo do dia no meu grupo</a><div id="lis">'+lista()+'</div>';
   $("app").innerHTML=h;var b=$("bus");if(b)b.oninput=function(){busca=this.value;$("lis").innerHTML=lista()};return}
  var i=cur,f=i.fotos[0],ped=feito("fbauto"),T=todos(),n=T.filter(function(L){return feito(L.k)}).length;
  h+='<div class="card esc">'+(f?'<img src="'+esc(cloud(f,300))+'" alt="">':'')+'<div><b>'+esc(i.titulo)+'</b><span class="mut">'+esc(i.ch?"Imagem, vídeo e texto prontos":[i.codigo,preco(i)].filter(Boolean).join(" · "))+'</span><br><a href="#" data-a="trocar">'+(i.ch?"Escolher outra":"Trocar imóvel")+'</a></div></div>';
@@ -355,6 +368,7 @@ function render(){var h="";
  h+='<div class="card passo v"><h2>👆 Clique e poste <span class="mut">('+n+' de '+T.length+')</span></h2><p>📋 <b>O texto já está copiado.</b> É o mesmo para todas: abra, cole e publique.</p><p class="tx">'+esc(txtUnico(i))+'</p><div class="fim2" style="margin:0 0 12px"><button class="btn" type="button" data-a="copia">📋 Copiar</button><button class="btn" type="button" data-a="baixa">🖼️ Baixar imagem</button></div><div class="grade">'+T.map(function(L){var fz=feito(L.k),mr=L.k==="mkt"&&!fz&&mktData();
   if(ULT===chave(L.k)||(L.k==="mkt"&&!fz&&PEND[chave(L.k)]))return'<div class="aberto"><b>'+L.ic+' '+esc(L.n)+'</b><p style="margin:6px 0 10px">'+esc(L.dica)+'</p>'
    +(L.k==="mkt"?'<div class="fic">'+ficha(i).map(function(x,q){return'<button type="button" data-fi="'+q+'"><small>copiar</small>'+esc(x[0])+(q?': '+esc(x[1]):'')+'</button>'}).join("")+'</div><p class="mut">Abriu a página inicial do Marketplace? Falta entrar no Facebook. Entre, volte aqui e clique em Abrir de novo.</p>':'')
+   +(L.k==="grfb"?'<div class="fic">'+grupos().map(function(g){return'<a class="btn" style="width:auto;min-height:52px" href="'+esc(g.u)+'" target="_blank" rel="noopener">👥 '+esc(g.n)+'</a>'}).join("")+(CEL?'':'<a class="btn" style="width:auto;min-height:52px" href="'+TODOSGR+'" target="_blank" rel="noopener">Ver todos os meus grupos</a>')+'</div>':'')
    +((L.k==="tiktok"||L.k==="youtube")&&!i.video?'<button class="btn" type="button" data-video-auto="'+esc(i.id)+'" style="margin-bottom:10px">⚡ Fazer e salvar o vídeo</button>':'')
    +(i.ch?(L.k==="gmn"?'<p><b>Antes de Postagem:</b> toque em <b>Adicionar um botão</b> › <b>Saiba mais</b> e cole o link.</p>':'')+'<button class="btn" type="button" data-a="link" style="margin-bottom:10px">🔗 Copiar só o link'+(i.form?' do formulário':'')+'</button>':'')
    +(L.k==="mkt"?'<button class="btn ok" type="button" data-ok="mkt">✅ Já postei</button>':'')+'<div class="fim2"><button class="btn" type="button" data-l="'+esc(L.k)+'">Abrir de novo</button><button class="btn" type="button" data-pula="'+esc(L.k)+'">Fechar</button></div></div>';
