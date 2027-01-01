@@ -5,6 +5,9 @@
 //   Cada postagem gasta no máximo 12 consultas; com até 75 postagens em 30 dias são 900. Passou disso, ou há mais de 3 redes ligadas: não posta.
 //   O robô nunca compra nem muda plano.
 import fs from "node:fs";
+// 01/01/2027: o Buffer parou de publicar Shorts sozinho no plano GRÁTIS (limite do Google; aviso em https://status.buffer.com). O Shorts sairia com erro.
+// Enquanto durar, o YouTube fica no toque do Sérgio. Quando o aviso sair do ar, trocar para false.
+const YOUTUBE_PAUSADO = process.env.YOUTUBE_PAUSADO !== "nao";
 const API = process.env.BUFFER_API || "https://api.buffer.com", ENVIO = process.env.BUFFER_ENVIO || "https://uploads.buffer.com/uploads";
 const REDES = { tiktok: "TIKTOK", youtube: "YOUTUBE", googlebusiness: "GOOGLE" };
 const MAX_REDES = 3, MAX_MES = 75, MAX_CONSULTAS = 12; let gastas = 0;
@@ -55,6 +58,7 @@ export async function postarBuffer(p) {
   const video = org => videos[org] = videos[org] || envia(org, "fcosta.mp4", fs.readFileSync(p.video));
   await Promise.all(Object.keys(REDES).map(async s => { const nome = REDES[s], x = c[s];
     if (!x) { console.log("Buffer " + nome + ": não está ligado."); return }
+    if (s === "youtube" && YOUTUBE_PAUSADO) { console.log("Buffer YOUTUBE: em pausa, o plano grátis está sem Shorts automático."); return }
     try {
       if (x.isDisconnected || x.isLocked) throw new Error("a conta se desligou do Buffer. Ligue de novo.");
       const i = { channelId: x.id, schedulingType: "automatic", mode: "shareNow" };

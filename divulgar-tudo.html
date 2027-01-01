@@ -308,7 +308,7 @@ function fazer(k){var i=cur,L=todos().filter(function(x){return x.k===k})[0]||{}
  compartilhar(t,false);toast(L.dica||"Texto copiado");abri(k)}
 
 /* ===== Robô: chama na hora (com a chave) e mostra se já postou ===== */
-var EXTRAS=false,ROBORES=null,ROBOMSG="",ROBOOK=false,CHAMOU=0,PAG={"510205592173482":"FCosta corretor","104288041290126":"Canal de Missões"};
+var EXTRAS="",ROBORES=null,ROBOMSG="",ROBOOK=false,CHAMOU=0,PAG={"510205592173482":"FCosta corretor","104288041290126":"Canal de Missões"};
 function chaveGh(){var c="";try{c=(localStorage.getItem(CHAVE_GH)||"").trim()}catch(e){}return/^(github_pat_|ghp_)\w{20,}$/.test(c)?c:""}
 /* Pede ao GitHub para rodar o robô agora. A chave só serve para isso e só neste repositório. */
 function chamaRobo(){var c=chaveGh();if(!c){toast("✅ Pedido feito! O robô posta sozinho.");return}
@@ -322,7 +322,7 @@ function lerRobo(){var c=chaveGh(),alvo=cur;if(!alvo)return;
  (c?fetch(REPO+"/contents/divulgar/pedidos-status.json?ref=main",{cache:"no-store",headers:{Authorization:"Bearer "+c,Accept:"application/vnd.github.raw+json"}}).then(function(r){if(!r.ok)throw 0;return r}).catch(function(){return fetch(STATUS+"?t="+Date.now())}):fetch(STATUS+"?t="+Date.now()))
  .then(function(r){return r.ok?r.json():{}}).then(function(s){if(cur!==alvo)return;
  var meus=Object.keys(s||{}).map(function(k){return s[k]}).filter(function(x){return x&&(x.imovelId===cur.id||(cur.codigo&&x.codigo===cur.codigo))}).sort(function(a,b){return String(b.quando).localeCompare(String(a.quando))});
- var ex=Object.keys(s||{}).some(function(k){return s[k]&&s[k].extras}),mudou=ex!==EXTRAS;EXTRAS=ex;
+ var ex=["tiktok","youtube","gmn"].filter(function(r){return Object.keys(s||{}).some(function(k){return s[k]&&s[k].extras&&s[k].extras[r]!=null})}).join(" "),mudou=ex!==EXTRAS;EXTRAS=ex;
  var ped=feito("fbauto"),u=meus[0],antes=ROBOMSG;ROBOMSG="";ROBOOK=false;ROBORES=null;
  if(u&&(ped?new Date(u.quando).getTime()>=ped.t-6e4:new Date(u.quando).toDateString()===new Date().toDateString())){
   var ls=(u.links||(u.posts||[]).map(function(id){return{n:PAG[id.split("_")[0]]||"Facebook",u:"https://www.facebook.com/"+id}})).filter(function(l){return seguro(l.u)});
@@ -375,7 +375,7 @@ function render(){var h="";
    +((L.k==="tiktok"||L.k==="youtube")&&!i.video?'<button class="btn" type="button" data-video-auto="'+esc(i.id)+'" style="margin-bottom:10px">⚡ Fazer e salvar o vídeo</button>':'')
    +(i.ch?(L.k==="gmn"?'<p><b>Antes de Postagem:</b> toque em <b>Adicionar um botão</b> › <b>Saiba mais</b> e cole o link.</p>':'')+'<button class="btn" type="button" data-a="link" style="margin-bottom:10px">🔗 Copiar só o link'+(i.form?' do formulário':'')+'</button>':'')
    +(L.k==="mkt"?'<button class="btn ok" type="button" data-ok="mkt">✅ Já postei</button>':'')+'<div class="fim2"><button class="btn" type="button" data-l="'+esc(L.k)+'">Abrir de novo</button><button class="btn" type="button" data-pula="'+esc(L.k)+'">Fechar</button></div></div>';
-  return'<button class="qd'+(fz?" feito":"")+'" type="button" data-l="'+esc(L.k)+'"><i>'+(fz?"✅":L.ic)+'</i>'+esc(L.n)+(fz?'<small>'+(L.k==="mkt"?"já está no ar":"aberto hoje")+'</small>':mr?'<small>hora de renovar</small>':ex==="erro"?'<small>não saiu · postar</small>':rb&&EXTRAS&&!ROBORES?'<small>o robô posta</small>':L.s?'<small>'+esc(L.s)+'</small>':'')+'</button>'}).join("")+'</div><p class="mut" id="vst" style="margin:10px 0 0"></p></div>';
+  return'<button class="qd'+(fz?" feito":"")+'" type="button" data-l="'+esc(L.k)+'"><i>'+(fz?"✅":L.ic)+'</i>'+esc(L.n)+(fz?'<small>'+(L.k==="mkt"?"já está no ar":"aberto hoje")+'</small>':mr?'<small>hora de renovar</small>':ex==="erro"?'<small>não saiu · postar</small>':rb&&EXTRAS.indexOf(L.k)>-1&&!ROBORES?'<small>o robô posta</small>':L.s?'<small>'+esc(L.s)+'</small>':'')+'</button>'}).join("")+'</div><p class="mut" id="vst" style="margin:10px 0 0"></p></div>';
  /* por último: o dono recebe os lugares marcados acima (proprietarios.html lê tudo_feito) */
  if(!i.ch&&i.status!=="lancamento")h+='<div class="card passo v"><h2>🟢 Terminou? Avise o dono</h2><a class="btn ok g" href="proprietarios.html?id='+encodeURIComponent(i.id)+'">Mandar os links para o proprietário<small>'+(n?"Já leva os lugares que você abriu":"Facebook, Instagram, site e aplicativo")+'</small></a></div>';
  h+=(i.ch?'':'<button class="btn" type="button" data-video-auto="'+esc(i.id)+'">⚡ Fazer o vídeo deste imóvel</button>')+(CEL?'':'<p style="margin:14px 0 0"><a href="#" data-a="qr">Pôr a Central no celular (código QR)</a></p>');
