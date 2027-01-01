@@ -101,6 +101,11 @@ Limite do KV grátis: ~1.000 gravações por dia (cada mensagem grava 2-3 vezes)
 - Caixa › Robô mostra o que ele leu da agenda, com o erro de cada parte (`/api/agenda`).
 - **Foro íntimo** (saúde, família, dinheiro, vida particular de qualquer pessoa): o FCosta Virtual não responde (v197).
 
+## Costinha nas respostas (v279)
+- O mascote Costinha vai como figurinha sem fundo (`costinha-figurinha.webp`) antes da resposta do FCosta Virtual, 1 vez a cada 24 horas por pessoa. Conta 1 mensagem no limite; faltando 10 para o limite, não sai.
+- Não vai em igreja, oração, doença, luto ou emergência. Se falhar, a resposta vai do mesmo jeito. Para desligar: `regras.costinha=false`.
+- Precisa copiar o código do robô e colar no Cloudflare.
+
 ## Apagar conversa e aviso de código novo (v253)
 - Cada conversa da lista tem o botão **Apagar**, com pergunta antes. Some só da Caixa (`/api/apagar`); o WhatsApp da pessoa não muda. Não tem volta.
 - Continuam valendo a conta de mensagens do mês e o "Robô: não" daquela pessoa.
