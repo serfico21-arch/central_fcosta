@@ -34,6 +34,9 @@ p{margin:0 0 10px}
 .fb4 li{margin-bottom:8px;font-size:18px}
 .fb4 p{margin:0 0 6px;font-size:18px}
 .seq{font-weight:800;font-size:20px!important;color:var(--fb)}
+.sit{display:inline-block;margin-top:6px;padding:4px 12px;border-radius:99px;background:#FFE3B8;color:#6B3A00;font-size:16px}
+.sit.ok{background:#CFF3DC;color:#0B5127}
+.sitb{border:0;background:none;color:var(--fb);font:700 16px system-ui,sans-serif;text-decoration:underline;min-height:48px;padding:6px 8px;cursor:pointer}
 .btn.ok.feito{background:var(--okbg);color:var(--tx)}
 .passo>div{flex:1;min-width:0}
 input{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid var(--l);border-radius:12px;background:var(--bg);color:var(--tx)}
@@ -107,7 +110,8 @@ function arr(v){return Array.isArray(v)?v:Object.keys(v||{}).map(function(k){ret
 function achaFotos(d){var out=[];function add(u){if(typeof u==="string"&&/^https?:\/\/\S+$/.test(u)&&!/\.(mp4|mov|webm|pdf)(\?|$)/i.test(u)&&!/supabase\.co\//i.test(u)&&out.indexOf(u)<0)out.push(u)}
  add(d.fotoDestaque);arr(d.fotos).forEach(function(f){if(typeof f==="string")add(f);else if(f&&typeof f==="object")add(f.url||f.src)});["foto","imagem","capa"].forEach(function(k){add(d[k])});return out}
 function cloud(u,w){return(u&&u.indexOf("res.cloudinary.com")>-1&&u.indexOf("/upload/")>-1)?u.replace("/upload/","/upload/f_jpg,q_auto,w_"+w+"/"):u}
-function norm(id,d){return{id:id,codigo:d.codigo||"",titulo:d.titulo||"Imóvel",status:d.status||"venda",tipo:d.tipo||"",preco:d.preco||"",area:d.area||"",
+function limpo(t){return String(t||"").replace(/\*+/g,"").trim()}
+function norm(id,d){return{id:id,codigo:d.codigo||"",titulo:limpo(d.titulo)||"Imóvel",status:d.status||"venda",tipo:d.tipo||"",preco:d.preco||"",area:d.area||"",
  terreno:d.areaTotal||d.area_total||d.areaTerreno||d.area_terreno||d.terreno||"",construida:d.areaConstruida||d.area_construida||d.construida||d.areaUtil||"",
  quartos:+d.quartos||0,banheiros:+d.banheiros||0,vagas:+d.vagas||0,bairro:d.bairro||"",cidade:d.cidade||"",endereco:d.endereco||d.rua||"",descricao:String(d.descricao||"").trim(),fotos:achaFotos(d),destaque:!!d.destaque,atualizado:d.atualizado||""}}
 function carregar(){fetch(DB+"/fcosta_imoveis.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(d){
@@ -170,14 +174,19 @@ function lista(){var t=busca.toLowerCase(),l=IM.filter(function(i){return!t||(i.
  var pe=l.filter(function(i){return!postado(i)}),fe=l.filter(postado);
  return'<h2 style="margin:6px 0 10px">🟡 Para postar ou renovar ('+pe.length+')</h2>'+(pe.map(card).join("")||'<div class="dica">🎉 Tudo postado! Os imóveis voltam para cá depois de 7 dias, para renovar.</div>')
   +(fe.length?'<details class="card" style="margin-top:14px"><summary>✅ Já estão no Marketplace ('+fe.length+')</summary><p class="mut" style="margin-top:8px">Não poste estes de novo. Eles voltam para a fila quando for hora de renovar.</p><div style="margin-top:8px">'+fe.map(card).join("")+'</div></details>':'')}
-/* Tela do aviso: 1 botão abre o Facebook; o aviso só some quando ele confirma. */
+/* Tela do aviso: enquanto ele não confirma, cada imóvel mostra "Falta renovar". "Renovado" só aparece depois da confirmação.
+   O robô não renova: o Facebook não deixa. Por isso a confirmação é dele, e só é pedida depois de abrir o Facebook. */
+var RNV=[],ABRIU=false;try{ABRIU=localStorage.getItem("mkt_abriu")===new Date().toDateString()}catch(e){}
+function abriu(){ABRIU=true;try{localStorage.setItem("mkt_abriu",new Date().toDateString())}catch(e){}}
 function vencidos(){var nm={};try{nm=JSON.parse(localStorage.getItem("mkt_nomes")||"{}")||{}}catch(e){}
- return Object.keys(FEITO).filter(function(k){return typeof FEITO[k]==="number"&&Date.now()-FEITO[k]>=7*864e5}).map(function(k){return IM.filter(function(i){return i.id===k})[0]||{id:k,codigo:"",titulo:nm[k]||"Imóvel",fotos:[]}})}
-function telaRenovar(){var l=vencidos();
- if(!l.length)return'<div class="dica">🎉 Nada para renovar agora.</div><button class="btn" data-a="fila">🛒 Ver a fila do Marketplace</button>';
- return'<div class="card"><h2>🔁 Renovar no Marketplace</h2><button class="btn fb" data-a="renovar">1. Abrir no Facebook</button><p class="mut" style="margin:8px 0 0">'+(ANDROID?'Abre os seus anúncios. Toque em <b>Renovar</b> em cada um da lista abaixo.':'Abre a lista de renovação. Clique em <b>Renovar</b> em cada um.')+'</p></div>'
-  +'<div class="card"><h2>2. Renovou? Confirme aqui</h2>'+l.map(function(i){return'<div style="display:flex;gap:10px;align-items:center;margin:0 0 10px"><div style="flex:1;min-width:0"><b>'+esc(i.titulo)+'</b><br><span class="mut">'+esc([i.codigo,"desde "+dt(primeira(i))].filter(Boolean).join(" · "))+'</span></div><button class="btn ok" style="width:auto;flex:none;min-height:52px" data-ren="'+esc(i.id)+'">✅ Renovei</button></div>'}).join("")
-  +(l.length>1?'<button class="btn ok" data-ren="*">✅ Renovei todos</button>':'')+'</div>'
+ return Object.keys(FEITO).filter(function(k){return typeof FEITO[k]==="number"&&Date.now()-FEITO[k]>=7*864e5}).map(function(k){return IM.filter(function(i){return i.id===k})[0]||{id:k,codigo:"",titulo:limpo(nm[k])||"Imóvel",fotos:[]}})}
+function linhaRen(i,ok){return'<div style="border-top:1px solid var(--l);padding:12px 0"><b>'+esc(i.titulo)+'</b><br><span class="mut">'+esc([i.codigo,"desde "+dt(primeira(i))].filter(Boolean).join(" · "))+'</span><br>'
+ +(ok?'<b class="sit ok">✅ Renovado</b> <button class="sitb" data-nren="'+esc(i.id)+'">Foi engano</button>':'<b class="sit">⏳ Falta renovar</b>'+(ABRIU?'<button class="btn" style="min-height:52px;margin-top:8px" data-ren="'+esc(i.id)+'">Este eu já renovei</button>':''))+'</div>'}
+function telaRenovar(){var l=vencidos(),fe=RNV.map(function(x){return x.i}),ok=fe.length?'<div class="card"><h2>Renovados agora ('+fe.length+')</h2>'+fe.map(function(i){return linhaRen(i,true)}).join("")+'</div>':'';
+ if(!l.length)return'<div class="dica">'+(fe.length?'🎉 Tudo renovado! Daqui a 7 dias eu aviso de novo.':'🎉 Nada para renovar agora.')+'</div>'+ok+'<button class="btn" data-a="fila">🛒 Ver a fila do Marketplace</button>';
+ return'<div class="card"><h2>⏳ '+(l.length===1?'Falta renovar 1 imóvel':'Falta renovar '+l.length+' imóveis')+'</h2><p>O robô não consegue renovar no Marketplace. O Facebook só aceita o <b>seu toque</b>.</p><button class="btn fb" data-a="renovar">Abrir no Facebook para renovar</button><p class="mut" style="margin:8px 0 0">Lá, toque em <b>Renovar</b> em cada imóvel da lista abaixo. Depois volte aqui.</p></div>'
+  +'<div class="card"><h2>'+(ABRIU?'Voltou do Facebook? Marque o que renovou':'Ainda não renovados')+'</h2>'+l.map(function(i){return linhaRen(i)}).join("")
+  +(ABRIU?(l.length>1?'<button class="btn" data-ren="*">Já renovei todos os '+l.length+'</button>':''):'<button class="sitb" data-a="jafui">Já renovei no Facebook. Quero marcar</button>')+'</div>'+ok
   +'<details class="card"><summary>Não apareceu o botão Renovar?</summary><ul style="margin-top:8px"><li>Se pedir, entre no Facebook com o <b>seu perfil</b>, não com a Página.</li><li>Se o anúncio não estiver na lista, o Facebook ainda não liberou, ou ele saiu do ar.</li></ul><button class="btn" data-a="seus">📋 Abrir todos os seus anúncios</button></details><button class="btn" data-a="fila">🛒 Ver a fila do Marketplace</button>'}
 function render(){var h="";
  if(RENTELA&&!cur){$("app").innerHTML=telaRenovar();return}
@@ -202,17 +211,19 @@ function render(){var h="";
  passos+='<div class="card"><div class="passo"><span class="n">6</span><div class="fb4"><p><b>Liberar espaço no celular:</b></p><ol><li>Abra o app <b>Arquivos</b> (ou <b>Meus Arquivos</b>) › <b>Downloads</b>.</li><li>Segure o dedo numa foto <b>FCOSTA-MKT</b> e marque as outras.</li><li>Toque na <b>Lixeira</b>.</li></ol><p class="mut">As fotos continuam guardadas aqui na Central. Para postar de novo, é só tocar em Salvar as fotos.</p></div></div>'
   +'<button class="btn ok" data-a="postei">✅ Já postei. Tirar da fila</button></div>';
  if(noAr)h+='<div class="aviso" style="font-size:18px">⚠️ <b>Este imóvel já está no Marketplace</b> desde '+dt(primeira(i))+'.<br>Não poste de novo: o Facebook pode esconder anúncio repetido.<br>🔁 Você poderá <b>renovar</b> em '+faltam(i)+(faltam(i)===1?' dia.':' dias.')+'</div><details class="card"><summary>Tirei o anúncio do ar e quero postar de novo</summary><div style="margin-top:10px">'+passos+'</div></details><button class="btn" data-a="desfaz" style="margin-bottom:14px">↩️ Marquei por engano. Voltar para a fila</button>';
- else if(renova)h+='<div class="card"><h2>🔁 Hora de renovar</h2><p>Este imóvel está no Marketplace desde '+dt(primeira(i))+'. <b>Não crie outro anúncio.</b> Renove o que já existe:</p><ol class="fb4" style="padding-left:22px"><li>Toque no botão abaixo.</li><li>Neste imóvel, toque em <b>Renovar</b>.</li><li>Volte aqui e toque em <b>Renovei</b>.</li></ol><button class="btn fb" data-a="renovar" style="margin-bottom:10px">🔁 Abrir no Facebook</button><button class="btn ok" data-a="renovei">✅ Renovei</button></div><details class="card"><summary>O anúncio sumiu do Facebook? Postar de novo</summary><div style="margin-top:10px">'+passos+'</div></details>';
+ else if(renova)h+='<div class="card"><h2>🔁 Hora de renovar</h2><p>Este imóvel está no Marketplace desde '+dt(primeira(i))+'. <b>Não crie outro anúncio.</b> Renove o que já existe:</p><ol class="fb4" style="padding-left:22px"><li>Toque no botão abaixo.</li><li>Neste imóvel, toque em <b>Renovar</b>.</li><li>Volte aqui e confirme.</li></ol><p><b class="sit">⏳ Falta renovar</b></p><button class="btn fb" data-a="renovar" style="margin-bottom:10px">🔁 Abrir no Facebook</button>'+(ABRIU?'<button class="btn" data-a="renovei">Este eu já renovei</button>':'<button class="sitb" data-a="jafui">Já renovei no Facebook. Quero marcar</button>')+'</div><details class="card"><summary>O anúncio sumiu do Facebook? Postar de novo</summary><div style="margin-top:10px">'+passos+'</div></details>';
  else h+=passos;
  h+='<button class="btn" data-a="trocar">🏠 Voltar para a fila</button>';
  $("app").innerHTML=h}
-document.addEventListener("click",function(e){var t=e.target.closest("[data-im],[data-a],[data-fi],[data-ren]");if(!t)return;
- if(t.dataset.ren){var r=t.dataset.ren;vencidos().filter(function(i){return r==="*"||i.id===r}).forEach(function(i){cur=i;marca("renovei")});cur=null;render();toast("✅ Anotado! Daqui a 7 dias eu aviso de novo.");return}
+document.addEventListener("click",function(e){var t=e.target.closest("[data-im],[data-a],[data-fi],[data-ren],[data-nren]");if(!t)return;
+ if(t.dataset.ren){var r=t.dataset.ren;vencidos().filter(function(i){return r==="*"||i.id===r}).forEach(function(i){RNV.push({i:i,t:FEITO[i.id]});cur=i;marca("renovei")});cur=null;render();toast("Anotado! Daqui a 7 dias eu aviso de novo.");return}
+ if(t.dataset.nren){var n=t.dataset.nren;RNV=RNV.filter(function(x){if(x.i.id!==n)return true;FEITO[n]=x.t;(HIST[n]||[]).pop();return false});try{localStorage.setItem(KMK,JSON.stringify(FEITO));localStorage.setItem(KMH,JSON.stringify(HIST))}catch(e){}render();toast("Voltou para Falta renovar.");return}
  if(t.dataset.im){cur=IM.filter(function(i){return i.id===t.dataset.im})[0]||null;render();window.scrollTo(0,0);return}
  if(t.dataset.fi!=null){var x=ficha(cur)[+t.dataset.fi];copiar(String(x[1]));document.querySelectorAll(".ficha .cp").forEach(function(b){b.classList.remove("cp")});t.classList.add("cp");toast(x[0]+" copiado. Agora cole no Facebook.");return}
  var a=t.dataset.a;e.preventDefault();
  if(a==="trocar"){cur=null;render();window.scrollTo(0,0)}
- else if(a==="renovar")abrirFb(ANDROID?SEUS:RENOVAR);
+ else if(a==="renovar"){abriu();abrirFb(ANDROID?SEUS:RENOVAR);render()}
+ else if(a==="jafui"){abriu();render()}
  else if(a==="seus")abrirFb(SEUS);
  else if(a==="fila"){RENTELA=false;try{history.replaceState(null,"",location.pathname)}catch(e){}render();window.scrollTo(0,0)}
  else if(a==="fotos")salvarFotos();
