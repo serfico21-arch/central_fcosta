@@ -101,9 +101,11 @@ Limite do KV grátis: ~1.000 gravações por dia (cada mensagem grava 2-3 vezes)
 - Caixa › Robô mostra o que ele leu da agenda, com o erro de cada parte (`/api/agenda`).
 - **Foro íntimo** (saúde, família, dinheiro, vida particular de qualquer pessoa): o FCosta Virtual não responde (v197).
 
-## Costinha nas respostas (v279, v280)
+## Costinha nas respostas (v279 a v281)
 - O mascote Costinha vai como figurinha sem fundo (`costinha-figurinha.webp`) antes da resposta do FCosta Virtual, 1 vez a cada 24 horas por pessoa. Conta 1 mensagem no limite; faltando menos de 4 para o limite do dia (ou 10 para o do mês), não sai.
 - Não vai em igreja, oração, doença, luto ou emergência. Se falhar, a resposta vai do mesmo jeito. Para desligar: `regras.costinha=false`.
+- A resposta espera a figurinha ser entregue (até 6 segundos), para o Costinha chegar antes do texto.
+- Quem fala é o Costinha, em nome do corretor Sérgio Costa: saudação, ausência, botões e inteligência artificial. Em igreja, oração e luto o nome continua FCosta Virtual. Textos salvos: `FALA_COSTINHA` troca só as frases prontas.
 - Precisa copiar o código do robô e colar no Cloudflare.
 
 ## Apagar conversa e aviso de código novo (v253)
