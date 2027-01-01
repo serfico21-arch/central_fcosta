@@ -11,11 +11,11 @@ const IMOVEIS = {
   d: { codigo: 'FCV099', titulo: 'Apagado', preco: '1', status: 'venda', bairro: 'X', _del: true }
 };
 const Agora = Date.now; { const d = Date.parse('2026-12-22T21:00:00Z') - Agora(); Date.now = () => Agora() + d; } /* os testes sempre rodam em 22/12/2026, uma terça */
-const lidos = []; let env, enviadas, google, pedidos, telegram;
+const lidos = []; let figuras = []; let env, enviadas, google, pedidos, telegram;
 function novo(ia, extra) {
   const db = new DatabaseSync(':memory:'); db.exec('CREATE TABLE kv (k TEXT PRIMARY KEY, v TEXT)');
   env = Object.assign({ PHONE_ID: '1', WA_TOKEN: 't', SENHA_CAIXA: 's', GEMINI_KEY: 'k', TG_TOKEN: 't', TG_CHAT: '1', IA_ESPERA: 0, DB: { prepare: q => { const st = db.prepare(q); let a = []; const o = { bind: (...x) => { a = x; return o; }, run: async () => ({ meta: { changes: Number(st.run(...a).changes) } }), first: async () => st.get(...a) || null, all: async () => ({ results: st.all(...a) }) }; return o; } } }, extra);
-  enviadas = []; pedidos = []; telegram = []; google = () => ({ resposta: 'Oi! Aqui é o FCosta Virtual.', passar: false });
+  enviadas = []; figuras = []; pedidos = []; telegram = []; google = () => ({ resposta: 'Oi! Aqui é o FCosta Virtual.', passar: false });
   return api('/api/regras', { ligado: true, imoveis: true, auto: [{ id: 'saudacao', nome: 'Saudação', tipo: 'saudacao', ativo: true, cadaHoras: 24, botoes: ['Comprar'], texto: 'SAUDACAO' }], fluxos: [{ id: 'comprar', nome: 'Comprar', ativo: true, gatilhos: ['comprar'], botoes: [], texto: 'FLUXO' }], follow: [], ia });
 }
 const resp = (o, s = 200) => new Response(JSON.stringify(o), { status: s });
@@ -24,7 +24,7 @@ globalThis.fetch = async (u, o) => {
   if (u.includes('obpc-saofernando')) { lidos.push(u); if (env.IGREJA_FORA) return resp({}, env.IGREJA_FORA === 1 ? 500 : env.IGREJA_FORA); if (env.ESCALA && u.includes('/escala_pro')) return resp(env.ESCALA); return resp(u.includes('/horarios') ? [{ dia: 'Domingo', h: '18:00h', tipo: 'Culto da Família' }, { dia: 'Quarta', h: '19:30hs', tipo: 'Oração' }] : u.includes('/escala_pro') ? [{ dt: '2026-12-27', clt: 'Culto de Louvor', dir: 'Diac. Sergio', min: ['Pr Sergio'], opt: 'UFEBRAC', ensaio: 'Ensaio do Louvor 17h', p1: 'Diac. Lucimar', tel: '11988887777', cel: 'OCULTO' }, { dt: '2026-12-02', clt: 'CULTO PASSADO' }, { dt: '2099-01-04', clt: 'Longe' }] : u.includes('/eventos') ? [{ nom: 'Chá das Mulheres', dt: '2027-01-03', h: '16h', loc: 'Na igreja' }] : u.includes('/avisos') ? [{ tit: 'Novo horário da rádio', txt: 'Confira no site' }, { tit: 'Irmã fez cirurgia', txt: 'visitem' }] : u.includes('/lideranca') ? [{ nm: 'Líder Um', cg: 'Diácono', tel: 'OCULTO' }] : null); }
   if (u.includes('firebaseio')) return resp(IMOVEIS);
   if (u.includes('api.telegram')) { telegram.push(JSON.parse(o.body).text); return resp({ ok: true, result: {} }); }
-  if (u.includes('graph.facebook')) { if (env.META_RECUSA) return resp({ error: { code: 1, message: 'recusada' } }, 400); enviadas.push(JSON.parse(o.body)); return resp({ messages: [{ id: 'r' + Math.random() }] }); }
+  if (u.includes('graph.facebook')) { if (env.META_RECUSA) return resp({ error: { code: 1, message: 'recusada' } }, 400); const c = JSON.parse(o.body); if (c.type === 'sticker') { if (env.FIG_RECUSA) return resp({ error: { code: 1, message: 'figura recusada' } }, 400); figuras.push(c); } else enviadas.push(c); return resp({ messages: [{ id: 'r' + Math.random() }] }); }
   if (u.includes('generativelanguage')) { pedidos.push(JSON.parse(o.body)); const g = await google(); if (g.http) return resp({ error: { message: 'x' } }, g.http); return resp({ candidates: [{ content: { parts: [{ text: typeof g === 'string' ? g : JSON.stringify(g) }] } }], usageMetadata: { promptTokenCount: env.MUITOS ? Math.round(o.body.length / 4) : 5600, candidatesTokenCount: 65 } }); }
   throw new Error('endereço inesperado ' + u);
 };
@@ -40,9 +40,14 @@ const casos = {
   'nome novo: troca nos textos salvos sem mexer no resto': async () => { await novo(LIGADA); const R = await api('/api/regras'); R.auto[0].texto = 'Oi! Fale com a Lara, minha assistente virtual. Rua Laranjeiras, 5 😀'; await api('/api/regras', R); await manda(msg('oi')); assert.equal(ultimo(), 'Oi! Fale com o FCosta Virtual. Rua Laranjeiras, 5 😀'); await manda(msg('Lara, tem quintal?')); assert.match(pedidos[0].systemInstruction.parts[0].text, /^Você é o FCosta Virtual, robô que atende/); assert.match((await api('/api/ia', { conversa: [{ de: 'cliente', texto: 'Lara, tem culto domingo?' }] })).texto, /^Aqui é o FCosta Virtual\. /); },
   'desligada: tudo igual a antes, sem chamar o Google': async () => { await novo({ ligada: false }); await manda(msg('tem quintal?')); assert.equal(pedidos.length, 0); assert.equal(ultimo(), 'SAUDACAO'); },
   'regras antigas, sem o campo ia: começa desligada': async () => { await novo(undefined); await manda(msg('tem quintal?')); assert.equal(pedidos.length, 0); assert.equal((await api('/api/regras')).ia.ligada, false); },
-  'Costinha vai na saudação, na mesma mensagem; em oração não vai': async () => {
-    await novo({ ligada: false }); await manda(msg('oi')); assert.equal(enviadas.length, 1); assert.match(enviadas[0].interactive.header.image.link, /costinha-ola\.jpg$/); assert.equal(ultimo(), 'SAUDACAO');
-    await novo({ ligada: false }); await manda(msg('ore por mim, por favor')); assert.ok(!JSON.stringify(enviadas).includes('costinha')); },
+  'Costinha: figurinha antes da resposta, 1 vez por dia por pessoa': async () => {
+    await novo(LIGADA); await manda(msg('procuro algo com quintal')); await manda(msg('tem garagem?')); assert.equal(enviadas.length, 2); assert.equal(figuras.length, 1); assert.match(figuras[0].sticker.link, /costinha-figurinha\.webp$/); assert.equal((await api('/api/ia')).zap.usadasDia, 3);
+    await novo({ ligada: false }); await manda(msg('oi')); assert.equal(figuras.length, 1); assert.equal(ultimo(), 'SAUDACAO');
+    await novo({ ligada: false }); await manda(msg('FCV014')); assert.equal(figuras.length, 1); },
+  'Costinha não vai em igreja, oração, luto, emergência, nem perto do limite': async () => {
+    for (const x of ['que horas é o culto?', 'ore por mim, por favor', 'não quero mais viver', 'minha mãe faleceu ontem']) { await novo(LIGADA); await manda(msg(x)); assert.equal(figuras.length, 0, x); assert.ok(enviadas.length, x); }
+    await novo(LIGADA); await limites({ dia: 5 }); await manda(msg('procuro algo com quintal')); assert.equal(figuras.length, 0); assert.equal(enviadas.length, 1); },
+  'Costinha falhou: a resposta vai do mesmo jeito': async () => { await novo(LIGADA, { FIG_RECUSA: 1 }); await manda(msg('procuro algo com quintal')); assert.equal(enviadas.length, 1); assert.equal((await api('/api/ia')).zap.usadasDia, 1); },
   'sem a chave: botões respondem': async () => { await novo(LIGADA, { GEMINI_KEY: '' }); await manda(msg('tem quintal?')); assert.equal(ultimo(), 'SAUDACAO'); },
   '"oi" e botão continuam com o robô de hoje': async () => { await novo(LIGADA); await manda(msg('Bom dia!')); assert.equal(ultimo(), 'SAUDACAO'); await manda(msg('Comprar', 'interactive')); assert.match(ultimo(), /^FLUXO/); assert.equal(pedidos.length, 0); },
   'texto livre: o FCosta Virtual responde uma vez e conta o gasto': async () => { await novo(LIGADA); await manda(msg('procuro algo com quintal')); assert.equal(enviadas.length, 1); assert.equal(ultimo(), 'Oi! Aqui é o FCosta Virtual.'); const g = await api('/api/ia'); assert.equal(g.n, 1); assert.ok(g.mes > .009 && g.mes < .011, g.mes); assert.equal(g.mes, g.dia); },

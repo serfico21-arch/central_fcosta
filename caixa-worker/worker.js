@@ -240,12 +240,23 @@ async function avisarLimite(env, est) {
   if (!env.TG_TOKEN || !env.TG_CHAT || !(await reservarAviso(env, 'zapaviso:' + datasSP().dia, true))) return;
   await mandarTelegram(env, '⏸ O robô do WhatsApp parou para não passar do limite.\n\nVolta sozinho em ' + dataBR(est.volta) + '.\n' + (est.voce ? 'As mensagens grátis do mês acabaram também para você.' : 'Você ainda pode responder pela Caixa.')).catch(() => {});
 }
-/* Costinha, o mascote: vai no alto da saudação e da ausência, na MESMA mensagem (não conta a mais). Nunca em oração, desabafo ou emergência. */
-const COSTINHA = 'https://serfico21-arch.github.io/central_fcosta/costinha-ola.jpg';
-async function enviar(env, wa, texto, botoes, humano, foto) {
+/* Costinha, o mascote: figurinha SEM FUNDO antes da resposta, 1 vez a cada 24 horas por pessoa (cada figurinha conta 1 mensagem no limite).
+   O WhatsApp só deixa sem fundo como figurinha. Nunca em igreja, oração, doença, luto ou emergência. Perto do limite não sai. Se falhar, a resposta vai do mesmo jeito. */
+const COSTINHA = 'https://serfico21-arch.github.io/central_fcosta/costinha-figurinha.webp', COSTINHA_FOLGA = 10;
+function podeCostinha(textos) { return !textos.some(t => ehCrise(t) || ehOracao(t) || ['igreja', 'misto'].includes(assuntoDe(t)) || /doen|enferm|hospital|cirurg|falec|faleceu|morreu|\bluto\b|velori|sepult|funeral/.test(norm(t))); }
+async function mandarCostinha(env, wa, R, marca, textos) {
+  try {
+    if (R.costinha === false || (marca.fig && Date.now() - marca.fig < 24 * 3600e3) || !podeCostinha(textos)) return;
+    const e = await estadoZap(env, R);
+    if (e.ativo && (e.robo || e.limDia - e.usadasDia < COSTINHA_FOLGA || Math.floor(e.limMes * .9) - e.usadasMes < COSTINHA_FOLGA)) return;
+    await mandarContando(env, true, { messaging_product: 'whatsapp', recipient_type: 'individual', to: wa, type: 'sticker', sticker: { link: COSTINHA } });
+    marca.fig = Date.now();
+  } catch (e) {}
+}
+async function enviar(env, wa, texto, botoes, humano) {
   const bt = (botoes || []).map(b => String(b || '').trim()).filter(Boolean).slice(0, 3);
   const corpo = bt.length
-    ? { messaging_product: 'whatsapp', recipient_type: 'individual', to: wa, type: 'interactive', interactive: { type: 'button', ...(foto ? { header: { type: 'image', image: { link: foto } } } : {}), body: { text: texto.slice(0, 1024) }, action: { buttons: bt.map((b, i) => ({ type: 'reply', reply: { id: 'b' + i + '_' + norm(b).slice(0, 100), title: b.slice(0, 20) } })) } } }
+    ? { messaging_product: 'whatsapp', recipient_type: 'individual', to: wa, type: 'interactive', interactive: { type: 'button', body: { text: texto.slice(0, 1024) }, action: { buttons: bt.map((b, i) => ({ type: 'reply', reply: { id: 'b' + i + '_' + norm(b).slice(0, 100), title: b.slice(0, 20) } })) } } }
     : { messaging_product: 'whatsapp', recipient_type: 'individual', to: wa, type: 'text', text: { preview_url: true, body: texto } };
   const d = await mandarContando(env, !humano, corpo);
   return d.messages && d.messages[0] && d.messages[0].id;
@@ -337,10 +348,11 @@ async function enviarImagem(env, wa, foto, legenda) {
   return d.messages && d.messages[0] && d.messages[0].id;
 }
 /* Responde com o imóvel pedido. 1 mensagem só: foto principal + legenda (e as outras opções na mesma legenda) */
-async function responderImovel(env, wa, nome, texto, R) {
+async function responderImovel(env, wa, nome, texto, R, marca) {
   if (R.imoveis === false) return false;
   let lista; try { lista = await listaImoveis(); } catch (e) { return false; }
   const p = entenderPedido(texto, lista); if (!p.imoveis.length) return false;
+  await mandarCostinha(env, wa, R, marca, [texto]);
   const [o, ...outros] = p.imoveis, foto = fotoImv(o), leg = legendaImv(o, nome, outros);
   let id, tx = leg;
   if (foto) { try { id = await enviarImagem(env, wa, foto, leg); tx = '[foto do imóvel] ' + leg; } catch (e) { id = null; } }
@@ -914,6 +926,7 @@ async function responderIA(env, wa, nome, texto, R, marca, m) {
     if (!(await souUltima())) return true; /* chegou outra mensagem, ou o Sérgio respondeu: não atropela */
   }
   if (!marca.saudacao) marca.saudacao = Date.now();
+  if (m.type === 'text') await mandarCostinha(env, wa, R, marca, msgs.slice(-8).map(y => y.texto || '').concat(r.texto));
   await loja(env).put('auto:' + wa, JSON.stringify(marca));
   /* 1 mensagem só: se falou de um imóvel que ainda não teve foto nesta conversa, a foto vai junto com o texto */
   const x = r.citados[0], foto = x && R.imoveis !== false && r.texto.length <= 1024 && !msgs.some(y => y.robo && /^\[foto do imóvel\]/.test(y.texto || '') && citadosIA(y.texto, [x]).length) ? fotoImv(x.o) : '';
@@ -935,7 +948,7 @@ async function autoResponder(env, wa, nome, texto, m) {
   const marca = await lerJSON(env, 'auto:' + wa, {});
   if (await responderIA(env, wa, nome || c.nome, texto, R, marca, m)) return;
   if (!marca['imv'] || Date.now() - marca['imv'] > 60000) {
-    if (await responderImovel(env, wa, nome || c.nome, texto, R)) { marca['imv'] = Date.now(); if (!marca.saudacao) marca.saudacao = Date.now(); await loja(env).put('auto:' + wa, JSON.stringify(marca)); return; }
+    if (await responderImovel(env, wa, nome || c.nome, texto, R, marca)) { marca['imv'] = Date.now(); if (!marca.saudacao) marca.saudacao = Date.now(); await loja(env).put('auto:' + wa, JSON.stringify(marca)); return; }
   }
   let item = achaFluxo(R, texto), chave;
   if (item) { chave = 'f:' + item.id; if (marca[chave] && Date.now() - marca[chave] < 120000) return; }
@@ -945,6 +958,7 @@ async function autoResponder(env, wa, nome, texto, m) {
     item = aus || sau; if (!item) return; chave = item.id;
     if (marca[chave] && Date.now() - marca[chave] < (item.cadaHoras || 24) * 3600e3) return;
   }
+  await mandarCostinha(env, wa, R, marca, [texto]);
   let txt = preencher(item.texto, nome || c.nome), id = null;
   /* Comprar / Alugar: na MESMA mensagem vai a foto do 1º imóvel + a lista com preços e links (mais informação, menos mensagens) */
   const listar = item.listar || (item.id === 'comprar' ? 'venda' : item.id === 'alugar' ? 'aluguel' : '');
@@ -958,11 +972,6 @@ async function autoResponder(env, wa, nome, texto, m) {
         if (foto) { try { id = await enviarImagem(env, wa, foto, txt); } catch (e) { id = null; } }
       }
     } catch (e) {}
-  }
-  if (!id && /^(saudacao|ausencia)$/.test(item.tipo || '') && !ehCrise(texto) && !ehOracao(texto)) {
-    const comBotao = (item.botoes || []).some(b => String(b || '').trim());
-    try { if (comBotao) id = await enviar(env, wa, txt, item.botoes, false, COSTINHA); else if (txt.length <= 1024) id = await enviarImagem(env, wa, COSTINHA, txt); }
-    catch (e) { if (!e.recusada) throw e; id = null; } /* a Meta recusou a figura: vai só o texto */
   }
   if (!id) id = await enviar(env, wa, txt, item.botoes);
   marca[chave] = Date.now(); await loja(env).put('auto:' + wa, JSON.stringify(marca));
