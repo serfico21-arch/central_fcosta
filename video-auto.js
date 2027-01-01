@@ -98,7 +98,7 @@
     if (l.length > max) { l.length = max; l[max - 1] = l[max - 1].replace(/(\s+(e|de|da|do|com|em|a|o|para))?[\s,–-]*$/i, '') + '…'; }
     return l;
   }
-  function cena(i, foto, k) {
+  function cena(i, foto, k, logo, mascote) {
     var c = tela(W, H), g = c.getContext('2d'), m = tela(27, 48), mg = m.getContext('2d'), e = Math.max(27 / foto.width, 48 / foto.height);
     /* fundo: a própria foto borrada e escura (encolhe e estica: funciona em todo navegador) */
     mg.imageSmoothingQuality = 'high'; mg.drawImage(foto, (27 - foto.width * e) / 2, (48 - foto.height * e) / 2, foto.width * e, foto.height * e);
@@ -113,16 +113,16 @@
     else if (v === 3) escreve(g, preco(i), 1400, { tam: 84, cor: OURO });
     else { escreve(g, 'Agende sua visita', 1400, { tam: 60 }); escreve(g, 'Chame no WhatsApp', 1490, { tam: 44, fino: 1 }); }
     var s = Math.min(W / foto.width, 780 / foto.height), w = foto.width * s, h = foto.height * s; /* foto inteira, sem cortar */
-    return { fundo: c, foto: foto, x: (W - w) / 2, y: 570 + (780 - h) / 2, w: w, h: h, abre: k % 2 === 0 };
+    if (logo && mascote) g.drawImage(logo, W - 270, 1640, 230, 230); /* a logo vai sempre junto do Costinha, e maior que ele */
+    return { fundo: c, mascote: logo && mascote, pose: k ? 2 - k % 2 : 0, mx: 36, my: 1660, mt: 205, foto: foto, x: (W - w) / 2, y: 570 + (780 - h) / 2, w: w, h: h, abre: k % 2 === 0 };
   }
-  function cenaFinal(i, logo, mascote) { /* Costinha ao lado da logo, nunca no lugar dela */
+  function cenaFinal(i, logo, mascote) { /* logo grande em cima; Costinha pequeno embaixo, dando tchau */
     var c = tela(W, H), g = c.getContext('2d'); g.fillStyle = AZUL; g.fillRect(0, 0, W, H); g.imageSmoothingQuality = 'high';
-    if (logo) g.drawImage(logo, mascote ? 90 : (W - 440) / 2, 380, 440, 440);
-    if (mascote) { var lm = 480 * mascote.width / mascote.height; g.drawImage(mascote, logo ? 580 : (W - lm) / 2, 350, lm, 480); }
+    if (logo) g.drawImage(logo, (W - 480) / 2, 350, 480, 480);
     escreve(g, 'Gostou deste imóvel?', 900, { tam: 68 }); escreve(g, 'Fale comigo no WhatsApp', 1000, { tam: 48, fino: 1 });
     escreve(g, fone(), 1100, { tam: 82, cor: AZUL, caixa: OURO }); escreve(g, CFG.nome + ' · ' + CFG.creci, 1270, { tam: 40, fino: 1 });
     if (i.codigo) escreve(g, 'Cód. ' + i.codigo, 1335, { tam: 40, fino: 1 });
-    return { fundo: c };
+    return { fundo: c, mascote: mascote, pose: 3, mx: (W - 260) / 2, my: 1450, mt: 260 };
   }
   function pinta(g, c, t, a) {
     g.globalAlpha = a; g.drawImage(c.fundo, 0, 0);
@@ -130,6 +130,8 @@
       var p = Math.min(1, t / CENA), z = c.abre ? 1 + 0.1 * p : 1.1 - 0.1 * p, sw = c.foto.width / z, sh = c.foto.height / z;
       g.drawImage(c.foto, (c.foto.width - sw) / 2, (c.foto.height - sh) / 2, sw, sh, c.x, c.y, c.w, c.h);
     }
+    /* costinha-poses.webp: 4 poses (linhas: cumprimenta, aponta, explica, tchau) x 8 quadros de 320 px */
+    if (c.mascote) g.drawImage(c.mascote, 320 * (Math.floor(t * 8) % 8), 320 * c.pose, 320, 320, c.mx, c.my, c.mt, c.mt);
     g.globalAlpha = 1;
   }
   function quadro(g, cs, t) {
@@ -197,8 +199,8 @@
     parou(v);
     if (!fotos.length) throw new Error(i.fotos.length ? 'Não consegui abrir as fotos. Confira a internet e tente de novo.' : 'Este imóvel não tem fotos no site.');
     var logo = null; try { logo = await createImageBitmap(await (await fetch(BASE + 'sen_fundo_logo.png')).blob()); } catch (e) {}
-    var mascote = null; try { var rm = await fetch(BASE + 'costinha.png?v=1'); if (rm.ok) mascote = await createImageBitmap(await rm.blob()); } catch (e) {}
-    var cs = fotos.map(function (f, n) { return cena(i, f, n); }).concat([cenaFinal(i, logo, mascote)]), total = fotos.length * (CENA - TROCA) + FINAL, som = musica(total);
+    var mascote = null; try { var rm = await fetch(BASE + 'costinha-poses.webp?v=1'); if (rm.ok) mascote = await createImageBitmap(await rm.blob()); } catch (e) {}
+    var cs = fotos.map(function (f, n) { return cena(i, f, n, logo, mascote); }).concat([cenaFinal(i, logo, mascote)]), total = fotos.length * (CENA - TROCA) + FINAL, som = musica(total);
     function p(x) { passo(x, '🎬 Montando o vídeo…'); }
     try {
       var M = null, avc = false, aac = false, opus = false, mp4 = '', outro = '';
