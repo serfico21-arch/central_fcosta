@@ -57,7 +57,7 @@ for (const [k, p] of novos) {
   fs.rmSync("/tmp/video-do-dia", { recursive: true, force: true });
   const estilo = Math.floor((Date.now() - 3 * 3600e3) / 864e5) + 1 + n++; // outro estilo, diferente do vídeo do dia
   const r = spawnSync("node", [".github/robo/postar-redes.mjs"], { stdio: "pipe", encoding: "utf8", maxBuffer: 64 * 1024 * 1024,
-    env: { ...process.env, IMOVEL: p.codigo || p.imovelId, PEDIDO: "1", VIDEO: "sim", ESTILO: String(estilo), SO_PREVIA: temChave ? "nao" : "sim" } });
+    env: { ...process.env, IMOVEL: p.codigo || p.imovelId, PEDIDO: "1", BUFFER_USOS: String(Object.values(st).filter(x => x.extras && Date.now() - Date.parse(x.quando) < 30 * 864e5).length), VIDEO: "sim", ESTILO: String(estilo), SO_PREVIA: temChave ? "nao" : "sim" } });
   const saida = (r.stdout || "") + "\n" + (r.stderr || ""); console.log(saida.replace(/EAA[A-Za-z0-9]+/g, "[chave]"));
   const x = leSaida(saida), falta = [];
   if (x.paginas < (/^ch-/.test(p.imovelId || "") ? 1 : 2)) falta.push("uma das Páginas do Facebook"); if (!x.insta) falta.push("o Instagram");
