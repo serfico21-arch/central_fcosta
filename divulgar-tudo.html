@@ -102,16 +102,27 @@ var tt;function toast(m){var t=$("toast");t.textContent=m;t.style.display="block
 function copiar(txt){try{var a=$("cpy");a.value=txt;a.focus();a.select();a.setSelectionRange(0,txt.length);document.execCommand("copy");a.blur()}catch(e){}
  try{if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(txt).catch(function(){})}catch(e){}}
 /* Texto e imagem num botão só (01/01/2027). No celular, o Compartilhar leva os dois. No computador, Facebook e WhatsApp
-   não aceitam os dois colados de uma vez (fica só o texto): copia o texto e, quando ele volta aqui, a imagem se copia sozinha. */
+   não aceitam os dois colados de uma vez (fica só o texto): copia a imagem e, quando ele volta aqui, o texto se copia sozinho.
+   A mídia vai PRIMEIRO: com ela no post, o Facebook não troca pelo cartão do link; no WhatsApp, o texto vira legenda. */
 var PROX="",PASSO="",PNG=null,PNGID="";
 function fazPng(f,id){PNG=null;PNGID="";if(CEL||!window.createImageBitmap)return;createImageBitmap(f).then(function(b){var c=document.createElement("canvas");c.width=b.width;c.height=b.height;c.getContext("2d").drawImage(b,0,0);c.toBlob(function(x){if(x&&cur&&cur.id===id){PNG=x;PNGID=id}},"image/png")}).catch(function(){})}
 function copiaImg(){if(!PNG||!cur||PNGID!==cur.id||!window.ClipboardItem||!navigator.clipboard||!navigator.clipboard.write)return Promise.reject();return navigator.clipboard.write([new ClipboardItem({"image/png":PNG})])}
 function junto(){if(CEL){compartilhar(txtUnico(cur),false);toast("Escolha onde postar. Se o texto não aparecer, toque e segure › Colar.");return}
- copiar(txtUnico(cur));PROX=cur.id;PASSO="txt";render()}
-function voltou(){if(!PROX||!cur||PROX!==cur.id||document.visibilityState!=="visible"||!document.hasFocus())return;PROX="";
- copiaImg().then(function(){PASSO="img";render();toast("🖼️ Imagem copiada. Volte lá e aperte Ctrl+V.")}).catch(function(){PASSO="";render();baixar(1);toast("A imagem foi para a pasta Downloads. É só anexar lá.")})}
+ imgPrimeiro()}
+function imgPrimeiro(){var i=cur;PROX=i.id;PASSO="img";return copiaImg().catch(function(){PROX="";PASSO="bx";copiar(txtUnico(i));baixar(1)}).then(function(){if(cur===i)render()})}
+function voltou(){if(!PROX||!cur||PROX!==cur.id||document.visibilityState!=="visible"||!document.hasFocus())return;PROX="";copiar(txtUnico(cur));PASSO="txt";render();toast("📋 Texto copiado. Volte lá e aperte Ctrl+V.")}
 window.addEventListener("focus",function(){setTimeout(voltou,150)});
-function avisoJunto(){return PASSO==="txt"?'<p id="jt" role="status" style="margin:0 0 12px"><b>✅ Texto copiado.</b> Cole lá com <b>Ctrl+V</b> e volte aqui: a imagem se copia sozinha.</p>':PASSO==="img"?'<p id="jt" role="status" style="margin:0 0 12px"><b>✅ Imagem copiada.</b> Volte lá, aperte <b>Ctrl+V</b> e publique.</p>':""}
+/* Vídeo + texto: no celular, Compartilhar; no computador, o vídeo vai para Downloads e o texto fica copiado. */
+function videoTexto(){var t=txtUnico(cur);if(CEL&&VIDST==="carregando"){copiar(t);toast("⏳ O vídeo ainda está carregando. Espere uns segundos e toque de novo.");return}
+ if(CEL&&podeVideo()&&navigator.share){copiar(t);navigator.share({files:[VID],text:t}).catch(function(){});toast("Escolha onde postar. Se o texto não aparecer, toque e segure › Colar.");return}
+ PROX="";copiar(t);PASSO="vid";baixaVid();render()}
+/* baixa o vídeo; se ainda está carregando, espera ficar pronto */
+function baixaVid(){var i=cur,n=0;(function vai(){if(cur!==i)return;if(VID)return baixarVideo();if(VIDST==="carregando"&&n++<90)return setTimeout(vai,1000);toast("Não consegui baixar o vídeo. Toque de novo.")})()}
+function baixaVid1(){var k="tudo_bv|"+cur.id+"|"+hoje();try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1)}catch(e){}baixaVid()}
+function avisoJunto(){var m={img:"<b>✅ Imagem copiada.</b> Cole lá com <b>Ctrl+V</b> e volte aqui: o texto se copia sozinho.",txt:"<b>✅ Texto copiado.</b> Volte lá, aperte <b>Ctrl+V</b> e publique.",vid:"<b>✅ Vídeo em Downloads e texto copiado.</b> No post: <b>1.</b> Foto/vídeo › escolha o vídeo. <b>2.</b> No texto, aperte <b>Ctrl+V</b>.",bx:"<b>✅ Imagem em Downloads e texto copiado.</b> Ponha a imagem primeiro e depois aperte <b>Ctrl+V</b> no texto."}[PASSO];
+ return m?'<p id="jt" role="status" style="margin:0 0 12px">'+m+'</p>':""}
+/* dica do quadro: quando há vídeo, ele vai primeiro */
+function dicaDe(L){return cur&&cur.video&&/^(grfb|mbs|fbperfil)$/.test(L.k)&&!(CEL&&L.k==="fbperfil")?"1. Foto/vídeo › escolha o vídeo (em Downloads). 2. No texto: "+COLAR+". 3. Publicar.":L.dica}
 function hoje(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
 
 /* ===== Imóveis (mesmo banco do site) ===== */
@@ -295,13 +306,17 @@ function fazer(k){var i=cur,L=todos().filter(function(x){return x.k===k})[0]||{}
   fetch(DB+"/fcosta_publicacoes.json",{method:"POST",body:JSON.stringify({pedido:"tudo",imovelId:i.id,codigo:i.codigo,titulo:i.titulo,capa:i.fotos[0]||"",link:i.link,canal:"Facebook (robô)",ferramenta:"divulgar-tudo",criado:new Date().toISOString()})})
   .then(function(r){if(!r.ok)throw 0;ROBOMSG="";ROBOOK=false;FD[chave(k)]={d:hoje(),t:Date.now()};try{localStorage.setItem(KDT,JSON.stringify(FD))}catch(e){}render();chamaRobo()})
   .catch(function(){toast("⚠️ Sem internet. Tente de novo.")});return}
- if(k==="grfb"){copiar(txtUnico(i));window.open(CEL?grupos()[0].u:TODOSGR,"_blank","noopener");if(!CEL){PROX=i.id;PASSO="txt"}toast("Texto copiado. No grupo: Escreva algo › "+COLAR+(CEL?" › Publicar.":". Depois volte aqui para pegar a imagem."));abri(k);return}
+ if(k==="grfb"){var ug=CEL?grupos()[0].u:TODOSGR;
+  if(i.video){PROX=PASSO="";copiar(txtUnico(i));baixaVid1();window.open(ug,"_blank","noopener");toast(dicaDe(L));abri(k);return}
+  if(!CEL){imgPrimeiro().then(function(){window.open(ug,"_blank","noopener");abri(k)});return}
+  copiar(txtUnico(i));window.open(ug,"_blank","noopener");toast("Texto copiado. No grupo: Escreva algo › "+COLAR+" › Publicar.");abri(k);return}
  if(k==="mkt"){if(mktData()){location.href="marketplace.html?id="+encodeURIComponent(i.id);return} /* já anunciado: lá mostra como renovar */
   copiar(txtUnico(i));baixarUma();abrirForm();toast("Depois volte aqui: falta tocar em Já postei.");abri(k);return}
  if(k==="wast"&&!CEL){mandarCel();abri(k);return}
+ if(k==="fbperfil"&&!CEL&&i.video){PROX=PASSO="";copiar(txtUnico(i));baixaVid1();window.open("https://www.facebook.com/","_blank","noopener");toast(dicaDe(L));abri(k);return}
  if(k==="fbperfil"&&!CEL){copiar(txtUnico(i));window.open("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(i.link),"_blank","noopener");toast(L.dica);abri(k);return}
  if(k==="gmn"){copiar(txtUnico(i));baixarUma();window.open("https://www.google.com/search?q=FCosta+-+Corretor+de+im%C3%B3veis&authuser=sergiofcostacorretor%40gmail.com","_blank","noopener");toast("Texto copiado. "+L.dica);abri(k);return}
- if(k==="mbs"){copiar(txtUnico(i));baixarUma();window.open("https://business.facebook.com/latest/composer","_blank","noopener");toast(L.dica);abri(k);return}
+ if(k==="mbs"){PROX=PASSO="";copiar(txtUnico(i));if(i.video)baixaVid1();else baixarUma();window.open("https://business.facebook.com/latest/composer","_blank","noopener");toast(dicaDe(L));abri(k);return}
  if(k==="tiktok"||k==="youtube"){if(!i.video){toast("Primeiro toque em ⚡ Fazer o vídeo deste imóvel e salve o vídeo. Depois poste aqui.")}
   copiar(txtUnico(i));
   if(CEL&&podeVideo()&&navigator.share)navigator.share({files:[VID]}).catch(function(){});
@@ -314,7 +329,7 @@ function fazer(k){var i=cur,L=todos().filter(function(x){return x.k===k})[0]||{}
  if(k==="wast"){var tv=txtUnico(i);if(i.video&&VIDST==="carregando"){copiar(tv);toast("⏳ O vídeo ainda está carregando. Espere uns segundos e toque de novo.");return}
   if(i.video&&VIDST==="pronto")compartilharVideo(tv,true);else compartilhar1(tv,true);toast((VIDP.length>1?"O vídeo vai em "+VIDP.length+" partes seguidas, para não cortar. Mande todas. ":"")+L.dica);abri(k);return}
  var t=txtUnico(i);
- if(k==="msgr"&&!CEL){copiar(t);window.open("https://www.facebook.com/messages/new","_blank","noopener");PROX=i.id;PASSO="txt";toast("Texto copiado. Escolha a pessoa e aperte Ctrl+V. Depois volte aqui para pegar a imagem.");abri(k);return}
+ if(k==="msgr"&&!CEL){imgPrimeiro().then(function(){window.open("https://www.facebook.com/messages/new","_blank","noopener");abri(k)});return}
  if(k==="wagr"&&(!CEL||!podeArquivo())){copiar(t);window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank","noopener");abri(k);return}
  compartilhar(t,false);toast(L.dica||"Texto copiado");abri(k)}
 
@@ -377,10 +392,10 @@ function render(){var h="";
   +(!ROBOOK&&(!ped||ROBOMSG)?'<button class="btn fb g" type="button" data-l="fbauto" style="margin-bottom:10px">'+(ROBOMSG?"Tentar de novo":"Postar os 4 de uma vez")+'</button>':'')+quadrosRobo()
   +(chaveGh()||ROBOOK?'':'<p style="margin:12px 0 0"><a href="#" data-a="chave">⚡ Quero que saia em minutos</a></p>')+'</div>';
  /* os outros: todos à vista */
- h+='<div class="card passo v"><h2>👆 Clique e poste <span class="mut">('+n+' de '+T.length+')</span></h2><p>📋 <b>O texto já está copiado.</b> É o mesmo para todas: abra, cole e publique.</p><p class="tx">'+esc(txtUnico(i))+'</p><div class="fim2" style="margin:0 0 12px"><button class="btn" type="button" data-a="copia">'+(CEL?"📤 Mandar texto e imagem":"📋 Copiar texto e imagem")+'</button><button class="btn" type="button" data-a="baixa">🖼️ Baixar imagem</button></div>'+avisoJunto()+'<div class="grade">'+T.map(function(L){var fz=feito(L.k),mr=L.k==="mkt"&&!fz&&mktData(),rb=/^(tiktok|threads|gmn)$/.test(L.k),ex=rb&&ROBORES&&ROBORES.extras?ROBORES.extras[L.k]:null;
+ h+='<div class="card passo v"><h2>👆 Clique e poste <span class="mut">('+n+' de '+T.length+')</span></h2><p>📋 <b>O texto já está copiado.</b> É o mesmo para todas: abra, cole e publique.</p><p class="tx">'+esc(txtUnico(i))+'</p>'+(i.video?'<button class="btn ok g" type="button" data-a="vt" style="margin:0 0 10px">'+(CEL?"🎬 Mandar vídeo e texto":"🎬 Baixar vídeo e copiar texto")+'</button>':'')+'<div class="fim2" style="margin:0 0 12px"><button class="btn" type="button" data-a="copia">'+(CEL?"📤 Mandar texto e imagem":"📋 Copiar texto e imagem")+'</button><button class="btn" type="button" data-a="baixa">🖼️ Baixar imagem</button></div>'+avisoJunto()+'<div class="grade">'+T.map(function(L){var fz=feito(L.k),mr=L.k==="mkt"&&!fz&&mktData(),rb=/^(tiktok|threads|gmn)$/.test(L.k),ex=rb&&ROBORES&&ROBORES.extras?ROBORES.extras[L.k]:null;
   /* o robô já postou lá (Buffer): o quadro fica verde e abre o post, para não postar duas vezes */
   if(ex!=null&&ex!=="erro")return'<a class="qd feito" target="_blank" rel="noopener" href="'+esc(/^https:\/\//.test(ex)?ex:{tiktok:"https://www.tiktok.com/@fcosta.corretor",threads:"https://www.threads.com/@f.costa_corretor",gmn:"https://www.google.com/search?q=FCosta+-+Corretor+de+im%C3%B3veis"}[L.k])+'"><i>✅</i>'+esc(L.n)+'<small>o robô postou · ver</small></a>';
-  if(ULT===chave(L.k)||(L.k==="mkt"&&!fz&&PEND[chave(L.k)]))return'<div class="aberto"><b>'+L.ic+' '+esc(L.n)+'</b><p style="margin:6px 0 10px">'+esc(L.dica)+'</p>'
+  if(ULT===chave(L.k)||(L.k==="mkt"&&!fz&&PEND[chave(L.k)]))return'<div class="aberto"><b>'+L.ic+' '+esc(L.n)+'</b><p style="margin:6px 0 10px">'+esc(dicaDe(L))+'</p>'
    +(L.k==="mkt"?'<div class="fic">'+ficha(i).map(function(x,q){return'<button type="button" data-fi="'+q+'"><small>copiar</small>'+esc(x[0])+(q?': '+esc(x[1]):'')+'</button>'}).join("")+'</div><p class="mut">Abriu a página inicial do Marketplace? Falta entrar no Facebook. Entre, volte aqui e clique em Abrir de novo.</p>':'')
    +(L.k==="grfb"?'<div class="fic">'+grupos().map(function(g){return'<a class="btn" style="width:auto;min-height:52px" href="'+esc(g.u)+'" target="_blank" rel="noopener">👥 '+esc(g.n)+'</a>'}).join("")+(CEL?'':'<a class="btn" style="width:auto;min-height:52px" href="'+TODOSGR+'" target="_blank" rel="noopener">Ver todos os meus grupos</a>')+'</div>':'')
    +((L.k==="tiktok"||L.k==="youtube")&&!i.video?'<button class="btn" type="button" data-video-auto="'+esc(i.id)+'" style="margin-bottom:10px">⚡ Fazer e salvar o vídeo</button>':'')
@@ -398,6 +413,7 @@ document.addEventListener("click",function(e){var t=e.target.closest("[data-im],
  if(t.dataset.ok){marca(t.dataset.ok);toast("✅ Anotado!");return}
  if(t.dataset.fi!=null){var x=ficha(cur)[+t.dataset.fi];copiar(String(x[1]));toast(x[0]+" copiado. Cole no Facebook.");return}
  if(t.dataset.pula){ULT="";delete PEND[chave(t.dataset.pula)];guardaPend();render();return}
+ if(t.dataset.a==="vt"){videoTexto();return}
  if(t.dataset.a==="copia"){junto();return}
  if(t.dataset.a==="baixa"){baixar(10);toast("Baixando para a pasta Downloads.");return}
  if(t.dataset.a==="link"){copiar(cur.link);toast("Link copiado. Agora é só colar.");return}
