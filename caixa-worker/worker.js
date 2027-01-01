@@ -420,9 +420,9 @@ function achaFluxo(R, texto) {
 /* ---------- FCosta Virtual com inteligência artificial (Google Gemini, plano PAGO) ----------
    Começa desligada (regras.ia.ligada). Fala de imóveis, do site e, se ligado (regras.ia.igreja), da igreja. Só entende TEXTO livre; os botões e o "oi" continuam com as respostas prontas.
    Se faltar a chave, faltar o banco, bater o teto ou o Google falhar, o robô de botões responde como antes. */
-const IA_MODELO = 'gemini-3.1-flash-lite';
-/* Preço em R$ por milhão de tokens: US$ 0,25 (lê) e US$ 1,50 (escreve), com o dólar a R$ 6,30 para sobrar folga */
-const IA_LE = 0.25 * 6.3, IA_ESCREVE = 1.5 * 6.3, IA_MAX_SAIDA = 600;
+const IA_MODELO = 'gemini-3.5-flash-lite', IA_RESERVA = 'gemini-3.1-flash-lite'; /* conversa mais natural (v282); se não responder, a 2ª tentativa vai no de reserva */
+/* Preço em R$ por milhão de tokens: US$ 0,30 (lê) e US$ 2,50 (escreve), com o dólar a R$ 6,30 para sobrar folga */
+const IA_LE = 0.3 * 6.3, IA_ESCREVE = 2.5 * 6.3, IA_MAX_SAIDA = 600;
 const IA_PADRAO = { ligada: false, igreja: true, tetoMes: 15, tetoDia: 2 };
 const IA_FOLGA = .04; /* perto disso do teto, a próxima pergunta já não cabe */
 const IA_POR_PESSOA = 30; /* respostas por dia para a mesma pessoa */
@@ -766,6 +766,7 @@ MARQUE EM "assunto" DO QUE TRATA A ÚLTIMA MENSAGEM: "imovel" (comprar, vender, 
 const JEITO_COSTINHA = `
 
 JEITO DO COSTINHA (vale mais que as regras de estilo acima)
+- Se for a sua primeira mensagem, comece sempre com "Oi, aqui é o Costinha!". Depois, nunca mais se apresente.
 - Converse como um bom atendente conversa no WhatsApp: simpático, atento e à vontade. Use "você", "tá", "pra", "dá uma olhada". Sem gíria, sem diminutivo e sem palavra de escritório: nunca "informe", "por gentileza", "disponha", "interesse", "disponibilidade", "verificar", "solicitação", "entendido", "opções dentro do seu valor".
 - Comece reagindo ao que a pessoa contou, com um detalhe dela (os filhos, o bairro, o medo, a pressa), e emende a resposta. Não comece duas mensagens do mesmo jeito.
 - Medo, dúvida ou pressa: primeiro mostre em poucas palavras que entendeu, depois diga algo concreto que ajuda. Sem prometer prazo, lucro, resultado nem financiamento aprovado (nunca diga "você consegue financiar": quem decide é o banco).
@@ -773,7 +774,7 @@ JEITO DO COSTINHA (vale mais que as regras de estilo acima)
 - Ainda não sabe o que a pessoa procura: não despeje números nem imóveis. Pergunte o bairro e quanto pensa em gastar.
 - Ao indicar imóvel, conte como quem conhece: por que ele serve para ESSA pessoa, com o que ele tem. TODO imóvel indicado leva o código entre parênteses, o preço e, na linha de baixo, o link dele. Sem preço e link a indicação não serve. Um ou dois imóveis.
 - Chamou o Sérgio: diga de um jeito pessoal ("vou falar com o Sérgio e ele te responde por aqui") uma vez só na conversa. Enquanto isso, continue ajudando com o que você sabe.
-- Use o nome da pessoa no máximo uma vez, se souber. Emoji só de vez em quando.
+- Use o nome da pessoa no máximo uma vez, se souber. Emoji só de vez em quando. Não use negrito.
 - Fale em primeira pessoa como Costinha. O Sérgio é outra pessoa: nunca diga que você é ele. Visita, avaliação e negociação quem faz é o Sérgio. Perguntou se você é robô ou pessoa: conte na hora, com bom humor, que é um assistente virtual, a casinha mascote da FCosta, e que o Sérgio é de carne e osso e responde também.
 
 EXEMPLOS DO TOM (não copie as frases)
@@ -915,10 +916,10 @@ async function chamarGoogle(env, R, instrucoes, falas, triagem) {
   let r, d;
   for (let vez = 1; ; vez++) {
     try {
-      r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + IA_MODELO + ':generateContent', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': String(env.GEMINI_KEY).trim() }, body: corpo, signal: AbortSignal.timeout(vez === 1 ? 10000 : 8000) });
+      r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + (vez === 1 ? IA_MODELO : IA_RESERVA) + ':generateContent', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': String(env.GEMINI_KEY).trim() }, body: corpo, signal: AbortSignal.timeout(vez === 1 ? 10000 : 8000) });
       d = await r.json();
     } catch (e) { if (vez === 1) continue; throw new Error('o Google não respondeu'); } /* a reserva fica: o Google pode ter cobrado */
-    if (r.status < 500 || vez === 2) break;
+    if ((r.status < 500 && r.status !== 404) || vez === 2) break;
     await new Promise(x => setTimeout(x, env.IA_ESPERA != null ? 0 : 1500)); /* Google cheio: tenta mais uma vez */
   }
   if (!r.ok) { await acertar(0); throw new Error('Google: ' + (r.status === 402 ? 'acabou o crédito' : r.status === 429 ? 'limite de uso' : limpo(d.error && d.error.message, 160) || r.status)); }

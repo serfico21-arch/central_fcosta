@@ -109,6 +109,7 @@ Limite do KV grátis: ~1.000 gravações por dia (cada mensagem grava 2-3 vezes)
 - Precisa copiar o código do robô e colar no Cloudflare.
 
 ## Conversa natural do Costinha (v282)
+- Modelo: `gemini-3.5-flash-lite`; se não responder, a 2ª tentativa usa o de reserva (`gemini-3.1-flash-lite`).
 - `JEITO_COSTINHA` é o texto que ensina o jeito de conversar: reage ao que a pessoa contou, uma pergunta por vez, sem palavra de escritório. Se perguntarem, ele conta que é assistente virtual.
 - "digitando…" aparece enquanto ele pensa (`digitando`). É grátis e não conta no limite.
 - Botões Comprar, Alugar e Vender meu imóvel viram conversa (`FALA_BOTAO`). Com a inteligência artificial desligada ou fora do ar, volta o texto pronto.
