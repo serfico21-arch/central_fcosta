@@ -197,5 +197,31 @@
    "fb": true,
    "ig": true
   }
+ },
+ "-PAIKfVgJGN1v0fa3ZsF": {
+  "codigo": "",
+  "imovelId": "ch-app",
+  "quando": "2027-01-01T22:28:19.467Z",
+  "ok": true,
+  "paginas": 1,
+  "posts": [],
+  "links": [
+   {
+    "n": "Facebook: FCosta corretor",
+    "u": "https://www.facebook.com/reel/1522539919663807"
+   },
+   {
+    "n": "Instagram",
+    "u": "https://www.instagram.com/reel/Dhq3pTLqvIj/"
+   }
+  ],
+  "stories": {
+   "fb": true,
+   "ig": true
+  },
+  "extras": {
+   "gmn": "https://local.google.com/place?id=15670469523460250076&use=posts&lpsid=CAIQACoeChxtc3BfaDp5ZVg1MjRwRGtBRzJ5Ujk5Mk1XT0tB",
+   "tiktok": "https://tiktok.com/@fcosta.corretor/video/7725969202930044180"
+  }
  }
 }
