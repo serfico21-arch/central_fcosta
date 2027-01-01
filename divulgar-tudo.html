@@ -62,6 +62,8 @@ summary{cursor:pointer;font-weight:700;padding:4px 0}
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0));transform:translateX(-50%);background:#0d1b2e;color:#fff;padding:12px 18px;border-radius:12px;font:700 16px system-ui,sans-serif;z-index:50;display:none;width:max-content;max-width:90vw;text-align:center}
 :focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
 #cpy{position:fixed;left:-9999px;top:0;opacity:0}
+.costinha{position:relative;display:flex;align-items:center;min-height:104px;margin:34px 0 14px;padding:14px 136px 14px 18px;border-radius:12px;background:linear-gradient(180deg,#f4f6f7,#ced3d7);border:1px solid #0a0c0e;box-shadow:0 4px 8px rgba(0,0,0,.35)}
+.costinha b{display:block;font-size:22px;line-height:1.15;color:#1b2025}.costinha span{display:block;margin-top:4px;font-size:17px;line-height:1.3;color:#333b43}.costinha img{position:absolute;right:8px;bottom:0;height:134px;width:auto}
 </style>
 <script src="ajuda.js?v=250" defer></script>
 <script src="divulgar/chamadas/chamadas.js?v=251"></script>
@@ -70,6 +72,7 @@ summary{cursor:pointer;font-weight:700;padding:4px 0}
 <body>
 <header><div class="in"><h1>📣 Divulgar em Tudo</h1><a href="index.html">← Central</a></div></header>
 <main>
+<div class="costinha"><div><b>Vamos anunciar!</b><span>Escolha o imóvel ou a chamada aqui embaixo.</span></div><img src="costinha.webp?v=1" width="549" height="640" alt="Costinha, o mascote da FCosta, apontando"></div>
 <div id="st">🔄 Buscando imóveis…</div>
 <div id="app"></div>
 </main>
