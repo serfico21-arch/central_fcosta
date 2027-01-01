@@ -108,6 +108,11 @@ Limite do KV grátis: ~1.000 gravações por dia (cada mensagem grava 2-3 vezes)
 - Quem fala é o Costinha, em nome do corretor Sérgio Costa: saudação, ausência, botões e inteligência artificial. Em igreja, oração e luto o nome continua FCosta Virtual. Textos salvos: `FALA_COSTINHA` troca só as frases prontas.
 - Precisa copiar o código do robô e colar no Cloudflare.
 
+## Conversa natural do Costinha (v282)
+- `JEITO_COSTINHA` é o texto que ensina o jeito de conversar: reage ao que a pessoa contou, uma pergunta por vez, sem palavra de escritório. Se perguntarem, ele conta que é assistente virtual.
+- "digitando…" aparece enquanto ele pensa (`digitando`). É grátis e não conta no limite.
+- Botões Comprar, Alugar e Vender meu imóvel viram conversa (`FALA_BOTAO`). Com a inteligência artificial desligada ou fora do ar, volta o texto pronto.
+
 ## Apagar conversa e aviso de código novo (v253)
 - Cada conversa da lista tem o botão **Apagar**, com pergunta antes. Some só da Caixa (`/api/apagar`); o WhatsApp da pessoa não muda. Não tem volta.
 - Continuam valendo a conta de mensagens do mês e o "Robô: não" daquela pessoa.

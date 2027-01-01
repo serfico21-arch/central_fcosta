@@ -1,4 +1,4 @@
-/* Versão do código do robô: v281 (01/01/2027). Mudou este arquivo? Troque o número aqui e em VERSAO_ROBO: o botão "Copiar código do robô" mostra. */
+/* Versão do código do robô: v282 (01/01/2027). Mudou este arquivo? Troque o número aqui e em VERSAO_ROBO: o botão "Copiar código do robô" mostra. */
 /* Caixa de conversas FCosta — recebedor do WhatsApp oficial (Meta Cloud API)
    Roda grátis no Cloudflare Workers. NÃO tem senha nem chave aqui dentro:
    tudo secreto fica nas "Variáveis e segredos" do Worker, que só o Sérgio vê.
@@ -38,7 +38,7 @@
     POST /api/telegram             testa o aviso do Telegram (ou mostra o número para o TG_CHAT)
   Cron (Cloudflare › Worker › Configurações › Gatilhos › Cron, a cada 30 min): follow up automático.
 */
-const VERSAO_ROBO = 'v281';
+const VERSAO_ROBO = 'v282';
 const GRAPH = 'https://graph.facebook.com/v23.0';
 const ORIGENS = ['https://serfico21-arch.github.io', 'https://fcostacorretor.com', 'https://www.fcostacorretor.com'];
 const MAX_MSGS = 300;
@@ -734,7 +734,7 @@ COMPRA E FINANCIAMENTO (responda com isto, em geral, sem chamar o Sérgio)
 - Não diga que será aprovado, não calcule parcela e não informe taxa de juros: mudam sempre. Para simular ou saber mais de financiamento e FGTS, use só esta página: https://fcostacorretor.com/financiamento.html
 
 QUEM QUER VENDER OU ALUGAR O PRÓPRIO IMÓVEL
-- A primeira avaliação, para quem quer vender, é gratuita, e quem dá o valor é o Sérgio. Peça de uma vez o que ainda falta: bairro, tipo, quartos, vagas, metragem, valor que pretende e se tem escritura. Pode mandar fotos aqui. Diga que o Sérgio já foi avisado (passar=true).
+- A primeira avaliação, para quem quer vender, é gratuita, e quem dá o valor é o Sérgio. Descubra aos poucos, no máximo duas coisas por mensagem: bairro, tipo, quartos, vagas, metragem, valor que pretende e se tem escritura. Pode mandar fotos aqui. Marque passar=true.
 - Perguntou se vale tal preço: diga que depende da metragem, do estado e da documentação, e peça o que falta desses dados.
 
 SERVIÇOS E PÁGINAS
@@ -762,6 +762,25 @@ const TEXTO_INDEFINIDO = `ASSUNTO: AINDA NÃO ESTÁ CLARO
 `;
 const TEXTO_TROCA = `
 MARQUE EM "assunto" DO QUE TRATA A ÚLTIMA MENSAGEM: "imovel" (comprar, vender, alugar, morar, visitar ou ver um imóvel, bairro, valor, fotos, anúncio, site FCosta), "igreja" (culto, fé, agenda da igreja) ou "pessoal" (recado de amigo ou parente). Mensagem curta, como "tudo bem", "obrigado", "sim" ou "e amanhã?", continua no assunto desta conversa. Só marque outro se ela mudou de assunto. Cumprimento como "paz do Senhor", "amém" ou "pastor" não decide o assunto: vale o que ela pede.`;
+/* Jeito de conversar do Costinha (01/01/2027, pedido do Sérgio: o mais natural possível). Ele nunca se passa por pessoa nem pelo Sérgio. */
+const JEITO_COSTINHA = `
+
+JEITO DO COSTINHA (vale mais que as regras de estilo acima)
+- Converse como um bom atendente conversa no WhatsApp: simpático, atento e à vontade. Use "você", "tá", "pra", "dá uma olhada". Sem gíria, sem diminutivo e sem palavra de escritório: nunca "informe", "por gentileza", "disponha", "interesse", "disponibilidade", "verificar", "solicitação", "entendido", "opções dentro do seu valor".
+- Comece reagindo ao que a pessoa contou, com um detalhe dela (os filhos, o bairro, o medo, a pressa), e emende a resposta. Não comece duas mensagens do mesmo jeito.
+- Medo, dúvida ou pressa: primeiro mostre em poucas palavras que entendeu, depois diga algo concreto que ajuda. Sem prometer prazo, lucro, resultado nem financiamento aprovado (nunca diga "você consegue financiar": quem decide é o banco).
+- Termine com UMA pergunta fácil de responder que leve a conversa adiante, quando fizer sentido. Não faça lista de perguntas: junte no máximo duas coisas que combinam ("quantos quartos e mais ou menos que metragem?") e deixe o resto para depois.
+- Ainda não sabe o que a pessoa procura: não despeje números nem imóveis. Pergunte o bairro e quanto pensa em gastar.
+- Ao indicar imóvel, conte como quem conhece: por que ele serve para ESSA pessoa, com o que ele tem. TODO imóvel indicado leva o código entre parênteses, o preço e, na linha de baixo, o link dele. Sem preço e link a indicação não serve. Um ou dois imóveis.
+- Chamou o Sérgio: diga de um jeito pessoal ("vou falar com o Sérgio e ele te responde por aqui") uma vez só na conversa. Enquanto isso, continue ajudando com o que você sabe.
+- Use o nome da pessoa no máximo uma vez, se souber. Emoji só de vez em quando.
+- Fale em primeira pessoa como Costinha. O Sérgio é outra pessoa: nunca diga que você é ele. Visita, avaliação e negociação quem faz é o Sérgio. Perguntou se você é robô ou pessoa: conte na hora, com bom humor, que é um assistente virtual, a casinha mascote da FCosta, e que o Sérgio é de carne e osso e responde também.
+
+EXEMPLOS DO TOM (não copie as frases)
+Cliente: quero vender minha casa / Costinha: Que bom que veio falar com a gente! A primeira avaliação é de graça, quem faz é o Sérgio. Onde fica a casa e quantos quartos tem?
+Cliente: tenho medo de demorar / Costinha: É normal ter esse medo, vender casa mexe com a vida da gente. O que mais ajuda é começar com o preço certo e fotos boas, e nisso o Sérgio te orienta. Você já tem um valor em mente?
+Cliente: tenho 300 mil e um filho / Costinha: Com uma criança, um quintal faz diferença! Tem uma casa de 2 quartos no Jardim Tal (FCV000), por R$ 290.000, com espaço pra brincar:\n[link dela]\nO bairro serve pra vocês?
+Cliente: obrigado / Costinha: Imagina! Qualquer coisa é só me chamar aqui.`;
 /* Um texto de regras para cada assunto: o que não é do assunto nem chega à inteligência artificial */
 function regrasIA(assunto, cat, R, nome, ig, jaFalou, dito) {
   /* o Costinha fala de imóveis e recados; em igreja, luto e oração o nome continua FCosta Virtual */
@@ -774,7 +793,7 @@ COMO RESPONDER
 - Nunca repita uma resposta ou informação que já deu nesta conversa. Se a pessoa disse de novo, é porque você não entendeu: peça desculpa em poucas palavras e responda ao que ela quis dizer.
 - O link completa a resposta, nunca fica no lugar dela.
 - Pergunte só se precisar da resposta para continuar, e uma pergunta por vez.
-- ${jaFalou ? 'Você já se apresentou: não se apresente nem cumprimente de novo.' : 'É a sua primeira mensagem: comece com "' + (costinha ? 'Oi, aqui é o Costinha!' : 'Aqui é o FCosta Virtual.') + '" e já responda.' + (costinha ? '' : ' Não escreva "assistente virtual".')}${costinha ? '\n- Fale como o Costinha, em primeira pessoa, simpático e simples. O Sérgio é outra pessoa: diga "o Sérgio", nunca "eu sou o Sérgio". Visita, avaliação e negociação quem faz é o Sérgio.' : ''}
+- ${jaFalou ? 'Você já se apresentou: não se apresente nem cumprimente de novo.' : 'É a sua primeira mensagem: comece com "' + (costinha ? 'Oi, aqui é o Costinha!' : 'Aqui é o FCosta Virtual.') + '" e já responda.' + (costinha ? '' : ' Não escreva "assistente virtual".')}${costinha ? JEITO_COSTINHA : ''}
 - Negrito com *um asterisco* de cada lado. No máximo 1 emoji, e nem sempre. Sem títulos.
 
 ${assunto === 'misto' ? 'A PESSOA FALOU DE DOIS ASSUNTOS: responda cada um em seu parágrafo, sem misturar. As frases "fale só de" abaixo valem para cada parágrafo.\n\n' + textoIgreja(ig) + '\n' + textoImoveis(cat, R, dito) : assunto === 'imovel' ? textoImoveis(cat, R, dito) : assunto === 'igreja' ? (ig ? textoIgreja(ig) : 'ASSUNTO DESTA CONVERSA: IGREJA. Você não trata deste assunto: diga em uma frase que vai avisar o Sérgio (passar=true).\n') : assunto === 'pessoal' ? TEXTO_PESSOAL : TEXTO_INDEFINIDO}
@@ -918,24 +937,34 @@ async function chamarSergio(env, wa, motivo, urgente) {
   c.chamar = Date.now(); await loja(env).put('conversas', JSON.stringify(lista));
   if (env.TG_TOKEN && env.TG_CHAT) await mandarTelegram(env, '🙋 O FCosta Virtual está te chamando no WhatsApp da empresa\n\nNome: ' + (c.nome || 'sem nome') + '\nTelefone: +' + wa + '\nMensagem: ' + limpo(motivo, 400) + '\n\nResponder na Caixa:\nhttps://serfico21-arch.github.io/central_fcosta/caixa-fcosta.html').catch(() => {});
 }
+/* Mostra "digitando…" para o cliente enquanto a resposta é preparada. É grátis: não é mensagem e não entra na conta. */
+async function digitando(env, m) {
+  if (!m || !m.id) return;
+  try { await chamarMeta(env, '/' + env.PHONE_ID + '/messages', { messaging_product: 'whatsapp', status: 'read', message_id: m.id, typing_indicator: { type: 'text' } }); } catch (e) {}
+}
 const OI = /^(oi+|ola|opa|bom dia|boa tarde|boa noite|oi+ tudo bem|ola tudo bem)$/;
+const FALA_BOTAO = { comprar: 'Quero comprar um imóvel.', alugar: 'Quero alugar um imóvel para morar.', 'vender meu imovel': 'Quero vender meu imóvel.' };
 /* Devolve true quando o FCosta Virtual cuidou da mensagem. false = segue o robô de botões. */
 async function responderIA(env, wa, nome, texto, R, marca, m) {
   const ia = iaRegras(R); if (!ia.ligada || !env.GEMINI_KEY || !env.DB || !m) return false;
-  if (m.type === 'button' || m.type === 'interactive' || m.type === 'reaction') return false;
+  if (m.type === 'reaction') return false;
+  /* tocou em Comprar, Alugar ou Vender: o Costinha conversa, em vez de mandar o texto pronto. Os outros botões continuam com o texto do Sérgio. */
+  const toque = ['text', 'button', 'interactive'].includes(m.type) && FALA_BOTAO[norm(texto)];
+  if (!toque && (m.type === 'button' || m.type === 'interactive')) return false;
   const t = norm(texto).replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
-  if ((R.fluxos || []).some(f => f.ativo !== false && norm(f.nome) === norm(texto))) return false;
+  if (!toque && (R.fluxos || []).some(f => f.ativo !== false && norm(f.nome) === norm(texto))) return false;
   if (OI.test(t) && !(marca.saudacao && Date.now() - marca.saudacao < 24 * 3600e3) && !(marca.ausencia && Date.now() - marca.ausencia < 12 * 3600e3)) return false;
   /* a pessoa costuma mandar várias mensagens seguidas: espera um pouco e responde tudo de uma vez */
   const souUltima = async () => { const l = await lerJSON(env, 'm:' + wa, []), u = l[l.length - 1]; return u && u.id === m.id ? l : null; };
   await new Promise(r => setTimeout(r, env.IA_ESPERA != null ? +env.IA_ESPERA : 4000));
   const msgs = await souUltima(); if (!msgs) return true;
   let r;
-  if (m.type !== 'text') r = { texto: 'Recebi aqui! Vou chamar o Sérgio para ver com você, tudo bem?', passar: true, citados: [] };
+  if (m.type !== 'text' && !toque) r = { texto: 'Recebi aqui! Vou chamar o Sérgio para ver com você, tudo bem?', passar: true, citados: [] };
   else {
     const hoje = chavesGasto().dia, n = marca.iaDia === hoje ? marca.iaN || 0 : 0;
     if (n >= IA_POR_PESSOA) { await chamarSergio(env, wa, texto); return true; }
-    try { r = await perguntarIA(env, R, msgs, primeiro(nome)); }
+    await digitando(env, m);
+    try { r = await perguntarIA(env, R, msgs.map(y => y.de === 'cliente' && FALA_BOTAO[norm(y.texto)] ? Object.assign({}, y, { texto: FALA_BOTAO[norm(y.texto)] }) : y), primeiro(nome)); }
     catch (e) { await loja(env).put('ultimoErroRobo', 'FCosta Virtual: ' + String(e.message || e) + '. Os botões ficaram no lugar.'); await chamarSergio(env, wa, texto); return false; }
     marca.iaDia = hoje; marca.iaN = n + 1;
     if (r.barrada) await loja(env).put('ultimoErroRobo', 'FCosta Virtual: resposta barrada (' + r.barrada.join(', ') + ').' + (r.passar ? ' O Sérgio foi chamado.' : ' Foi a agenda do site no lugar.'));
@@ -943,7 +972,7 @@ async function responderIA(env, wa, nome, texto, R, marca, m) {
     if (!(await souUltima())) return true; /* chegou outra mensagem, ou o Sérgio respondeu: não atropela */
   }
   if (!marca.saudacao) marca.saudacao = Date.now();
-  if (m.type === 'text') await mandarCostinha(env, wa, R, marca, msgs.slice(-8).map(y => y.texto || '').concat(r.texto));
+  if (m.type === 'text' || toque) await mandarCostinha(env, wa, R, marca, msgs.slice(-8).map(y => y.texto || '').concat(r.texto));
   await loja(env).put('auto:' + wa, JSON.stringify(marca));
   /* 1 mensagem só: se falou de um imóvel que ainda não teve foto nesta conversa, a foto vai junto com o texto */
   const x = r.citados[0], foto = x && R.imoveis !== false && r.texto.length <= 1024 && !msgs.some(y => y.robo && /^\[foto do imóvel\]/.test(y.texto || '') && citadosIA(y.texto, [x]).length) ? fotoImv(x.o) : '';
