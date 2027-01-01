@@ -1,6 +1,7 @@
 /* Chamadas do Divulgar em Tudo: a página e o robô (postar-redes.mjs) leem daqui. Entre os colchetes, só JSON.
    [nome do arquivo, ícone, título, texto, chamada do link, página do site (ou endereço completo, com https), hashtag] */
 var FC_CHAMADAS=[
+ ["costinha", "👋", "Conheça o Costinha, o mascote da FCosta!", "Ele ajuda você a comprar, vender ou alugar o seu imóvel, junto com o corretor Sérgio Costa.", "Visite o site", "/", "#costinha"],
  ["vender", "🏠", "Quer vender seu imóvel?", "Venda com segurança, do anúncio à escritura. Cuido do anúncio no site e nas redes, do atendimento aos interessados e da documentação.", "Preencha o formulário", "/anuncie", "#vendaseuimovel"],
  ["comprar", "🔑", "Quer comprar um imóvel?", "Me diga o que procura: tipo, região e valor. Eu ajudo você a encontrar, marco a visita e oriento nos documentos.", "Veja os imóveis", "/comprar", "#comprarimovel"],
  ["alugar", "🗝️", "Tem imóvel para alugar?", "Eu anuncio, atendo os interessados e procuro o inquilino para você, com contrato bem feito.", "Preencha o formulário", "/anuncie", "#aluguel"],
