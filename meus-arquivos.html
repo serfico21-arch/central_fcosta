@@ -6,8 +6,10 @@
   O que faz: Lista de arquivos e links úteis guardados no painel.
   Endereço: https://serfico21-arch.github.io/central_fcosta/meus-arquivos.html
 
-  Os dados que você digita ficam guardados NESTE aparelho/navegador (localStorage).
-  Se limpar o navegador ou trocar de celular, eles somem: use o botão de exportar/backup se a página tiver.
+  A lista dos arquivos fica na nuvem da Central (a mesma do nuvem-sync.js, com e-mail e senha).
+  Só aparece depois de entrar. Basta entrar uma vez em cada aparelho.
+  Na nuvem: central_sync/<uid>/meus_arquivos/<id> = {path, name, size, type, mtime, url, token}
+            central_sync/<uid>/meus_arquivos_ok = {t: data, n: quantos vieram da lista antiga}
 
   COMO EDITAR (sem programar):
   - Para trocar um texto (telefone, CRECI, nome), use Ctrl+F (Localizar)
@@ -65,6 +67,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .it .ac{display:flex;gap:6px;flex:none}
 .it .ac button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--in);font-size:17px}
 .it .ac .del{color:var(--ro)}
+.porta{text-align:center;padding:26px 18px;font-size:18px}.porta>i{font-size:44px;color:var(--brand)}.porta h2{font:700 22px 'Sora',sans-serif;margin:8px 0}.porta p{margin:0 0 16px}
+.porta .btn{font-size:19px;min-height:54px;padding:12px 26px;text-decoration:none}
 .vazio{text-align:center;color:var(--mut);padding:30px 10px}
 .rod{margin-top:16px;font-size:12.5px;color:var(--mut);text-align:center}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;z-index:9}
@@ -78,6 +82,14 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div><h1>Meus Arquivos</h1><small>Pastas e arquivos do PC, guardados na nuvem</small></div>
   </div>
 
+  <div class="card porta" id="porta" role="status">
+    <i class="ti ti-lock"></i>
+    <h2 id="portaT">Abrindo…</h2>
+    <p id="portaP">Só um instante.</p>
+    <button class="btn p" id="bEntrar" type="button" hidden><i class="ti ti-key"></i>Entrar com a senha</button>
+  </div>
+
+  <div id="dentro" hidden>
   <div class="card drop" id="drop">
     <i class="ti ti-cloud-upload"></i>
     <p>Arraste pastas e arquivos para cá ou escolha abaixo</p>
@@ -97,16 +109,17 @@ button{font:inherit;color:inherit;cursor:pointer}
   </div>
   <div class="lista" id="lista"></div>
   <div class="rod" id="rod"></div>
+  </div>
 </div>
 <div class="toast" id="toast" hidden></div>
 
 <script>
 (function () {
-  /* ====== CONFIGURAÇÃO — preencha estes 2 itens ====== */
+  /* ====== CONFIGURAÇÃO ====== */
   var CLOUD = 'dvtfxqw66';   // nome da nuvem no Cloudinary
   var PRESET = 'fcosta_pastas';           // nome do "upload preset" (modo Unsigned)
-  var DB_URL = 'https://fcosta-31125-default-rtdb.firebaseio.com';           // ex.: https://SEU-PROJETO-default-rtdb.firebaseio.com
-  var NO = 'meus_arquivos';  // nó do índice no Firebase
+  var LISTA_ANTIGA = 'https://fcosta-31125-default-rtdb.firebaseio.com/meus_arquivos.json'; // só para trazer a lista antiga, uma vez
+  var NO = 'meus_arquivos';  // lugar da lista na nuvem da Central
   /* =================================================== */
 
   var todos = [], cwd = '', q = '';
@@ -116,17 +129,57 @@ button{font:inherit;color:inherit;cursor:pointer}
   function aviso(t) { var e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(aviso.t); aviso.t = setTimeout(function () { e.hidden = true; }, 4200); }
   function limpa(p) { return String(p).replace(/\\/g, '/').replace(/^\/+|\/+$/g, ''); }
 
-  /* ---------- índice no Firebase (REST) ---------- */
-  function api(p, m, b) {
-    return fetch(DB_URL.replace(/\/$/, '') + '/' + NO + p + '.json', { method: m || 'GET', body: b ? JSON.stringify(b) : undefined })
-      .then(function (r) { if (!r.ok) throw new Error('db ' + r.status); return r.json(); });
+  /* ---------- lista na nuvem da Central (precisa da senha) ---------- */
+  var raiz = null, conta = '';  // raiz = central_sync/<uid>, só depois de entrar
+  function dona() { if (!raiz) throw new Error('sem senha'); return raiz.child(NO); }
+  function guardar(rec) { var n = dona().push(); return n.set(rec).then(function () { return n.key; }); }
+  function tirar(id) { return dona().child(id).remove(); }
+  function porta(t, p, botao) {
+    $('porta').hidden = false; $('dentro').hidden = true;
+    $('portaT').textContent = t; $('portaP').textContent = p; $('bEntrar').hidden = !botao;
   }
   function carregar() {
-    return api('').then(function (o) {
-      todos = Object.keys(o || {}).map(function (k) { var x = o[k]; x.id = k; return x; });
+    var r = raiz;
+    return dona().once('value').then(function (sn) {
+      if (r !== raiz) return;
+      var o = sn.val() || {};
+      todos = Object.keys(o).map(function (k) { var x = o[k]; x.id = k; return x; });
+      $('porta').hidden = true; $('dentro').hidden = false;
       desenhar();
     }).catch(function () {
-      $('lista').innerHTML = '<div class="vazio">Não foi possível ler a lista. Confira o DB_URL e as regras do Firebase.</div>';
+      if (r === raiz) porta('Não consegui abrir agora', 'Confira a internet e abra esta página de novo. Nada foi apagado.');
+    });
+  }
+  /* Traz a lista antiga UMA vez. Só copia: não apaga nada de lá nem daqui. */
+  function trazerAntiga() {
+    var r = raiz;
+    return r.child('meus_arquivos_ok').once('value').then(function (ok) {
+      if (ok.exists()) return;
+      return fetch(LISTA_ANTIGA).then(function (resp) {
+        if (resp.status === 401 || resp.status === 403) return null; // lista antiga já trancada
+        if (!resp.ok) throw new Error('lista ' + resp.status);
+        return resp.json();
+      }).then(function (velha) {
+        if (!velha) return;
+        var ids = Object.keys(velha).filter(function (k) {
+          var x = velha[k];
+          return x && typeof x.path === 'string' && typeof x.name === 'string' && /^https:\/\/res\.cloudinary\.com\//.test(x.url);
+        });
+        porta('Arrumando seus arquivos…', 'Isto acontece só uma vez. Não feche a página.');
+        var i = 0;
+        function lote() {
+          if (i >= ids.length) return Promise.resolve();
+          var up = {};
+          ids.slice(i, i + 300).forEach(function (k) { up[k] = velha[k]; });
+          i += 300;
+          return r.child(NO).update(up).then(lote);
+        }
+        return lote().then(function () { return r.child(NO).once('value'); }).then(function (sn) {
+          var nova = sn.val() || {};
+          if (ids.some(function (k) { return !nova[k] || nova[k].url !== velha[k].url; })) throw new Error('faltou arquivo na cópia');
+          return r.child('meus_arquivos_ok').set({ t: Date.now(), n: ids.length });
+        });
+      });
     });
   }
 
@@ -150,6 +203,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     fetch('https://api.cloudinary.com/v1_1/' + CLOUD + '/delete_by_token', { method: 'POST', body: fd }).catch(function () {});
   }
   function enviar(lista) {
+    if (!raiz) { aviso('Entre com a senha primeiro.'); return; }
     if (!lista.length) { aviso('Nenhum arquivo encontrado.'); return; }
     var pre = cwd ? cwd + '/' : '', i = 0, falhas = 0, total = lista.length, ultimo = '';
     lista.forEach(function (x) { x.path = pre + limpa(x.path); });
@@ -168,9 +222,9 @@ button{font:inherit;color:inherit;cursor:pointer}
         ok: function (r) {
           var antigo = todos.filter(function (t) { return t.path === it.path; })[0];
           var rec = { path: it.path, name: f.name, size: f.size, type: f.type, mtime: f.lastModified || Date.now(), url: r.secure_url, token: r.delete_token || '' };
-          api('', 'POST', rec).then(function (res) {
-            rec.id = res.name;
-            if (antigo) { removerCloud(antigo); api('/' + antigo.id, 'DELETE'); todos = todos.filter(function (t) { return t !== antigo; }); }
+          guardar(rec).then(function (id) {
+            rec.id = id;
+            if (antigo) { removerCloud(antigo); tirar(antigo.id); todos = todos.filter(function (t) { return t !== antigo; }); }
             todos.push(rec); prox();
           }).catch(function () { falhas++; ultimo = 'falha ao salvar a lista'; prox(); });
         },
@@ -259,7 +313,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     });
     $('lista').innerHTML = h || '<div class="vazio"><i class="ti ti-folder-open" style="font-size:36px"></i><p>' + (busca ? 'Nada encontrado.' : 'Esta pasta está vazia. Suba arquivos ou uma pasta acima.') + '</p></div>';
     var tot = todos.reduce(function (s, f) { return s + f.size; }, 0);
-    $('rod').textContent = todos.length + ' arquivo(s) na nuvem · ' + tam(tot);
+    $('rod').textContent = todos.length + ' arquivo(s) guardado(s) com senha · ' + tam(tot) + (conta ? ' · ' + conta : '');
   }
   function achar(p) { return todos.filter(function (f) { return f.path === p; })[0]; }
   $('lista').addEventListener('click', function (e) {
@@ -273,28 +327,47 @@ button{font:inherit;color:inherit;cursor:pointer}
       }).catch(function () { window.open(f.url, '_blank'); });
     }
     else if (a === 'del' && (f = achar(p))) {
-      if (confirm('Apagar "' + f.name + '"?')) { removerCloud(f); api('/' + f.id, 'DELETE').then(carregar); }
+      if (confirm('Apagar "' + f.name + '"?')) { removerCloud(f); tirar(f.id).then(carregar); }
     }
     else if (a === 'delpasta') {
       var alvo = todos.filter(function (x) { return x.path.indexOf(p + '/') === 0; });
       if (confirm('Apagar a pasta "' + p.split('/').pop() + '" e seus ' + alvo.length + ' arquivo(s)?')) {
-        Promise.all(alvo.map(function (x) { removerCloud(x); return api('/' + x.id, 'DELETE'); })).then(carregar);
+        Promise.all(alvo.map(function (x) { removerCloud(x); return tirar(x.id); })).then(carregar);
       }
     }
   });
   $('crumbs').addEventListener('click', function (e) { var b = e.target.closest('[data-a]'); if (b) { cwd = b.dataset.p; q = ''; $('busca').value = ''; desenhar(); } });
   $('busca').addEventListener('input', function (e) { q = e.target.value; desenhar(); });
 
-  /* ---------- início ---------- */
-  if (!PRESET || !DB_URL) {
-    $('bArq').disabled = $('bPasta').disabled = true;
-    $('lista').innerHTML = '<div class="card"><b>Falta configurar (uma vez só)</b><ol style="margin:10px 0 0 18px;line-height:1.7">' +
-      '<li>Cloudinary → Settings → Upload → <b>Add upload preset</b> → Signing mode: <b>Unsigned</b> (ative também "Return delete token"). Copie o nome e cole em <code>PRESET</code> no topo do script.</li>' +
-      '<li>Firebase → Realtime Database → copie o endereço (https://…firebaseio.com) e cole em <code>DB_URL</code>.</li>' +
-      '<li>No Firebase, em Regras, libere o nó <code>meus_arquivos</code> com <code>".read": true, ".write": true</code>.</li></ol></div>';
-    return;
+  /* ---------- início: espera o nuvem-sync.js (ele cuida do e-mail e da senha) ---------- */
+  $('bEntrar').onclick = function () {
+    var b = document.getElementById('fc-nuvem');
+    if (b) b.click();
+    else window.open(location.href, '_blank'); // dentro da Central o botão da nuvem não aparece: abre a página sozinha
+  };
+  var voltas = 0;
+  function ligar() {
+    if (!(window.firebase && firebase.apps && firebase.apps.length && firebase.auth && firebase.database)) {
+      if (++voltas > 60) { porta('Sem internet agora', 'Confira a internet e abra esta página de novo.'); return; }
+      setTimeout(ligar, 250); return;
+    }
+    firebase.auth().onAuthStateChanged(function (u) {
+      todos = []; cwd = ''; q = ''; $('busca').value = ''; $('lista').innerHTML = ''; $('rod').textContent = '';
+      if (!u) {
+        raiz = null; conta = '';
+        porta('Seus arquivos estão com senha', 'Use o mesmo e-mail e senha da nuvem da Central. É só uma vez em cada aparelho.', true);
+        return;
+      }
+      raiz = firebase.database().ref('central_sync/' + u.uid); conta = u.email || '';
+      var r = raiz;
+      porta('Abrindo…', 'Só um instante.');
+      trazerAntiga().then(function () { if (r === raiz) return carregar(); }).catch(function (e) {
+        console.warn('[arquivos]', e && e.message);
+        if (r === raiz) porta('Não consegui abrir agora', 'Confira a internet e abra esta página de novo. Nada foi apagado.');
+      });
+    });
   }
-  carregar();
+  ligar();
 })();
 </script>
 </body>
