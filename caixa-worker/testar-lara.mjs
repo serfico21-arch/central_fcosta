@@ -46,7 +46,7 @@ const casos = {
     await novo({ ligada: false }); await manda(msg('FCV014')); assert.equal(figuras.length, 1); },
   'Costinha não vai em igreja, oração, luto, emergência, nem perto do limite': async () => {
     for (const x of ['que horas é o culto?', 'ore por mim, por favor', 'não quero mais viver', 'minha mãe faleceu ontem']) { await novo(LIGADA); await manda(msg(x)); assert.equal(figuras.length, 0, x); assert.ok(enviadas.length, x); }
-    await novo(LIGADA); await limites({ dia: 5 }); await manda(msg('procuro algo com quintal')); assert.equal(figuras.length, 0); assert.equal(enviadas.length, 1); },
+    await novo(LIGADA); await limites({ dia: 3 }); await manda(msg('procuro algo com quintal')); assert.equal(figuras.length, 0); assert.equal(enviadas.length, 1); },
   'Costinha falhou: a resposta vai do mesmo jeito': async () => { await novo(LIGADA, { FIG_RECUSA: 1 }); await manda(msg('procuro algo com quintal')); assert.equal(enviadas.length, 1); assert.equal((await api('/api/ia')).zap.usadasDia, 1); },
   'sem a chave: botões respondem': async () => { await novo(LIGADA, { GEMINI_KEY: '' }); await manda(msg('tem quintal?')); assert.equal(ultimo(), 'SAUDACAO'); },
   '"oi" e botão continuam com o robô de hoje': async () => { await novo(LIGADA); await manda(msg('Bom dia!')); assert.equal(ultimo(), 'SAUDACAO'); await manda(msg('Comprar', 'interactive')); assert.match(ultimo(), /^FLUXO/); assert.equal(pedidos.length, 0); },

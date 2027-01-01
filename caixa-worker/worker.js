@@ -1,4 +1,4 @@
-/* Versão do código do robô: v279 (01/01/2027). Mudou este arquivo? Troque o número aqui e em VERSAO_ROBO: o botão "Copiar código do robô" mostra. */
+/* Versão do código do robô: v280 (01/01/2027). Mudou este arquivo? Troque o número aqui e em VERSAO_ROBO: o botão "Copiar código do robô" mostra. */
 /* Caixa de conversas FCosta — recebedor do WhatsApp oficial (Meta Cloud API)
    Roda grátis no Cloudflare Workers. NÃO tem senha nem chave aqui dentro:
    tudo secreto fica nas "Variáveis e segredos" do Worker, que só o Sérgio vê.
@@ -38,7 +38,7 @@
     POST /api/telegram             testa o aviso do Telegram (ou mostra o número para o TG_CHAT)
   Cron (Cloudflare › Worker › Configurações › Gatilhos › Cron, a cada 30 min): follow up automático.
 */
-const VERSAO_ROBO = 'v279';
+const VERSAO_ROBO = 'v280';
 const GRAPH = 'https://graph.facebook.com/v23.0';
 const ORIGENS = ['https://serfico21-arch.github.io', 'https://fcostacorretor.com', 'https://www.fcostacorretor.com'];
 const MAX_MSGS = 300;
@@ -242,13 +242,13 @@ async function avisarLimite(env, est) {
 }
 /* Costinha, o mascote: figurinha SEM FUNDO antes da resposta, 1 vez a cada 24 horas por pessoa (cada figurinha conta 1 mensagem no limite).
    O WhatsApp só deixa sem fundo como figurinha. Nunca em igreja, oração, doença, luto ou emergência. Perto do limite não sai. Se falhar, a resposta vai do mesmo jeito. */
-const COSTINHA = 'https://serfico21-arch.github.io/central_fcosta/costinha-figurinha.webp', COSTINHA_FOLGA = 10;
+const COSTINHA = 'https://serfico21-arch.github.io/central_fcosta/costinha-figurinha.webp', COSTINHA_FOLGA = 4;
 function podeCostinha(textos) { return !textos.some(t => ehCrise(t) || ehOracao(t) || ['igreja', 'misto'].includes(assuntoDe(t)) || /doen|enferm|hospital|cirurg|falec|faleceu|morreu|\bluto\b|velori|sepult|funeral/.test(norm(t))); }
 async function mandarCostinha(env, wa, R, marca, textos) {
   try {
     if (R.costinha === false || (marca.fig && Date.now() - marca.fig < 24 * 3600e3) || !podeCostinha(textos)) return;
     const e = await estadoZap(env, R);
-    if (e.ativo && (e.robo || e.limDia - e.usadasDia < COSTINHA_FOLGA || Math.floor(e.limMes * .9) - e.usadasMes < COSTINHA_FOLGA)) return;
+    if (e.ativo && (e.robo || e.limDia - e.usadasDia < COSTINHA_FOLGA || Math.floor(e.limMes * .9) - e.usadasMes < 10)) return;
     await mandarContando(env, true, { messaging_product: 'whatsapp', recipient_type: 'individual', to: wa, type: 'sticker', sticker: { link: COSTINHA } });
     marca.fig = Date.now();
   } catch (e) {}
