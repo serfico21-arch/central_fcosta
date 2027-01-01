@@ -67,7 +67,7 @@ summary{cursor:pointer;font-weight:700;padding:4px 0}
 </style>
 <script src="ajuda.js?v=250" defer></script>
 <script src="divulgar/chamadas/chamadas.js?v=251"></script>
-<script src="video-auto.js?v=229" defer></script>
+<script src="video-auto.js?v=280" defer></script>
 </head>
 <body>
 <header><div class="in"><h1>📣 Divulgar em Tudo</h1><a href="index.html">← Central</a></div></header>
@@ -113,7 +113,7 @@ function norm(id,d){var slug=String(d.slug||"").replace(/^\/+|\/+$/g,"");return{
 /* ===== CHAMADAS (26/12/2026, pedido do Sérgio): captação, "quer comprar" e outras vão para os mesmos lugares dos imóveis.
    Cada uma tem imagem (divulgar/chamadas/NOME.jpg), imagem deitada para o Google (NOME-google.jpg) e vídeo de 12 s (NOME.mp4).
    As que levam ao formulário (form) vão SEM o número do WhatsApp: o cliente tocava nele em vez do link. ===== */
-var CH=(window.FC_CHAMADAS||[]).map(function(c){function arq(f){return new URL("divulgar/chamadas/"+c[0]+f+"?v=2",location.href).href}
+var CH=(window.FC_CHAMADAS||[]).map(function(c){function arq(f){return new URL("divulgar/chamadas/"+c[0]+f+"?v=3",location.href).href}
  return{id:"ch-"+c[0],ch:1,form:c[5]==="/anuncie",ic:c[1],codigo:"",titulo:c[2],descricao:c[3],acao:c[4],link:/^https:/.test(c[5])?c[5]:SITE+c[5],tag:c[6],status:"",preco:"",bairro:"",cidade:"",fotos:[arq(".jpg")],fotoG:arq("-google.jpg"),video:arq(".mp4")}});
 function acha(id){return IM.concat(CH).filter(function(i){return i.id===id||(i.codigo&&i.codigo===id)})[0]}
 function carregar(){fetch(DB+"/fcosta_imoveis.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(d){
