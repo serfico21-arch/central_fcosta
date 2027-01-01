@@ -22,7 +22,7 @@ async function gql(query, variables = {}) { conta();
 
 async function canais() {
   const orgs = (await gql("query{account{organizations{id channelCount limits{channels}}}}")).account.organizations, out = {}; canais.total = orgs.reduce((n, o) => n + o.channelCount, 0); canais.plano = Math.max(0, ...orgs.map(o => o.limits.channels));
-  for (const o of orgs) for (const c of (await gql("query($o:OrganizationId!){channels(input:{organizationId:$o}){id name service isDisconnected isLocked}}", { o: o.id })).channels)
+  for (const o of orgs) for (const c of (await gql("query($o:OrganizationId!){channels(input:{organizationId:$o}){id name service externalLink isDisconnected isLocked}}", { o: o.id })).channels)
     if (REDES[c.service] && (!out[c.service] || out[c.service].isDisconnected || out[c.service].isLocked)) out[c.service] = { ...c, org: o.id };
   return out }
 
@@ -37,7 +37,9 @@ async function envia(org, arquivo, dados) { conta();
 /* Só mostra o que está ligado. Não posta nada. */
 export async function conferirBuffer() {
   try { const c = await canais();
-    for (const s in REDES) console.log("🔎 Buffer " + REDES[s] + ": " + (!c[s] ? "não está ligado" : c[s].isDisconnected || c[s].isLocked ? "precisa ligar de novo" : "ligado (" + c[s].name + ")"))
+    for (const s in REDES) console.log("🔎 Buffer " + REDES[s] + ": " + (!c[s] ? "não está ligado" : c[s].isDisconnected || c[s].isLocked ? "precisa ligar de novo" : "ligado (" + c[s].name + " " + (c[s].externalLink || "") + ")"))
+    const x = Object.values(c)[0]; // testa a permissão de enviar arquivos (a chave precisa dela); o arquivo não vira post
+    if (x) try { await envia(x.org, "teste.jpg", fs.readFileSync("divulgar/chamadas/costinha-google.jpg")); console.log("🔎 Buffer envio de arquivo: permitido") } catch (e) { console.log("🔎 Buffer envio de arquivo: NÃO permitido. " + limpo(e)) }
     console.log("🔎 Buffer: " + canais.total + " rede(s) ligada(s); o plano da conta aceita " + canais.plano + ". " + (canais.total > MAX_REDES ? "PASSOU do grátis (3)." : canais.plano > MAX_REDES ? "Não parece o plano grátis: pode ser um período de teste." : "Dentro do grátis."));
   } catch (e) { console.log("🔎 Buffer: " + limpo(e)) } }
 
