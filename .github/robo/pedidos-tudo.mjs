@@ -33,7 +33,10 @@ function leSaida(saida) {
     else if ((m = /✅ Facebook postado: (\d+_\d+)/.exec(l))) { paginas.add(pg); links.push({ n: "Facebook: " + pg, u: "https://www.facebook.com/" + m[1] }) }
     else if ((m = /✅ Instagram REELS postado: \d+ (https:\/\/www\.instagram\.com\/\S+)/.exec(l))) links.push({ n: "Instagram", u: m[1] });
   }
-  return { links, paginas: paginas.size, stories: { fb: /✅ Stories do Facebook postado/.test(saida), ig: /✅ Instagram STORIES postado/.test(saida) }, insta: /✅ Instagram (REELS )?postado/.test(saida) } }
+  // TikTok, YouTube e Google (buffer.mjs): endereço do post, "" quando a rede não deu o endereço, ou "erro".
+  const extras = {}, K = { TIKTOK: "tiktok", YOUTUBE: "youtube", GOOGLE: "gmn" };
+  for (const x of saida.matchAll(/(✅|⏳|::error::)\s?Buffer (TIKTOK|YOUTUBE|GOOGLE)(?: postado: (\S+))?/g)) extras[K[x[2]]] = x[1] === "::error::" ? "erro" : /^https:/.test(x[3] || "") ? x[3] : "";
+  return { extras, links, paginas: paginas.size, stories: { fb: /✅ Stories do Facebook postado/.test(saida), ig: /✅ Instagram STORIES postado/.test(saida) }, insta: /✅ Instagram (REELS )?postado/.test(saida) } }
 
 let n = 0;
 for (const [k, p] of novos) {
@@ -58,7 +61,7 @@ for (const [k, p] of novos) {
   const saida = (r.stdout || "") + "\n" + (r.stderr || ""); console.log(saida.replace(/EAA[A-Za-z0-9]+/g, "[chave]"));
   const x = leSaida(saida), falta = [];
   if (x.paginas < (/^ch-/.test(p.imovelId || "") ? 1 : 2)) falta.push("uma das Páginas do Facebook"); if (!x.insta) falta.push("o Instagram");
-  st[k] = { ...base, quando: agora(), ok: x.paginas > 0, paginas: x.paginas, posts: [...saida.matchAll(/Facebook postado: (\d+_\d+)/g)].map(m => m[1]), links: x.links, stories: x.stories };
+  st[k] = { ...base, quando: agora(), ok: x.paginas > 0, paginas: x.paginas, posts: [...saida.matchAll(/Facebook postado: (\d+_\d+)/g)].map(m => m[1]), links: x.links, stories: x.stories, ...(Object.keys(x.extras).length ? { extras: x.extras } : {}) };
   if (!x.paginas) st[k].motivo = /vencido ou cancelado|ausente ou vazio/.test(saida) && !/^Página: /m.test(saida) ? "A chave do Facebook venceu. Peça ao Claude para renovar."
     : /não encontrado, vendido ou sem foto/.test(saida) ? "Imóvel sem foto, vendido ou não publicado no Painel." : "O Facebook recusou. Tente de novo mais tarde.";
   else if (falta.length) st[k].motivo = "Não saiu em: " + falta.join(" e ") + ".";
