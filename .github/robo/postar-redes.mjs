@@ -15,7 +15,7 @@ function achaFotos(d) { const out = []; const add = u => { if (typeof u === "str
   ["foto", "imagem", "capa"].forEach(k => add(d[k])); return out }
 const cloud = (u, w) => (u && u.includes("res.cloudinary.com") && u.includes("/upload/")) ? u.replace("/upload/", "/upload/f_jpg,q_auto,w_" + w + "/") : u;
 function norm(id, d) { const slug = String(d.slug || "").replace(/^\/+|\/+$/g, "");
-  return { id, codigo: d.codigo || "", titulo: d.titulo || "Imóvel", status: d.status || "venda", tipo: d.tipo || "", preco: d.preco ?? "", area: d.area || "",
+  return { id, codigo: d.codigo || "", titulo: String(d.titulo || "").replace(/\*+/g, "").trim() || "Imóvel", status: d.status || "venda", tipo: d.tipo || "", preco: d.preco ?? "", area: d.area || "",
     quartos: +d.quartos || 0, banheiros: +d.banheiros || 0, vagas: +d.vagas || 0, bairro: d.bairro || "", cidade: d.cidade || "",
     descricao: String(d.descricao || "").trim(), fotos: achaFotos(d), destaque: !!d.destaque, atualizado: d.atualizado || "",
     link: /^[a-z0-9-]+$/i.test(slug) ? SITE + "/" + slug + "/" : SITE + "/imovel?id=" + encodeURIComponent(id) } }
