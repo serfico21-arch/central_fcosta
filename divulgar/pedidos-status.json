@@ -249,5 +249,24 @@
    "gmn": "https://local.google.com/place?id=15670469523460250076&use=posts&lpsid=CAIQACoeChxtc3BfaDpZS1dEbFppNUJVdldoZ0xoQ1J4ajV3",
    "tiktok": "https://tiktok.com/@fcosta.corretor/video/7725974270014180660"
   }
+ },
+ "-PAIRuRUAvDFwrmHqirh": {
+  "codigo": "",
+  "imovelId": "ch-costinha",
+  "quando": "2027-01-01T22:51:56.535Z",
+  "ok": true,
+  "paginas": 0,
+  "posts": [],
+  "motivo": "Já foi postado hoje.",
+  "links": [
+   {
+    "n": "Facebook: FCosta corretor",
+    "u": "https://www.facebook.com/reel/1733962608165301"
+   },
+   {
+    "n": "Instagram",
+    "u": "https://www.instagram.com/reel/Dhq56L8RNNu/"
+   }
+  ]
  }
 }
