@@ -1,15 +1,13 @@
-// TikTok, YouTube Shorts e Google Meu Negócio pelo Buffer (01/01/2027, escolha do Sérgio: só onde o robô não posta; Facebook e Instagram ficam de fora).
+// TikTok, Threads e Google Meu Negócio pelo Buffer (01/01/2027, escolha do Sérgio: só onde o robô não posta; Facebook e Instagram ficam de fora).
 // Chave: secret BUFFER_API_KEY. Manual: https://developers.buffer.com
 // Só roda no pedido do botão Postar, depois que o Facebook saiu. Um erro aqui só avisa: nunca derruba nem repete o que já foi postado.
 // TRAVA DO PLANO GRÁTIS (pedido do Sérgio: "não me deixe passar do limite free"). O grátis dá 3 redes e 1.000 consultas por rede em 30 dias.
 //   Cada postagem gasta no máximo 12 consultas; com até 75 postagens em 30 dias são 900. Passou disso, ou há mais de 3 redes ligadas: não posta.
 //   O robô nunca compra nem muda plano.
 import fs from "node:fs";
-// 01/01/2027: o Buffer parou de publicar Shorts sozinho no plano GRÁTIS (limite do Google; aviso em https://status.buffer.com). O Shorts sairia com erro.
-// Enquanto durar, o YouTube fica no toque do Sérgio. Quando o aviso sair do ar, trocar para false.
-const YOUTUBE_PAUSADO = process.env.YOUTUBE_PAUSADO !== "nao";
+// 01/01/2027: o Threads entrou no lugar do YouTube (escolha do Sérgio): o Buffer parou de publicar Shorts sozinho no plano grátis (https://status.buffer.com).
 const API = process.env.BUFFER_API || "https://api.buffer.com", ENVIO = process.env.BUFFER_ENVIO || "https://uploads.buffer.com/uploads";
-const REDES = { tiktok: "TIKTOK", youtube: "YOUTUBE", googlebusiness: "GOOGLE" };
+const REDES = { tiktok: "TIKTOK", threads: "THREADS", googlebusiness: "GOOGLE" };
 const MAX_REDES = 3, MAX_MES = 75, MAX_CONSULTAS = 12; let gastas = 0;
 const ESPERAS = process.env.BUFFER_ESPERA ? [50, 50, 50, 50] : [30e3, 60e3, 90e3, 180e3], dorme = ms => new Promise(r => setTimeout(r, ms));
 const chave = () => (process.env.BUFFER_API_KEY || "").trim();
@@ -46,7 +44,7 @@ export async function conferirBuffer() {
     console.log("🔎 Buffer: " + canais.total + " rede(s) ligada(s); o plano da conta aceita " + canais.plano + ". " + (canais.total > MAX_REDES ? "PASSOU do grátis (3)." : canais.plano > MAX_REDES ? "Não parece o plano grátis: pode ser um período de teste." : "Dentro do grátis."));
   } catch (e) { console.log("🔎 Buffer: " + limpo(e)) } }
 
-/* p = { video, titulo, texto, legenda, google, imagem (arquivo ou endereço), link, ia } */
+/* p = { video, threads (até 500 letras), legenda, google, imagem (arquivo ou endereço), link, ia } */
 export async function postarBuffer(p) {
   const para = m => { for (const s in REDES) console.log("::error::Buffer " + REDES[s] + ": " + m) };
   const usos = +process.env.BUFFER_USOS || 0; gastas = 0;
@@ -54,11 +52,10 @@ export async function postarBuffer(p) {
   let c; try { c = await canais() } catch (e) { return para(limpo(e)) }
   if (canais.total > MAX_REDES) return para("há mais de 3 redes ligadas, fora do plano grátis. Não postei.");
   const feitos = {};
-  const videos = {}; // o mesmo vídeo serve para TikTok e YouTube: sobe uma vez por conta
+  const videos = {}; // o mesmo vídeo serve para TikTok e Threads: sobe uma vez por conta
   const video = org => videos[org] = videos[org] || envia(org, "fcosta.mp4", fs.readFileSync(p.video));
   await Promise.all(Object.keys(REDES).map(async s => { const nome = REDES[s], x = c[s];
     if (!x) { console.log("Buffer " + nome + ": não está ligado."); return }
-    if (s === "youtube" && YOUTUBE_PAUSADO) { console.log("Buffer YOUTUBE: em pausa, o plano grátis está sem Shorts automático."); return }
     try {
       if (x.isDisconnected || x.isLocked) throw new Error("a conta se desligou do Buffer. Ligue de novo.");
       const i = { channelId: x.id, schedulingType: "automatic", mode: "shareNow" };
@@ -67,7 +64,7 @@ export async function postarBuffer(p) {
         Object.assign(i, { text: p.google, assets: [{ image: { id: await envia(x.org, "fcosta.jpg", d) } }], metadata: { google: { type: "whats_new", detailsWhatsNew: { button: "learn_more", link: p.link } } } }) }
       else { const a = [{ video: { id: await video(x.org) } }];
         if (s === "tiktok") Object.assign(i, { text: p.legenda.slice(0, 2200), assets: a, metadata: { tiktok: { isBrandOrganic: true, ...(p.ia ? { isAiGenerated: true } : {}) } } });
-        else Object.assign(i, { text: p.texto.replace(/[<>]/g, ""), assets: a, metadata: { youtube: { title: p.titulo.replace(/[<>]/g, "").slice(0, 100), categoryId: "22", type: "short", privacy: "public", madeForKids: false } } }) }
+        else Object.assign(i, { text: p.threads, assets: a, metadata: { threads: { type: "post" } } }) }
       const r = (await gql("mutation($i:CreatePostInput!){createPost(input:$i){... on PostActionSuccess{post{id}} ... on MutationError{message}}}", { i })).createPost;
       if (!r.post) throw new Error(r.message || "o Buffer recusou");
       feitos[s] = r.post.id;

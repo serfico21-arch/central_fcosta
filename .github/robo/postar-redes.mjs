@@ -41,6 +41,8 @@ function textoFb(i, v) { const ft = feats(i);
     curta(i, 350), "", CFG.nome + " · " + CFG.creci + (i.codigo ? " · Cód. " + i.codigo : "")]) }
 // Google Meu Negócio: sem telefone (o Google recusa); o link vai no botão Saiba mais.
 function textoGoogle(i) { return limpa([(i.status === "aluguel" ? "PARA ALUGAR" : i.status === "lancamento" ? "LANÇAMENTO" : "À VENDA") + " – " + i.titulo, "📍 " + onde(i) + " · 💰 " + preco(i), feats(i), "", curta(i, 600).replace(/\(?\d{2}\)?\s*9?\d{4}[-\s]?\d{4}/g, "").trim(), "", CFG.nome + " · " + CFG.creci]).slice(0, 1400) }
+// Threads aceita 500 letras, com o endereço. A descrição encolhe até caber; título, preço e endereço nunca são cortados.
+function textoThreads(i, ch) { let t, n = 260; do { t = limpa((ch ? [ch.abre, "", curta({ descricao: ch.desc }, n), "", "👉 " + ch.acao + ": " + ch.url] : [(i.status === "aluguel" ? "PARA ALUGAR" : i.status === "lancamento" ? "LANÇAMENTO" : "À VENDA") + " – " + i.titulo, "📍 " + onde(i) + " · 💰 " + preco(i), feats(i), "", n > 30 ? curta(i, n) : "", "", "👉 Fotos e detalhes: " + i.link]).concat("", CFG.nome + " · " + CFG.creci)); n -= 30 } while (t.length > 490 && n > 0); return t }
 function textoIg(i, v) { const ft = feats(i), tg = ["#imoveis", i.status === "aluguel" ? "#aluguel" : "#imovelavenda", "#corretordeimoveis", "#casapropria"];
   if (i.bairro) tg.push(tag(i.bairro)); if (i.cidade) tg.push(tag(i.cidade));
   return limpa([ABRE[v % 5](i), "📍 " + onde(i) + " · 💰 " + preco(i), ft && "🛏️ " + ft, "",
@@ -56,7 +58,7 @@ async function chamada(id) {
   const fs = await import("node:fs"), s = fs.readFileSync("divulgar/chamadas/chamadas.js", "utf8"), p = s.indexOf("[", s.indexOf("FC_CHAMADAS="));
   const c = JSON.parse(s.slice(p, s.lastIndexOf("]") + 1)).find(x => "ch-" + x[0] === id); if (!c) throw new Error("Chamada pedida (" + id + ") não encontrada. Nada foi postado.");
   const url = /^https:/.test(c[5]) ? c[5] : SITE + c[5], site = url.replace("https://", ""), ass = CFG.nome + " · " + CFG.creci, abre = c[1] + " " + c[2];
-  return { url, desc: c[3], i: { id, codigo: "", titulo: c[2] }, video: "divulgar/chamadas/" + c[0] + ".mp4", fotos: ["https://raw.githubusercontent.com/serfico21-arch/central_fcosta/main/divulgar/chamadas/" + c[0] + ".jpg"],
+  return { url, abre, acao: c[4], desc: c[3], i: { id, codigo: "", titulo: c[2] }, video: "divulgar/chamadas/" + c[0] + ".mp4", fotos: ["https://raw.githubusercontent.com/serfico21-arch/central_fcosta/main/divulgar/chamadas/" + c[0] + ".jpg"],
     fb: [abre, "", c[3], "", "👉 " + c[4] + ": " + url, "", ass].join("\n"), ig: [abre, "", c[3], "", "👉 " + c[4] + ": " + site, "", ass, "", c[6] + " #corretordeimoveis #imoveissp #fcostacorretor"].join("\n") } }
 // Nunca posta em branco (29/12/2026): só usa foto que abre de verdade. Se o Cloudinary falhar, usa a cópia guardada no site.
 const copiaSite = u => { const m = /^https?:\/\/res\.cloudinary\.com\/[^\/]+\/image\/upload\/(?:[^?#]*\/)?([A-Za-z0-9_-]+)(?:\.[A-Za-z0-9]+)?(?:[?#].*)?$/.exec(u || ""); return m ? "https://fcostacorretor.com/fotos/nuvem/" + m[1] + ".jpg" : "" };
@@ -124,10 +126,10 @@ async function main() {
     if (ch && pg.id !== PAGINAS[0].id) { console.log("Página: " + pg.nome + " (só o Instagram)"); await instaReel(pg, video, ig); continue }
     try { const link = await postar(pg, fotos, fb, ig, video); feitas++; if (!process.env.PEDIDO) anotaVideo(fs, pg, i, link, hoje); if (pg.id === PAGINAS[0].id) await anotaPostagem("Facebook", link) } catch (e) { erros++; if (e.jaEnviado) enviadas++; console.error("❌ " + pg.nome + ": " + e.message); console.log("::error::" + pg.nome + ": " + String(e.message).replace(/EAA[A-Za-z0-9]+/g, "[chave]").slice(0, 900)) } }
   if ((feitas || enviadas) && !process.env.PEDIDO) { fs.mkdirSync("divulgar", { recursive: true }); fs.writeFileSync(ARQ, hoje + "\n") } /* pedido do botão "Divulgar em tudo" não conta como o imóvel do dia */
-  // TikTok, YouTube e Google pelo Buffer: só no pedido do botão, e só se o Facebook saiu (assim "Tentar de novo" não repete).
+  // TikTok, Threads e Google pelo Buffer: só no pedido do botão, e só se o Facebook saiu (assim "Tentar de novo" não repete).
   if (process.env.PEDIDO && process.env.BUFFER_API_KEY && video && feitas) { try {
     const reg = ch ? "divulgar/chamadas/" + i.id.slice(3) : "";
-    await (await import("./buffer.mjs")).postarBuffer({ video, titulo: i.titulo, texto: fb, legenda: ig, ia: i.id === "ch-costinha", link: ch ? ch.url : i.link, imagem: ch ? reg + "-google.jpg" : fotos[0],
+    await (await import("./buffer.mjs")).postarBuffer({ video, threads: textoThreads(i, ch), legenda: ig, ia: i.id === "ch-costinha", link: ch ? ch.url : i.link, imagem: ch ? reg + "-google.jpg" : fotos[0],
       google: ch ? [ch.i.titulo, "", ch.desc, "", CFG.nome + " · " + CFG.creci].join("\n") : textoGoogle(i) }) } catch (e) { console.log("::error::Buffer: " + String(e.message).slice(0, 300)) } }
   if (erros || !feitas) process.exit(1);
 }

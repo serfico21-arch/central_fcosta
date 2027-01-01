@@ -33,9 +33,9 @@ function leSaida(saida) {
     else if ((m = /✅ Facebook postado: (\d+_\d+)/.exec(l))) { paginas.add(pg); links.push({ n: "Facebook: " + pg, u: "https://www.facebook.com/" + m[1] }) }
     else if ((m = /✅ Instagram REELS postado: \d+ (https:\/\/www\.instagram\.com\/\S+)/.exec(l))) links.push({ n: "Instagram", u: m[1] });
   }
-  // TikTok, YouTube e Google (buffer.mjs): endereço do post, "" quando a rede não deu o endereço, ou "erro".
-  const extras = {}, K = { TIKTOK: "tiktok", YOUTUBE: "youtube", GOOGLE: "gmn" };
-  for (const x of saida.matchAll(/(✅|⏳|::error::)\s?Buffer (TIKTOK|YOUTUBE|GOOGLE)(?: postado: (\S+))?/g)) extras[K[x[2]]] = x[1] === "::error::" ? "erro" : /^https:/.test(x[3] || "") ? x[3] : "";
+  // TikTok, Threads e Google (buffer.mjs): endereço do post, "" quando a rede não deu o endereço, ou "erro".
+  const extras = {}, K = { TIKTOK: "tiktok", THREADS: "threads", GOOGLE: "gmn" };
+  for (const x of saida.matchAll(/(✅|⏳|::error::)\s?Buffer (TIKTOK|THREADS|GOOGLE)(?: postado: (\S+))?/g)) extras[K[x[2]]] = x[1] === "::error::" ? "erro" : /^https:/.test(x[3] || "") ? x[3] : "";
   return { extras, links, paginas: paginas.size, stories: { fb: /✅ Stories do Facebook postado/.test(saida), ig: /✅ Instagram STORIES postado/.test(saida) }, insta: /✅ Instagram (REELS )?postado/.test(saida) } }
 
 let n = 0;
