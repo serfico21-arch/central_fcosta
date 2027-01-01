@@ -115,9 +115,10 @@
     var s = Math.min(W / foto.width, 780 / foto.height), w = foto.width * s, h = foto.height * s; /* foto inteira, sem cortar */
     return { fundo: c, foto: foto, x: (W - w) / 2, y: 570 + (780 - h) / 2, w: w, h: h, abre: k % 2 === 0 };
   }
-  function cenaFinal(i, logo) {
+  function cenaFinal(i, logo, mascote) { /* Costinha ao lado da logo, nunca no lugar dela */
     var c = tela(W, H), g = c.getContext('2d'); g.fillStyle = AZUL; g.fillRect(0, 0, W, H); g.imageSmoothingQuality = 'high';
-    if (logo) g.drawImage(logo, (W - 440) / 2, 380, 440, 440);
+    if (logo) g.drawImage(logo, mascote ? 90 : (W - 440) / 2, 380, 440, 440);
+    if (mascote) { var lm = 480 * mascote.width / mascote.height; g.drawImage(mascote, logo ? 580 : (W - lm) / 2, 350, lm, 480); }
     escreve(g, 'Gostou deste imóvel?', 900, { tam: 68 }); escreve(g, 'Fale comigo no WhatsApp', 1000, { tam: 48, fino: 1 });
     escreve(g, fone(), 1100, { tam: 82, cor: AZUL, caixa: OURO }); escreve(g, CFG.nome + ' · ' + CFG.creci, 1270, { tam: 40, fino: 1 });
     if (i.codigo) escreve(g, 'Cód. ' + i.codigo, 1335, { tam: 40, fino: 1 });
@@ -196,7 +197,8 @@
     parou(v);
     if (!fotos.length) throw new Error(i.fotos.length ? 'Não consegui abrir as fotos. Confira a internet e tente de novo.' : 'Este imóvel não tem fotos no site.');
     var logo = null; try { logo = await createImageBitmap(await (await fetch(BASE + 'sen_fundo_logo.png')).blob()); } catch (e) {}
-    var cs = fotos.map(function (f, n) { return cena(i, f, n); }).concat([cenaFinal(i, logo)]), total = fotos.length * (CENA - TROCA) + FINAL, som = musica(total);
+    var mascote = null; try { var rm = await fetch(BASE + 'costinha.png?v=1'); if (rm.ok) mascote = await createImageBitmap(await rm.blob()); } catch (e) {}
+    var cs = fotos.map(function (f, n) { return cena(i, f, n); }).concat([cenaFinal(i, logo, mascote)]), total = fotos.length * (CENA - TROCA) + FINAL, som = musica(total);
     function p(x) { passo(x, '🎬 Montando o vídeo…'); }
     try {
       var M = null, avc = false, aac = false, opus = false, mp4 = '', outro = '';

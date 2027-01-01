@@ -19,6 +19,8 @@ export const ESTILOS = [
   { nome: "Preto moldura",   fundo: "0x141414", cor: "0xF2C14E", texto: "white",    troca: "fadeblack",  musica: 0, fim: "Quer saber mais?" },
   { nome: "Terra painel",    fundo: "0x7A3B1D", cor: "0xFFE3B0", texto: "white",    troca: "slideup",    musica: 0, fim: "Fale com o corretor!" }];
 
+// Costinha, o mascote (01/01/2027): apresenta na 1ª foto, em pé sobre a faixa, e na tela final ao lado da logo. Nunca no lugar da logo. Sem o arquivo, o vídeo sai igual a antes.
+const COSTINHA = path.join(path.dirname(fileURLToPath(import.meta.url)), "../../costinha.png"), TEM = fs.existsSync(COSTINHA), MASCOTE = TEM ? ["-i", COSTINHA] : [];
 const semEmoji = s => String(s || "").replace(/[\p{Extended_Pictographic}\u200d\ufe0f\u{1F1E6}-\u{1F1FF}]/gu, "").replace(/\s+/g, " ").trim();
 // quebra o texto em até "max" linhas; se não couber, termina com "…"
 export function quebra(txt, porLinha, max) {
@@ -85,7 +87,8 @@ export function montar(dados, pasta, saida) {
     return "[1:v]scale=250:250:flags=lanczos[l];[0:v]scale=" + w + ":" + h + ",setsar=1," + fim + ",crop=" + W + ":" + alt + ":x='" + anda + "*" + (k % 2 ? "(1-" + p + ")" : p) + "':y=ih-oh[an];[an][l]overlay=W-w-24:H-h-24[f]" };
   dados.fotos.forEach((foto, k) => {
     const [fw, fh] = medida(foto), q = Math.round(CENA * FPS), out = path.join(pasta, "c" + k + ".mp4");
-    ff(["-i", foto, "-i", dados.logo, "-filter_complex", encher(fw, fh, k, q) + ";[f]crop=" + W + ":" + alt + ":0:0,pad=" + W + ":" + H + ":0:0:" + E.fundo + "," + chip(262) + "," + faixa + "[v]", "-map", "[v]", "-frames:v", String(q), ...X264, out]);
+    const ola = TEM && !k; // só na primeira foto
+    ff(["-i", foto, "-i", dados.logo, ...(ola ? MASCOTE : []), "-filter_complex", encher(fw, fh, k, q) + ";[f]crop=" + W + ":" + alt + ":0:0,pad=" + W + ":" + H + ":0:0:" + E.fundo + "," + chip(262) + "," + faixa + (ola ? "[z];[2:v]scale=-1:340:flags=lanczos[m];[z][m]overlay=36:" + (alt - 336) : "") + "[v]", "-map", "[v]", "-frames:v", String(q), ...X264, out]);
     partes.push([out, CENA]) });
   // Sem foto (29/12/2026): telas só com os dados do cadastro e a logo, para o robô nunca postar texto pelado.
   if (!dados.fotos.length) [
@@ -98,8 +101,8 @@ export function montar(dados, pasta, saida) {
     partes.push([out, CENA]) });
   // tela final: logo, WhatsApp e CRECI
   const ult = path.join(pasta, "fim.mp4");
-  ff(["-f", "lavfi", "-i", "color=c=" + E.fundo + ":s=" + W + "x" + H + ":r=" + FPS + ":d=" + FINAL, "-i", dados.logo, "-filter_complex",
-    "[1:v]scale=440:440:flags=lanczos[l];[0:v][l]overlay=(W-w)/2:380," + [
+  ff(["-f", "lavfi", "-i", "color=c=" + E.fundo + ":s=" + W + "x" + H + ":r=" + FPS + ":d=" + FINAL, "-i", dados.logo, ...MASCOTE, "-filter_complex",
+    "[1:v]scale=440:440:flags=lanczos[l];" + (TEM ? "[2:v]scale=-1:480:flags=lanczos[m];[0:v][l]overlay=90:380[z];[z][m]overlay=580:350," : "[0:v][l]overlay=(W-w)/2:380,") + [
       txt(E.fim, { tam: 66, y: 900 }), txt("Fale comigo no WhatsApp", { tam: 48, y: 1000, fino: 1 }),
       txt(dados.whats, { tam: 82, y: 1100, cor: claro ? "white" : E.fundo, caixa: E.cor }), txt(dados.nome + " · " + dados.creci, { tam: 40, y: 1270, fino: 1 }),
       ...(dados.codigo ? [txt("Cód. " + dados.codigo, { tam: 40, y: 1335, fino: 1 })] : [])].join(",") + "[v]",
