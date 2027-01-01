@@ -1,4 +1,4 @@
-/* Versão do código do robô: v255 (27/12/2026). Mudou este arquivo? Troque o número aqui e em VERSAO_ROBO: o botão "Copiar código do robô" mostra. */
+/* Versão do código do robô: v279 (01/01/2027). Mudou este arquivo? Troque o número aqui e em VERSAO_ROBO: o botão "Copiar código do robô" mostra. */
 /* Caixa de conversas FCosta — recebedor do WhatsApp oficial (Meta Cloud API)
    Roda grátis no Cloudflare Workers. NÃO tem senha nem chave aqui dentro:
    tudo secreto fica nas "Variáveis e segredos" do Worker, que só o Sérgio vê.
@@ -38,7 +38,7 @@
     POST /api/telegram             testa o aviso do Telegram (ou mostra o número para o TG_CHAT)
   Cron (Cloudflare › Worker › Configurações › Gatilhos › Cron, a cada 30 min): follow up automático.
 */
-const VERSAO_ROBO = 'v255';
+const VERSAO_ROBO = 'v279';
 const GRAPH = 'https://graph.facebook.com/v23.0';
 const ORIGENS = ['https://serfico21-arch.github.io', 'https://fcostacorretor.com', 'https://www.fcostacorretor.com'];
 const MAX_MSGS = 300;
@@ -240,10 +240,12 @@ async function avisarLimite(env, est) {
   if (!env.TG_TOKEN || !env.TG_CHAT || !(await reservarAviso(env, 'zapaviso:' + datasSP().dia, true))) return;
   await mandarTelegram(env, '⏸ O robô do WhatsApp parou para não passar do limite.\n\nVolta sozinho em ' + dataBR(est.volta) + '.\n' + (est.voce ? 'As mensagens grátis do mês acabaram também para você.' : 'Você ainda pode responder pela Caixa.')).catch(() => {});
 }
-async function enviar(env, wa, texto, botoes, humano) {
+/* Costinha, o mascote: vai no alto da saudação e da ausência, na MESMA mensagem (não conta a mais). Nunca em oração, desabafo ou emergência. */
+const COSTINHA = 'https://serfico21-arch.github.io/central_fcosta/costinha-ola.jpg';
+async function enviar(env, wa, texto, botoes, humano, foto) {
   const bt = (botoes || []).map(b => String(b || '').trim()).filter(Boolean).slice(0, 3);
   const corpo = bt.length
-    ? { messaging_product: 'whatsapp', recipient_type: 'individual', to: wa, type: 'interactive', interactive: { type: 'button', body: { text: texto.slice(0, 1024) }, action: { buttons: bt.map((b, i) => ({ type: 'reply', reply: { id: 'b' + i + '_' + norm(b).slice(0, 100), title: b.slice(0, 20) } })) } } }
+    ? { messaging_product: 'whatsapp', recipient_type: 'individual', to: wa, type: 'interactive', interactive: { type: 'button', ...(foto ? { header: { type: 'image', image: { link: foto } } } : {}), body: { text: texto.slice(0, 1024) }, action: { buttons: bt.map((b, i) => ({ type: 'reply', reply: { id: 'b' + i + '_' + norm(b).slice(0, 100), title: b.slice(0, 20) } })) } } }
     : { messaging_product: 'whatsapp', recipient_type: 'individual', to: wa, type: 'text', text: { preview_url: true, body: texto } };
   const d = await mandarContando(env, !humano, corpo);
   return d.messages && d.messages[0] && d.messages[0].id;
@@ -956,6 +958,11 @@ async function autoResponder(env, wa, nome, texto, m) {
         if (foto) { try { id = await enviarImagem(env, wa, foto, txt); } catch (e) { id = null; } }
       }
     } catch (e) {}
+  }
+  if (!id && /^(saudacao|ausencia)$/.test(item.tipo || '') && !ehCrise(texto) && !ehOracao(texto)) {
+    const comBotao = (item.botoes || []).some(b => String(b || '').trim());
+    try { if (comBotao) id = await enviar(env, wa, txt, item.botoes, false, COSTINHA); else if (txt.length <= 1024) id = await enviarImagem(env, wa, COSTINHA, txt); }
+    catch (e) { if (!e.recusada) throw e; id = null; } /* a Meta recusou a figura: vai só o texto */
   }
   if (!id) id = await enviar(env, wa, txt, item.botoes);
   marca[chave] = Date.now(); await loja(env).put('auto:' + wa, JSON.stringify(marca));
