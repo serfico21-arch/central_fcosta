@@ -5,7 +5,7 @@
    Usa a mesma "chave do robô" do Divulgar em Tudo. Pedir o mesmo texto de novo devolve o áudio já pronto. */
 (function(){'use strict';
 var REPO='https://api.github.com/repos/serfico21-arch/central_fcosta',RAW='https://raw.githubusercontent.com/serfico21-arch/central_fcosta/voz-pronta/',CH='robo_github_chave',PED='fc_voz_sergio',VERSAO='1';
-var ESPERA=12000,LIMITE=40*60000,MAX=1500;
+var ESPERA=6000,LIMITE=40*60000,MAX=1500;
 function chave(){var c='';try{c=(localStorage.getItem(CH)||'').trim()}catch(e){}return/^(github_pat_|ghp_)\w{20,}$/.test(c)?c:''}
 function pedidos(x){try{if(x)localStorage.setItem(PED,JSON.stringify(x));return JSON.parse(localStorage.getItem(PED))||{}}catch(e){return{}}}
 function marca(id,t){var p=pedidos(),k;for(k in p)if(Date.now()-p[k]>LIMITE)delete p[k];if(t)p[id]=t;else delete p[id];pedidos(p)}
@@ -21,8 +21,10 @@ async function busca(id){
     if(!r||!r.ok)r=await fetch(RAW+id+'.mp3').catch(function(){return null});
     return r&&r.ok?new Blob([await r.arrayBuffer()],{type:'audio/mpeg'}):null}
   return tem(id+'.txt')?'erro':null}
+/* Quantos computadores narram juntos: 1 para cada frase, até 10. */
+function partes(t){var n=Math.max(1,Math.min(10,Math.ceil(t.length/130)));return JSON.stringify(Array.from({length:n},function(_,i){return i}))}
 async function chama(id,estilo,texto,vel){
-  var r;try{r=await fetch(REPO+'/actions/workflows/voz-sergio.yml/dispatches',{method:'POST',headers:{Authorization:'Bearer '+chave(),Accept:'application/vnd.github+json'},body:JSON.stringify({ref:'main',inputs:{id:id,estilo:estilo,velocidade:vel,texto:texto}})})}catch(e){throw new Error('Sem internet. Tente de novo.')}
+  var r;try{r=await fetch(REPO+'/actions/workflows/voz-sergio.yml/dispatches',{method:'POST',headers:{Authorization:'Bearer '+chave(),Accept:'application/vnd.github+json'},body:JSON.stringify({ref:'main',inputs:{id:id,estilo:estilo,velocidade:vel,partes:partes(texto),texto:texto}})})}catch(e){throw new Error('Sem internet. Tente de novo.')}
   if(r.status===401||r.status===403||r.status===404){var e=new Error('A chave do robô não vale mais.');e.chave=1;throw e}
   if(!r.ok)throw new Error('O robô não respondeu. Tente de novo daqui a pouco.')}
 /* Janela para pôr a chave do robô (só 1 vez; é a mesma do Divulgar em Tudo). */
