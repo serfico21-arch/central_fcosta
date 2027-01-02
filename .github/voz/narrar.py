@@ -1,5 +1,6 @@
 """ROBÔ DA VOZ DO SÉRGIO COSTA (Chatterbox, programa livre, licença MIT).
-Lê TEXTO, ESTILO e ID do ambiente e grava <ID>.mp3 na pasta SAIDA.
+Lê TEXTO, ESTILO e ID do ambiente e grava as frases na pasta SAIDA (001de003.wav); o juntar.sh faz o MP3.
+Para andar depressa, vários computadores narram juntos: PARTE (0, 1, 2…) de PARTES diz quais frases são deste.
 O perfil da voz fica trancado em voz/perfil.bin; o cofre.py abre com o segredo e entrega em PERFIL.
 Com PERFIL=padrao usa a voz de teste do programa (não é a do Sérgio)."""
 import os, re, subprocess, tempfile, time, unicodedata
@@ -87,16 +88,31 @@ def nota(w, y, frase):
     return SequenceMatcher(None, limpa(arruma(ouviu)).split(), limpa(frase).split()).ratio(), ouviu
 
 
-def narra(texto, estilo, saida):
+def divide(fs, partes):
+    """Reparte as frases para todos os computadores acabarem quase juntos: as maiores primeiro."""
+    carga, dono = [0] * partes, {}
+    for i in sorted(range(len(fs)), key=lambda i: -len(fs[i])):
+        p = carga.index(min(carga)); dono[i] = p
+        carga[p] += len(fs[i]) + 60  # 60 = o tempo fixo de cada frase
+    return dono
+
+
+def narra(texto, estilo, saida, parte=0, partes=1):
     ex, cfg, vel, tom, pausa, som = ESTILOS[estilo]
     fs = frases(texto)
     if not fs:
         raise SystemExit("texto vazio")
+    dono = divide(fs, partes)
+    (saida / "filtro.txt").write_text((som + "," if som else "") + "loudnorm=I=-16:TP=-1.5,aresample=44100")
+    if parte not in dono.values():
+        print("sem frase para este computador"); return
     t0 = time.time(); m = carrega()
     w = WhisperModel(str(M / "whisper"), device="cpu", compute_type="int8")
     print(f"programa pronto em {time.time() - t0:.0f}s, {len(fs)} frases", flush=True)
-    alvo, partes = RITMO_BASE * vel * min(1.4, max(.7, float(os.environ.get("RITMO") or 1))), []
+    alvo = RITMO_BASE * vel * min(1.4, max(.7, float(os.environ.get("RITMO") or 1)))
     for i, f in enumerate(fs):
+        if dono[i] != parte:
+            continue
         melhor = (-1, None)
         for tentativa in range(3):
             torch.manual_seed(1 + tentativa * 7)
@@ -113,11 +129,8 @@ def narra(texto, estilo, saida):
                 melhor = (n, y)
             if n >= .85:
                 break
-        partes += [melhor[1], np.zeros(int(pausa * 24000), dtype=np.float32)]
-    with tempfile.TemporaryDirectory() as d:
-        sf.write(d + "/a.wav", np.clip(np.concatenate(partes), -1, 1), 24000)
-        filtro = (som + "," if som else "") + "loudnorm=I=-16:TP=-1.5,aresample=44100"
-        subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", d + "/a.wav", "-af", filtro, "-b:a", "128k", str(saida)], check=True)
+        y = np.concatenate([melhor[1], np.zeros(int(pausa * 24000), dtype=np.float32)])
+        sf.write(saida / f"{i + 1:03d}de{len(fs):03d}.wav", np.clip(y, -1, 1), 24000)
 
 
 if __name__ == "__main__":
@@ -125,6 +138,9 @@ if __name__ == "__main__":
     if not re.fullmatch(r"[0-9a-f]{24}", idt) or estilo not in ESTILOS:
         raise SystemExit("pedido inválido")
     texto = os.environ["TEXTO"][:1500]
-    s = Path(os.environ.get("SAIDA", "pronto")); s.mkdir(parents=True, exist_ok=True)
+    s = Path(os.environ.get("SAIDA", "pedacos")); s.mkdir(parents=True, exist_ok=True)
     torch.set_num_threads(os.cpu_count() or 4)
-    narra(texto, estilo, s / f"{idt}.mp3")
+    parte, partes = int(os.environ.get("PARTE") or 0), int(os.environ.get("PARTES") or 1)
+    if not 0 <= parte < partes <= 10:
+        raise SystemExit("pedido inválido")
+    narra(texto, estilo, s, parte, partes)

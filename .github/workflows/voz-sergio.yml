@@ -1,6 +1,8 @@
 # ROBÔ DA VOZ DO SÉRGIO COSTA (jan/2027)
 # Os editores (voz-sergio.js) chamam este robô com a "chave do robô". Ele narra o texto com a voz do
 # Sérgio, de graça, e deixa o MP3 no ramo "voz-pronta" por 3 dias. O editor busca sozinho.
+# Para andar depressa, o texto é repartido: até 10 computadores narram juntos (entrada "partes") e o último junta tudo.
+# O programa e os modelos ficam guardados (cache). O GitHub apaga o que passa 7 dias sem uso: por isso o robô acorda a cada 5 dias.
 # O perfil da voz fica trancado (voz/perfil.bin). O áudio original não está no GitHub.
 name: Voz Sérgio Costa
 run-name: Narração com a voz Sérgio Costa
@@ -10,38 +12,76 @@ on:
       id: { description: "Código do pedido", required: true }
       estilo: { description: "Estilo", default: "caloroso" }
       velocidade: { description: "Velocidade (1 = normal)", default: "1" }
+      partes: { description: "Computadores: [0] ou [0,1,2]…", default: "[0]" }
       texto: { description: "Texto da narração", required: true }
+  schedule:
+    - cron: "17 8 */5 * *"
 permissions:
-  contents: write
+  contents: read
+env:
+  GUARDADO: voz-tudo-2
 jobs:
   narrar:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 40
+    strategy:
+      matrix:
+        parte: ${{ fromJson(github.event.inputs.partes || '[0]') }}
     env:
-      ID: ${{ github.event.inputs.id }}
+      PYTHONPATH: ${{ github.workspace }}/programa
+      # a mesma preparação serve em qualquer computador do GitHub
+      NUMBA_CPU_NAME: haswell
+      NUMBA_CPU_FEATURES: ""
     steps:
       - uses: actions/checkout@v4
-        with: { ref: main, lfs: false }
+        with: { lfs: false, sparse-checkout: "voz\n.github/voz" }
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
-      - name: Instalar o programa de voz
-        run: bash .github/voz/instalar.sh
-      - uses: actions/cache@v4
-        id: modelos
-        with: { path: modelos, key: voz-modelos-1 }
-      - name: Baixar os modelos (só quando não estão guardados)
-        if: steps.modelos.outputs.cache-hit != 'true'
-        run: bash .github/voz/modelos.sh modelos
+      - uses: actions/cache/restore@v4
+        id: guardado
+        with: { path: "programa\nmodelos", key: "${{ env.GUARDADO }}" }
+      - name: Instalar e baixar os modelos (só quando não estão guardados)
+        if: steps.guardado.outputs.cache-hit != 'true'
+        run: bash .github/voz/instalar.sh programa && bash .github/voz/modelos.sh modelos
       - name: Destrancar o perfil da voz
         env: { SEGREDO: "${{ secrets.FIREBASE_ROBO }}" }
         run: python .github/voz/cofre.py voz/perfil.bin "$RUNNER_TEMP/perfil.pt"
       - name: Narrar
         env:
           PERFIL: ${{ runner.temp }}/perfil.pt
+          ID: ${{ github.event.inputs.id || '000000000000000000000000' }}
           ESTILO: ${{ github.event.inputs.estilo }}
           RITMO: ${{ github.event.inputs.velocidade }}
-          TEXTO: ${{ github.event.inputs.texto }}
-        run: python .github/voz/narrar.py
+          TEXTO: ${{ github.event.inputs.texto || 'Bom dia.' }}
+          PARTE: ${{ strategy.job-index }}
+          PARTES: ${{ strategy.job-total }}
+        run: PATH="$PWD/programa/bin:$PATH" python .github/voz/narrar.py
+      - uses: actions/upload-artifact@v4
+        with: { name: "pedaco-${{ strategy.job-index }}", path: pedacos, retention-days: 1, compression-level: 0 }
+      - name: Guardar o programa para a próxima vez
+        if: steps.guardado.outputs.cache-hit != 'true' && strategy.job-index == 0
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with: { path: "programa\nmodelos", key: "${{ env.GUARDADO }}" }
+  entregar:
+    needs: narrar
+    if: always() && github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      ID: ${{ github.event.inputs.id }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { lfs: false, sparse-checkout: .github/voz }
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with: { pattern: pedaco-*, path: pedacos, merge-multiple: true }
+      - name: Juntar os pedaços
+        run: |
+          pip install -q --no-deps --target "$RUNNER_TEMP/f" imageio-ffmpeg==0.6.0
+          FFMPEG=$(ls "$RUNNER_TEMP"/f/imageio_ffmpeg/binaries/ffmpeg-linux*) bash .github/voz/juntar.sh
       - name: Entregar o áudio
         if: always()
         env:
