@@ -321,7 +321,7 @@
     b.onfocus = function () { if (b.matches(':focus-visible')) b.style.outline = '3px solid #f59e0b'; }; b.onblur = function () { b.style.outline = ''; };
     return b;
   }
-  window.FCVideo = { abrir: abrir, botao: botao, montar: montar };
+  window.FCVideo = { imoveis: buscar, abrir: abrir, botao: botao, montar: montar };
   document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-video-auto]'); if (t) { e.preventDefault(); abrir(t.getAttribute('data-video-auto')); } });
   function entra() {
     var l = LUGARES[(location.pathname.split('/').pop() || '').toLowerCase()], e = l && document.querySelector(l[0]); if (e) e.insertAdjacentElement(l[1], botao());

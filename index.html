@@ -52,7 +52,7 @@
 <script src="aniversarios-igreja.js"></script>
 <script>try{document.documentElement.setAttribute('data-theme',JSON.parse(localStorage.getItem('painel_tema2'))||'light')}catch(e){}</script>
 <script>/* VERSÃO DA CENTRAL: a cada atualização do arquivo, aumente SÓ este número (ex.: 10 → 11). Ele aparece grande na tela inicial e também dispara a limpeza de cache nos aparelhos. */
-window.VERSAO_CENTRAL={n:290,d:'02/01/2027'};</script>
+window.VERSAO_CENTRAL={n:291,d:'02/01/2027'};</script>
 <style>
 :root{--bg:#1f2a3d;--card:#283550;--card2:#2e3c5b;--line:rgba(255,255,255,.13);--tx:#eef2fa;--texto-muted:#b3bfd6;--tx2:#d3dcef;--in:#1d283b;--inb:rgba(255,255,255,.2);--okbg:rgba(111,216,174,.12);--brand:#8ab4ff;--onbrand:#10203f;--cy:#6fd6e8;--em:#6fd8ae;--am:#f4cd7a;--vi:#bba8f5;--ro:#f5949f;--sk:#86b8f7;--or:#f6aa6c;--ac:var(--brand);--dock:92px;--hh:64px}
 [data-theme=light]{--bg:#f2f5fa;--card:#fff;--card2:#fff;--line:rgba(30,41,59,.1);--tx:#1e293b;--texto-muted:#64748b;--tx2:#334155;--in:#f3f6fb;--inb:rgba(30,41,59,.16);--okbg:#ecf8f2;--brand:#4c7ef3;--onbrand:#fff;--cy:#2aa6bd;--em:#2fa37a;--am:#d99a1c;--vi:#8b6fe0;--ro:#e0607a;--sk:#4c8df0;--or:#e8863a}
@@ -721,7 +721,7 @@ button.destaque{width:100%;font:inherit;text-align:left;cursor:pointer}
 .cf-acoes{display:flex;flex-wrap:wrap;gap:8px}
 .cf-add{--c:var(--brand)}
 </style>
-<script src="ajuda.js?v=276" defer></script>
+<script src="ajuda.js?v=291" defer></script>
 </head>
 <body data-view="inicio">
 <div id="abertura" aria-hidden="true" style="position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(circle at 50% 42%,#13265a 0%,#070b18 70%);transition:opacity .18s ease">
@@ -1029,6 +1029,8 @@ var FERRAMENTAS = [
   {m:"corretor", g:"videos", t:"Tour Aéreo", s:"Vídeo que desce do satélite até o telhado, e o Voo do Globo (tudo junto)", i:"ti-drone", h:"tour-aereo.html", k:"video tour aereo drone satelite mapa reels fachada", b:"Novo"},
   {oculto:1 /* v146: juntado no Tour Aéreo (aba Voo do Globo) */, m:"corretor", g:"videos", t:"Voo do Globo até o Imóvel", s:"Mapa 3D do Google: sai do planeta e desce voando até o endereço", i:"ti-world", h:"voo-globo.html", k:"video voo globo terra planeta 3d mapa google aereo drone gravar endereco", b:"Novo"},
   {m:"corretor", g:"videos", t:"Vídeo Automático", s:"Escolha o imóvel do site e o vídeo sai pronto, com música", i:"ti-bolt", h:"video-automatico.html", k:"video automatico site imovel reels pronto fotos musica status stories instagram", b:"Novo"},
+  {m:"corretor", g:"videos", t:"Passeio Virtual", s:"Nome do cômodo, frases, narração, música e logo. Com vídeo filmado ou fotos", i:"ti-route", h:"passeio-virtual.html", k:"video passeio virtual cinema por dentro comodo narracao audio logo musica estilo reels tour porta filmado", b:"Novo"},
+  {m:"corretor", g:"videos", t:"Estilos de Vídeo", s:"Os estilos que tinham saído: 16 modelos, Cinema, Drone, Portas, Estúdio e Tour interativo", i:"ti-video", h:"estilos-video.html", k:"video estilos modelos cinema passeio virtual drone portas hyperlapse panoramica estudio camera tour interativo adaptar antigo", b:"Novo"},
   {m:"corretor", g:"videos", t:"Tour de Imóveis", s:"Fazer um vídeo do imóvel a partir das fotos", i:"ti-movie", h:"tour-imoveis.html", k:"video tour fotos reels", b:"Novo"},
   {m:"corretor", g:"videos", t:"Vídeo em Fotos", s:"Tirar fotos bonitas de um vídeo e apagar letras e preços", i:"ti-photo-video", h:"video-em-fotos.html", k:"video fotos png jpg quadros apagar texto preco", b:"Novo"},
   {m:"corretor", g:"videos", t:"Vitrine Fcosta", s:"Posts, carrossel, vídeo e ebook do imóvel", i:"ti-movie", h:"vitrine-fcosta.html", k:"vitrine fcosta video reels post carrossel stories ebook narracao musica anuncio", b:"Novo"},
@@ -4597,7 +4599,7 @@ body .destaque.aceso{box-shadow:0 0 0 2px var(--gold),0 0 30px 6px color-mix(in 
 
 
 <button type="button" id="fc-sair" data-sair="1" aria-label="Sair do painel" title="Sair do painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9"/><path d="M6.6 6.6a8 8 0 1 0 10.8 0"/></svg><span>Sair</span></button>
-<script src="busca-indice.js?v=263" defer></script>
+<script src="busca-indice.js?v=291" defer></script>
 <script src="meus-atalhos.js?v=245"></script>
 <script src="avisos-som.js?v=250"></script>
 <script src="chamada-virtual.js?v=2" defer></script>
