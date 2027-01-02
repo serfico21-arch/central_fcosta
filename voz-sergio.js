@@ -21,8 +21,8 @@ async function busca(id){
     if(!r||!r.ok)r=await fetch(RAW+id+'.mp3').catch(function(){return null});
     return r&&r.ok?new Blob([await r.arrayBuffer()],{type:'audio/mpeg'}):null}
   return tem(id+'.txt')?'erro':null}
-/* Quantos computadores narram juntos: 1 para cada frase, até 10. */
-function partes(t){var n=Math.max(1,Math.min(10,Math.ceil(t.length/130)));return JSON.stringify(Array.from({length:n},function(_,i){return i}))}
+/* Quantos computadores narram juntos: mais ou menos 1 para cada frase, até 10. */
+function partes(t){var n=Math.max(1,Math.min(10,Math.ceil(t.length/80)));return JSON.stringify(Array.from({length:n},function(_,i){return i}))}
 async function chama(id,estilo,texto,vel){
   var r;try{r=await fetch(REPO+'/actions/workflows/voz-sergio.yml/dispatches',{method:'POST',headers:{Authorization:'Bearer '+chave(),Accept:'application/vnd.github+json'},body:JSON.stringify({ref:'main',inputs:{id:id,estilo:estilo,velocidade:vel,partes:partes(texto),texto:texto}})})}catch(e){throw new Error('Sem internet. Tente de novo.')}
   if(r.status===401||r.status===403||r.status===404){var e=new Error('A chave do robô não vale mais.');e.chave=1;throw e}
@@ -57,7 +57,7 @@ async function gerar(texto,estilo,aviso,velocidade){
   var velho=a==='erro';
   while(Date.now()-t<LIMITE){
     var min=Math.floor((Date.now()-t)/60000);
-    aviso('A voz Sérgio Costa está narrando'+(min?' (há '+min+' min)':'')+'. Costuma levar de 5 a 15 minutos. Se sair, volte e toque de novo no mesmo texto.');
+    aviso('A voz Sérgio Costa está narrando'+(min?' (há '+min+' min)':'')+'. Costuma levar uns 3 minutos. Se sair, volte e toque de novo no mesmo texto.');
     await dorme(ESPERA);a=await busca(id);
     if(a instanceof Blob){marca(id);return a}
     /* o aviso de erro antigo some quando o robô termina o pedido novo */
