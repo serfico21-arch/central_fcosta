@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<!--
+  AJUDA — passeio-virtual.html (Central, 02/01/2027)
+  Faz o vídeo no estilo "Cinema" que o Sérgio mais gosta: etiqueta branca com o nome do cômodo, frases grandes
+  ("Vem conhecer / por dentro"), troca macia, tela final "Gostou? / Agende sua visita", narração, música e logo.
+  O desenho veio do Cinema do Tour antigo (recuperado do histórico; a ferramenta inteira está em estilos-video.html).
+  Aceita FOTOS (a câmera avança dentro da foto) e VÍDEO filmado andando pelo imóvel (aí sim passa pelas portas).
+  Tudo é feito no aparelho, de graça. O arquivo sai em MP4 com até 10 MB.
+  ONDE MEXER: cômodos = COMODOS; frases automáticas = FRASES; tempo da troca = TR; tela final = CTA.
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<script src="copias-seguranca.js"></script>
+<script src="nuvem-sync.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Passeio Virtual</title>
+<meta name="description" content="Vídeo do imóvel com nome dos cômodos, frases, narração, música e logo. Com fotos ou com vídeo filmado andando.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Playfair+Display:ital@1&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<script src="fcosta-chaves.js"></script>
+<script src="ajuda.js?v=291" defer></script>
+<script src="video-auto.js?v=291" defer></script>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#f1f5fa;color:#0d1b2e;font:18px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding-bottom:90px}
+header{background:#1E3A5F;color:#fff;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px}
+header div{max-width:680px;margin:0 auto;display:flex;align-items:center;gap:10px}
+h1{font-size:20px;margin:0;flex:1}header a{color:#fff;font-size:16px;white-space:nowrap}
+main{max-width:680px;margin:0 auto;padding:14px 14px 30px}
+section{background:#fff;border:1px solid #d3dce8;border-radius:16px;padding:16px;margin-bottom:14px}
+h2{font-size:20px;margin:0 0 8px}p{margin:0 0 10px}.mut{color:#4f5d75;font-size:16px}
+label{display:block;font-weight:700;font-size:16px;margin:12px 0 4px}
+input[type=text],textarea,select{width:100%;font:inherit;padding:11px;border:1px solid #94a3b8;border-radius:12px;background:#fff;color:#0d1b2e}
+input[type=range]{width:100%;min-height:36px}input[type=file]{width:100%;font-size:16px}
+.ck{display:flex;gap:10px;align-items:center;font-weight:600}.ck input{width:24px;height:24px;flex:none}
+button,.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;padding:9px 14px;margin-top:10px;border-radius:14px;border:1px solid #94a3b8;background:#fff;color:#0d1b2e;font:700 17px system-ui,sans-serif;text-decoration:none;cursor:pointer;text-align:center}
+button:disabled{opacity:.5}.ok{background:#0a7d3b;border-color:#0a7d3b;color:#fff}.az{background:#1E3A5F;border-color:#1E3A5F;color:#fff}
+.dois{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tres{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.item{border:1px solid #b8c5d6;border-radius:14px;padding:10px;margin-top:12px;background:#f8fafd}
+.cab{display:flex;gap:10px;align-items:center}.cab img{width:76px;height:100px;object-fit:cover;border-radius:10px;background:#d3dce8;flex:none}.cab>div{flex:1;min-width:0}
+.item video{display:block;width:100%;max-height:46vh;background:#000;border-radius:10px}
+.mini{min-height:46px;margin-top:8px;font-size:16px;padding:6px}
+.ponto{border-left:5px solid #E3B95F;padding:4px 0 4px 10px;margin-top:12px}
+.av{background:#fff4dd;border:1px solid #f59e0b;color:#5c3600;border-radius:12px;padding:12px;margin:10px 0 0}
+#tela{display:block;width:100%;max-width:330px;margin:0 auto;border-radius:12px;background:#000;aspect-ratio:9/16}
+#saida video{display:block;max-width:100%;max-height:64vh;margin:0 auto;border-radius:12px;background:#000}
+.barra{height:16px;border-radius:8px;background:#d3dce8;overflow:hidden;margin:12px 0}.barra i{display:block;height:100%;width:0;background:#0a7d3b}
+summary{font-weight:700;cursor:pointer;padding:10px 0;min-height:44px}
+.site{display:flex;gap:10px;align-items:center;justify-content:flex-start;text-align:left;font-weight:600;font-size:16px}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+</style>
+</head>
+<body>
+<header><div><h1>🎬 Passeio Virtual</h1><a href="index.html">← Central</a></div></header>
+<main>
+<section><h2>1. Fotos ou vídeo do imóvel</h2>
+  <p class="mut">Vídeo filmado andando fica igual ao seu preferido: a câmera passa pelas portas. Com fotos, a câmera avança dentro de cada foto.</p>
+  <label class="btn az" for="arq" style="margin-top:0">🎥 Escolher vídeos ou 📷 fotos</label><input id="arq" type="file" accept="video/*,image/*" multiple style="position:absolute;opacity:0;width:1px;height:1px">
+  <button type="button" id="bSite">🏠 Trazer as fotos de um imóvel do site</button>
+  <div id="site" hidden></div><div id="itens"></div><p class="av" id="aviso1" role="status" hidden></p>
+</section>
+<section><h2>2. Frases</h2>
+  <label for="tipo">Tipo do imóvel</label><input type="text" id="tipo" maxlength="30" placeholder="Ex.: Imóvel de lazer, Casa, Apartamento">
+  <div class="dois"><div><label for="ab1">Abertura</label><input type="text" id="ab1" maxlength="24"></div><div><label for="ab2">(dourado)</label><input type="text" id="ab2" maxlength="24"></div></div>
+  <div class="dois"><div><label for="fi1">Final</label><input type="text" id="fi1" maxlength="20"></div><div><label for="fi2">(dourado)</label><input type="text" id="fi2" maxlength="24"></div></div>
+  <label for="faixa">Faixa do final</label><input type="text" id="faixa" maxlength="42">
+</section>
+<section><h2>3. Narração</h2>
+  <label for="voz" style="margin-top:0">Voz</label><select id="voz"><option value="">Sem narração</option><option value="sergio">Sua voz: Sérgio Costa (leva alguns minutos)</option><option value="Kore">Feminina: Kore (Google)</option><option value="Aoede">Feminina: Aoede (Google)</option><option value="Charon">Masculina: Charon (Google)</option><option value="Puck">Masculina: Puck (Google)</option><option value="arq">Gravar agora ou usar um áudio meu</option></select>
+  <div id="nTxt" hidden><label for="texto">O que a voz vai falar</label><textarea id="texto" rows="5" maxlength="1400"></textarea>
+    <button type="button" class="mini" id="bTexto">✍️ Escrever um texto para mim</button><button type="button" class="az" id="bVoz">🎙 Fazer a narração</button></div>
+  <div id="nArq" hidden><button type="button" id="bMic">🔴 Gravar minha voz</button><label for="nFile">Ou escolha um áudio</label><input type="file" id="nFile" accept="audio/*"></div>
+  <p class="av" id="nMsg" role="status" hidden></p><audio id="nOuve" controls hidden style="width:100%;margin-top:10px"></audio>
+  <button type="button" class="mini" id="bTempo" hidden>⏱ Acertar o tempo das fotos com a voz</button>
+</section>
+<section><h2>4. Música</h2>
+  <label for="mus" style="margin-top:0">Estilo</label><select id="mus"></select>
+  <div id="mArq" hidden><label for="mFile">Escolha a música</label><input type="file" id="mFile" accept="audio/*"></div>
+  <label for="mVol">Volume da música: <span id="mVolN"></span>%</label><input type="range" id="mVol" min="5" max="100">
+</section>
+<section><h2>5. Logo</h2>
+  <label class="ck" style="margin-top:0"><input type="checkbox" id="lgOn"> Mostrar a minha logo</label>
+  <div class="dois"><div><label for="lgPos">Lugar</label><select id="lgPos"><option value="sd">Em cima, à direita</option><option value="id">Embaixo, à direita</option><option value="ie">Embaixo, à esquerda</option></select></div><div><label for="lgTam">Tamanho</label><input type="range" id="lgTam" min="12" max="34"></div></div>
+  <details><summary>Trocar a logo ou pôr a da construtora</summary><label for="lgFile">Outra logo no lugar da minha</label><input type="file" id="lgFile" accept="image/*"><label for="lgBld">Logo da construtora (fica ao lado)</label><input type="file" id="lgBld" accept="image/*"><button type="button" class="mini" id="lgVolta">Voltar para a logo FCosta</button></details>
+</section>
+<section><h2>6. Ver e fazer o vídeo</h2>
+  <details><summary>Ajustes (se quiser)</summary>
+    <label for="seg">Segundos em cada foto</label><select id="seg"><option value="2.5">2,5</option><option value="3">3</option><option value="3.5">3,5</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="8">8</option></select>
+    <label for="adv">Avanço da câmera nas fotos</label><select id="adv"><option value="1.2">Lento</option><option value="1.4">Médio</option><option value="1.7">Rápido</option><option value="2.1">Muito rápido</option></select>
+    <label for="cabe">Foto ou vídeo deitado</label><select id="cabe"><option value="enche">Encher a tela (corta os lados)</option><option value="inteira">Mostrar inteiro, com fundo borrado</option></select>
+    <label class="ck"><input type="checkbox" id="fimOn"> Pôr a tela final</label>
+  </details>
+  <canvas id="tela" width="540" height="960" aria-label="Prévia do vídeo"></canvas><p class="mut" id="dur" style="text-align:center;margin-top:8px"></p>
+  <button type="button" id="bVer" class="az">▶ Ver como fica</button><button type="button" id="bFaz" class="ok">🎬 Fazer o vídeo</button>
+  <div id="saida" aria-live="polite"></div>
+</section>
+<section><h2>Outros estilos que voltaram</h2><p class="mut">A ferramenta antiga completa, com 16 modelos de câmera, Drone, Portas, Estúdio e Tour interativo.</p><a class="btn" href="estilos-video.html">🎞 Abrir Estilos de Vídeo</a></section>
+</main>
+<script src="voz-sergio.js?v=1"></script>
+<script src="musica-local.js?v=1"></script>
+<script src="passeio-virtual.js?v=1"></script>
+</body>
+</html>

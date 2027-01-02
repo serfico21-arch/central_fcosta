@@ -166,6 +166,8 @@ Por isso os arquivos continuam na raiz, e a organização é feita por este guia
 | [`banner-imovel.html`](https://serfico21-arch.github.io/central_fcosta/banner-imovel.html) | Cria banner (arte) de imóvel. |
 | [`foto-editor.html`](https://serfico21-arch.github.io/central_fcosta/foto-editor.html) | Fotos e Book: edita fotos e coloca logo. |
 | [`galeria-fotos.html`](https://serfico21-arch.github.io/central_fcosta/galeria-fotos.html) | Galeria de Fotos: fotos dos empreendimentos já com logo, para enviar ou baixar. |
+| [`passeio-virtual.html`](https://serfico21-arch.github.io/central_fcosta/passeio-virtual.html) | Passeio Virtual: vídeo com nome dos cômodos, frases, narração, música e logo, com vídeo filmado ou fotos (motor em passeio-virtual.js). |
+| [`estilos-video.html`](https://serfico21-arch.github.io/central_fcosta/estilos-video.html) | Estilos de Vídeo: Tour antigo completo, recuperado em 02/01/2027. Não é repetido do Tour atual. |
 | [`tour-imoveis.html`](https://serfico21-arch.github.io/central_fcosta/tour-imoveis.html) | Cria vídeo-tour do imóvel a partir de fotos. |
 | [`gravador-teleprompter.html`](https://serfico21-arch.github.io/central_fcosta/gravador-teleprompter.html) | Estúdio: grava vídeo com teleprompter. |
 | [`modelo-i-a.html`](https://serfico21-arch.github.io/central_fcosta/modelo-i-a.html) | Modelo IA: cria imagem e voz de apresentadora virtual. |
