@@ -23,7 +23,7 @@ jobs:
       - uses: actions/checkout@v4
         with: { ref: main, lfs: false }
       - uses: actions/setup-python@v5
-        with: { python-version: "3.11", cache: pip, cache-dependency-path: .github/voz/requisitos.txt }
+        with: { python-version: "3.11" }
       - name: Instalar o programa de voz
         run: bash .github/voz/instalar.sh
       - uses: actions/cache@v4

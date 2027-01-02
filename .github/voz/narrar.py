@@ -16,8 +16,9 @@ from chatterbox.mtl_tts import ChatterboxMultilingualTTS, Conditionals, S3Gen, T
 from texto import frases
 
 M = Path(os.environ.get("MODELOS", "modelos"))
-# Velocidade geral escolhida pelo Sérgio (1,5 = quase o ritmo das vozes do Google)
-VELOCIDADE = float(os.environ.get("VELOCIDADE") or 1.5)
+# Ritmo da fala, em vogais por segundo (amostra 1 "normal" = 6,5; amostra 2 "rápida" = 7,4).
+# O programa fala uma frase devagar e outra depressa; aqui todas ficam no mesmo ritmo.
+RITMO_BASE = float(os.environ.get("RITMO_BASE") or 7.0)
 # estilo: (emoção, firmeza, velocidade x, tom x, pausa s, acabamento do som)
 ESTILOS = {
     "empolgante": (1.0, .3, 1.08, 1.05, .14, ""),
@@ -67,6 +68,18 @@ def apara(y):
     return y
 
 
+def no_ritmo(y, frase, alvo, tom):
+    """Deixa a frase no ritmo pedido, sem mudar a voz. Nunca estica nem aperta demais."""
+    vogais = len(re.findall(r"[aeiouáéíóúâêôãõà]", frase.lower()))
+    falado = sum(b - a for a, b in librosa.effects.split(y, top_db=30, frame_length=1024, hop_length=256)) / 24000
+    k = min(1.55, max(.8, alvo * falado / max(vogais, 1)))
+    with tempfile.TemporaryDirectory() as d:
+        sf.write(d + "/a.wav", np.clip(y, -1, 1), 24000)
+        subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", d + "/a.wav", "-af",
+                        f"rubberband=tempo={k:.3f}:pitch={tom}:transients=smooth:formant=preserved:pitchq=quality", d + "/b.wav"], check=True)
+        return sf.read(d + "/b.wav", dtype="float32")[0], k
+
+
 def nota(w, y, frase):
     """De 0 a 1: quanto do texto o computador entendeu."""
     ouviu = " ".join(s.text for s in w.transcribe(librosa.resample(y, orig_sr=24000, target_sr=16000), language="pt")[0])
@@ -83,26 +96,27 @@ def narra(texto, estilo, saida):
     t0 = time.time(); m = carrega()
     w = WhisperModel(str(M / "whisper"), device="cpu", compute_type="int8")
     print(f"programa pronto em {time.time() - t0:.0f}s, {len(fs)} frases", flush=True)
-    k, partes = VELOCIDADE * vel * min(1.4, max(.7, float(os.environ.get("RITMO") or 1))), []
+    alvo, partes = RITMO_BASE * vel * min(1.4, max(.7, float(os.environ.get("RITMO") or 1))), []
     for i, f in enumerate(fs):
         melhor = (-1, None)
         for tentativa in range(3):
             torch.manual_seed(1 + tentativa * 7)
             t0 = time.time()
             y = m.generate(f, "pt", exaggeration=ex, cfg_weight=cfg, temperature=.6)[0].numpy()
+            dur = len(y) / 24000
+            y, k = no_ritmo(apara(y), f, alvo, tom)
             n, _ = nota(w, y, f)
             # mais de 0,14 s por letra é som inventado ou arrastado
-            n -= .5 if len(y) / 24000 > 1.5 + .14 * len(f) else 0
-            print(f"frase {i + 1}/{len(fs)} tentativa {tentativa + 1}: nota {n:.2f}, {len(y) / 24000:.1f}s em {time.time() - t0:.0f}s", flush=True)
+            n -= .5 if dur > 1.5 + .14 * len(f) else 0
+            print(f"frase {i + 1}/{len(fs)} tentativa {tentativa + 1}: nota {n:.2f}, {dur:.1f}s, ritmo x{k:.2f}, em {time.time() - t0:.0f}s", flush=True)
             if n > melhor[0]:
                 melhor = (n, y)
             if n >= .86:
                 break
-        partes += [apara(melhor[1]), np.zeros(int(pausa * k * 24000), dtype=np.float32)]
+        partes += [melhor[1], np.zeros(int(pausa * 24000), dtype=np.float32)]
     with tempfile.TemporaryDirectory() as d:
         sf.write(d + "/a.wav", np.clip(np.concatenate(partes), -1, 1), 24000)
-        filtro = f"rubberband=tempo={k:.3f}:pitch={tom}:transients=smooth:formant=preserved:pitchq=quality"
-        filtro += ("," + som if som else "") + ",loudnorm=I=-16:TP=-1.5,aresample=44100"
+        filtro = (som + "," if som else "") + "loudnorm=I=-16:TP=-1.5,aresample=44100"
         subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", d + "/a.wav", "-af", filtro, "-b:a", "128k", str(saida)], check=True)
 
 
