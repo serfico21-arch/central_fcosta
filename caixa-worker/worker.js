@@ -453,19 +453,55 @@ const SITE_PAGINAS = [['Imóveis à venda', 'comprar.html'], ['Para alugar', 'al
    Assunto novo: uma linha aqui e uma imagem. [chave da imagem, nome, página pública (nunca ferramenta interna), o que ele sabe] */
 const FC = 'https://fcostacorretor.com/', IMG_LINK = 'https://serfico21-arch.github.io/central_fcosta/costinha-links/';
 const TEMAS = [
-  ['vender', 'VENDER OU ANUNCIAR O PRÓPRIO IMÓVEL', FC + 'anuncie', 'O link é a ficha de captação: leva uns 3 minutos, com fotos, e chega direto ao Sérgio. Não mande a ficha na primeira resposta: converse antes (bairro, tipo, quartos, valor que pensa). Depois de 2 ou 3 respostas da pessoa, ou se ela tiver pressa, quiser ficha ou se despedir, mande a ficha. Vale também para o dono que quer colocar o imóvel para alugar: converse antes do mesmo jeito. Não comente se o bairro tem procura nem se o valor está bom.'],
-  ['locacao', 'LOCAÇÃO, CONTRATO DE ALUGUEL E ADMINISTRAÇÃO', FC + 'inquilino', 'Garantias: fiador, seguro fiança, caução (até 3 aluguéis) ou título de capitalização; a lei só aceita uma por contrato. Costuma-se pedir renda de umas 3 vezes o aluguel. O Sérgio faz contrato, vistoria e administra o aluguel para o dono. Custo da administração: é com o Sérgio.'],
+  ['vender', 'VENDER OU ANUNCIAR O PRÓPRIO IMÓVEL', FC + 'anuncie', 'O link é a ficha de captação: leva uns 3 minutos, com fotos, e chega direto ao Sérgio. Não mande a ficha na primeira resposta: converse antes (bairro, tipo, quartos, valor que pensa). Depois de 2 ou 3 respostas da pessoa, ou se ela tiver pressa, quiser ficha ou se despedir, mande a ficha. Vale também para o dono que quer colocar o imóvel para alugar: converse antes do mesmo jeito. Não comente se o bairro tem procura nem se o valor está bom. Se perguntar como o Sérgio divulga: fotos, vídeo, tour, site, redes sociais e portais; a autorização de venda pode ser com ou sem exclusividade.'],
+  ['avaliacao', 'QUANTO VALE O IMÓVEL (AVALIAÇÃO)', FC + 'avaliacao', 'Converse antes: bairro, tipo, tamanho, quartos, vagas, estado do imóvel e para que é a avaliação (vender, partilha, banco). A página pede nome e telefone e tem uma estimativa pela região e pelo tamanho. O valor de verdade quem dá é o Sérgio, avaliador CNAI 52708, depois de ver o imóvel. Você NUNCA diz quanto vale, nem faixa, nem preço do metro. Só se a pessoa disser que quer vender é que o link passa a ser a ficha ("vender").'],
+  ['laudo', 'LAUDO PTAM, PERÍCIA E AVALIAÇÃO PARA A JUSTIÇA', FC + 'pericia', 'PTAM é o parecer técnico com o valor de mercado do imóvel, feito por corretor com CNAI. Serve para inventário, partilha, separação, processo na Justiça e negociação. Pergunte a cidade, o tipo de imóvel e a finalidade. Preço e prazo do laudo: só o Sérgio (passar=true). Não prometa que o juiz ou o banco vai aceitar.'],
+  ['locacao', 'LOCAÇÃO, CONTRATO DE ALUGUEL E ADMINISTRAÇÃO', FC + 'inquilino', 'Garantias: fiador, seguro fiança, caução (até 3 aluguéis) ou título de capitalização; a lei só aceita uma por contrato. Costuma-se pedir renda de umas 3 vezes o aluguel. O Sérgio faz contrato, vistoria e administra o aluguel para o dono. Faz contrato residencial, comercial, de temporada (até 90 dias) e de garagem. Custo da administração: é com o Sérgio.'],
   ['reajuste', 'REAJUSTE DO ALUGUEL', FC + 'calculadora-reajuste.html', 'O reajuste é uma vez por ano, pelo índice que está no contrato (IPCA ou IGP-M são os mais comuns). A página faz a conta. Não diga o índice do mês.'],
   ['financiamento', 'FINANCIAMENTO, MINHA CASA MINHA VIDA E FGTS', FC + 'financiamento.html', 'Use o que está em COMPRA E FINANCIAMENTO. A página tem simulador.'],
   ['documentos', 'DOCUMENTOS E CONTRATOS DE COMPRA, VENDA, DOAÇÃO E USUCAPIÃO', FC + 'documentacao-imoveis.html', 'Do vendedor: RG, CPF, certidão de estado civil, comprovante de endereço e certidões. Do imóvel: matrícula atualizada, IPTU e, em prédio, declaração do condomínio. O Sérgio prepara o contrato e a autorização de venda e confere os papéis; caso mais difícil pede advogado.'],
-  ['cartorio', 'CARTÓRIO, ESCRITURA E MATRÍCULA', FC + 'cartorio.html', 'A escritura é feita no cartório de notas. Quem passa o imóvel para o nome da pessoa é o registro na matrícula, no cartório de registro de imóveis: só a escritura não basta.'],
+  ['cartorio', 'CARTÓRIO, ESCRITURA E MATRÍCULA', FC + 'cartorio.html', 'A escritura é feita no cartório de notas. Quem passa o imóvel para o nome da pessoa é o registro na matrícula, no cartório de registro de imóveis: só a escritura não basta. Quem compra também paga o ITBI, imposto da prefeitura, antes do registro: a porcentagem muda por cidade, o Sérgio confere.'],
   ['heranca', 'HERANÇA E INVENTÁRIO', FC + 'artigos/inventario-de-imoveis-como-passar-a-casa-para-os-herdeiros', 'Para vender imóvel de herança é preciso fazer o inventário, no cartório ou na Justiça, conforme o caso. O Sérgio avalia o imóvel e orienta os passos; advogado é obrigatório no inventário. Fale com delicadeza.'],
   ['cdhu', 'IMÓVEL DA CDHU', FC + 'cdhu', 'Em regra dá para vender depois de 18 meses do contrato de financiamento, e só com autorização da CDHU antes de fechar. Quem compra não pode ter outro imóvel nem financiamento no país e precisa comprovar renda. Contrato de gaveta: a CDHU pode regularizar, mas não é obrigada; prestações em dia. Alô CDHU 0800 000 2348. Quem aprova é a CDHU, nunca prometa.'],
   ['mei', 'MEI', FC + 'servicos#mei', 'O Sérgio ajuda a abrir, emitir a guia (DAS), declarar e acertar atraso. A guia vence no dia 20. A declaração do faturamento de 2026 vai até 31/05/2027. Limite de faturamento, valor da guia e perdão de dívida: estão mudando, não diga número, o Sérgio confere. Preços do atendimento: abrir o MEI R$ 100; emitir a guia do mês (DAS) para a pessoa R$ 15 (é só a ajuda, não é o valor da guia, que se paga ao governo; só fale dela se perguntarem da guia); declaração anual, por ano R$ 60; mudar dados do MEI R$ 60; emitir nota fiscal, cada uma R$ 30; parcelar dívida do MEI R$ 100; encerrar o MEI R$ 100.'],
   ['imposto', 'IMPOSTO DE RENDA', FC + 'servicos#imposto-de-renda', 'O Sérgio ajuda com a declaração. Separar: declaração do ano anterior, informes de rendimentos, recibos médicos e de educação, CPF dos dependentes e papéis de compra e venda de bens. Não diga quem é obrigado nem prazo: o Sérgio confere. Preços do atendimento: declaração simples R$ 100; declaração com imóvel, dependentes ou mais de uma renda R$ 180; corrigir declaração já enviada R$ 120. Com investimentos, ações ou venda de bens: combinado com o Sérgio.'],
   ['inss', 'INSS E APOSENTADORIA', FC + 'servicos#inss', 'O Sérgio ajuda a organizar o pedido. Por idade, em geral: 62 anos mulher e 65 homem, com tempo mínimo de contribuição; quem contribuía antes de novembro de 2019 pode ter regra diferente. Primeiro conferir o extrato de contribuições (CNIS) no Meu INSS; telefone 135. Nunca diga que a pessoa tem ou não tem direito, nem se o tempo dela já basta ou se falta, mesmo que ela conte quantos anos pagou: isso o Sérgio confere no extrato.'],
-  ['contas', 'CONTAS DE LUZ E ÁGUA (ENEL, EDP, SABESP)', FC + 'servicos#contas', 'O Sérgio ajuda com segunda via, troca de nome, ligação e religação. Ter em mãos uma conta antiga ou o número da instalação. Não peça número nem dados do titular por aqui. Preços do atendimento: segunda via R$ 10; troca de nome, ligação ou religação R$ 40.']
+  ['contas', 'CONTAS DE LUZ E ÁGUA (ENEL, EDP, SABESP)', FC + 'servicos#contas', 'O Sérgio ajuda com segunda via, troca de nome, ligação e religação. Ter em mãos uma conta antiga ou o número da instalação. Não peça número nem dados do titular por aqui. Preços do atendimento: segunda via R$ 10; troca de nome, ligação ou religação R$ 40.'],
+  ['leis', 'LEIS DE IMÓVEIS E DIREITOS', FC + 'legislacao', 'A página reúne as leis de aluguel, compra e venda, condomínio, registro e usucapião, com busca. Explique só o geral, em palavras simples; caso com briga ou processo pede advogado. Não cite número de artigo.'],
+  ['videos', 'VÍDEOS E TOUR DOS IMÓVEIS', FC + 'tv_costa', 'A TV Costa passa os vídeos e tours dos imóveis. Para ver um imóvel específico, mande o link dele, que tem as fotos.'],
+  ['app', 'APLICATIVO FCOSTA', 'https://play.google.com/store/apps/details?id=meu.fcosta.app2026', 'O aplicativo FCosta é para celular Android, na Play Store: mostra os imóveis e abre o WhatsApp. Para iPhone não tem: use o site fcostacorretor.com.']
 ];
+/* ---------- Conta do financiamento (02/01/2027, pedido do Sérgio: "meu salário é tanto, quanto pagarei?") ----------
+   A inteligência artificial só separa os números que a pessoa disse; quem calcula e escreve é o código. Mudou a regra: mexer só em FIN.
+   Minha Casa Minha Vida, Sudeste, sem conta de FGTS (a taxa maior): [renda até, juros ao ano]. Resolução CCFGTS 1.171, de 17/12/2026, vale a partir de 04/01/2027. Conferido em 02/01/2027.
+   SFH: mesma taxa do simulador de fcostacorretor.com/financiamento. */
+const FIN = { desde: Date.parse('2027-01-04T03:00:00Z'), antes: [[2160, 4.75], [2850, 5], [3200, 5.25], [3500, 5.5], [4000, 6], [5000, 7], [9600, 8.16], [13000, 10]], faixas: [[2160, 4.75], [2850, 5], [3200, 5.25], [3500, 5.5], [4000, 6], [5000, 7], [7600, 7.5], [9600, 8.16], [11600, 9], [13000, 10]], teto12: [275000, 290000], sfh: 11.19, meses: 420 };
+function reais(n) { return 'R$ ' + Math.round(n).toLocaleString('pt-BR'); }
+/* números que a pessoa escreveu: "4 mil", "4.500", "2500,00", "4,5 mil" */
+function numerosDitos(t) { return [...norm(t).matchAll(/(\d[\d.]*(?:,\d+)?)\s*(mil|k|milhao|milhoes)?\b/g)].map(m => Number(m[1].replace(/\.(?=\d{3}(?!\d))/g, '').replace(/\.$/, '').replace(',', '.')) * (!m[2] ? 1 : /^mil$|k/.test(m[2]) ? 1e3 : 1e6)).filter(n => n > 0); }
+function foiDito(v, lista) { const l = [...new Set(lista)].slice(-12), vai = (i, resta, n) => Math.abs(resta) < 1 ? n > 0 : i < l.length && n < 4 && resta > 0 && (vai(i + 1, resta - l[i], n + 1) || vai(i + 1, resta, n)); return lista.some(x => Math.abs(x * 2 - v) < 1) || vai(0, v, 0); }
+function contaFinanciamento(j, dito, precos, agora) {
+  const d = numerosDitos(dito), renda = +j.renda || 0; if (renda < 1000 || renda > 200000 || !foiDito(renda, d)) return '';
+  let idade = Math.round(+j.idade || 0); if (idade < 18 || idade > 80 || !d.includes(idade)) idade = 0;
+  const novo = (agora || Date.now()) >= FIN.desde, F = novo ? FIN.faixas : FIN.antes, t12 = FIN.teto12[novo ? 1 : 0];
+  let imovel = +j.valorImovel || 0; if (imovel < 50000 || !(d.includes(imovel) || (precos || []).includes(imovel))) imovel = 0;
+  let entrada = +j.entrada || 0; if (!imovel || entrada >= imovel || !foiDito(entrada, d)) entrada = 0;
+  const taxaDe = r => (F.find(x => r <= x[0]) || [0, FIN.sfh])[1], tetoDe = r => r <= 5000 ? t12 : r <= 9600 ? 400000 : r <= 13000 ? 600000 : 2250000;
+  let taxa = taxaDe(renda), teto = tetoDe(renda);
+  if (imovel > teto) { const degrau = [[9600, 400000, 7600], [13000, 600000, 11600]].find(x => renda <= x[0] && imovel <= x[1]); taxa = degrau ? Math.max(taxa, taxaDe(Math.min(degrau[2], degrau[0]))) : FIN.sfh; teto = degrau ? degrau[1] : 2250000; }
+  const sac = taxa === FIN.sfh, id = idade || 35, n = Math.min(FIN.meses, 966 - id * 12), i = taxa / 1200; if (n < 60) return '';
+  const mip = [[30, .00018], [35, .00025], [40, .00035], [45, .0005], [50, .00075], [55, .001], [60, .0013], [65, .00165], [99, .002]].find(x => id < x[0])[1];
+  const fator = (sac ? 1 / n + i : i * Math.pow(1 + i, n) / (Math.pow(1 + i, n) - 1)) + mip, dfi = .00001337, limite = renda * .3, anos = Math.floor(n / 12);
+  const cabe = Math.floor(Math.min((limite - 25) / (fator + dfi / .8), teto * .8) / 5000) * 5000; if (cabe <= 0) return '';
+  const l = ['*Conta aproximada para renda de ' + reais(renda) + ':*', '• Parcela: até ' + reais(limite) + ' por mês (30% da renda)', '• Dá para financiar: por volta de ' + reais(cabe) + ', em ' + anos + ' anos'];
+  if (imovel) {
+    const semEntrada = !entrada; if (semEntrada) entrada = imovel * .2;
+    const fin = imovel - entrada, p = Math.ceil((fin * fator + imovel * dfi + 25) / 10) * 10;
+    l.push('• Imóvel de ' + reais(imovel) + ' com entrada de ' + reais(entrada) + (semEntrada ? ' (20%)' : '') + ': ' + (sac ? 'primeira parcela' : 'parcela') + ' de uns ' + reais(p) + (p > limite ? '. Passa dos 30%: ajuda somar a renda da família ou dar mais entrada' : '. Cabe na renda'));
+  }
+  l.push('• Juros da conta: ' + String(taxa).replace('.', ',') + '% ao ano' + (sac ? '' : ' (Minha Casa Minha Vida)'));
+  return l.join('\n') + '\n\n' + (idade ? '' : 'Fiz para quem tem 35 anos. Me diga a sua idade que eu refaço. ') + 'É só uma estimativa: quem aprova e dá o valor certo é o banco.';
+}
 /* Qual assunto o texto está apontando, pelo link que ele leva */
 function temaDoTexto(t) { const l = (String(t).match(/https?:\/\/[^\s)*]+/g) || []).map(x => semBarra(x.replace(/[.,;!?]+$/, ''))); return TEMAS.find(x => l.includes(semBarra(x[2]))) || null; }
 function linksMandados(conversa) { const l = TEMAS.filter(x => conversa.some(m => m.de !== 'cliente' && temaDoTexto(m.texto) === x)); return l.length ? '\nLINKS QUE VOCÊ JÁ MANDOU nesta conversa (marque de novo só se a pessoa pedir): ' + l.map(x => x[0]).join(' | ') : ''; }
@@ -648,7 +684,7 @@ function conferirIgreja(resposta, ig, instrucoes, dito) {
    O assunto sai do que a pessoa escreveu. Mensagem curta ("e quanto custa?", "tudo bem") continua no assunto que já estava. */
 function assuntoDe(texto) {
   let t = norm(texto).replace(/https?:\/\/\S*fcostacorretor\S*/g, ' imovel ').replace(/https?:\/\/\S*obpc\S*/g, ' igreja ').replace(/https?:\/\/\S+/g, ' ');
-  const reImovel = /\bimove(?:l|is)\b|apartamento|\bapt?o?s?\b|\bsobrados?\b|\bterrenos?\b|\bgalpao\b|kitnet|\bchacara|\bfc[val]? ?-?\d{2,}|\balug(?:ar|a|o|uel|ueis|ada|ado)\b|\blocacao\b|inquilin|financia|\bfgts\b|\bitbi\b|\bescritura\b|\bcorretor|\bcreci\b|\blaudo\b|\bptam\b|\bavalia(?:r|cao)\b|\banunciar\b|minha casa minha vida|\bquintal\b|\bcondominio\b|\biptu\b|\bgaragem\b|\bquartos?\b|\binvest(?:ir|imento)\b|\bcdhu\b|\bmei\b|microempreendedor|\bcnpj\b|imposto de renda|\birpf?\b|\binss\b|aposentadoria|\baposentar\b|(?:segunda|2a?) via|\benel\b|\bedp\b|\bsabesp\b|contas? de (?:luz|agua|energia)|\bcontratos?\b|documentacao|\bcartorio|\binventario\b|\bheranca\b|\busucapiao\b|\bdespejo\b|\bfiador\b|\b(?:comprar|compra|vender|vende|vendem|venda|vendo)\b/;
+  const reImovel = /\bimove(?:l|is)\b|apartamento|\bapt?o?s?\b|\bsobrados?\b|\bterrenos?\b|\bgalpao\b|kitnet|\bchacara|\bfc[val]? ?-?\d{2,}|\balug(?:ar|a|o|uel|ueis|ada|ado)\b|\blocacao\b|inquilin|financia|\bfgts\b|\bitbi\b|\bescritura\b|\bcorretor|\bcreci\b|\blaudo\b|\bptam\b|\bavalia(?:r|cao)\b|\banunciar\b|minha casa minha vida|\bquintal\b|\bcondominio\b|\biptu\b|\bgaragem\b|\bquartos?\b|\binvest(?:ir|imento)\b|\bcdhu\b|\bpericia\b|\baplicativo\b|quanto vale|lei do inquilinato|\blegislacao\b|\bparcelas?\b|meu salario|\bmei\b|microempreendedor|\bcnpj\b|imposto de renda|\birpf?\b|\binss\b|aposentadoria|\baposentar\b|(?:segunda|2a?) via|\benel\b|\bedp\b|\bsabesp\b|contas? de (?:luz|agua|energia)|\bcontratos?\b|documentacao|\bcartorio|\binventario\b|\bheranca\b|\busucapiao\b|\bdespejo\b|\bfiador\b|\b(?:comprar|compra|vender|vende|vendem|venda|vendo)\b/;
   const casa = /\bcasas?\b/.test(t) && /procur|busc|interess|\bter?m\b|\bmil\b|valor|preco|quant|visitar|grande|barat/.test(t);
   const casaSolta = /\bcasas?\b/.test(t) && !/\b(?:em|na|pra|para|de|minha|nossa|sua|tua)\s+casa\b|\bcasas? d[aeo]s? (?:deus|senhor|oracao|pastora?|irma|irmao|paz)\b/.test(t);
   let imovel = reImovel.test(t) || /\bf ?costa\b(?! virtual)/.test(t);
@@ -774,7 +810,9 @@ COMPRA E FINANCIAMENTO (responda com isto, em geral, sem chamar o Sérgio)
 - A parcela costuma ir até 30% da renda da família, que pode ser somada. Nome com restrição: o banco costuma recusar até regularizar. Autônomo comprova com imposto de renda e extratos.
 - O imóvel também precisa de documentação em ordem, com matrícula no nome do vendedor.
 - Documentos do comprador: RG e CPF, comprovante de estado civil, de endereço e de renda.
-- Não diga que será aprovado, não calcule parcela e não informe taxa de juros: mudam sempre. Para simular ou saber mais de financiamento e FGTS, marque o link "financiamento"
+- Não diga que será aprovado, não calcule parcela e não invente taxa de juros. Para simular ou saber mais de financiamento e FGTS, marque o link "financiamento".
+- CONTA PELO SALÁRIO: quem faz a conta é o sistema, não você. Quando a pessoa falar de financiar ou comprar e disser o salário, ponha em "renda" a renda da família por mês (somada), em "idade" a idade, em "valorImovel" o preço do imóvel que ela quer e em "entrada" o que ela tem para dar (com FGTS). Use 0 no que ela não disse. O sistema escreve a parcela e o valor embaixo da sua resposta: você escreve só uma frase curta de abertura, sem nenhum valor, sem dizer se ela consegue e sem pedir a idade (o sistema pede).
+- Quer saber quanto vai pagar, quanto fica a parcela ou quanto consegue e ainda não disse a renda: a sua resposta TEM de perguntar a renda da família por mês e a idade, não mande só o link. Renda de quem quer ALUGAR não é conta de financiamento: deixe 0.
 
 QUEM QUER VENDER OU ALUGAR O PRÓPRIO IMÓVEL
 - A primeira avaliação, para quem quer vender, é gratuita, e quem dá o valor é o Sérgio. Descubra aos poucos, no máximo duas coisas por mensagem: bairro, tipo, quartos, vagas, metragem, valor que pretende e se tem escritura. Marque passar=true. Ao final mande a ficha: ela guarda os dados e as fotos.
@@ -782,7 +820,7 @@ QUEM QUER VENDER OU ALUGAR O PRÓPRIO IMÓVEL
 
 ${TEXTO_TEMAS}
 SERVIÇOS E PÁGINAS
-- Compra, venda, aluguel, lançamentos, avaliação, laudo PTAM para banco, inventário ou Justiça, ajuda com financiamento e documentos. Preço de laudo: só o Sérgio.
+- Compra, venda, aluguel, lançamentos, avaliação, laudo PTAM para banco, inventário ou Justiça, ajuda com financiamento e documentos. Preço de laudo: só o Sérgio. Perguntou se é corretor de verdade: CRECI-SP 294791-F e avaliador CNAI 52708, dá para conferir no site do CRECI-SP. Construtora ou corretor querendo parceria: passe ao Sérgio (passar=true).
 - Use só os links acima e estes, exatamente assim: ${SITE_PAGINAS.map(x => x[0] + ' ' + x[1]).join(' | ')}
 
 VOCÊ NÃO dá desconto, não aceita proposta, não reserva imóvel e não confirma dia ou hora de visita: anote o que a pessoa quer e passe para o Sérgio (passar=true).
@@ -879,14 +917,14 @@ function valoresReais(t) {
     return !m[3] ? n : /^mil$/i.test(m[3]) ? n * 1e3 : n * 1e6;
   });
 }
-function conferirIA(resposta, cat, doCliente) {
+function conferirIA(resposta, cat, doCliente, daConta) {
   const erros = [], citados = citadosIA(resposta, cat), sem = resposta.replace(/https?:\/\/[^\s)*]+/g, ' ');
   /* código fora da lista só passa se foi o cliente que escreveu e o FCosta Virtual está dizendo que não tem, sem falar de valor */
   const negou = /\bn[ãa]o\b|vendid/i.test(sem) && !valoresReais(sem).length, dito = String(doCliente || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   (sem.match(/\b[A-Z]{2,5}[- ]?\d{2,5}\b/gi) || []).forEach(c => { const n = c.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (negou && dito.includes(n)) return; if (/^(FCV|FCA|FCL|FC)\d/.test(n) && !cat.some(x => x.codigo.replace(/[^A-Z0-9]/g, '') === n)) erros.push('código ' + c); });
   (resposta.match(/https?:\/\/[^\s)*]+/g) || []).forEach(l => { l = l.replace(/[.,;!?/]+$/, ''); if (!LINKS_FIXOS.includes(semBarra(l)) && !cat.some(x => x.link.replace(/\/+$/, '') === l)) erros.push('link ' + l); });
   /* preço de serviço (MEI, imposto, contas) só vale quando a resposta não fala de imóvel da lista */
-  const certos = (citados.length ? citados : cat).flatMap(x => valoresReais(x.preco + ' ' + x.descricao)).concat(citados.length ? [] : TEMAS.flatMap(x => valoresReais(x[3])));
+  const certos = (citados.length ? citados : cat).flatMap(x => valoresReais(x.preco + ' ' + x.descricao)).concat(citados.length ? [] : TEMAS.flatMap(x => valoresReais(x[3])), daConta || []);
   /* "até R$ X" é o limite que o cliente pediu, não preço: só passa sem código de imóvel na frase */
   valoresReais(citados.length ? sem : sem.replace(/at[ée]\s+(?:R\$\s*)?\d[\d.,]*(?:\s*mil)?/gi, 'até o limite')).forEach(v => { if (!certos.includes(v)) erros.push('valor ' + v); });
   return erros;
@@ -936,7 +974,7 @@ async function conversarIA(env, R, conversa, nome, assunto, guardadas, rotulos, 
   if (!falas.length) throw new Error('conversa vazia');
   const dito = conversa.filter(m => m.de === 'cliente').map(m => m.texto).join(' ');
   const instrucoes = regrasIA(assunto, cat, R, nome, assunto === 'misto' ? ig || SEM_AGENDA : ig, conversa.some(m => m.de !== 'cliente' && !(m.quando && novoDia(m.quando))), dito, conversa.filter(m => m.de === 'cliente').slice(-4).map(m => m.texto).join(' ')) + linksMandados(conversa) + (triagem && assunto ? TEXTO_TROCA : ''), recentes = conversa.slice(fim).map(m => m.texto).join(' ');
-  const conferir = t => conferirIA(t, cat, dito).concat(conferirHoras(t, ig || SEM_AGENDA, R, dito), ig && (ig.dias.length || !ig.ok) ? conferirIgreja(t, ig, instrucoes, dito) : [], conferirAssunto(assunto, t, dito));
+  const conferir = t => conferirIA(t, cat, dito, conversa.filter(m => m.de !== 'cliente' && /Conta aproximada para renda/.test(m.texto)).flatMap(m => valoresReais(m.texto))).concat(conferirHoras(t, ig || SEM_AGENDA, R, dito), ig && (ig.dias.length || !ig.ok) ? conferirIgreja(t, ig, instrucoes, dito) : [], conferirAssunto(assunto, t, dito));
   const temasOn = assunto === 'imovel';
   let j = await chamarGoogle(env, R, instrucoes, falas, triagem, temasOn);
   if (triagem && j && j.assunto !== assunto && /^(imovel|igreja|pessoal)$/.test(j.assunto || '')) return { trocar: j.assunto };
@@ -960,12 +998,20 @@ async function conversarIA(env, R, conversa, nome, assunto, guardadas, rotulos, 
   if (barrada.length) return { texto: IA_FUGA, passar: true, barrada, citados: [] };
   /* se ele prometeu avisar o Sérgio, avisa mesmo que a resposta não tenha marcado */
   const prometeu = /\b(vou|irei|ja estou)\b[^.!?]{0,40}\b(chamar|chamando|avisar|avisa-lo|avisando|passar|passando|pedir|pedindo|perguntar|recado)\b/.test(norm(j.texto));
+  /* a conta do financiamento entra pronta, uma vez para cada renda, idade ou imóvel */
+  if (temasOn && /financi|parcela|prestac|simula|compra|minha casa/.test(norm(dito))) {
+    const conta = contaFinanciamento(j, dito, cat.flatMap(x => valoresReais(x.preco)));
+    if (conta && !conversa.some(m => m.de !== 'cliente' && String(m.texto).includes(conta.split('\n\n')[0]))) {
+      const ja = conversa.some(m => m.de !== 'cliente' && /Conta aproximada para renda/.test(m.texto)), oi = (j.texto.match(/^Oi, aqui é o Costinha!/) || [''])[0];
+      j.texto = (citadosIA(j.texto, cat).length ? j.texto.slice(0, 2800).replace(/:$/, '.') : (oi ? oi + ' ' : '') + (ja ? 'Refiz a conta com o que você me disse.' : 'Fiz uma conta para você ter uma ideia.')) + '\n\n' + conta; if (!j.link || j.link === 'nenhum') j.link = 'financiamento';
+    }
+  }
   return { texto: temasOn ? porLink(j.texto.slice(0, 3800), j.link, conversa, recentes) : j.texto.slice(0, 4000), passar: j.passar || prometeu, citados: citadosIA(j.texto, cat) };
 }
 /* Uma chamada ao Google, dentro do teto de gasto. Devolve {texto, passar, assunto} ou null se veio vazia. */
 async function chamarGoogle(env, R, instrucoes, falas, triagem, comLink) {
   /* o assunto vem primeiro: ele decide do que se trata antes de escrever a resposta */
-  const campos = Object.assign(triagem ? { assunto: { type: 'STRING', enum: ['imovel', 'igreja', 'pessoal', 'indefinido'] } } : {}, { resposta: { type: 'STRING' } }, comLink ? { link: { type: 'STRING', enum: TEMAS.map(x => x[0]).concat('nenhum') } } : {}, { passar: { type: 'BOOLEAN' } });
+  const campos = Object.assign(triagem ? { assunto: { type: 'STRING', enum: ['imovel', 'igreja', 'pessoal', 'indefinido'] } } : {}, { resposta: { type: 'STRING' } }, comLink ? { link: { type: 'STRING', enum: TEMAS.map(x => x[0]).concat('nenhum') }, renda: { type: 'NUMBER' }, idade: { type: 'NUMBER' }, valorImovel: { type: 'NUMBER' }, entrada: { type: 'NUMBER' } } : {}, { passar: { type: 'BOOLEAN' } });
   const corpo = JSON.stringify({
     systemInstruction: { parts: [{ text: instrucoes }] }, contents: falas,
     generationConfig: { maxOutputTokens: IA_MAX_SAIDA, responseMimeType: 'application/json', responseSchema: { type: 'OBJECT', properties: campos, required: Object.keys(campos), propertyOrdering: Object.keys(campos) } }
@@ -986,7 +1032,7 @@ async function chamarGoogle(env, R, instrucoes, falas, triagem, comLink) {
   let j; try { j = JSON.parse(d.candidates[0].content.parts.map(p => p.text || '').join('')); } catch (e) { j = null; }
   /* o WhatsApp não entende [texto](link) nem **negrito** */
   const texto = j && String(j.resposta || '').replace(/\[([^\]]+)\]\((https?:[^\s)]+)\)/g, '$1 $2').replace(/\[([A-Z]{2,5}\d+)\]/g, '$1').replace(/\*\*/g, '*').trim();
-  return texto ? { texto, passar: !!j.passar, assunto: j.assunto, link: j.link } : null;
+  return texto ? { texto, passar: !!j.passar, assunto: j.assunto, link: j.link, renda: j.renda, idade: j.idade, valorImovel: j.valorImovel, entrada: j.entrada } : null;
 }
 /* "Precisa de você": marca a conversa na Caixa e avisa no Telegram (no máximo 1 vez a cada 30 min por pessoa) */
 async function chamarSergio(env, wa, motivo, urgente) {
