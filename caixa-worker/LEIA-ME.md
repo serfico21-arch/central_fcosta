@@ -118,3 +118,9 @@ Limite do KV grátis: ~1.000 gravações por dia (cada mensagem grava 2-3 vezes)
 - Cada conversa da lista tem o botão **Apagar**, com pergunta antes. Some só da Caixa (`/api/apagar`); o WhatsApp da pessoa não muda. Não tem volta.
 - Continuam valendo a conta de mensagens do mês e o "Robô: não" daquela pessoa.
 - A aba Conversas mostra **Copiar código do robô** quando o código do Cloudflare é mais velho que o do site (`/api/versao`). Ao mudar o worker.js, troque a versão na 1ª linha e em `VERSAO_ROBO`.
+
+## Assuntos da Central com link (v294, 02/01/2027)
+- Lista `TEMAS` no worker.js: vender, locação, reajuste, financiamento, documentos, cartório, herança, CDHU, MEI, imposto de renda, INSS e contas. Cada linha tem a chave da imagem, o nome, a página **pública** e o que o Costinha sabe. Nunca pôr link de ferramenta interna da Central.
+- A inteligência artificial marca o assunto no campo `link`; quem escreve o endereço é o código (`porLink`), uma vez por assunto. A ficha de venda (/anuncie) vai no final da conversa.
+- A imagem `costinha-links/CHAVE.jpg` (Costinha apontando) e o texto vão na **mesma** mensagem: conta 1 no limite. Nesse caso a figurinha não sai.
+- Páginas do cliente: fcostacorretor.com/cdhu e /servicos (MEI, imposto de renda, INSS e contas).
