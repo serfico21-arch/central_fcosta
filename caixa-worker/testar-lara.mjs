@@ -2,7 +2,7 @@
 // Uso: node caixa-worker/testar-lara.mjs   (Node 22.5 ou mais novo)
 import fs from 'node:fs'; import assert from 'node:assert'; import { DatabaseSync } from 'node:sqlite';
 const codigo = fs.readFileSync(new URL('./worker.js', import.meta.url), 'utf8');
-const W = await import('data:text/javascript;base64,' + Buffer.from(codigo + '\nexport { horasDe, horasPainel, ehOracao, ehCrise, conferirHoras, conferirIA, catalogoIA, semDocumento, regrasIA, assuntoDe };').toString('base64'));
+const W = await import('data:text/javascript;base64,' + Buffer.from(codigo + '\nexport { horasDe, horasPainel, ehOracao, ehCrise, conferirHoras, conferirIA, catalogoIA, semDocumento, regrasIA, assuntoDe, TEMAS, contaFinanciamento, numerosDitos };').toString('base64'));
 let MOD = W, nMod = 0; const semMemoria = async () => { MOD = await import('data:text/javascript;base64,' + Buffer.from(codigo + '\n//' + (++nMod)).toString('base64')); }; /* Worker recém-ligado, sem nada guardado */
 const IMOVEIS = {
   a: { codigo: 'FCV014', titulo: 'Apartamento São Mateus', tipo: 'Apartamento', preco: '296.000', status: 'venda', bairro: 'São Mateus', cidade: 'São Paulo', quartos: 2, area: '43 m²', slug: 'comprar-ap-fcv014', endereco: 'Rua Secreta, 10', fotoDestaque: 'https://x.com/a.jpg', descricao: 'Condomínio R$ 350. Fone (11) 99999-8888' },
@@ -55,6 +55,18 @@ const casos = {
     await api('/api/ia', { conversa: [c('cliente', 'qual a agenda da igreja'), c('eu', 'Na agenda da igreja está assim: ...'), c('cliente', 'como é seu nome')] });
     const t = pedidos.at(-1).systemInstruction.parts[0].text; assert.match(t, /^Você é o Costinha/); assert.match(t, /Perguntaram o seu nome: responda Costinha/); assert.match(t, /JEITO DO COSTINHA/); assert.doesNotMatch(t, /FCosta Virtual, no masculino/);
     await api('/api/ia', { conversa: [c('cliente', 'minha mãe faleceu'), c('eu', 'Sinto muito.'), c('cliente', 'obrigado'), c('cliente', 'quero comprar casa'), c('cliente', 'de 2 quartos'), c('cliente', 'com garagem')] }); assert.match(pedidos.at(-1).systemInstruction.parts[0].text, /casinha mascote/); },
+  'assunto da Central: link com o Costinha apontando, 1 mensagem só e 1 vez por assunto (02/01/2027)': async () => {
+    await novo(LIGADA); const L = 'https://fcostacorretor.com/servicos#mei'; google = () => ({ resposta: 'A guia vence no dia 20. Veja as informações: ' + L, passar: false }); await manda(msg('sou mei, quando vence a guia?'));
+    assert.equal(enviadas.length, 1); assert.equal(figuras.length, 0); assert.match(enviadas[0].image.link, /costinha-links\/mei\.jpg$/); assert.ok(ultimo().endsWith('informações:\n' + L)); assert.equal((await api('/api/ia')).zap.usadasDia, 1);
+    await manda(msg('e a declaração do mei?')); assert.equal(enviadas.length, 2); assert.ok(!enviadas[1].image); assert.match(pedidos.at(-1).systemInstruction.parts[0].text, /JÁ MANDOU[^\n]*: mei/); },
+  'assunto da Central: o código põe o link que a inteligência artificial marcou, e a ficha de venda só depois de conversar': async () => {
+    await novo(LIGADA); google = () => ({ resposta: 'Onde fica a casa? Preencha a ficha:', link: 'vender', passar: true }); await manda(msg('quero vender minha casa')); assert.equal(ultimo(), 'Onde fica a casa?');
+    google = () => ({ resposta: 'Ótimo! Mande as fotos pela ficha.', link: 'vender', passar: true }); await manda(msg('em itaquera')); assert.equal(ultimo(), 'Ótimo! Mande as fotos pela ficha.\n\nPreencha a ficha:\nhttps://fcostacorretor.com/anuncie'); assert.match(enviadas.at(-1).image.link, /vender\.jpg$/);
+    google = () => ({ resposta: 'Imagina!', link: 'vender', passar: false }); await manda(msg('obrigado')); assert.equal(ultimo(), 'Imagina!'); await manda(msg('me manda o link de novo')); assert.match(ultimo(), /anuncie$/); assert.ok(!enviadas.at(-1).image); },
+  'assunto da Central: cada um tem imagem, página pública e é reconhecido': async () => {
+    const fs = await import('node:fs'); for (const x of W.TEMAS) { assert.ok(fs.existsSync(new URL('../costinha-links/' + x[0] + '.jpg', import.meta.url)), x[0]); assert.match(x[2], /^https:\/\/(?:fcostacorretor\.com\/|play\.google\.com\/store\/apps\/details\?id=meu\.fcosta\.app2026$)/); }
+    for (const t of ['sou mei', 'imóvel cdhu', 'como declaro imposto de renda', 'quero me aposentar pelo inss', 'segunda via da conta de luz', 'preciso de um contrato', 'vou no cartório', 'fazer inventário', 'quem paga o fiador?']) assert.equal(W.assuntoDe(t), 'imovel', t); assert.equal(W.assuntoDe('tem culto domingo?'), 'igreja');
+    await novo(LIGADA); google = () => ({ resposta: 'Vale conferir. Veja as informações: https://fcostacorretor.com/servicos#inss', passar: false }); await manda(msg('minha mãe faleceu, e a pensão do inss?')); assert.ok(!enviadas.some(e => e.image)); assert.equal(figuras.length, 0); },
   'dia novo: o Costinha aparece e cumprimenta de novo, mesmo antes de 24 horas': async () => {
     const real = Date.now, em = t => { Date.now = () => Date.parse(t); };
     try { await novo({ ligada: false }); em('2027-01-01T20:21:00Z'); await manda(msg('oi')); assert.equal(figuras.length, 1); em('2027-01-01T23:00:00Z'); await manda(msg('oi')); assert.equal(figuras.length, 1, 'mesmo dia não repete');
@@ -184,11 +196,25 @@ const casos = {
     let v = 0; google = () => ({ resposta: 'Certo.', passar: false, assunto: v++ ? undefined : 'imovel' }); assert.equal(await p(['paz do Senhor, ainda está disponível?']), 'imovel');
     google = () => ({ resposta: 'O culto é domingo.', passar: false }); assert.doesNotMatch((await api('/api/ia', { conversa: [{ de: 'cliente', texto: 'quero uma casa' }] })).texto, /culto/);
   },
+  'conta do financiamento: número só do que a pessoa disse, e a parcela bate com a tabela Price': async () => {
+    const T = Date.parse('2027-01-05T12:00:00Z'), c = (j, d, p) => W.contaFinanciamento(j, d, p || [], T);
+    assert.deepEqual(W.numerosDitos('ganho 4 mil e ela 2.500,50, temos 30 k e 1.5 filhos'), [4000, 2500.5, 30000, 1.5]);
+    assert.equal(c({ renda: 5000 }, 'ganho 4 mil'), '', 'renda inventada'); assert.equal(c({ renda: 0 }, 'quero financiar'), ''); assert.ok(c({ renda: 6500 }, 'ganho 4 mil e minha esposa 2500')); assert.ok(c({ renda: 8000 }, 'eu e ela ganhamos 4 mil cada'));
+    const x = c({ renda: 4000, idade: 35 }, 'salario 4 mil, tenho 35 anos'); assert.match(x, /até R\$ 1\.200 por mês/); assert.match(x, /Juros da conta: 6%/); assert.doesNotMatch(x, /Me diga a sua idade/);
+    /* conferência: o que dá para financiar, na tabela Price com seguro, não passa dos 30% e fica perto */
+    const v = Number(x.match(/volta de R\$ ([\d.]+)/)[1].replace(/\./g, '')), i = .06 / 12, p = v * i / (1 - (1 + i) ** -420) + v * .00035 + v / .8 * .00001337 + 25; assert.ok(p <= 1200 && p > 1150, p);
+    assert.match(c({ renda: 6000 }, '6 mil'), /7,5% ao ano/); assert.match(W.contaFinanciamento({ renda: 6000 }, '6 mil', [], Date.parse('2027-01-03T12:00:00Z')), /8,16% ao ano/); assert.match(c({ renda: 6000 }, '6 mil'), /Me diga a sua idade/);
+    assert.match(c({ renda: 5000, valorImovel: 220000, entrada: 20000 }, 'ganho 5 mil, imovel de 220 mil, tenho 20 mil'), /entrada de R\$ 20\.000: parcela de uns R\$ 1\.3\d0\. Cabe/);
+    assert.match(c({ renda: 4000, valorImovel: 350000 }, 'ganho 4 mil, casa de 350 mil'), /7,5% ao ano/); assert.match(c({ renda: 20000, valorImovel: 700000 }, '20 mil, casa de 700 mil'), /primeira parcela[\s\S]*11,19% ao ano/);
+    assert.match(c({ renda: 4000, idade: 70 }, 'tenho 70 anos e ganho 4 mil'), /em 10 anos/); assert.doesNotMatch(c({ renda: 4000, valorImovel: 300000 }, 'ganho 4 mil'), /Imóvel de/);
+    assert.match(c({ renda: 9600 }, '9600'), /volta de R\$ 320\.000/, 'teto do programa');
+  },
   'trava de preço, código e link': async () => {
     const c = W.catalogoIA(Object.values(IMOVEIS).slice(0, 3)), ok = t => assert.deepEqual(W.conferirIA(t, c), [], t), nao = t => assert.ok(W.conferirIA(t, c).length, t);
     ok('O *FCV014* custa R$ 296.000,00.'); ok('FCV 014 por R$ 296 mil'); ok('FCV014: condomínio R$ 350'); ok('casa até R$ 1.500 no Itaim'); ok('A FCA001 é R$ 1.200/mês'); ok('Tem 43 m² e 2 quartos'); ok('veja https://fcostacorretor.com/comprar-ap-fcv014.');
     assert.deepEqual(W.conferirIA('O FCV016 não está mais disponível.', c, 'e o fcv016?'), []); assert.ok(W.conferirIA('O FCV016 não está por R$ 296.000', c, 'fcv016').length); assert.ok(W.conferirIA('O FCV016 está disponível', c, 'fcv016').length);
     nao('FCV014 por R$ 900.000'); nao('FCV003 até 100 mil'); nao('fica por 100 mil sim'); nao('FCV077 é lindo'); nao('https://golpe.com'); ok('https://fcostacorretor.com/anuncie/'); ok('https://obpcsaofernando199-sudo.github.io/Obpc/#contribua.'); nao('https://fcostacorretor.com/outro');
+    ok('A declaração anual do MEI fica R$ 60.'); ok('Trocar o nome da conta fica R$ 40.'); nao('A declaração anual fica R$ 55.'); nao('O FCV014 custa R$ 60.');
   }
 };
 let ruim = 0; for (const [t, f] of Object.entries(casos)) try { await f(); console.log('✓', t); } catch (e) { ruim++; console.log('✗', t, '\n   ', e.message); }

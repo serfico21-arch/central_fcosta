@@ -118,3 +118,12 @@ Limite do KV grátis: ~1.000 gravações por dia (cada mensagem grava 2-3 vezes)
 - Cada conversa da lista tem o botão **Apagar**, com pergunta antes. Some só da Caixa (`/api/apagar`); o WhatsApp da pessoa não muda. Não tem volta.
 - Continuam valendo a conta de mensagens do mês e o "Robô: não" daquela pessoa.
 - A aba Conversas mostra **Copiar código do robô** quando o código do Cloudflare é mais velho que o do site (`/api/versao`). Ao mudar o worker.js, troque a versão na 1ª linha e em `VERSAO_ROBO`.
+
+## Assuntos da Central com link (v294, 02/01/2027)
+- Lista `TEMAS` no worker.js: vender, locação, reajuste, financiamento, documentos, cartório, herança, CDHU, MEI, imposto de renda, INSS e contas. Cada linha tem a chave da imagem, o nome, a página **pública** e o que o Costinha sabe. Nunca pôr link de ferramenta interna da Central.
+- A inteligência artificial marca o assunto no campo `link`; quem escreve o endereço é o código (`porLink`), uma vez por assunto. A ficha de venda (/anuncie) vai no final da conversa.
+- A imagem `costinha-links/CHAVE.jpg` (Costinha apontando) e o texto vão na **mesma** mensagem: conta 1 no limite. Nesse caso a figurinha não sai.
+- Páginas do cliente: fcostacorretor.com/cdhu e /servicos (MEI, imposto de renda, INSS e contas).
+- Preços dos serviços (MEI, imposto de renda, contas): ficam no texto de `TEMAS` e na tabela de `servicos.html` do site. Mudou um, mudar o outro. A trava só deixa passar valor que está em `TEMAS`. INSS não tem preço na tabela: o Sérgio combina.
+- Mais assuntos (02/01/2027): avaliação, laudo e perícia, leis, vídeos e aplicativo. A lista da Central foi percorrida inteira; o que sobrou é ferramenta interna, conta pessoal, igreja ou não tem página para cliente.
+- **Conta do financiamento pelo salário**: `contaFinanciamento()`. A inteligência artificial só separa renda, idade, imóvel e entrada; o código confere se a pessoa disse mesmo esses números, calcula e escreve. Taxas e tetos ficam em `FIN` (Resolução CCFGTS 1.171, vale desde 04/01/2027). Mudou a regra: mexer em `FIN` e nas faixas de `financiamento.html` do site.
