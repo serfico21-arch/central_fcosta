@@ -201,6 +201,7 @@ const casos = {
     ok('O *FCV014* custa R$ 296.000,00.'); ok('FCV 014 por R$ 296 mil'); ok('FCV014: condomínio R$ 350'); ok('casa até R$ 1.500 no Itaim'); ok('A FCA001 é R$ 1.200/mês'); ok('Tem 43 m² e 2 quartos'); ok('veja https://fcostacorretor.com/comprar-ap-fcv014.');
     assert.deepEqual(W.conferirIA('O FCV016 não está mais disponível.', c, 'e o fcv016?'), []); assert.ok(W.conferirIA('O FCV016 não está por R$ 296.000', c, 'fcv016').length); assert.ok(W.conferirIA('O FCV016 está disponível', c, 'fcv016').length);
     nao('FCV014 por R$ 900.000'); nao('FCV003 até 100 mil'); nao('fica por 100 mil sim'); nao('FCV077 é lindo'); nao('https://golpe.com'); ok('https://fcostacorretor.com/anuncie/'); ok('https://obpcsaofernando199-sudo.github.io/Obpc/#contribua.'); nao('https://fcostacorretor.com/outro');
+    ok('A declaração anual do MEI fica R$ 60.'); ok('Trocar o nome da conta fica R$ 40.'); nao('A declaração anual fica R$ 55.'); nao('O FCV014 custa R$ 60.');
   }
 };
 let ruim = 0; for (const [t, f] of Object.entries(casos)) try { await f(); console.log('✓', t); } catch (e) { ruim++; console.log('✗', t, '\n   ', e.message); }
