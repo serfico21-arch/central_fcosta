@@ -1,0 +1,46 @@
+# ROBÔ DA VOZ DO SÉRGIO COSTA (jan/2027)
+# Os editores (voz-sergio.js) chamam este robô com a "chave do robô". Ele narra o texto com a voz do
+# Sérgio, de graça, e deixa o MP3 no ramo "voz-pronta" por 3 dias. O editor busca sozinho.
+# O perfil da voz fica trancado (voz/perfil.bin). O áudio original não está no GitHub.
+name: Voz Sérgio Costa
+run-name: Narração com a voz Sérgio Costa
+on:
+  workflow_dispatch:
+    inputs:
+      id: { description: "Código do pedido", required: true }
+      estilo: { description: "Estilo", default: "caloroso" }
+      velocidade: { description: "Velocidade (1 = normal)", default: "1" }
+      texto: { description: "Texto da narração", required: true }
+permissions:
+  contents: write
+jobs:
+  narrar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      ID: ${{ github.event.inputs.id }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, lfs: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip, cache-dependency-path: .github/voz/requisitos.txt }
+      - name: Instalar o programa de voz
+        run: bash .github/voz/instalar.sh
+      - uses: actions/cache@v4
+        id: modelos
+        with: { path: modelos, key: voz-modelos-1 }
+      - name: Baixar os modelos (só quando não estão guardados)
+        if: steps.modelos.outputs.cache-hit != 'true'
+        run: bash .github/voz/modelos.sh modelos
+      - name: Narrar
+        env:
+          SEGREDO: ${{ secrets.FIREBASE_ROBO }}
+          ESTILO: ${{ github.event.inputs.estilo }}
+          RITMO: ${{ github.event.inputs.velocidade }}
+          TEXTO: ${{ github.event.inputs.texto }}
+        run: python .github/voz/narrar.py
+      - name: Entregar o áudio
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/voz/entregar.sh

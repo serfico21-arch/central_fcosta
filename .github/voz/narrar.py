@@ -1,0 +1,116 @@
+"""ROBÔ DA VOZ DO SÉRGIO COSTA (Chatterbox, programa livre, licença MIT).
+Lê TEXTO, ESTILO e ID do ambiente e grava <ID>.mp3 na pasta SAIDA.
+O perfil da voz fica trancado em voz/perfil.bin; só abre com o segredo FIREBASE_ROBO (cofre.py).
+Com PERFIL=padrao usa a voz de teste do programa (não é a do Sérgio)."""
+import io, json, os, re, subprocess, sys, tempfile, time, unicodedata
+from difflib import SequenceMatcher
+from pathlib import Path
+
+import librosa, numpy as np, soundfile as sf, torch
+from faster_whisper import WhisperModel
+from safetensors.torch import load_file
+from chatterbox.models.t3.modules.cond_enc import T3Cond
+from chatterbox.models.tokenizers import MTLTokenizer
+from chatterbox.mtl_tts import ChatterboxMultilingualTTS, Conditionals, S3Gen, T3, T3Config
+
+from texto import frases
+
+M = Path(os.environ.get("MODELOS", "modelos"))
+# Velocidade geral escolhida pelo Sérgio (1,5 = quase o ritmo das vozes do Google)
+VELOCIDADE = float(os.environ.get("VELOCIDADE") or 1.5)
+# estilo: (emoção, firmeza, velocidade x, tom x, pausa s, acabamento do som)
+ESTILOS = {
+    "empolgante": (1.0, .3, 1.08, 1.05, .14, ""),
+    "luxuoso": (.4, .5, .88, .98, .32, "bass=g=2:f=160"),
+    "urgente": (.9, .3, 1.14, 1.03, .10, ""),
+    "caloroso": (.7, .4, 1.0, 1.0, .18, ""),
+    "confiante": (.5, .5, 1.0, .98, .2, ""),
+    "suave": (.3, .5, .9, .98, .3, "volume=-3dB,treble=g=-2:f=5000"),
+    "radio": (.85, .35, 1.05, 1.0, .14, "bass=g=4:f=140,acompressor=threshold=-20dB:ratio=3:attack=5:release=120"),
+    "cinema": (.55, .4, .85, .93, .38, "bass=g=4:f=120,aecho=0.9:0.9:45:0.12"),
+}
+
+
+def limpa(t):
+    t = unicodedata.normalize("NFD", t.lower())
+    return re.sub(r"[^a-z ]", "", "".join(c for c in t if unicodedata.category(c) != "Mn"))
+
+
+def carrega():
+    from chatterbox.models.voice_encoder import VoiceEncoder
+    t3 = T3(T3Config.multilingual()); t3.load_state_dict(load_file(M / "t3_pt_br.safetensors")); t3.eval()
+    g = S3Gen(); g.load_state_dict(load_file(M / "s3gen_v3.safetensors"), strict=False); g.eval()
+    m = ChatterboxMultilingualTTS(t3, g, VoiceEncoder().eval(), MTLTokenizer(str(M / "grapheme_mtl_merged_expanded_v1.json")), "cpu")
+    if os.environ.get("PERFIL") == "padrao":
+        m.conds = Conditionals.load(M / "conds.pt", map_location="cpu")
+    else:
+        from cofre import abre
+        d = torch.load(io.BytesIO(abre(Path(os.environ.get("PERFIL") or "voz/perfil.bin").read_bytes())), map_location="cpu", weights_only=True)
+        m.conds = Conditionals(T3Cond(**d["t3"]), d["gen"])
+    return m
+
+
+def apara(y):
+    """Tira o silêncio das pontas e encurta pausas compridas no meio."""
+    z, fim = [], None
+    for a, b in librosa.effects.split(y, top_db=34, frame_length=1024, hop_length=256):
+        a, b = max(0, a - 480), min(len(y), b + 720)
+        if fim is not None:
+            g = y[fim:a] if a > fim else y[:0]
+            z.append(g if len(g) < 6000 else np.concatenate([g[:3000], g[-3000:]]))
+            a = max(a, fim)
+        z.append(y[a:b]); fim = b
+    y = np.concatenate(z) if z else y
+    y = y * (.1 / (np.sqrt((y ** 2).mean()) + 1e-9))
+    n = min(240, len(y) // 2)
+    y[:n] *= np.linspace(0, 1, n); y[-n:] *= np.linspace(1, 0, n)
+    return y
+
+
+def nota(w, y, frase):
+    """De 0 a 1: quanto do texto o computador entendeu."""
+    ouviu = " ".join(s.text for s in w.transcribe(librosa.resample(y, orig_sr=24000, target_sr=16000), language="pt")[0])
+    # números: compara por extenso dos dois lados
+    from texto import arruma
+    return SequenceMatcher(None, limpa(arruma(ouviu)).split(), limpa(frase).split()).ratio(), ouviu
+
+
+def narra(texto, estilo, saida):
+    ex, cfg, vel, tom, pausa, som = ESTILOS[estilo]
+    fs = frases(texto)
+    if not fs:
+        raise SystemExit("texto vazio")
+    t0 = time.time(); m = carrega()
+    w = WhisperModel(str(M / "whisper"), device="cpu", compute_type="int8")
+    print(f"programa pronto em {time.time() - t0:.0f}s, {len(fs)} frases", flush=True)
+    k, partes = VELOCIDADE * vel * min(1.4, max(.7, float(os.environ.get("RITMO") or 1))), []
+    for i, f in enumerate(fs):
+        melhor = (-1, None)
+        for tentativa in range(3):
+            torch.manual_seed(1 + tentativa * 7)
+            t0 = time.time()
+            y = m.generate(f, "pt", exaggeration=ex, cfg_weight=cfg, temperature=.6)[0].numpy()
+            n, _ = nota(w, y, f)
+            # mais de 0,14 s por letra é som inventado ou arrastado
+            n -= .5 if len(y) / 24000 > 1.5 + .14 * len(f) else 0
+            print(f"frase {i + 1}/{len(fs)} tentativa {tentativa + 1}: nota {n:.2f}, {len(y) / 24000:.1f}s em {time.time() - t0:.0f}s", flush=True)
+            if n > melhor[0]:
+                melhor = (n, y)
+            if n >= .86:
+                break
+        partes += [apara(melhor[1]), np.zeros(int(pausa * k * 24000), dtype=np.float32)]
+    with tempfile.TemporaryDirectory() as d:
+        sf.write(d + "/a.wav", np.clip(np.concatenate(partes), -1, 1), 24000)
+        filtro = f"rubberband=tempo={k:.3f}:pitch={tom}:transients=smooth:formant=preserved:pitchq=quality"
+        filtro += ("," + som if som else "") + ",loudnorm=I=-16:TP=-1.5,aresample=44100"
+        subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", d + "/a.wav", "-af", filtro, "-b:a", "128k", str(saida)], check=True)
+
+
+if __name__ == "__main__":
+    idt, estilo = os.environ["ID"], os.environ.get("ESTILO") or "caloroso"
+    if not re.fullmatch(r"[0-9a-f]{24}", idt) or estilo not in ESTILOS:
+        raise SystemExit("pedido inválido")
+    texto = os.environ["TEXTO"][:1500]
+    s = Path(os.environ.get("SAIDA", "pronto")); s.mkdir(parents=True, exist_ok=True)
+    torch.set_num_threads(os.cpu_count() or 4)
+    narra(texto, estilo, s / f"{idt}.mp3")

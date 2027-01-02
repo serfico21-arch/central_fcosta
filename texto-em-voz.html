@@ -356,10 +356,12 @@ header{box-shadow:0 2px 14px -8px rgba(23,51,43,.25)}
       <div class="campo">
         <label>Texto a ser falado</label>
         <textarea id="voz-texto" placeholder="Digite ou cole aqui o texto..." style="min-height:120px;"></textarea>
+<script src="voz-sergio.js?v=1"></script>
 <div id="gv-box" style="margin:12px 0;padding:14px;border:2px solid #3B9BD6;border-radius:12px">
-<b>🎙️ Voz natural do Google</b>
-<select id="gv-voz" style="width:100%;padding:10px;margin:8px 0;border-radius:8px"><option value="pt-BR-Neural2-B">Masculina (natural)</option><option value="pt-BR-Neural2-A">Feminina (natural)</option><option value="pt-BR-Wavenet-B">Masculina (clássica)</option></select>
-<button type="button" id="gv-go" style="padding:11px 14px;border:0;border-radius:10px;background:#3B9BD6;color:#fff;font-weight:700">Falar com voz do Google</button>
+<b>🎙️ Voz natural do Google ou a sua voz</b>
+<select id="gv-voz" style="width:100%;padding:10px;margin:8px 0;border-radius:8px"><option value="sergio">Sérgio Costa (minha voz)</option><option value="pt-BR-Neural2-B" selected>Masculina (natural)</option><option value="pt-BR-Neural2-A">Feminina (natural)</option><option value="pt-BR-Wavenet-B">Masculina (clássica)</option></select>
+<select id="gv-est" aria-label="Estilo da voz Sérgio Costa" hidden style="width:100%;padding:10px;margin:0 0 8px;border-radius:8px"><option value="caloroso">Caloroso e familiar</option><option value="empolgante">Empolgante e vibrante</option><option value="luxuoso">Luxuoso e sofisticado</option><option value="urgente">Urgente e persuasivo</option><option value="confiante">Confiante e profissional</option><option value="suave">Suave e próximo</option><option value="radio">Locutor de rádio</option><option value="cinema">Narrador de cinema</option></select>
+<button type="button" id="gv-go" style="padding:11px 14px;border:0;border-radius:10px;background:#3B9BD6;color:#fff;font-weight:700">Gerar a voz</button>
 <a id="gv-dl" download="voz-fcosta.mp3" hidden><button type="button" style="padding:11px 14px;border:0;border-radius:10px;background:#16a34a;color:#fff;font-weight:700;margin-left:6px">Baixar MP3</button></a>
 <audio id="gv-au" controls hidden style="width:100%;margin-top:10px"></audio><div id="gv-m" style="color:#dc2626;font-weight:600;margin-top:6px"></div></div>
       </div>
@@ -661,7 +663,9 @@ document.addEventListener("DOMContentLoaded",function(){});
 function key(){try{var d=JSON.parse(localStorage.getItem('fcosta_chaves_google'))||{};if(window.FCK)return FCK.chave('tts');return d.tts&&d.tts.k||''}catch(e){return''}}
 function parts(t){var o=[],c='';t.split(/(?<=[.!?\n])/).forEach(function(x){if((c+x).length>3500){o.push(c);c=''}c+=x});if(c.trim())o.push(c);return o}
 function b64(x){var b=atob(x),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+$('gv-voz').onchange=function(){$('gv-est').hidden=$('gv-voz').value!=='sergio'};
 $('gv-go').onclick=function(){var k=key(),t=$('voz-texto').value.trim(),m=$('gv-m');
+if($('gv-voz').value==='sergio'){var bt=$('gv-go');bt.disabled=true;m.style.color='#1b2635';VozSergio.gerar(t,$('gv-est').value,function(x){m.textContent=x},+($('voz-velocidade')&&$('voz-velocidade').value||1)).then(function(a){var u=URL.createObjectURL(a);$('gv-au').src=u;$('gv-au').hidden=false;$('gv-dl').href=u;$('gv-dl').hidden=false;m.textContent='';$('gv-au').play().catch(function(){})}).catch(function(e){m.style.color='#dc2626';m.textContent=e.message}).then(function(){bt.disabled=false});return}
 if(!k){m.innerHTML='Falta a chave de Voz. <a href="chaves-google.html">Abra o Cofre de Chaves</a>.';return}
 if(!t){m.textContent='Escreva ou cole o texto primeiro.';return}
 m.style.color='#1b2635';m.textContent='Gerando voz…';

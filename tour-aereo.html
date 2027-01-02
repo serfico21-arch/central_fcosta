@@ -205,7 +205,7 @@ a.btn{display:block;text-align:center;text-decoration:none;background:#25D366;co
         <div class="ck"><input type="checkbox" id="aiSave"><label for="aiSave" style="margin:0;color:var(--ink)">Lembrar a chave neste aparelho</label></div>
         <label>Modelo de voz</label>
         <select id="aiModel"><option value="auto">Automático (tenta o mais novo primeiro)</option><option value="gemini-3.8-flash-tts">Gemini 3.8 Flash TTS</option><option value="gemini-3.1-flash-tts-preview">Gemini 3.1 Flash TTS</option><option value="gemini-2.5-flash-preview-tts">Gemini 2.5 Flash TTS</option></select>
-        <label>Voz <span class="h">(30 vozes)</span></label><select id="aiVoz"></select>
+        <label>Voz <span class="h">(31 vozes, com a sua)</span></label><select id="aiVoz"></select>
         <label>Estilo da locução <span class="h">(8 estilos)</span></label><select id="aiEst"></select>
         <button class="big" id="aiSinc" style="font-size:20px">🎬 Fazer a narração<br><span style="font-weight:400;font-size:15px">a IA olha o vídeo e fala de cada parte enquanto ela aparece</span></button>
         <p id="aiSt" style="color:var(--gold);font-weight:700;font-size:16px;margin:8px 0 0;min-height:20px"></p>
@@ -631,10 +631,11 @@ function mostrar(bl,tipo){const ext=tipo.includes('mp4')?'mp4':'webm',nome='tour
 $('#bRec').onclick=()=>gravar(1);
 $('#bStop').onclick=()=>{cancel=true};
 </script>
+<script src="voz-sergio.js?v=1"></script>
 <script src="musica-local.js?v=1"></script>
 <script>
 const AI=(function(){
-const VOZ='Zephyr:F:Brilhante|Puck:M:Animado|Charon:M:Informativo|Kore:F:Firme|Fenrir:M:Empolgado|Leda:F:Jovem|Orus:M:Firme|Aoede:F:Leve|Callirrhoe:F:Descontraída|Autonoe:F:Radiante|Enceladus:M:Suave|Iapetus:M:Claro|Umbriel:M:Tranquilo|Algieba:M:Macio|Despina:F:Macia|Erinome:F:Clara|Algenib:M:Rouco|Rasalgethi:M:Informativo|Laomedeia:F:Animada|Achernar:F:Suave|Alnilam:M:Firme|Schedar:M:Equilibrado|Gacrux:F:Madura|Pulcherrima:F:Direta|Achird:M:Amigável|Zubenelgenubi:M:Casual|Vindemiatrix:F:Gentil|Sadachbia:M:Vivaz|Sadaltager:M:Especialista|Sulafat:F:Calorosa'.split('|').map(s=>s.split(':'));
+const VOZ='Zephyr:F:Brilhante|Puck:M:Animado|Charon:M:Informativo|Kore:F:Firme|Fenrir:M:Empolgado|Leda:F:Jovem|Orus:M:Firme|Aoede:F:Leve|Callirrhoe:F:Descontraída|Autonoe:F:Radiante|Enceladus:M:Suave|Iapetus:M:Claro|Umbriel:M:Tranquilo|Algieba:M:Macio|Despina:F:Macia|Erinome:F:Clara|Algenib:M:Rouco|Rasalgethi:M:Informativo|Laomedeia:F:Animada|Achernar:F:Suave|Alnilam:M:Firme|Schedar:M:Equilibrado|Gacrux:F:Madura|Pulcherrima:F:Direta|Achird:M:Amigável|Zubenelgenubi:M:Casual|Vindemiatrix:F:Gentil|Sadachbia:M:Vivaz|Sadaltager:M:Especialista|Sulafat:F:Calorosa|Sérgio Costa:M:Minha voz'.split('|').map(s=>s.split(':'));
 const EST=[['Empolgante e vibrante','empolgado, vibrante e cheio de energia, como em um anúncio de lançamento'],['Luxuoso e sofisticado','elegante, calmo e sofisticado, com voz de alto padrão'],['Urgente e persuasivo','urgente e convincente, com ritmo rápido e chamada para ação forte'],['Caloroso e familiar','caloroso, acolhedor e sorridente, como quem fala com uma família'],['Confiante e profissional','confiante, firme e profissional, transmitindo segurança'],['Sussurro exclusivo','em tom de segredo exclusivo, voz baixa e próxima, sussurrada'],['Locutor de rádio','como locutor de rádio, animado e marcante'],['Narrador de cinema','como narrador de trailer de cinema, grave e dramático']];
 const ROT=[['Abertura impactante','Imagine acordar todos os dias em {t}. {f}. Isso não é um sonho distante, é a sua próxima conquista. Conheça agora.'],['Sonho da casa própria','Chega de aluguel! A chance de ter o seu cantinho chegou. {t}, com {f}. Seu futuro começa aqui.'],['Oportunidade única','Atenção! {t} por {p}. Oportunidades assim não aparecem toda hora. Chame agora no zap {z}.'],['Para quem decide rápido','Oportunidade para quem decide rápido! {t}. {f}. Fale agora: {z}.'],['Família feliz','Um lar para seus filhos crescerem felizes. {t}: {f}. A vida em família merece começar hoje.'],['Luxo e sofisticação','Sofisticação em cada detalhe. {t}. {f}. Um endereço à altura de quem exige o melhor.'],['Investidor','Investir em imóvel é uma forma inteligente de proteger o seu patrimônio. {t} por {p}. Fale comigo: {z}.'],['Primeiro imóvel','Seu primeiro imóvel está mais perto do que você imagina. {t}, por {p}. Vamos conversar?'],['Facilidade de pagamento','Condições facilitadas para caber no seu orçamento. {t}, a partir de {p}. Simule agora no zap {z}.'],['Localização','Localização pensada para a sua rotina, perto do que importa. {t}. {f}. Praticidade e qualidade de vida.'],['Lazer e bem-estar','Lazer e bem-estar para toda a família! {t}. {f}. Venha viver essa experiência.'],['Manhã dos sonhos','Imagine o sol entrando pela janela, o café na mesa e a sensação de estar em casa. É assim em {t}. {f}.'],['Região em valorização','Uma região que cresce e se valoriza! {t}. {f}. Por {p}. Hora de olhar com carinho.'],['Sussurro exclusivo','Psiu... esta oportunidade é especial. {t}. {f}. Fale comigo e conheça as condições. {z}.'],['Realize o sonho','Todo dia, famílias realizam o sonho da casa própria. Agora pode ser a sua vez. {t} por {p}. Fale comigo: {z}.'],['Convite para visita','Venha conhecer de perto. Agende hoje a sua visita a {t} e se apaixone pelo que vai ver.'],['Lançamento','É lançamento! {t}. {f}. Valor: {p}. Condições especiais para quem chamar primeiro.'],['Estilo rádio','Atenção, quem procura imóvel! {t}, por {p}! {f}! Corre e chama no zap {z}!'],['Trailer de cinema','Algumas casas são só paredes. Outras são histórias. {t}. {f}. Escreva a sua história aqui.'],['Segurança e conforto','Segurança, conforto e tranquilidade para você descansar. {t}. {f}. O seu refúgio depois de um dia cheio.'],['Estilo de vida','Espaço para trabalhar, relaxar e receber os amigos. {t}. {f}. Um estilo de vida do jeito que você merece.'],['Fechamento forte','Não deixe para depois. {t}, por {p}. Toque no botão e chame agora no zap {z}.'],['Construtora de confiança','Compre com segurança e acompanhamento de perto. {t}. {f}. Fale comigo e tire todas as dúvidas.'],['Mensagem curta','{t}. {f}. {p}. Fale comigo: {z}.']];
 const MUS=[['Luxo cinematográfico','Orchestral Score+Piano Ballad+Ethereal Ambience',80],['Lançamento épico','Orchestral Score+Epic Drums+Uplifting',110],['Piano elegante','Piano Ballad+Strings+Warm',72],['Chillout lounge','Chillout+Deep House+Smooth',100],['Bossa nova sofisticada','Bossa Nova+Nylon Guitar+Soft Percussion',96],['Deep house moderno','Deep House+Warm Pads+Groovy Bassline',120],['Corporativo inspirador','Uplifting Corporate+Acoustic Guitar+Hopeful Piano',105],['Acústico familiar','Acoustic Guitar+Folk+Warm Happy',100],['Pop animado','Upbeat Pop+Claps+Bright Synths',118],['Jazz suave','Smooth Jazz+Saxophone+Brushed Drums',90],['Synthpop brilhante','Synthpop+Shimmering+Uplifting',112],['Neo-soul elegante','Neo-Soul+Rhodes Piano+Mellow',88],['Lo-fi aconchegante','Lo-Fi Hip Hop+Cozy+Mellow Keys',80],['Latin pop leve','Latin Pop+Nylon Guitar+Light Percussion',100],['Samba-jazz','Samba+Jazz Fusion+Acoustic Guitar',105],['MPB acústica','Acoustic Guitar+Brazilian Folk+Warm',92],['Ambiente relaxante','Ambient+Ethereal+Soft Pads',70],['Tropical house','Tropical House+Bright Plucks+Feel Good',110],['Orquestra emocionante','Orchestral Score+Strings+Emotional',76],['Eletrônico moderno','Minimal Techno+Clean Synths+Driving',124],['Funk e groove','Disco Funk+Groovy Bass+Upbeat',112],['Violão e flauta','Acoustic Guitar+Flute+Peaceful',84],['Trailer inspirador','Cinematic+Build Up+Powerful Drums',100],['Reggae leve','Reggae+Chill+Sunny',90]];
@@ -660,6 +661,8 @@ function baixar(b,nome){const a=document.createElement('a');a.href=URL.createObj
 
 /* narração: Gemini TTS */
 async function tts(text,voice,estilo){
+  /* voz do Sérgio: quem narra é o robô (voz-sergio.js), sem a chave do Google */
+  if(voice===VozSergio.NOME)return VozSergio.buffer(await VozSergio.gerar(text,VozSergio.ESTILOS[EST.findIndex(e=>e[1]===estilo)]||'caloroso',msg));
   const ms=$('#aiModel').value==='auto'?MODELOS:[$('#aiModel').value];let last='';
   for(const m of ms){
     const novo=m.includes('3.8');
@@ -704,6 +707,7 @@ const gerarN=async()=>{const tx=$('#aiTxt').value.trim();if(!tx)throw new Error(
 const gerarM=async()=>{const secs=Math.max(15,Math.min(120,Math.ceil(total())+2));msg('Fazendo a música…');A.mus=await musica(secs,+$('#aiMus').value);info()};
 
 opts('#aiVoz',VOZ,(v,i)=>'<option value="'+i+'">'+v[0]+' · '+(v[1]==='F'?'Feminina':'Masculina')+' · '+v[2]+'</option>');
+$('#aiVoz').prepend($('#aiVoz').lastElementChild);$('#aiVoz').value='0'; /* a voz do Sérgio aparece primeiro */
 opts('#aiEst',EST,(v,i)=>'<option value="'+i+'">'+v[0]+'</option>');
 opts('#aiRot',ROT,(v,i)=>'<option value="'+i+'">'+(i+1)+'. '+v[0]+'</option>');
 opts('#aiMus',MUS,(v,i)=>'<option value="'+i+'">'+(i+1)+'. '+v[0]+' ('+v[2]+' bpm)</option>');
@@ -714,9 +718,10 @@ $('#aiSave').onchange=$('#aiKey').oninput=()=>{if($('#aiSave').checked)Ls('key',
 $('#aiDuck').checked=Lg('duck')!=='0';$('#aiDuck').onchange=e=>Ls('duck',e.target.checked?'1':'0');
 $('#aiTxt').value=Lg('txt')||'';$('#aiTxt').oninput=e=>Ls('txt',e.target.value);
 $('#aiFill').onclick=()=>{$('#aiTxt').value=roteiro(+$('#aiRot').value);Ls('txt',$('#aiTxt').value)};
-$('#aiAll').onclick=()=>run(async()=>{await gerarN();await gerarM()});
-$('#aiGN').onclick=()=>run(gerarN);$('#aiGM').onclick=()=>run(gerarM,true);
-$('#aiAmo').onclick=()=>run(async()=>{msg('Gerando amostra…');playBuf(await tts('Olá! Eu sou a voz que vai apresentar o seu imóvel com muito entusiasmo.',voz(),estilo()));msg('Tocando a amostra da voz '+voz()+'.')});
+const minha=()=>voz()===VozSergio.NOME;
+$('#aiAll').onclick=()=>run(async()=>{await gerarN();await gerarM()},minha());
+$('#aiGN').onclick=()=>run(gerarN,minha());$('#aiGM').onclick=()=>run(gerarM,true);
+$('#aiAmo').onclick=()=>run(async()=>{msg('Gerando amostra…');playBuf(await tts('Olá! Eu sou a voz que vai apresentar o seu imóvel com muito entusiasmo.',voz(),estilo()));msg('Tocando a amostra da voz '+voz()+'.')},minha());
 /* v120: roteiro feito pela IA OLHANDO as fotos e a fachada + endereço e detalhes */
 function fotoB64(src,lado){try{const w=src.naturalWidth||src.width,h=src.naturalHeight||src.height,k=Math.min(1,lado/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(src,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.75).split(',')[1]}catch(e){return null}}
 /* v121: narração sincronizada — uma fala para cada parte do vídeo (voo, fachada, grupos de fotos, final), cada uma começa quando a parte aparece */
@@ -746,7 +751,11 @@ $('#aiSinc').onclick=()=>run(async()=>{
   while(F.length<B.length)F.push('');F.length=B.length;
   $('#aiTxt').value=F.filter(Boolean).join('\n');Ls('txt',$('#aiTxt').value);
   /* uma voz por parte, colocada no tempo certo (a narração começa 0,6 s depois do início do vídeo) */
-  const clips=[];for(let j=0;j<B.length;j++){if(!F[j])continue;msg('Gravando a voz da parte '+(j+1)+' de '+B.length+'…');clips.push({st:B[j].st,b:await tts(F[j],voz(),estilo())})}
+  const clips=[];
+  /* voz do Sérgio: pede todas as partes de uma vez, para não esperar uma por uma */
+  if(voz()===VozSergio.NOME){const J=B.map((b,j)=>j).filter(j=>F[j]);let n=0;
+    const V=await Promise.all(J.map(j=>tts(F[j],voz(),estilo()).then(b=>{msg('Parte pronta: '+(++n)+' de '+J.length+'.');return b})));J.forEach((j,i)=>clips.push({st:B[j].st,b:V[i]}))}
+  else for(let j=0;j<B.length;j++){if(!F[j])continue;msg('Gravando a voz da parte '+(j+1)+' de '+B.length+'…');clips.push({st:B[j].st,b:await tts(F[j],voz(),estilo())})}
   if(!clips.length)throw new Error('A IA não escreveu nenhuma fala.');
   const sr=clips[0].b.sampleRate;let pos=0;const lug=clips.map(c=>{const ini=Math.max(c.st+.25-.6,pos,0);pos=ini+c.b.duration+.15;return ini});
   const out=new AudioBuffer({numberOfChannels:1,length:Math.ceil(pos*sr)+sr,sampleRate:sr}),od=out.getChannelData(0);
