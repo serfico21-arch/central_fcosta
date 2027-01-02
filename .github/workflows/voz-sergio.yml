@@ -32,9 +32,12 @@ jobs:
       - name: Baixar os modelos (só quando não estão guardados)
         if: steps.modelos.outputs.cache-hit != 'true'
         run: bash .github/voz/modelos.sh modelos
+      - name: Destrancar o perfil da voz
+        env: { SEGREDO: "${{ secrets.FIREBASE_ROBO }}" }
+        run: python .github/voz/cofre.py voz/perfil.bin "$RUNNER_TEMP/perfil.pt"
       - name: Narrar
         env:
-          SEGREDO: ${{ secrets.FIREBASE_ROBO }}
+          PERFIL: ${{ runner.temp }}/perfil.pt
           ESTILO: ${{ github.event.inputs.estilo }}
           RITMO: ${{ github.event.inputs.velocidade }}
           TEXTO: ${{ github.event.inputs.texto }}

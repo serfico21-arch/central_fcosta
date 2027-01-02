@@ -1,8 +1,8 @@
 """ROBÔ DA VOZ DO SÉRGIO COSTA (Chatterbox, programa livre, licença MIT).
 Lê TEXTO, ESTILO e ID do ambiente e grava <ID>.mp3 na pasta SAIDA.
-O perfil da voz fica trancado em voz/perfil.bin; só abre com o segredo FIREBASE_ROBO (cofre.py).
+O perfil da voz fica trancado em voz/perfil.bin; o cofre.py abre com o segredo e entrega em PERFIL.
 Com PERFIL=padrao usa a voz de teste do programa (não é a do Sérgio)."""
-import io, json, os, re, subprocess, sys, tempfile, time, unicodedata
+import os, re, subprocess, tempfile, time, unicodedata
 from difflib import SequenceMatcher
 from pathlib import Path
 
@@ -17,8 +17,8 @@ from texto import frases
 
 M = Path(os.environ.get("MODELOS", "modelos"))
 # Ritmo da fala, em vogais por segundo (amostra 1 "normal" = 6,5; amostra 2 "rápida" = 7,4).
-# O programa fala uma frase devagar e outra depressa; aqui todas ficam no mesmo ritmo.
-RITMO_BASE = float(os.environ.get("RITMO_BASE") or 7.0)
+# O Sérgio escolheu a normal (01/01/2027). O programa fala uma frase devagar e outra depressa; aqui todas ficam no mesmo ritmo.
+RITMO_BASE = float(os.environ.get("RITMO_BASE") or 6.5)
 # estilo: (emoção, firmeza, velocidade x, tom x, pausa s, acabamento do som)
 ESTILOS = {
     "empolgante": (1.0, .3, 1.08, 1.05, .14, ""),
@@ -45,8 +45,7 @@ def carrega():
     if os.environ.get("PERFIL") == "padrao":
         m.conds = Conditionals.load(M / "conds.pt", map_location="cpu")
     else:
-        from cofre import abre
-        d = torch.load(io.BytesIO(abre(Path(os.environ.get("PERFIL") or "voz/perfil.bin").read_bytes())), map_location="cpu", weights_only=True)
+        d = torch.load(os.environ["PERFIL"], map_location="cpu", weights_only=True)
         m.conds = Conditionals(T3Cond(**d["t3"]), d["gen"])
     return m
 
@@ -102,16 +101,17 @@ def narra(texto, estilo, saida):
         for tentativa in range(3):
             torch.manual_seed(1 + tentativa * 7)
             t0 = time.time()
-            y = m.generate(f, "pt", exaggeration=ex, cfg_weight=cfg, temperature=.6)[0].numpy()
+            # nas novas tentativas, menos emoção e mais firmeza: as palavras saem mais claras
+            y = m.generate(f, "pt", exaggeration=ex - .15 * tentativa * (ex > .5), cfg_weight=min(.6, cfg + .08 * tentativa), temperature=.6 - .08 * tentativa)[0].numpy()
             dur = len(y) / 24000
             y, k = no_ritmo(apara(y), f, alvo, tom)
-            n, _ = nota(w, y, f)
+            n, ouviu = nota(w, y, f)
             # mais de 0,14 s por letra é som inventado ou arrastado
             n -= .5 if dur > 1.5 + .14 * len(f) else 0
-            print(f"frase {i + 1}/{len(fs)} tentativa {tentativa + 1}: nota {n:.2f}, {dur:.1f}s, ritmo x{k:.2f}, em {time.time() - t0:.0f}s", flush=True)
+            print(f"frase {i + 1}/{len(fs)} tentativa {tentativa + 1}: nota {n:.2f}, {dur:.1f}s, ritmo x{k:.2f}, em {time.time() - t0:.0f}s" + (" | " + ouviu if os.environ.get("VER") else ""), flush=True)
             if n > melhor[0]:
                 melhor = (n, y)
-            if n >= .86:
+            if n >= .85:
                 break
         partes += [melhor[1], np.zeros(int(pausa * 24000), dtype=np.float32)]
     with tempfile.TemporaryDirectory() as d:

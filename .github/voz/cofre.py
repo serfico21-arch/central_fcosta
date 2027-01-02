@@ -32,4 +32,7 @@ def abre(b):
 
 
 if __name__ == "__main__":
-    print("CHAVE PUBLICA", publica())
+    if len(sys.argv) == 3:  # cofre.py trancado.bin aberto.pt
+        open(sys.argv[2], "wb").write(abre(open(sys.argv[1], "rb").read()))
+    else:
+        print("CHAVE PUBLICA", publica())

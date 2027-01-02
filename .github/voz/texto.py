@@ -64,8 +64,8 @@ def frases(t, maximo=170):
             f = f[c + 1:].strip()
         if not re.search(r"\w", f):
             continue
-        # frase curtinha vai junto com a anterior: sozinha a voz inventa som
-        if saida and (len(f) < 18 or len(saida[-1]) < 18) and len(saida[-1]) + len(f) < maximo:
+        # frase curta vai junto com a vizinha: sozinha, as palavras saem enroladas
+        if saida and (len(f) < 45 or len(saida[-1]) < 45) and len(saida[-1]) + len(f) < maximo:
             saida[-1] += " " + f
         else:
             saida.append(f)
