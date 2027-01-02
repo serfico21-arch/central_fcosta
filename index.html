@@ -724,7 +724,7 @@ button.destaque{width:100%;font:inherit;text-align:left;cursor:pointer}
 <script src="ajuda.js?v=276" defer></script>
 </head>
 <body data-view="inicio">
-<div id="abertura" aria-hidden="true" style="position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(circle at 50% 42%,#13265a 0%,#070b18 70%);transition:opacity .35s ease">
+<div id="abertura" aria-hidden="true" style="position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(circle at 50% 42%,#13265a 0%,#070b18 70%);transition:opacity .18s ease">
   <img src="logo-abertura.webp" alt="" width="220" height="220" style="width:min(220px,58vw);height:auto;border-radius:50%;box-shadow:0 0 0 3px rgba(214,178,102,.35),0 30px 80px -20px #000;animation:ab-in .9s cubic-bezier(.2,.8,.2,1) both">
   <div style="font:700 13px/1 system-ui,Arial,sans-serif;letter-spacing:.3em;color:#D6B266;text-transform:uppercase;animation:ab-in .9s .25s both">Central FCosta</div>
 </div>
@@ -732,7 +732,7 @@ button.destaque{width:100%;font:inherit;text-align:left;cursor:pointer}
 <script>(function(){var a=document.getElementById("abertura");var dentro=false;try{dentro=window.top!==window;}catch(e){dentro=true;}
 var jaViu=false;try{jaViu=sessionStorage.getItem("painel_abertura")==="1";sessionStorage.setItem("painel_abertura","1");}catch(e){}
 if(dentro||jaViu){a.parentNode.removeChild(a);return;}
-var t0=Date.now(),fim=function(){setTimeout(function(){a.style.opacity="0";setTimeout(function(){if(a.parentNode)a.parentNode.removeChild(a);},650);},Math.max(150,700-(Date.now()-t0)));};window.__fimAbertura=fim;setTimeout(function(){if(a.parentNode){a.style.opacity="0";setTimeout(function(){if(a.parentNode)a.parentNode.removeChild(a);},650);}},5000);})();</script>
+var fim=function(){/* v290: sai assim que a tela fica pronta, sem tempo mínimo */a.style.opacity="0";a.style.pointerEvents="none";setTimeout(function(){if(a.parentNode)a.parentNode.removeChild(a);},200);};window.__fimAbertura=fim;setTimeout(function(){if(a.parentNode){a.style.opacity="0";setTimeout(function(){if(a.parentNode)a.parentNode.removeChild(a);},650);}},5000);})();</script>
 <div class="glow"></div>
 <header class="top">
   <button type="button" class="brand" data-go="inicio" aria-label="Ir para o início"><span class="selo"><img src="logo-selo.webp" alt="FCosta — Sérgio Costa, Corretor de Imóveis" /></span><span><b>Central FCosta</b><small>Sérgio Costa · CRECI-SP 294791-F</small></span></button>
