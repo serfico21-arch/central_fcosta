@@ -23,7 +23,11 @@
   var META = '_fc_nuvem_t';            // horários de cada chave neste aparelho
   // chaves que são só deste aparelho (não sobem)
   // e dados de outro site no mesmo navegador (fc_oracao, fc_visitas, esboco_, bib_v, mm): têm nuvem própria
-  var SO_AQUI = /^(fc_oracao|fc_visitas|esboco_|bib_v|_?mm[-_]|_fc_nuvem|_fc_onde|_fc_nuvem_chave|firebase:|painel_versao_arquivo|painel_faixa_init|controle-v)/;
+  var SO_AQUI = /^(fc_oracao|fc_visitas|esboco_|bib_v|_?mm[-_]|_fc_nuvem|_fc_onde|_fc_nuvem_chave|firebase:|painel_versao_arquivo|painel_faixa_init|controle-v|_fc_copia|painel_vista$|painel_recentes$|painel_aba_|painel_ct_aba$|painel_botoes_som_b64$|central_luzes$)/;
+  /* (02/01/2027, v290) a aba aberta, a tecla acesa e os recentes são de CADA aparelho. Antes subiam para a nuvem, e cada toque
+     no PC fazia a Central do celular recarregar inteira (e o contrário). Os seus dados continuam indo e voltando igual.
+     SEM_RECARGA: sobe e desce igual, mas não precisa recarregar a tela. */
+  var SEM_RECARGA = /^(lgpd_registro|painel_checagem$|painel_ultimo_backup$)/;
 
   var LS = window.localStorage;
   if (!LS) return;
@@ -216,8 +220,8 @@
           var k = dec(ck), r = nuvem[ck] || {}, x = vals[i];
           if (x.erro) { erros++; return; } // não consegui abrir: não mexe em nada
           var atual = lerLS(k);
-          if (x.apagado) { if (atual !== null) { remOrig.call(LS, k); mudou = true; } }
-          else if (atual !== x.v) { try { setOrig.call(LS, k, x.v); mudou = true; } catch (e) {} }
+          if (x.apagado) { if (atual !== null) { remOrig.call(LS, k); if (!SEM_RECARGA.test(k)) mudou = true; } }
+          else if (atual !== x.v) { try { setOrig.call(LS, k, x.v); if (!SEM_RECARGA.test(k)) mudou = true; } catch (e) {} }
           m[k] = r.t;
         });
       } finally { aplicando = false; }
@@ -240,6 +244,7 @@
     });
   }
 
+  var recT = null;
   function recarregarSePuder() {
     var a = document.activeElement;
     var digitando = a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) || (a && a.isContentEditable);
@@ -384,7 +389,7 @@
         var k = dec(s.key), r = s.val() || {};
         if ((lerMeta()[k] || 0) >= (r.t || 0)) return;
         var o = {}; o[s.key] = r;
-        juntar(o).then(function (mudou) { if (mudou) recarregarSePuder(); });
+        juntar(o).then(function (mudou) { if (mudou) { clearTimeout(recT); recT = setTimeout(recarregarSePuder, 700); } }); // vários dados juntos = 1 recarga só
       }
       ref.on('child_changed', chegou);
       ref.on('child_added', chegou);
