@@ -56,17 +56,17 @@ const casos = {
     const t = pedidos.at(-1).systemInstruction.parts[0].text; assert.match(t, /^Você é o Costinha/); assert.match(t, /Perguntaram o seu nome: responda Costinha/); assert.match(t, /JEITO DO COSTINHA/); assert.doesNotMatch(t, /FCosta Virtual, no masculino/);
     await api('/api/ia', { conversa: [c('cliente', 'minha mãe faleceu'), c('eu', 'Sinto muito.'), c('cliente', 'obrigado'), c('cliente', 'quero comprar casa'), c('cliente', 'de 2 quartos'), c('cliente', 'com garagem')] }); assert.match(pedidos.at(-1).systemInstruction.parts[0].text, /casinha mascote/); },
   'assunto da Central: link com o Costinha apontando, 1 mensagem só e 1 vez por assunto (02/01/2027)': async () => {
-    await novo(LIGADA); const L = 'https://fcostacorretor.com/servicos#mei'; google = () => ({ resposta: 'A guia vence no dia 20. Veja as informações: ' + L, passar: false }); await manda(msg('sou mei, quando vence a guia?'));
-    assert.equal(enviadas.length, 1); assert.equal(figuras.length, 0); assert.match(enviadas[0].image.link, /costinha-links\/mei\.jpg$/); assert.ok(ultimo().endsWith('informações:\n' + L)); assert.equal((await api('/api/ia')).zap.usadasDia, 1);
-    await manda(msg('e a declaração do mei?')); assert.equal(enviadas.length, 2); assert.ok(!enviadas[1].image); assert.match(pedidos.at(-1).systemInstruction.parts[0].text, /JÁ MANDOU[^\n]*: mei/); },
+    await novo(LIGADA); const L = 'https://fcostacorretor.com/cdhu'; google = () => ({ resposta: 'Em regra, depois de 18 meses. Veja as informações: ' + L, passar: false }); await manda(msg('posso vender apartamento da cdhu?'));
+    assert.equal(enviadas.length, 1); assert.equal(figuras.length, 0); assert.match(enviadas[0].image.link, /costinha-links\/cdhu\.jpg$/); assert.ok(ultimo().endsWith('informações:\n' + L)); assert.equal((await api('/api/ia')).zap.usadasDia, 1);
+    await manda(msg('e o contrato de gaveta da cdhu?')); assert.equal(enviadas.length, 2); assert.ok(!enviadas[1].image); assert.match(pedidos.at(-1).systemInstruction.parts[0].text, /JÁ MANDOU[^\n]*: cdhu/); },
   'assunto da Central: o código põe o link que a inteligência artificial marcou, e a ficha de venda só depois de conversar': async () => {
     await novo(LIGADA); google = () => ({ resposta: 'Onde fica a casa? Preencha a ficha:', link: 'vender', passar: true }); await manda(msg('quero vender minha casa')); assert.equal(ultimo(), 'Onde fica a casa?');
     google = () => ({ resposta: 'Ótimo! Mande as fotos pela ficha.', link: 'vender', passar: true }); await manda(msg('em itaquera')); assert.equal(ultimo(), 'Ótimo! Mande as fotos pela ficha.\n\nPreencha a ficha:\nhttps://fcostacorretor.com/anuncie'); assert.match(enviadas.at(-1).image.link, /vender\.jpg$/);
     google = () => ({ resposta: 'Imagina!', link: 'vender', passar: false }); await manda(msg('obrigado')); assert.equal(ultimo(), 'Imagina!'); await manda(msg('me manda o link de novo')); assert.match(ultimo(), /anuncie$/); assert.ok(!enviadas.at(-1).image); },
   'assunto da Central: cada um tem imagem, página pública e é reconhecido': async () => {
-    const fs = await import('node:fs'); for (const x of W.TEMAS) { assert.ok(fs.existsSync(new URL('../costinha-links/' + x[0] + '.jpg', import.meta.url)), x[0]); assert.match(x[2], /^https:\/\/(?:fcostacorretor\.com\/|play\.google\.com\/store\/apps\/details\?id=meu\.fcosta\.app2026$)/); }
-    for (const t of ['sou mei', 'imóvel cdhu', 'como declaro imposto de renda', 'quero me aposentar pelo inss', 'segunda via da conta de luz', 'preciso de um contrato', 'vou no cartório', 'fazer inventário', 'quem paga o fiador?']) assert.equal(W.assuntoDe(t), 'imovel', t); assert.equal(W.assuntoDe('tem culto domingo?'), 'igreja');
-    await novo(LIGADA); google = () => ({ resposta: 'Vale conferir. Veja as informações: https://fcostacorretor.com/servicos#inss', passar: false }); await manda(msg('minha mãe faleceu, e a pensão do inss?')); assert.ok(!enviadas.some(e => e.image)); assert.equal(figuras.length, 0); },
+    const fs = await import('node:fs'); for (const x of W.TEMAS.filter(x => x[2])) { assert.ok(fs.existsSync(new URL('../costinha-links/' + x[0] + '.jpg', import.meta.url)), x[0]); assert.match(x[2], /^https:\/\/(?:fcostacorretor\.com\/|play\.google\.com\/store\/apps\/details\?id=meu\.fcosta\.app2026$)/); }
+    for (const t of ['sou mei', 'imóvel cdhu', 'como declaro imposto de renda', 'quero me aposentar pelo inss', 'segunda via da conta de luz', 'preciso de um contrato', 'vou no cartório', 'fazer inventário', 'quem paga o fiador?', 'vocês fazem site?', 'quero criar um aplicativo', 'e na tabela sac?']) assert.equal(W.assuntoDe(t), 'imovel', t); assert.equal(W.assuntoDe('tem culto domingo?'), 'igreja');
+    await novo(LIGADA); google = () => ({ resposta: 'Vale conferir. Veja as informações: https://fcostacorretor.com/cartorio.html', passar: false }); await manda(msg('minha mãe faleceu, e a pensão do inss?')); assert.ok(!enviadas.some(e => e.image)); assert.equal(figuras.length, 0); },
   'dia novo: o Costinha aparece e cumprimenta de novo, mesmo antes de 24 horas': async () => {
     const real = Date.now, em = t => { Date.now = () => Date.parse(t); };
     try { await novo({ ligada: false }); em('2027-01-01T20:21:00Z'); await manda(msg('oi')); assert.equal(figuras.length, 1); em('2027-01-01T23:00:00Z'); await manda(msg('oi')); assert.equal(figuras.length, 1, 'mesmo dia não repete');
@@ -209,12 +209,29 @@ const casos = {
     assert.match(c({ renda: 4000, idade: 70 }, 'tenho 70 anos e ganho 4 mil'), /em 10 anos/); assert.doesNotMatch(c({ renda: 4000, valorImovel: 300000 }, 'ganho 4 mil'), /Imóvel de/);
     assert.match(c({ renda: 9600 }, '9600'), /volta de R\$ 320\.000/, 'teto do programa');
   },
+  'financiamento e serviços com preço: nunca link, página nem simulador (02/01/2027)': async () => {
+    for (const k of ['financiamento', 'mei', 'imposto', 'inss', 'contas', 'sistemas']) assert.equal(W.TEMAS.find(x => x[0] === k)[2], '', k);
+    await novo(LIGADA); google = () => ({ resposta: 'Posso usar o FGTS? Sim, na entrada.', link: 'nenhum', renda: 4000, passar: false }); await manda(msg('ganho 4 mil, quero financiar, posso usar fgts?'));
+    assert.match(ultimo(), /Fiz uma conta[^]*Sim, na entrada\.\n\n\*Conta aproximada para renda de R\$ 4\.000/); assert.doesNotMatch(ultimo(), /https?:/); assert.ok(!enviadas.some(e => e.image));
+    assert.doesNotMatch(pedidos.at(-1).systemInstruction.parts[0].text, /financiamento\.html|\/servicos/);
+    const c = W.catalogoIA(Object.values(IMOVEIS).slice(0, 3)); assert.ok(W.conferirIA('veja https://fcostacorretor.com/financiamento.html', c).length); assert.ok(W.conferirIA('veja https://fcostacorretor.com/servicos', c).length);
+    for (const t of ['O IRPF fica R$ 150.', 'O contrato fica R$ 120.', 'O site fica R$ 200.']) assert.deepEqual(W.conferirIA(t, c), [], t);
+  },
+  'simulação: sem renda, prazo, valor a financiar e tabela SAC': async () => {
+    const T = Date.parse('2027-01-05T12:00:00Z'), c = (j, d) => W.contaFinanciamento(j, d, [], T);
+    const a = c({ valorImovel: 250000, entrada: 50000 }, 'casa de 250 mil com 50 mil'); assert.match(a, /8,16% ao ano/); assert.match(a, /Renda da família para isso/); assert.match(a, /Me diga a sua idade e a renda da família/);
+    const v = t => Number(t.match(/parcela de uns R\$ ([\d.]+)/)[1].replace(/\./g, '')), i = .0816 / 12, p = 200000 * i / (1 - (1 + i) ** -420) + 200000 * .00035 + 250000 * .00001337 + 25; assert.ok(Math.abs(v(a) - p) <= 10, v(a) + ' ' + p);
+    const b = c({ valorImovel: 250000, entrada: 50000, prazo: 20 }, 'casa de 250 mil com 50 mil em 20 anos'); assert.match(b, /em 20 anos/); assert.ok(v(b) > v(a));
+    assert.match(c({ financiar: 150000 }, 'quero financiar 150 mil'), /Financiando R\$ 150\.000/); assert.doesNotMatch(c({ renda: 4000, prazo: 15 }, 'ganho 4 mil'), /15 anos/);
+    const s = c({ financiar: 120000, prazo: 30, sistema: 'SAC' }, '120 mil em 30 anos na sac'), i2 = .0816 / 12; assert.match(s, /primeira parcela/); assert.match(s, /tabela SAC/); assert.ok(Math.abs(v(s) - (120000 / 360 + 120000 * i2 + 42 + 2 + 25)) <= 10, s);
+    assert.match(c({ renda: 5000, idade: 60, prazo: 35 }, 'ganho 5 mil, 60 anos, em 35 anos'), /Com 60 anos de idade, o prazo vai até 20 anos/);
+  },
   'trava de preço, código e link': async () => {
     const c = W.catalogoIA(Object.values(IMOVEIS).slice(0, 3)), ok = t => assert.deepEqual(W.conferirIA(t, c), [], t), nao = t => assert.ok(W.conferirIA(t, c).length, t);
     ok('O *FCV014* custa R$ 296.000,00.'); ok('FCV 014 por R$ 296 mil'); ok('FCV014: condomínio R$ 350'); ok('casa até R$ 1.500 no Itaim'); ok('A FCA001 é R$ 1.200/mês'); ok('Tem 43 m² e 2 quartos'); ok('veja https://fcostacorretor.com/comprar-ap-fcv014.');
     assert.deepEqual(W.conferirIA('O FCV016 não está mais disponível.', c, 'e o fcv016?'), []); assert.ok(W.conferirIA('O FCV016 não está por R$ 296.000', c, 'fcv016').length); assert.ok(W.conferirIA('O FCV016 está disponível', c, 'fcv016').length);
     nao('FCV014 por R$ 900.000'); nao('FCV003 até 100 mil'); nao('fica por 100 mil sim'); nao('FCV077 é lindo'); nao('https://golpe.com'); ok('https://fcostacorretor.com/anuncie/'); ok('https://obpcsaofernando199-sudo.github.io/Obpc/#contribua.'); nao('https://fcostacorretor.com/outro');
-    ok('A declaração anual do MEI fica R$ 60.'); ok('Trocar o nome da conta fica R$ 40.'); nao('A declaração anual fica R$ 55.'); nao('O FCV014 custa R$ 60.');
+    ok('A declaração anual do MEI fica R$ 100.'); ok('Trocar o nome da conta fica R$ 40.'); nao('A declaração anual fica R$ 55.'); nao('O FCV014 custa R$ 60.');
   }
 };
 let ruim = 0; for (const [t, f] of Object.entries(casos)) try { await f(); console.log('✓', t); } catch (e) { ruim++; console.log('✗', t, '\n   ', e.message); }
